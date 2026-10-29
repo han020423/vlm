@@ -1,0 +1,34 @@
+{
+ "source": "models\\dinov2_small",
+ "revision": "ed25f3a31f01632728cabb09d1542f84ab7b0056",
+ "output": "pooler_output (CLS)",
+ "openvino": "2026.2.1-21919-ede283a88e3-releases/2026/2",
+ "torch": "2.12.0+cu130",
+ "transformers": "4.57.6",
+ "probes": 16,
+ "output_dim": 384,
+ "cosine_min": 0.9999999403953552,
+ "max_abs_diff": 2.0265579223632812e-05,
+ "passed": true,
+ "embedding_json": {
+  "schema_version": 1,
+  "name": "DINOv2-S14",
+  "version": "facebook/dinov2-small@ed25f3a fp32 cls",
+  "model_file": "image_encoder.xml",
+  "input_size": 224,
+  "resize": "shortest_side_center_crop",
+  "interpolation": "cubic",
+  "color_order": "RGB",
+  "scale": 255.0,
+  "mean": [
+   0.485,
+   0.456,
+   0.406
+  ],
+  "std": [
+   0.229,
+   0.224,
+   0.225
+  ]
+ }
+}

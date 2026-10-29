@@ -4,6 +4,9 @@
 *.cmd text eol=crlf
 *.bat text eol=crlf
 
+# 모델 기록은 바이트 그대로 보존 (PC·젯슨 사본과 해시 대조)
+models/** -text
+
 # 바이너리 문서: Git LFS
 *.docx filter=lfs diff=lfs merge=lfs -text
 *.pdf filter=lfs diff=lfs merge=lfs -text

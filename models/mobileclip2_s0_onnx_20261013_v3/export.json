@@ -1,0 +1,244 @@
+{
+  "encoder_identity": {
+    "model_name": "MobileCLIP2-S0",
+    "repository": "apple/MobileCLIP2-S0",
+    "revision": "3136ea51c8ed56b9f9abfab04cb816735aaad6cb",
+    "checkpoint_sha256": "bc3bc861baa680df2f9e3dc1aa0acbe5a21af21032df385026dda70c33505aa6",
+    "open_clip_torch": "3.3.0",
+    "timm": "1.0.22",
+    "preprocess": "Compose(\n    Resize(size=256, interpolation=bilinear, max_size=None, antialias=True)\n    CenterCrop(size=(256, 256))\n    MaybeConvertMode()\n    MaybeToTensor()\n    Normalize(mean=(0, 0, 0), std=(1, 1, 1))\n)",
+    "precision": "fp32",
+    "reparameterized": true,
+    "embedding_normalization": "L2",
+    "dimension": 512
+  },
+  "environment": {
+    "python": "3.10.12",
+    "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.35",
+    "torch": "2.13.0+cu130",
+    "numpy": "2.2.6",
+    "torchvision": "0.28.0+cu130",
+    "pillow": "12.3.0",
+    "device": "cuda",
+    "cuda_runtime": "13.0",
+    "gpu": "NVIDIA GeForce RTX 5070 Ti",
+    "batch_size": 1,
+    "tf32": false,
+    "autocast": false,
+    "reparameterization_check": {
+      "max_absolute_difference": 3.5762786865234375e-07,
+      "cosine": 1.0,
+      "passed": true,
+      "probe": "deterministic 256x256 RGB ramp"
+    },
+    "image_encoder_parameters_before_reparameterization": 11406976,
+    "image_encoder_parameters_after_reparameterization": 11357504
+  },
+  "onnx_sha256": "a8319eea02c47132cc3722a9919637c6c35d682c00c33335576a9bbc99f0a452",
+  "opset": 17,
+  "shape": [
+    1,
+    3,
+    256,
+    256
+  ],
+  "output_shape": [
+    1,
+    512
+  ],
+  "validation_rows": [
+    {
+      "id": "R01",
+      "role": "reference",
+      "file": "reference/crops/R01_forklift.png"
+    },
+    {
+      "id": "R02",
+      "role": "reference",
+      "file": "reference/crops/R02_forklift.png"
+    },
+    {
+      "id": "R03",
+      "role": "reference",
+      "file": "reference/crops/R03_forklift.png"
+    },
+    {
+      "id": "R04",
+      "role": "reference",
+      "file": "reference/crops/R04_palletjack.png"
+    },
+    {
+      "id": "R05",
+      "role": "reference",
+      "file": "reference/crops/R05_palletjack.png"
+    },
+    {
+      "id": "R06",
+      "role": "reference",
+      "file": "reference/crops/R06_palletjack.png"
+    },
+    {
+      "id": "R07",
+      "role": "reference",
+      "file": "reference/crops/R07_cart.png"
+    },
+    {
+      "id": "R08",
+      "role": "reference",
+      "file": "reference/crops/R08_cart.png"
+    },
+    {
+      "id": "R09",
+      "role": "reference",
+      "file": "reference/crops/R09_cart.png"
+    },
+    {
+      "id": "R10",
+      "role": "reference",
+      "file": "reference/crops/R10_AMR.png"
+    },
+    {
+      "id": "R11",
+      "role": "reference",
+      "file": "reference/crops/R11_AMR.png"
+    },
+    {
+      "id": "R12",
+      "role": "reference",
+      "file": "reference/crops/R12_AMR.png"
+    },
+    {
+      "id": "R13",
+      "role": "reference",
+      "file": "reference/crops/R13_person.png"
+    },
+    {
+      "id": "R14",
+      "role": "reference",
+      "file": "reference/crops/R14_person.png"
+    },
+    {
+      "id": "R15",
+      "role": "reference",
+      "file": "reference/crops/R15_person.png"
+    },
+    {
+      "id": "R16",
+      "role": "reference",
+      "file": "reference/crops/R16_forklift.png"
+    },
+    {
+      "id": "R17",
+      "role": "reference",
+      "file": "reference/crops/R17_forklift.png"
+    },
+    {
+      "id": "R18",
+      "role": "reference",
+      "file": "reference/crops/R18_palletjack.png"
+    },
+    {
+      "id": "R19",
+      "role": "reference",
+      "file": "reference/crops/R19_palletjack.png"
+    },
+    {
+      "id": "R20",
+      "role": "reference",
+      "file": "reference/crops/R20_cart.png"
+    },
+    {
+      "id": "R21",
+      "role": "reference",
+      "file": "reference/crops/R21_cart.png"
+    },
+    {
+      "id": "R22",
+      "role": "reference",
+      "file": "reference/crops/R22_AMR.png"
+    },
+    {
+      "id": "R23",
+      "role": "reference",
+      "file": "reference/crops/R23_AMR.png"
+    },
+    {
+      "id": "R24",
+      "role": "reference",
+      "file": "reference/crops/R24_person.png"
+    },
+    {
+      "id": "R25",
+      "role": "reference",
+      "file": "reference/crops/R25_person.png"
+    },
+    {
+      "id": "Q01",
+      "role": "query",
+      "file": "query/crops/Q01_forklift.png"
+    },
+    {
+      "id": "Q02",
+      "role": "query",
+      "file": "query/crops/Q02_forklift.png"
+    },
+    {
+      "id": "Q03",
+      "role": "query",
+      "file": "query/crops/Q03_palletjack.png"
+    },
+    {
+      "id": "Q04",
+      "role": "query",
+      "file": "query/crops/Q04_palletjack.png"
+    },
+    {
+      "id": "Q05",
+      "role": "query",
+      "file": "query/crops/Q05_cart.png"
+    },
+    {
+      "id": "Q06",
+      "role": "query",
+      "file": "query/crops/Q06_cart.png"
+    },
+    {
+      "id": "Q07",
+      "role": "query",
+      "file": "query/crops/Q07_AMR.png"
+    },
+    {
+      "id": "Q08",
+      "role": "query",
+      "file": "query/crops/Q08_AMR.png"
+    },
+    {
+      "id": "Q09",
+      "role": "query",
+      "file": "query/crops/Q09_person.png"
+    },
+    {
+      "id": "Q10",
+      "role": "query",
+      "file": "query/crops/Q10_person.png"
+    },
+    {
+      "id": "N01",
+      "role": "negative",
+      "file": "negative/crops/N01_pallet.png"
+    },
+    {
+      "id": "N02",
+      "role": "negative",
+      "file": "negative/crops/N02_pallet.png"
+    },
+    {
+      "id": "N03",
+      "role": "negative",
+      "file": "negative/crops/N03_pallet.png"
+    }
+  ],
+  "preprocess": "RGB, shortest side 256 bilinear PIL resize, center crop 256, CHW float32 / 255",
+  "validation_inputs_sha256": "90936f8e8b6cef129946376311355233fbfe9ab318367b95c853bba5b715ac73",
+  "validation_embeddings_sha256": "3baba8c681fc917e077c0eb09749131cec6a45fc3ef5c533f8d172cbc7b9506f"
+}

@@ -1,0 +1,11 @@
+{
+  "model_name": "MobileCLIP2-S0",
+  "repository": "apple/MobileCLIP2-S0",
+  "revision": "3136ea51c8ed56b9f9abfab04cb816735aaad6cb",
+  "checkpoint_file": "mobileclip2_s0.pt",
+  "checkpoint_sha256": "bc3bc861baa680df2f9e3dc1aa0acbe5a21af21032df385026dda70c33505aa6",
+  "checkpoint_bytes": 299864852,
+  "source": "https://huggingface.co/apple/MobileCLIP2-S0",
+  "usage_source": "https://github.com/apple-aiml-research/ml-mobileclip",
+  "inference_scope": "image encoder only; no text embedding; no training"
+}

@@ -15,8 +15,15 @@ data/**
 !data/**/*.json
 !data/**/*.txt
 
-# 모델: 수 GB 단위라 Git 밖에서 관리 (재생성 방법은 README)
-models/
+# 모델: 수 GB 단위라 Git 밖에서 관리 (재생성 방법은 README), 출처·해시 기록 json만 포함
+models/**
+!models/**/
+!models/**/source_record.json
+!models/**/quantization_record.json
+!models/**/model_lock.json
+!models/**/export.json
+!models/**/engine.json
+!models/**/conversion.json
 
 # 실행 산출물
 results/
