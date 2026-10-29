@@ -1,0 +1,5 @@
+# 기존 호스트 PyTorch/torchvision을 재사용하고 검색 패키지는 별도 경로에 설치한다.
+open_clip_torch==3.3.0
+timm==1.0.22
+ftfy==6.3.1
+wcwidth==0.2.14

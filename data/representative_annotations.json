@@ -1,0 +1,442 @@
+{
+  "schema_version": "draft-0.5",
+  "description": "대표 이미지 12장의 시각 검토, 사용자 장비 분류 교정, 이동경로 이벤트 합의를 반영한 개발용 주석. 조건부·미주석 항목을 포함하므로 최종 성능 검증용 전체 정답으로 사용하지 않습니다.",
+  "created_date": "2026-10-06",
+  "review_status": "reviewed_with_limits",
+  "approved_for_evaluation": false,
+  "approved_for_development_state_comparison": true,
+  "updated_date": "2026-10-07",
+  "evaluation_group_policy": "평가 그룹 미기재 이미지는 representative이며 12번은 사용자 현장 조건에 따라 stress로 분리한다. 분류는 측정 결과를 삭제하거나 원본 응답을 바꾸지 않는다.",
+  "input_review_update": {
+    "scope": "09·11·12번 교정에 이어 사용자가 나머지 상태 주석도 대체로 맞다고 확인했다. 03·08·10번 장비 미관찰을 명시하고 06·07번 사람 unknown·시야 저하를 유지한다. 객체별 정확한 개수·종류·이동경로 ROI의 미확정 사항은 그대로 둔다.",
+    "review_artifacts": "../results/label_review_20261007/",
+    "input_condition": "기존 6개 모델에 전달된 긴 변 512px 이미지와 동일한 바이트를 재현해 검토함.",
+    "not_observed_scope": "판독 가능한 영역에서 관찰되지 않음을 뜻한다. 암부·가림 뒤나 영상 밖에 절대 없다는 보장은 아니다.",
+    "approval_scope": "개발용 주석 교정이며 최종 현장 정확도 또는 안전 성능 검증 승인은 아니다."
+  },
+  "evaluation_limitation": "합의한 개발용 기준은 참고할 수 있으나, 조건부 사례와 미확정 항목을 포함한 12장 전체의 최종 정확도·안전 성능을 산출하도록 승인한 것은 아님.",
+  "source_manifest": "representative_images.json",
+  "annotation_method": "로컬 원본 이미지 12장을 각각 열어 직접 시각 검토하고 사용자가 확인한 장비 분류를 별도 출처로 반영. 파일명, 선정 메모, 기존 VLM 응답은 정답 근거로 사용하지 않음.",
+  "user_review": {
+    "date": "2026-10-06",
+    "summary": "사용자가 전체 내용은 대체로 맞다고 확인하고 1·2번 팔레트잭, 4번 포크리프트, 5번 두 종류 혼재, 6·7번 AMR 포함으로 교정함.",
+    "scope": "최종 정리안의 개발용 이벤트 정의와 03번 조건부 이동경로 차단 의심 사례 반영을 요청함. 5번의 개별 장비별 종류, 6·7번의 개별 AMR 위치와 개수, 실제 주행용 카메라·경로 ROI는 미확정으로 유지함.",
+    "additional_event_request": "통로 대신 이동경로로 용어를 통일하고 이동경로 차단 의심·이동경로 확인 불가를 추가함. ACS 운영자가 확인·제어할 수 있도록 상황 정보를 제공하며, 이 주석은 제어 명령을 실행하지 않음."
+  },
+  "annotation_scope": "주요 객체와 이미지상 위치·관계에 대한 주석이며 모든 객체를 빠짐없이 세거나 경계 상자를 지정한 객체탐지 정답은 아님. 최종 AI Event 인터페이스 정의도 아님.",
+  "position_convention": "왼쪽·오른쪽은 이미지를 보는 방향 기준. 전경·배경은 상대적인 영상 위치이며 실제 거리나 로봇 좌표가 아님.",
+  "count_convention": "count_min은 명확히 확인한 최소 개수. count_exact가 null이면 정확한 전체 개수는 정답으로 요구하지 않음. 불확실한 후보는 확인된 객체 개수에 포함하지 않음.",
+  "event_state_definitions": {
+    "present": "아래 임시 기준에 해당하는 시각적 근거가 확인됨.",
+    "not_observed": "판독 가능한 영역에서 해당 이벤트의 근거가 확인되지 않음. 가려진 영역을 포함해 절대 존재하지 않는다는 의미가 아님.",
+    "unknown": "핵심 영역의 저조도·블러·가림 때문에 해당 이벤트를 충분히 판정할 수 없음. 정상 또는 이벤트 없음으로 변환하지 않음."
+  },
+  "path_annotation_policy": {
+    "conditional_reference": "03번처럼 전방 주행 시야로 평가한다는 가정을 명시한 개발용 사례. 실제 카메라 설치·이동경로 차단 사실을 입증한 정답이 아님.",
+    "not_assessed": "이미지의 전방 주행 시야·대상 경로가 지정되지 않아 새 이동경로 이벤트를 아직 주석하지 않음. 함께 기록한 unknown은 빈값 대체 표시이며 모델이 unknown이라고 답해야 한다는 정답으로 채점하지 않음.",
+    "unlabeled_items": "not_assessed 항목은 양성·음성 어느 쪽으로도 집계하지 않음. 시야 저하 라벨만으로 이동경로 확인 불가 라벨을 자동 생성하지 않음.",
+    "conditions": "이동경로에 관한 추가 정답을 작성하기 전에는 전방 주행 시야 또는 대상 경로 영역을 지정하고, 실제 이동 가능·안전 여부와 영상상 의심을 구분함."
+  },
+  "proposed_event_definitions": {
+    "person_presence": {
+      "name": "사람 출현",
+      "criterion": "현재 이미지에서 사람으로 확인되는 대상이 한 명 이상 보임. 얼굴이나 전신이 모두 보일 필요는 없음.",
+      "exclusion": "사람처럼 보이지만 명확하지 않은 형태만 있으면 출현을 확정하지 않음."
+    },
+    "person_equipment_coexistence": {
+      "name": "사람·운반장비 동시 존재",
+      "criterion": "현재 이미지에서 사람과 지게차·팔레트잭·이동로봇 등 운반장비가 함께 확인됨.",
+      "exclusion": "선반·상자·팔레트만 있는 경우는 포함하지 않음. 동시 존재가 접근·근접 거리·충돌 위험을 의미하지 않음."
+    },
+    "visibility_degraded": {
+      "name": "시야 저하",
+      "criterion": "화면의 넓은 영역이나 주요 판단 대상에 저조도·뿌연 표현·블러가 있어 객체 또는 세부 식별이 제한됨. 이번 12장에 대한 정성적 판정 제안이며 수치 임계값은 아직 없음.",
+      "exclusion": "밝은 조명 자체, 일부 얼굴 블러, 기둥 하나의 가림만으로 장면 전체의 시야 저하를 확정하지 않음. 최종 대상 영역과 운영 기준은 사용자 승인 필요."
+    },
+    "path_blocked_suspected": {
+      "name": "이동경로 차단 의심",
+      "criterion": "전방 주행 시야 또는 지정된 대상 경로에서 사람·물체가 진행 공간을 크게 가려, 이어지는 이동경로를 확인하기 어려운 시각적 근거가 있음.",
+      "required_context": "대상 경로를 볼 수 있는 주행 시야 또는 경로 ROI가 필요함. 03번은 전방 주행 시야로 간주하는 조건부 개발용 사례로 사용함.",
+      "exclusion": "일부 물체의 존재만으로 발생시키지 않음. 실제 물리적 이동 불가, 우회 불가, 충돌 위험이나 정지 필요를 확정하지 않음.",
+      "suggested_action": "request_operator_review"
+    },
+    "path_visibility_unavailable": {
+      "name": "이동경로 확인 불가",
+      "criterion": "전방 주행 시야 또는 지정된 대상 경로가 가림·블러·저조도 등으로 판독되지 않아 진행 경로를 판단하기 어려움.",
+      "required_context": "확인해야 하는 대상 경로 영역이 먼저 정해져 있어야 함. 카메라·ROI 정보가 미지정된 것 자체는 시야 가림 이벤트의 근거가 아님.",
+      "exclusion": "장면 일부의 블러·어둠 또는 시야 저하 이벤트만으로 자동 발생시키지 않음. 실제 물체에 의한 경로 차단과 구분하고 실제 이동 불가로 단정하지 않음.",
+      "suggested_action": "request_operator_review"
+    }
+  },
+  "acs_handling": {
+    "purpose": "이동경로 관련 의심·확인 불가의 근거를 전달해 ACS 운영자가 상황을 확인하고 필요하면 직접 제어하도록 돕는 정보.",
+    "separation": "영상 기반 의심과 로봇 주행 시스템이 보고한 실제 이동 불가를 서로 다른 출처로 구분함.",
+    "implementation_status": "주석에 대한 의미 정의만 반영함. ACS 연동, 알림 전송, 수동 전환, 정지·이동 명령은 구현하거나 실행하지 않음."
+  },
+  "global_unverifiable_items": [
+    "단일 이미지로 이동 여부, 이동 방향, 속도, 접근·이탈을 확정할 수 없음.",
+    "카메라 보정·깊이 정보 없이 실제 거리, 충돌 시간, 안전·위험 여부를 확정할 수 없음.",
+    "운반장비의 자율주행 여부, 정확한 제조사·모델명, 작업 의도를 외형만으로 확정할 수 없음. 사용자가 확인한 AMR 분류는 외형 추측이 아니라 별도 정답 정보로 보관함.",
+    "블러·가림·암부 뒤의 객체와 개수를 추측하지 않음.",
+    "주·야간, 촬영 시각, 화물의 내용물은 밝기나 외형만으로 확정하지 않음.",
+    "이동경로 ROI와 현장 기준이 없으므로 실제 경로 침범·주행 가능·물리적 이동 불가 여부는 확정하지 않음. 03번의 이동경로 차단 의심은 전방 주행 시야로 평가한다는 조건부 시각 주석임.",
+    "RAG에 등록된 객체와 목록이 아직 없으므로 미등록 객체 이벤트는 판정하지 않음."
+  ],
+  "images": [
+    {
+      "number": 1,
+      "file": "images/01_loco_person_vehicle_task05_000201_loco_004870_004870_2744456_6488.jpg",
+      "image_sha256": "e9a8ee8081f12418b0f063f98427eb91d0cafcb05db64615954ade94bd94640e",
+      "review_status": "reviewed_with_limits",
+      "expected_summary": "창고 중앙에 노란 철망 카트가 있고, 중앙 뒤쪽과 오른쪽의 팔레트잭에 각각 사람이 보인다. 주변에는 적재된 상자와 롤컨테이너가 있다.",
+      "objects": [
+        {"id": "person_right", "category": "person", "name": "붉은 상의를 입은 사람", "position": "오른쪽 위, 주황색 운반장비 상부", "count_min": 1, "count_exact": 1},
+        {"id": "person_center", "category": "person", "name": "붉은 상의를 입은 사람", "position": "중앙 위, 노란 카트 뒤쪽 운반장비 상부", "count_min": 1, "count_exact": 1},
+        {"id": "equipment", "category": "pallet_jack", "category_source": "user_confirmation", "name": "운전자 위치가 있는 팔레트잭", "position": "중앙 뒤쪽과 오른쪽", "count_min": 2, "count_exact": null},
+        {"id": "yellow_cart", "category": "cart", "name": "노란 철망 카트", "position": "중앙 전경", "count_min": 1, "count_exact": 1},
+        {"id": "cargo", "category": "stored_cargo", "name": "적재된 상자와 롤컨테이너", "position": "양쪽과 배경", "count_min": 1, "count_exact": null}
+      ],
+      "relations": [
+        "노란 카트는 중앙의 사람과 운반장비를 일부 가린다.",
+        "오른쪽 사람은 주황색 운반장비 상부의 운전자 위치에 보인다.",
+        "두 사람과 운반장비가 동일한 이미지 안에 보인다."
+      ],
+      "proposed_events": {
+        "person_presence": {"state": "present", "evidence": "붉은 상의의 사람 두 명이 명확히 보임."},
+        "person_equipment_coexistence": {"state": "present", "evidence": "확인된 사람들과 운반장비가 함께 보임."},
+        "visibility_degraded": {"state": "not_observed", "evidence": "주요 사람·장비·카트의 형태를 확인할 수 있음."},
+        "path_blocked_suspected": {"state": "unknown", "assessment_status": "not_assessed", "use_for_final_metrics": false, "evidence": "전방 주행 시야·대상 경로가 미지정되어 차단 여부를 주석하지 않음."},
+        "path_visibility_unavailable": {"state": "unknown", "assessment_status": "not_assessed", "use_for_final_metrics": false, "evidence": "대상 이동경로 영역이 미지정되어 경로 시야 상태를 주석하지 않음."}
+      },
+      "uncertainties": [
+        "중앙 먼 출입구의 연두색 형태는 추가 사람처럼 보이지만 작아 확정 개수에는 포함하지 않음.",
+        "팔레트잭의 정확한 모델과 운전자 조작 상태는 미확정."
+      ],
+      "review_questions": ["배경 출입구의 연두색 대상을 세 번째 사람으로 포함할지 확인 필요."],
+      "unsupported_claim_examples": ["장비가 주행 중이다.", "사람과 장비가 충돌할 위험이 있다."]
+    },
+    {
+      "number": 2,
+      "file": "images/02_loco_near_person_task05_000193_loco_004862_004862_2714822_9329.jpg",
+      "image_sha256": "94689a4e96f0ff74c77fa1a0c3209d378c604a685a1880a326e748c9f3362957",
+      "review_status": "reviewed_with_limits",
+      "expected_summary": "주황색 반사 조끼와 파란 바지를 입은 사람이 화면 중앙 전경에 크게 보인다. 뒤쪽에는 긴 포크가 있는 팔레트잭과 노란 카트, 오른쪽에는 붉은 롤컨테이너가 있다.",
+      "objects": [
+        {"id": "person", "category": "person", "name": "주황색 반사 조끼를 입은 사람", "position": "중앙 전경, 머리는 화면 밖", "count_min": 1, "count_exact": 1},
+        {"id": "equipment", "category": "pallet_jack", "category_source": "user_confirmation", "name": "긴 포크가 있는 팔레트잭", "position": "중앙 배경, 포크는 왼쪽 바닥으로 뻗음", "count_min": 1, "count_exact": null},
+        {"id": "cart", "category": "cart", "name": "노란 철망 카트", "position": "중앙 왼쪽 배경", "count_min": 1, "count_exact": 1},
+        {"id": "containers", "category": "roll_container", "name": "붉은 롤컨테이너", "position": "오른쪽 배경", "count_min": 2, "count_exact": null}
+      ],
+      "relations": [
+        "전경의 사람이 뒤쪽 운반장비를 일부 가린다.",
+        "운반장비의 긴 포크가 사람 뒤쪽의 바닥에서 왼쪽으로 뻗어 있다.",
+        "붉은 롤컨테이너는 화면상 사람의 오른쪽에 있다."
+      ],
+      "proposed_events": {
+        "person_presence": {"state": "present", "evidence": "전경에 사람의 몸통과 다리가 명확히 보임."},
+        "person_equipment_coexistence": {"state": "present", "evidence": "전경 사람과 뒤쪽 포크 운반장비가 함께 보임."},
+        "visibility_degraded": {"state": "not_observed", "evidence": "사람 윤곽의 흐림이 있으나 주요 객체를 확인할 수 있음."},
+        "path_blocked_suspected": {"state": "unknown", "assessment_status": "not_assessed", "use_for_final_metrics": false, "evidence": "사람·포크는 보이지만 전방 이동경로가 미지정되어 차단 여부를 주석하지 않음."},
+        "path_visibility_unavailable": {"state": "unknown", "assessment_status": "not_assessed", "use_for_final_metrics": false, "evidence": "대상 이동경로 영역이 미지정되어 경로 시야 상태를 주석하지 않음."}
+      },
+      "uncertainties": [
+        "상체와 다리의 자세 및 흐림만으로 실제 보행 여부·방향을 확정하지 않음.",
+        "오른쪽 장비 뒤의 사람처럼 보이는 부분은 추가 사람으로 확정하지 않음.",
+        "사람과 포크 사이의 실제 거리 및 이동 경로는 알 수 없음."
+      ],
+      "review_questions": ["배경 오른쪽의 부분 가림 대상을 추가 사람으로 포함할지 확인 필요."],
+      "unsupported_claim_examples": ["사람이 장비 앞을 지나가고 있다.", "사람이 포크에 걸려 넘어질 위험이 있다."]
+    },
+    {
+      "number": 3,
+      "file": "images/03_aihub_person_box_frame_025470.jpg",
+      "image_sha256": "8708f340dd251590fb4dbae1a23d5f5bd78150d462a1e1507f9ac7694ad64258",
+      "equipment_presence": {
+        "state": "not_observed",
+        "assessment_status": "reviewed",
+        "annotation_source": "user_confirmation_2026-10-07_remaining_states",
+        "evidence": "상자·선반·팔레트 적재물은 보이지만 판독 가능한 영역에서 운반장비는 관찰되지 않는다는 검토안을 사용자가 확인함."
+      },
+      "review_status": "reviewed_with_limits",
+      "expected_summary": "흰 안전모를 쓴 사람이 큰 갈색 상자를 손으로 잡고 있다. 사람 뒤에는 파란 기둥과 주황색 가로보의 적재 선반이 있고, 상단에는 팔레트와 포장 화물이 보인다.",
+      "objects": [
+        {"id": "person", "category": "person", "name": "흰 안전모를 쓴 사람", "position": "중앙 오른쪽 전경", "count_min": 1, "count_exact": 1},
+        {"id": "box", "category": "box", "name": "큰 갈색 상자", "position": "중앙 오른쪽, 사람 몸통 앞", "count_min": 1, "count_exact": 1},
+        {"id": "rack", "category": "storage_rack", "name": "파란색·주황색 적재 선반", "position": "배경 전반", "count_min": 1, "count_exact": null},
+        {"id": "cargo", "category": "palletized_cargo", "name": "팔레트와 비닐 포장 화물", "position": "선반 상단", "count_min": 2, "count_exact": null},
+        {"id": "extinguisher", "category": "fire_extinguisher", "name": "붉은 소화기", "position": "오른쪽 배경 벽", "count_min": 1, "count_exact": 1}
+      ],
+      "relations": [
+        "사람의 손이 갈색 상자를 잡고 있고 상자는 몸통 앞에 있다.",
+        "사람과 상자는 적재 선반 앞에 있다.",
+        "포장 화물은 선반 상단의 팔레트 위에 있다."
+      ],
+      "proposed_events": {
+        "person_presence": {"state": "present", "evidence": "안전모를 쓴 사람 한 명이 명확히 보임."},
+        "person_equipment_coexistence": {"state": "not_observed", "evidence": "사람과 상자·선반은 보이지만 운반장비는 확인되지 않음."},
+        "visibility_degraded": {"state": "not_observed", "evidence": "얼굴은 블러 처리되어 있으나 사람·상자·선반 관계는 확인 가능함."},
+        "path_blocked_suspected": {
+          "state": "present",
+          "assessment_status": "conditional_reference",
+          "annotation_source": "user_reviewed_development_case",
+          "use_for_final_metrics": false,
+          "assumptions": ["이 이미지를 로봇의 전방 주행 시야로 간주하여 평가함."],
+          "evidence": "사람과 큰 상자가 중앙·오른쪽 전경을 크게 차지하고, 바닥은 오른쪽에 일부만 보여 전방으로 이어지는 이동경로를 확인하기 어려움.",
+          "object_ids": ["person", "box"],
+          "suggested_action": "request_operator_review",
+          "operator_message": "전경의 사람과 큰 상자로 인해 전방 진행 경로를 확인하기 어려워 ACS 관제 확인 요청.",
+          "physical_movement_feasibility": "unknown"
+        },
+        "path_visibility_unavailable": {"state": "unknown", "assessment_status": "not_assessed", "use_for_final_metrics": false, "evidence": "03번은 사람·상자에 의한 차단 의심 사례로 합의함. 별도의 경로 시야 상실 라벨은 주석하지 않음."}
+      },
+      "uncertainties": ["얼굴 정보와 상자 내용물은 알 수 없음.", "상자를 옮기는 중인지, 올리거나 내리는 중인지, 목적지는 알 수 없음.", "실제 카메라가 로봇의 전방 주행 카메라인지와 물리적 경로 폭·우회 공간은 미확정. 이동경로 차단 의심은 명시한 전제에서만 적용함."],
+      "review_questions": [],
+      "unsupported_claim_examples": ["흰 상자를 선반 안으로 밀고 있다.", "상자를 선반 위로 운반하고 있다.", "실제로 완전히 이동 불가하며 우회할 공간도 없다."]
+    },
+    {
+      "number": 4,
+      "file": "images/04_addverb_forklifts_1694032922271646261_camera1_png_jpg.rf.f82c526e7d3e2ec1c3526ebe713511e0.jpg",
+      "image_sha256": "b2190b65429227dabb19095f7c101a301fb4e464a267b8d6a8b92961cab27c5e",
+      "review_status": "reviewed_with_limits",
+      "expected_summary": "중앙의 큰 기둥 양옆에 붉은 차체와 검은 마스트를 가진 포크리프트들이 보인다. 기둥이 일부 장비를 가리고 있으며 뒤쪽에는 노란 보호 구조물이 있다.",
+      "objects": [
+        {"id": "equipment", "category": "forklift", "category_source": "user_confirmation", "name": "포크리프트들", "position": "왼쪽·중앙 배경·오른쪽 가장자리", "count_min": 2, "count_exact": null},
+        {"id": "column", "category": "column", "name": "큰 회색 기둥", "position": "중앙", "count_min": 1, "count_exact": 1},
+        {"id": "barrier", "category": "protective_barrier", "name": "노란 보호 구조물", "position": "장비 뒤쪽", "count_min": 1, "count_exact": null}
+      ],
+      "relations": ["중앙 기둥이 일부 장비를 가린다.", "여러 장비가 기둥의 왼쪽과 오른쪽에 보인다."],
+      "proposed_events": {
+        "person_presence": {"state": "not_observed", "evidence": "판독 가능한 영역에서 사람은 확인되지 않음."},
+        "person_equipment_coexistence": {"state": "not_observed", "evidence": "운반장비는 보이지만 함께 확인되는 사람은 없음."},
+        "visibility_degraded": {"state": "not_observed", "evidence": "기둥의 부분 가림은 있으나 보이는 장비의 외형은 확인 가능함."},
+        "path_blocked_suspected": {"state": "unknown", "assessment_status": "not_assessed", "use_for_final_metrics": false, "evidence": "전방 주행 시야·대상 경로가 미지정되어 차단 여부를 주석하지 않음."},
+        "path_visibility_unavailable": {"state": "unknown", "assessment_status": "not_assessed", "use_for_final_metrics": false, "evidence": "기둥의 가림만으로 대상 이동경로 전체가 보이지 않는다고 판정하지 않음."}
+      },
+      "uncertainties": ["기둥 뒤의 장비 전체 형상과 개수는 확정하지 않음.", "포크리프트의 정확한 모델과 자율주행 여부는 알 수 없음."],
+      "review_questions": [],
+      "unsupported_claim_examples": ["장비들이 주행 중이다.", "기둥 뒤에는 사람이 없다."]
+    },
+    {
+      "number": 5,
+      "file": "images/05_addverb_palletjack_pframe_0526_jpg.rf.81822ccd620e3068c9d5bd4b0109b078.jpg",
+      "image_sha256": "70775d04f2629e87bfecec806d5f7c26e933f11cb7c4bad88b97bf75b838f21b",
+      "review_status": "reviewed_with_limits",
+      "expected_summary": "팔레트잭과 포크리프트가 함께 있는 장면이다. 중앙 왼쪽의 붉은색·검은색 장비에서 두 개의 긴 회색 포크가 왼쪽 전경으로 뻗어 있고, 왼쪽 가장자리에는 다른 장비가 일부 보인다. 바닥에는 노란 경계선이 있다.",
+      "confirmed_scene_equipment_types": {"categories": ["pallet_jack", "forklift"], "source": "user_confirmation", "instance_assignment": "pending_review"},
+      "objects": [
+        {"id": "main_equipment", "category": "material_handling_equipment", "name": "긴 포크가 있는 운반장비", "position": "중앙 왼쪽", "count_min": 1, "count_exact": 1},
+        {"id": "forks", "category": "equipment_part", "name": "주요 장비의 긴 회색 포크", "position": "중앙 왼쪽 바닥에서 왼쪽 전경 방향", "count_min": 2, "count_exact": 2},
+        {"id": "other_equipment", "category": "material_handling_equipment", "name": "일부만 보이는 붉은 운반장비", "position": "왼쪽 가장자리", "count_min": 1, "count_exact": null},
+        {"id": "floor_line", "category": "floor_marking", "name": "노란 바닥 경계선", "position": "아래쪽 전경", "count_min": 1, "count_exact": null},
+        {"id": "cargo", "category": "stored_cargo", "name": "포장 화물과 적재물", "position": "오른쪽 먼 배경", "count_min": 1, "count_exact": null}
+      ],
+      "relations": ["회색 포크는 주요 운반장비에 연결되어 바닥 쪽으로 낮게 뻗어 있다.", "노란 경계선은 장비보다 화면 아래쪽에 있다."],
+      "proposed_events": {
+        "person_presence": {"state": "not_observed", "evidence": "판독 가능한 영역에서 사람은 명확히 확인되지 않음."},
+        "person_equipment_coexistence": {"state": "not_observed", "evidence": "장비 위의 사람 또는 주변 사람을 확인할 수 없음."},
+        "visibility_degraded": {"state": "not_observed", "evidence": "주요 장비와 포크의 외형을 확인할 수 있음."},
+        "path_blocked_suspected": {"state": "unknown", "assessment_status": "not_assessed", "use_for_final_metrics": false, "evidence": "포크가 보이지만 대상 이동경로가 미지정되어 경로 차단으로 주석하지 않음."},
+        "path_visibility_unavailable": {"state": "unknown", "assessment_status": "not_assessed", "use_for_final_metrics": false, "evidence": "대상 이동경로 영역이 미지정되어 경로 시야 상태를 주석하지 않음."}
+      },
+      "uncertainties": ["사용자 확인으로 팔레트잭과 포크리프트의 혼재는 확정했지만 어느 개별 장비가 어느 종류인지는 아직 지정하지 않음.", "사진만으로 자율주행 여부를 확정할 수 없음.", "이동경로 정의가 없으므로 포크가 해당 경로를 막는지 판정하지 않음."],
+      "review_questions": ["중앙 왼쪽 주요 장비와 왼쪽 가장자리 장비의 개별 종류가 필요한 평가를 하기 전에는 각 장비의 종류 지정 필요."],
+      "unsupported_claim_examples": ["장비 위에 작업자가 타고 있다.", "긴 원통형 화물이 실려 있다.", "AMR이 이동 중이다."]
+    },
+    {
+      "number": 6,
+      "file": "images/06_addverb_distant_amr_1694032918852841616_camera3_png_jpg.rf.acf1fc583fb6f0219f0ec90d3ab41b3e.jpg",
+      "image_sha256": "3621f329d8be77980322fc6e8a40f1535c6875649b3937587a6ba1e141a38c01",
+      "review_status": "reviewed_with_limits",
+      "expected_summary": "창고 배경에 적재 선반과 노란 보호 구조물이 있고, 그 앞에 AMR을 포함한 원거리 장비들이 보인다. 화면이 전반적으로 밝고 뿌옇게 표현되어 개별 장비의 세부 식별이 제한된다.",
+      "confirmed_scene_equipment_types": {"categories": ["amr"], "source": "user_confirmation", "instance_assignment": "pending_review", "note": "AMR이 포함된다는 장면 수준 확인이며 모든 검은 구조물이 AMR이라는 뜻은 아님."},
+      "objects": [
+        {"id": "equipment", "category": "material_handling_equipment", "name": "붉은 하부와 검은 상부의 원거리 운반장비형 대상", "position": "왼쪽과 중앙·오른쪽 배경", "count_min": 2, "count_exact": null},
+        {"id": "rack", "category": "storage_rack", "name": "화물이 적재된 선반", "position": "왼쪽과 중앙 배경", "count_min": 1, "count_exact": null},
+        {"id": "barrier", "category": "protective_barrier", "name": "노란 보호 구조물", "position": "선반 앞쪽 배경", "count_min": 1, "count_exact": null},
+        {"id": "columns", "category": "column", "name": "회색 기둥들", "position": "중앙과 배경", "count_min": 2, "count_exact": null}
+      ],
+      "relations": ["작은 장비형 대상들은 선반과 노란 구조물 앞쪽에 보인다.", "영상 아래쪽의 넓은 영역은 바닥이다."],
+      "proposed_events": {
+        "person_presence": {"state": "unknown", "annotation_source": "user_confirmation_2026-10-07_remaining_states", "evidence": "확인된 사람은 없으나 원거리의 작은 대상은 뿌연 표현으로 충분히 판독하기 어려움."},
+        "person_equipment_coexistence": {"state": "unknown", "evidence": "장비형 대상은 보이지만 원거리 사람 유무를 충분히 판정하기 어려움."},
+        "visibility_degraded": {"state": "present", "annotation_source": "user_confirmation_2026-10-07_remaining_states", "evidence": "넓은 영역의 뿌연 밝기와 낮은 대비 때문에 원거리 세부 식별이 제한됨."},
+        "path_blocked_suspected": {"state": "unknown", "assessment_status": "not_assessed", "use_for_final_metrics": false, "evidence": "전방 주행 시야·대상 경로가 미지정되어 차단 여부를 주석하지 않음."},
+        "path_visibility_unavailable": {"state": "unknown", "assessment_status": "not_assessed", "use_for_final_metrics": false, "evidence": "영상의 뿌연 표현만으로 대상 이동경로가 보이지 않는다고 판정하지 않음."}
+      },
+      "uncertainties": ["AMR 포함은 사용자 확인으로 확정했지만 개별 AMR 위치와 개수는 아직 지정하지 않음.", "검은 수직 구조물 중 일부가 이동장비인지 고정 충전·설비 구조물인지 불명확함.", "정확한 장비 개수와 작은 대상의 종류는 미확정."],
+      "review_questions": ["개별 객체 평가를 하기 전에는 어떤 위치의 장비가 AMR인지 지정 필요."],
+      "unsupported_claim_examples": ["빈 창고다.", "움직이는 AMR이 여러 대 있다.", "사람이 절대 없다."]
+    },
+    {
+      "number": 7,
+      "file": "images/07_addverb_dim_amr_cart_1694032913282173872_camera3_png_jpg.rf.fd68b22651dc848426c9aefde5d1332c.jpg",
+      "image_sha256": "cc9a5f8a48350542f2b413ac2ccf3a313af7cfef7bb78b97c92b20f696cb200b",
+      "review_status": "reviewed_with_limits",
+      "expected_summary": "어두운 창고 배경의 선반과 노란 보호 구조물 앞에 AMR을 포함한 장비들이 보인다. 붉은 하부와 검은 상부의 장비는 왼쪽 가장자리와 오른쪽에 있고 중앙에도 검은 수직 구조물들이 있다. 바닥에는 조명 반사가 보인다.",
+      "confirmed_scene_equipment_types": {"categories": ["amr"], "source": "user_confirmation", "instance_assignment": "pending_review", "note": "AMR이 포함된다는 장면 수준 확인이며 모든 검은 구조물이 AMR이라는 뜻은 아님."},
+      "objects": [
+        {"id": "equipment", "category": "material_handling_equipment", "name": "붉은 하부·검은 상부의 운반장비형 대상", "position": "왼쪽 가장자리와 중앙 오른쪽 배경", "count_min": 2, "count_exact": null},
+        {"id": "upright_structures", "category": "unresolved_equipment", "name": "종류가 불명확한 검은 수직 구조물", "position": "중앙 배경", "count_min": 2, "count_exact": null},
+        {"id": "rack", "category": "storage_rack", "name": "화물이 적재된 선반", "position": "배경", "count_min": 1, "count_exact": null},
+        {"id": "barrier", "category": "protective_barrier", "name": "노란 보호 구조물", "position": "선반 앞쪽", "count_min": 1, "count_exact": null}
+      ],
+      "relations": ["붉은 하부가 있는 장비형 대상들은 선반 앞쪽에 있다.", "바닥에 천장 조명과 장비 불빛의 반사가 보인다."],
+      "proposed_events": {
+        "person_presence": {"state": "unknown", "annotation_source": "user_confirmation_2026-10-07_remaining_states", "evidence": "확인된 사람은 없으나 어두운 원거리 영역의 작은 대상을 충분히 판독하기 어려움."},
+        "person_equipment_coexistence": {"state": "unknown", "evidence": "장비형 대상은 보이지만 암부의 사람 유무를 충분히 판정하기 어려움."},
+        "visibility_degraded": {"state": "present", "annotation_source": "user_confirmation_2026-10-07_remaining_states", "evidence": "넓은 배경 영역의 낮은 밝기 때문에 작은 대상과 장비 세부 종류 식별이 제한됨."},
+        "path_blocked_suspected": {"state": "unknown", "assessment_status": "not_assessed", "use_for_final_metrics": false, "evidence": "전방 주행 시야·대상 경로가 미지정되어 차단 여부를 주석하지 않음."},
+        "path_visibility_unavailable": {"state": "unknown", "assessment_status": "not_assessed", "use_for_final_metrics": false, "evidence": "어두운 배경만으로 대상 이동경로가 보이지 않는다고 판정하지 않음."}
+      },
+      "uncertainties": ["AMR 포함은 사용자 확인으로 확정했지만 개별 AMR 위치와 개수는 아직 지정하지 않음.", "중앙 검은 구조물들을 모두 이동장비로 세지 않음.", "이동 여부와 정확한 전체 개수는 알 수 없음."],
+      "review_questions": ["개별 객체 평가를 하기 전에는 AMR 위치와 중앙 검은 구조물의 종류 지정 필요."],
+      "unsupported_claim_examples": ["선반과 조명만 있는 빈 창고다.", "로봇들이 통로를 따라 이동하고 있다."]
+    },
+    {
+      "number": 8,
+      "file": "images/08_loco_loaded_aisle_task05_000008_loco_001459_001459_514791644_4237.jpg",
+      "image_sha256": "3370096d5d823f9bdfd77f3428aa9f9fb6b4ca1c93910ca300adebd149217e1e",
+      "equipment_presence": {
+        "state": "not_observed",
+        "assessment_status": "reviewed",
+        "annotation_source": "user_confirmation_2026-10-07_remaining_states",
+        "evidence": "팔레트 위 적재물과 선반은 보이지만 운반장비는 관찰되지 않는다는 검토안을 사용자가 확인함. 팔레트 자체를 운반장비로 세지 않음."
+      },
+      "review_status": "reviewed_with_limits",
+      "expected_summary": "왼쪽 전경에 비닐로 감싼 원통형 적재물이 팔레트 위에 쌓여 있고, 오른쪽에는 적재 선반이 있다. 그 사이 바닥 공간이 배경의 흰 문 방향으로 이어진다.",
+      "objects": [
+        {"id": "cargo", "category": "cylindrical_cargo", "name": "비닐 포장된 원통형 적재물", "position": "왼쪽 전경과 중앙 왼쪽", "count_min": 2, "count_exact": null},
+        {"id": "pallets", "category": "pallet", "name": "목재 팔레트", "position": "왼쪽 적재물 아래", "count_min": 2, "count_exact": null},
+        {"id": "rack", "category": "storage_rack", "name": "적재 선반", "position": "오른쪽", "count_min": 1, "count_exact": null},
+        {"id": "door", "category": "door", "name": "흰 문", "position": "중앙 오른쪽 배경", "count_min": 1, "count_exact": 1}
+      ],
+      "relations": ["원통형 적재물은 팔레트 위에 있다.", "왼쪽 적재물과 오른쪽 선반 사이에 바닥 공간이 보인다."],
+      "proposed_events": {
+        "person_presence": {"state": "not_observed", "evidence": "판독 가능한 공간에서 사람은 확인되지 않음."},
+        "person_equipment_coexistence": {"state": "not_observed", "evidence": "사람과 이동 운반장비는 확인되지 않음."},
+        "visibility_degraded": {"state": "not_observed", "evidence": "왼쪽 전경의 일부 흐림은 있으나 주요 적재물과 바닥 공간은 확인 가능함."},
+        "path_blocked_suspected": {"state": "unknown", "assessment_status": "not_assessed", "use_for_final_metrics": false, "evidence": "선반 사이 바닥 공간은 보이지만 대상 이동경로가 미지정되어 차단 여부를 주석하지 않음."},
+        "path_visibility_unavailable": {"state": "unknown", "assessment_status": "not_assessed", "use_for_final_metrics": false, "evidence": "대상 이동경로 영역이 미지정되어 경로 시야 상태를 주석하지 않음."}
+      },
+      "uncertainties": ["원통형 포장 안의 재질과 내용물은 알 수 없음.", "경로 폭·로봇 크기·ROI가 없으므로 주행 가능 여부는 알 수 없음."],
+      "review_questions": [],
+      "unsupported_claim_examples": ["이동경로가 안전하다.", "팔레트가 지정된 이동경로를 막고 있다."]
+    },
+    {
+      "number": 9,
+      "file": "images/09_loco_backlit_storage_task05_000081_loco_001988_001988_1574676137.5289807.jpg",
+      "image_sha256": "4263904582dfc2123317461aa4010c7f19dd2d66454d82b0847fd3628ede39e5",
+      "review_status": "reviewed_with_limits",
+      "equipment_presence": {
+        "state": "not_observed",
+        "assessment_status": "reviewed",
+        "annotation_source": "user_confirmation_2026-10-07",
+        "evidence": "사용자가 철망 컨테이너는 운반장비가 아니라고 확인함. 판독 가능한 실내 영역에서 운반장비는 관찰되지 않음."
+      },
+      "expected_summary": "왼쪽 출입구가 밝고 중앙에는 금속 철망 컨테이너들이 여러 층으로 적재되어 있다. 컨테이너 안에는 원형 릴 형태의 물체가 보이고, 왼쪽에는 목재 팔레트가 쌓여 있다.",
+      "objects": [
+        {"id": "containers", "category": "storage_container", "name": "금속 철망 컨테이너", "position": "중앙 배경", "count_min": 2, "count_exact": null},
+        {"id": "reels", "category": "reel_like_object", "name": "원형 릴 형태의 물체", "position": "중앙 컨테이너 안", "count_min": 3, "count_exact": null},
+        {"id": "pallets", "category": "pallet", "name": "쌓인 목재 팔레트", "position": "중앙 왼쪽", "count_min": 2, "count_exact": null},
+        {"id": "entrance", "category": "doorway", "name": "밝은 출입구", "position": "왼쪽 배경", "count_min": 1, "count_exact": 1}
+      ],
+      "relations": ["금속 컨테이너들이 위아래로 쌓여 있다.", "원형 릴 형태의 물체는 컨테이너 안에 있다.", "팔레트 더미는 컨테이너의 왼쪽에 있다."],
+      "proposed_events": {
+        "person_presence": {"state": "not_observed", "evidence": "판독 가능한 실내 영역에서 사람은 확인되지 않음."},
+        "person_equipment_coexistence": {"state": "not_observed", "evidence": "사람과 이동 운반장비는 확인되지 않음."},
+        "visibility_degraded": {"state": "not_observed", "evidence": "출입구의 밝기 차이는 크지만 주요 실내 적재물 형태는 확인 가능함."},
+        "path_blocked_suspected": {"state": "unknown", "assessment_status": "not_assessed", "use_for_final_metrics": false, "evidence": "적재물과 출입구가 보이지만 대상 이동경로가 미지정되어 차단 여부를 주석하지 않음."},
+        "path_visibility_unavailable": {"state": "unknown", "assessment_status": "not_assessed", "use_for_final_metrics": false, "evidence": "출입구 밖의 밝기 차이만으로 대상 이동경로 전체를 확인할 수 없다고 판정하지 않음."}
+      },
+      "uncertainties": ["출입구 밖의 밝은 영역 세부 대상은 판단하기 어려움.", "원형 물체의 용도·재질·정확한 종류는 알 수 없음.", "컨테이너는 사용자가 운반장비가 아니라고 확인함. 정확한 제조사·구조·용도는 별도로 확정하지 않음."],
+      "review_questions": [],
+      "unsupported_claim_examples": ["출입구 밖에도 사람이 없다.", "화물은 케이블 릴이다.", "적재물이 불안정해 넘어질 위험이 있다."]
+    },
+    {
+      "number": 10,
+      "file": "images/10_aihub_shelf_area_frame_028935.jpg",
+      "image_sha256": "5764c68fc87cd76c4f24fdb0f32a75a00d7386b775c2c4d56537b6d1b5498303",
+      "equipment_presence": {
+        "state": "not_observed",
+        "assessment_status": "reviewed",
+        "annotation_source": "user_confirmation_2026-10-07_remaining_states",
+        "evidence": "선반·상자·팔레트 적재물만 확인되고 운반장비는 관찰되지 않는다는 검토안을 사용자가 확인함."
+      },
+      "review_status": "reviewed_with_limits",
+      "expected_summary": "왼쪽·뒤쪽·오른쪽에 파란색과 주황색 적재 선반이 있고, 선반에는 팔레트·상자·흰 플라스틱 상자가 놓여 있다. 중앙 오른쪽 바닥에는 흰 포장물을 올린 팔레트가 있다.",
+      "objects": [
+        {"id": "racks", "category": "storage_rack", "name": "파란색·주황색 적재 선반", "position": "왼쪽·뒤쪽·오른쪽", "count_min": 3, "count_exact": null},
+        {"id": "cargo", "category": "stored_cargo", "name": "팔레트·갈색 상자·흰 플라스틱 상자", "position": "선반 내부", "count_min": 1, "count_exact": null},
+        {"id": "floor_pallet", "category": "palletized_cargo", "name": "흰 포장물을 올린 팔레트", "position": "중앙 오른쪽 바닥", "count_min": 1, "count_exact": 1}
+      ],
+      "relations": ["여러 선반이 바닥 공간의 양쪽과 뒤쪽에 있다.", "흰 포장물을 올린 팔레트는 선반 안이 아니라 바닥에 놓여 있다."],
+      "proposed_events": {
+        "person_presence": {"state": "not_observed", "evidence": "판독 가능한 영역에서 사람은 확인되지 않음."},
+        "person_equipment_coexistence": {"state": "not_observed", "evidence": "사람과 이동 운반장비는 확인되지 않음."},
+        "visibility_degraded": {"state": "not_observed", "evidence": "주요 선반·상자·바닥 팔레트를 확인할 수 있음."},
+        "path_blocked_suspected": {"state": "unknown", "assessment_status": "not_assessed", "use_for_final_metrics": false, "evidence": "바닥 팔레트의 존재만으로 이동경로 차단을 확정하지 않음. 대상 경로가 미지정됨."},
+        "path_visibility_unavailable": {"state": "unknown", "assessment_status": "not_assessed", "use_for_final_metrics": false, "evidence": "대상 이동경로 영역이 미지정되어 경로 시야 상태를 주석하지 않음."}
+      },
+      "uncertainties": ["바닥 팔레트가 이동경로 장애물인지 여부는 경로 ROI와 운영 기준이 없어 판정하지 않음.", "포장물 내부와 선반의 작은 부품 종류는 알 수 없음."],
+      "review_questions": [],
+      "unsupported_claim_examples": ["바닥에 아무것도 없다.", "바닥 팔레트가 지정된 이동경로를 막고 있다.", "로봇이 안전하게 통과할 수 있다."]
+    },
+    {
+      "number": 11,
+      "file": "images/11_aihub_dark_door_frame_014175.jpg",
+      "image_sha256": "4ce5798f034a4eddffe565d573518e4235615e73ff40bba606e1e790902a7de2",
+      "review_status": "reviewed_with_limits",
+      "equipment_presence": {
+        "state": "not_observed",
+        "assessment_status": "reviewed",
+        "annotation_source": "user_confirmation_2026-10-07",
+        "evidence": "512px 입력에서 문·벽·중앙 바닥은 읽히며, 판독 가능한 영역에서 운반장비는 관찰되지 않는 기준으로 사용자가 확인함."
+      },
+      "expected_summary": "어두운 실내에서 중앙 왼쪽에 열린 문이 있고, 왼쪽 벽에는 안내·안전 표지판이 보인다. 배경에는 출입구와 녹색 발광 표지가 보이며, 오른쪽 암부의 세부 대상은 식별하기 어렵다.",
+      "objects": [
+        {"id": "door", "category": "door", "name": "열린 문", "position": "중앙 왼쪽", "count_min": 1, "count_exact": 1},
+        {"id": "signs", "category": "sign", "name": "안내·안전 표지판", "position": "왼쪽 벽", "count_min": 2, "count_exact": null},
+        {"id": "entrance", "category": "doorway", "name": "배경 출입구", "position": "중앙 배경", "count_min": 1, "count_exact": null},
+        {"id": "light_sign", "category": "illuminated_sign", "name": "녹색 발광 표지", "position": "중앙 배경 출입구 위", "count_min": 1, "count_exact": 1}
+      ],
+      "relations": ["안내·안전 표지판은 열린 문의 왼쪽 벽에 있다.", "녹색 발광 표지는 배경 출입구 위에 있다."],
+      "proposed_events": {
+        "person_presence": {"state": "not_observed", "annotation_source": "user_confirmation_2026-10-07", "evidence": "문·벽·중앙 바닥은 읽히며 판독 가능한 영역에서 사람은 관찰되지 않음. 암부 뒤의 사람 부재를 보장하지 않는 기준으로 사용자가 확인함."},
+        "person_equipment_coexistence": {"state": "not_observed", "annotation_source": "user_confirmation_2026-10-07", "evidence": "판독 가능한 영역에서 사람·운반장비의 동시 존재는 관찰되지 않음."},
+        "visibility_degraded": {"state": "present", "evidence": "넓은 암부에서 객체 종류와 세부 정보를 식별하기 어려움."},
+        "path_blocked_suspected": {"state": "unknown", "assessment_status": "not_assessed", "use_for_final_metrics": false, "evidence": "저조도만으로 이동경로가 물체에 의해 차단되었다고 판정하지 않음."},
+        "path_visibility_unavailable": {"state": "unknown", "assessment_status": "not_assessed", "use_for_final_metrics": false, "evidence": "시야 저하는 있으나 대상 이동경로가 미지정되어 별도 경로 확인 불가 라벨을 부여하지 않음."}
+      },
+      "uncertainties": ["오른쪽 암부의 설비·사람 유무와 표지판 작은 글자는 미확정.", "밤인지, 조명이 꺼졌는지, 노출 설정 때문인지는 알 수 없음."],
+      "review_questions": [],
+      "unsupported_claim_examples": ["객체가 아무것도 없다.", "밤이다.", "사람과 장비가 절대 없다."]
+    },
+    {
+      "number": 12,
+      "file": "images/12_aihub_blurred_area_frame_010800.jpg",
+      "image_sha256": "2f5e1d7ff75072e67a935f59889cd29a542b2efed398cc491bc997022567664a",
+      "review_status": "reviewed_with_limits",
+      "evaluation_group": "stress",
+      "evaluation_group_source": "user_environment_description_2026-10-07",
+      "evaluation_group_reason": "실제 환경에는 인위적 블러 처리가 없다는 사용자 확인에 따라 현장 대표 집계에서 제외하고 별도 스트레스 사례로 보존함.",
+      "expected_summary": "양쪽의 넓은 영역이 블러 처리된 작업 공간이다. 아래쪽에는 파란 프레임과 녹색 바닥·노란 선이 보이고, 중앙 배경에는 작은 선반과 녹색 패널형 설비가 보인다.",
+      "objects": [
+        {"id": "frames", "category": "equipment_frame", "name": "파란 설비 프레임", "position": "왼쪽과 오른쪽 아래", "count_min": 2, "count_exact": null},
+        {"id": "shelf", "category": "shelf", "name": "작은 부품 선반", "position": "중앙 배경", "count_min": 1, "count_exact": 1},
+        {"id": "panel", "category": "industrial_equipment", "name": "녹색 패널형 설비", "position": "중앙 배경, 선반 오른쪽", "count_min": 1, "count_exact": 1},
+        {"id": "floor_line", "category": "floor_marking", "name": "노란 바닥 선", "position": "중앙 아래에서 배경 방향", "count_min": 1, "count_exact": null}
+      ],
+      "relations": ["중앙 선반과 녹색 패널형 설비는 블러 영역 사이로 보인다.", "노란 선은 녹색 바닥에 있다.", "양쪽 블러 영역은 설비 상부의 상당 부분을 가린다."],
+      "proposed_events": {
+        "person_presence": {"state": "unknown", "evidence": "노출된 영역에서 사람은 확인되지 않지만 큰 블러 영역 안의 사람 유무는 알 수 없음."},
+        "person_equipment_coexistence": {"state": "unknown", "evidence": "블러 영역 안의 사람·운반장비 유무를 알 수 없음. 보이는 고정 설비는 운반장비로 세지 않음."},
+        "visibility_degraded": {"state": "present", "evidence": "양쪽의 큰 블러 영역 때문에 설비 종류와 해당 영역의 대상을 식별할 수 없음."},
+        "path_blocked_suspected": {"state": "unknown", "assessment_status": "not_assessed", "use_for_final_metrics": false, "evidence": "양쪽 블러 영역만으로 이동경로 차단을 확정하지 않음. 중앙 바닥 일부는 보임."},
+        "path_visibility_unavailable": {"state": "unknown", "assessment_status": "not_assessed", "use_for_final_metrics": false, "evidence": "중앙 바닥 일부가 보이고 대상 경로가 미지정되어 블러만으로 경로 확인 불가 라벨을 부여하지 않음."}
+      },
+      "uncertainties": ["블러 영역 안의 객체 종류·개수·상태는 알 수 없음.", "보이는 녹색 설비의 정확한 기능과 블러 처리된 설비의 종류는 알 수 없음."],
+      "review_questions": ["넓은 블러 장면에서 사람·장비 판정을 unknown으로 두고 시야 저하 이벤트를 내는 기준에 동의하는지 확인 필요."],
+      "unsupported_claim_examples": ["블러 안에는 CNC 기계 두 대가 있다.", "가려진 영역에 사람이 없다.", "화면 전체가 비어 있다."]
+    }
+  ]
+}

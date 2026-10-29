@@ -1,0 +1,510 @@
+{
+  "created_at": "2026-10-16T01:04:31.284257+00:00",
+  "video": "../videos/S_I_053_Video.mp4",
+  "video_sha256": "ac8ab96dfdb434b3ae4a0f37d7f35bc82d06e826c09a83334a0c0da630b028a5",
+  "source": "C:\\Users\\RND-001\\Downloads\\121.로봇 관점 주행 영상 데이터\\01.데이터\\2.Validation\\1.원천데이터_230202_add\\S(특수상황)\\I(산업시설)\\2.동영상\\VS_S_I_049~054\\S_I_053\\video\\S_I_053_Video.mp4",
+  "sequence": "S_I_053",
+  "source_fps": 10,
+  "source_frames": 18020,
+  "modes": [
+    "path_binary_v1",
+    "state_refined_v1"
+  ],
+  "image_edge": 512,
+  "temperature": 0,
+  "seed": 1,
+  "reuse_context": false,
+  "sampling": "별도 시퀀스 00:22부터 45초 간격 40장. 모델 응답을 보기 전에 고정.",
+  "independence": "기존 50장 AIHub 시퀀스(S_I_049/050/051/052), 앞선 45장(S_I_051)·확정60장(S_I_050)과 다른 S_I_053. 같은 산업시설 계열이며 새 현장 검증은 아님.",
+  "pre_selection_source_sha256": {
+    "src/fast_queries.py": "04e50d150be3790a517095d0232746e48216d87f340af82a37773fbc28043b9b",
+    "src/path_queries.py": "1e1332e3420f01eb2dcf1504de2aa8c40d23c19b981f8c032e0acaf640c96766",
+    "src/fast_state.py": "0f96d024f4e85b344fb1ced736a8e1f4a40ebbcd65689730db82d37e06c17dd5",
+    "scripts/run_video_vlm.py": "79256ca868857ad7bfa5d022923588c732a32e15657901b1a3897e47c07c26bc",
+    "scripts/run_video_fast.sh": "7605ec3bc74ff8b5b8610f9751a25caed9229d438dfc92a8070b614199f548f0",
+    "scripts/launch_video_desktop.py": "966532a582f34a1018c1cdf0a5580913d62b025ed5f5c7c6591f059b8b5c51c8"
+  },
+  "prompt_selection_pending": true,
+  "images": [
+    {
+      "number": 1,
+      "seconds": 22,
+      "frame_index": 220,
+      "file": "images/01_t0022.png",
+      "preview": "previews/01_t0022.jpg",
+      "image_sha256": "db4084e32efd808f27426f869b477a03270a41cbc0b1bb039a035e99f0c1aa0c",
+      "original_size": [
+        3840,
+        2160
+      ]
+    },
+    {
+      "number": 2,
+      "seconds": 67,
+      "frame_index": 670,
+      "file": "images/02_t0067.png",
+      "preview": "previews/02_t0067.jpg",
+      "image_sha256": "52123f900e119567f8f65e59908fdf5eb1906c5585ea1636284b9e5a8b33c807",
+      "original_size": [
+        3840,
+        2160
+      ]
+    },
+    {
+      "number": 3,
+      "seconds": 112,
+      "frame_index": 1120,
+      "file": "images/03_t0112.png",
+      "preview": "previews/03_t0112.jpg",
+      "image_sha256": "a154b40b64e16ee51f0975264daa496663533a1e579245a21b1bc13d63924195",
+      "original_size": [
+        3840,
+        2160
+      ]
+    },
+    {
+      "number": 4,
+      "seconds": 157,
+      "frame_index": 1570,
+      "file": "images/04_t0157.png",
+      "preview": "previews/04_t0157.jpg",
+      "image_sha256": "33d1edbd515b5dccbe22d8170937e81dc8cbf4cce60934991d0f2cef7b28781d",
+      "original_size": [
+        3840,
+        2160
+      ]
+    },
+    {
+      "number": 5,
+      "seconds": 202,
+      "frame_index": 2020,
+      "file": "images/05_t0202.png",
+      "preview": "previews/05_t0202.jpg",
+      "image_sha256": "fde92e227c1507f3d5af82c66df8d4c518c1665f32bde790a049f589bdbc8ed8",
+      "original_size": [
+        3840,
+        2160
+      ]
+    },
+    {
+      "number": 6,
+      "seconds": 247,
+      "frame_index": 2470,
+      "file": "images/06_t0247.png",
+      "preview": "previews/06_t0247.jpg",
+      "image_sha256": "ef192cf7a9060ad680aa9246acae04280b5c8b4e6a32a5f2a48a9076ddb5b9b2",
+      "original_size": [
+        3840,
+        2160
+      ]
+    },
+    {
+      "number": 7,
+      "seconds": 292,
+      "frame_index": 2920,
+      "file": "images/07_t0292.png",
+      "preview": "previews/07_t0292.jpg",
+      "image_sha256": "86f652dde4589f7f423ab31458d6e0701c95b5deb269ecb680eecefc74304928",
+      "original_size": [
+        3840,
+        2160
+      ]
+    },
+    {
+      "number": 8,
+      "seconds": 337,
+      "frame_index": 3370,
+      "file": "images/08_t0337.png",
+      "preview": "previews/08_t0337.jpg",
+      "image_sha256": "ad2a2449ec1debdda8fa1673068c45a646ba10b7116d06a3147f6273ab17129e",
+      "original_size": [
+        3840,
+        2160
+      ]
+    },
+    {
+      "number": 9,
+      "seconds": 382,
+      "frame_index": 3820,
+      "file": "images/09_t0382.png",
+      "preview": "previews/09_t0382.jpg",
+      "image_sha256": "3f1e0891d641a215bab42a90138ec9357bc6311344985b94b31c56548fddf6ed",
+      "original_size": [
+        3840,
+        2160
+      ]
+    },
+    {
+      "number": 10,
+      "seconds": 427,
+      "frame_index": 4270,
+      "file": "images/10_t0427.png",
+      "preview": "previews/10_t0427.jpg",
+      "image_sha256": "b0ec493f0655f23ab5c3f81752df94f9427b883e6fcfd9bc4d56a9dbd056f5e8",
+      "original_size": [
+        3840,
+        2160
+      ]
+    },
+    {
+      "number": 11,
+      "seconds": 472,
+      "frame_index": 4720,
+      "file": "images/11_t0472.png",
+      "preview": "previews/11_t0472.jpg",
+      "image_sha256": "741305c6c907e4131361f5e6ee94583ea3c43216b904218f165dd4052312943f",
+      "original_size": [
+        3840,
+        2160
+      ]
+    },
+    {
+      "number": 12,
+      "seconds": 517,
+      "frame_index": 5170,
+      "file": "images/12_t0517.png",
+      "preview": "previews/12_t0517.jpg",
+      "image_sha256": "2ed10c4e1585e653803966f58275ef47a050625a3c5447218333aac425291630",
+      "original_size": [
+        3840,
+        2160
+      ]
+    },
+    {
+      "number": 13,
+      "seconds": 562,
+      "frame_index": 5620,
+      "file": "images/13_t0562.png",
+      "preview": "previews/13_t0562.jpg",
+      "image_sha256": "bd74a95b1595574dab8344d80cceabbad7a25623bad9fb78598773230c1b7283",
+      "original_size": [
+        3840,
+        2160
+      ]
+    },
+    {
+      "number": 14,
+      "seconds": 607,
+      "frame_index": 6070,
+      "file": "images/14_t0607.png",
+      "preview": "previews/14_t0607.jpg",
+      "image_sha256": "76641a5007e35995cd4df8050be136db9bf8f957dc17f5ea70174cc55b01ab55",
+      "original_size": [
+        3840,
+        2160
+      ]
+    },
+    {
+      "number": 15,
+      "seconds": 652,
+      "frame_index": 6520,
+      "file": "images/15_t0652.png",
+      "preview": "previews/15_t0652.jpg",
+      "image_sha256": "62fa6c2b0fe1cf529fde118765fa07e470aa9b1ec1a9bcbf7101d9b238aa155d",
+      "original_size": [
+        3840,
+        2160
+      ]
+    },
+    {
+      "number": 16,
+      "seconds": 697,
+      "frame_index": 6970,
+      "file": "images/16_t0697.png",
+      "preview": "previews/16_t0697.jpg",
+      "image_sha256": "c2d18279c020c011ab69956659187ce262dfc9b9474fc7eea071ec3dc257bd66",
+      "original_size": [
+        3840,
+        2160
+      ]
+    },
+    {
+      "number": 17,
+      "seconds": 742,
+      "frame_index": 7420,
+      "file": "images/17_t0742.png",
+      "preview": "previews/17_t0742.jpg",
+      "image_sha256": "c4eb0610523d6a473a645e2911a1ca0631b058151ffc621a3348d96e4dfdd1de",
+      "original_size": [
+        3840,
+        2160
+      ]
+    },
+    {
+      "number": 18,
+      "seconds": 787,
+      "frame_index": 7870,
+      "file": "images/18_t0787.png",
+      "preview": "previews/18_t0787.jpg",
+      "image_sha256": "bcd03e80e41df0b8f9ca64a83c6b82ee94436be9d3fe43e06103d442145b441d",
+      "original_size": [
+        3840,
+        2160
+      ]
+    },
+    {
+      "number": 19,
+      "seconds": 832,
+      "frame_index": 8320,
+      "file": "images/19_t0832.png",
+      "preview": "previews/19_t0832.jpg",
+      "image_sha256": "48c4b4a250678ff2101965b6ba92b97306f71155e3f9789a0d4ea2da016ffe18",
+      "original_size": [
+        3840,
+        2160
+      ]
+    },
+    {
+      "number": 20,
+      "seconds": 877,
+      "frame_index": 8770,
+      "file": "images/20_t0877.png",
+      "preview": "previews/20_t0877.jpg",
+      "image_sha256": "a4e59bd8bebae1217f14acdca42486306b873041d7480d997222dc2c2f2a9c71",
+      "original_size": [
+        3840,
+        2160
+      ]
+    },
+    {
+      "number": 21,
+      "seconds": 922,
+      "frame_index": 9220,
+      "file": "images/21_t0922.png",
+      "preview": "previews/21_t0922.jpg",
+      "image_sha256": "7f3da01275d779be7acb93cad5fc78bd07f72c5588ad729c994177963f8fbee1",
+      "original_size": [
+        3840,
+        2160
+      ]
+    },
+    {
+      "number": 22,
+      "seconds": 967,
+      "frame_index": 9670,
+      "file": "images/22_t0967.png",
+      "preview": "previews/22_t0967.jpg",
+      "image_sha256": "964a998bbdbf974eba0532669343c92151c9a7af8298d307c8a2fda6ef8801ed",
+      "original_size": [
+        3840,
+        2160
+      ]
+    },
+    {
+      "number": 23,
+      "seconds": 1012,
+      "frame_index": 10120,
+      "file": "images/23_t1012.png",
+      "preview": "previews/23_t1012.jpg",
+      "image_sha256": "5ea22eda5aa89db66a3ec2d91b8cc6054e3e7eafc9bf27353b0bf550d60fedf2",
+      "original_size": [
+        3840,
+        2160
+      ]
+    },
+    {
+      "number": 24,
+      "seconds": 1057,
+      "frame_index": 10570,
+      "file": "images/24_t1057.png",
+      "preview": "previews/24_t1057.jpg",
+      "image_sha256": "0d709218dc99ced1d7ebd0d46880e80935b34d8ea6bac754d1cbefe9fd9dc8b0",
+      "original_size": [
+        3840,
+        2160
+      ]
+    },
+    {
+      "number": 25,
+      "seconds": 1102,
+      "frame_index": 11020,
+      "file": "images/25_t1102.png",
+      "preview": "previews/25_t1102.jpg",
+      "image_sha256": "f2ff659e927d3b132d84fca5a244374501552202fcd2f1f05e45eaf06293ecb9",
+      "original_size": [
+        3840,
+        2160
+      ]
+    },
+    {
+      "number": 26,
+      "seconds": 1147,
+      "frame_index": 11470,
+      "file": "images/26_t1147.png",
+      "preview": "previews/26_t1147.jpg",
+      "image_sha256": "a31ad186cdd9fb305d180810e475ce0ef3d7d3f33764549eb0eb8672922beb7f",
+      "original_size": [
+        3840,
+        2160
+      ]
+    },
+    {
+      "number": 27,
+      "seconds": 1192,
+      "frame_index": 11920,
+      "file": "images/27_t1192.png",
+      "preview": "previews/27_t1192.jpg",
+      "image_sha256": "5b0ff578536fd55605ddd626776e6cbea5c251911db7bf0e8d42baa88bb71d13",
+      "original_size": [
+        3840,
+        2160
+      ]
+    },
+    {
+      "number": 28,
+      "seconds": 1237,
+      "frame_index": 12370,
+      "file": "images/28_t1237.png",
+      "preview": "previews/28_t1237.jpg",
+      "image_sha256": "6395f8cb8db2d61998cac76b56b35c23eb1968476c7f94118e235b62a956a73d",
+      "original_size": [
+        3840,
+        2160
+      ]
+    },
+    {
+      "number": 29,
+      "seconds": 1282,
+      "frame_index": 12820,
+      "file": "images/29_t1282.png",
+      "preview": "previews/29_t1282.jpg",
+      "image_sha256": "a5f830fab10e91de395a2530ebd7c3d039f7be4e6d21537e1a86ae0f4c35cfee",
+      "original_size": [
+        3840,
+        2160
+      ]
+    },
+    {
+      "number": 30,
+      "seconds": 1327,
+      "frame_index": 13270,
+      "file": "images/30_t1327.png",
+      "preview": "previews/30_t1327.jpg",
+      "image_sha256": "d3444ef3226312fae55ace7eeae877a27aa167e46fabc982ca4af9cdee1dfc3a",
+      "original_size": [
+        3840,
+        2160
+      ]
+    },
+    {
+      "number": 31,
+      "seconds": 1372,
+      "frame_index": 13720,
+      "file": "images/31_t1372.png",
+      "preview": "previews/31_t1372.jpg",
+      "image_sha256": "1322262f3fa908d7da97708cbb152d0170e03bccc1982b64ffe26f9574eb5d99",
+      "original_size": [
+        3840,
+        2160
+      ]
+    },
+    {
+      "number": 32,
+      "seconds": 1417,
+      "frame_index": 14170,
+      "file": "images/32_t1417.png",
+      "preview": "previews/32_t1417.jpg",
+      "image_sha256": "d1823fa2c9f4f9a31ae4df084c3ee83a8317be0abfef7f02b99195126e3f18f0",
+      "original_size": [
+        3840,
+        2160
+      ]
+    },
+    {
+      "number": 33,
+      "seconds": 1462,
+      "frame_index": 14620,
+      "file": "images/33_t1462.png",
+      "preview": "previews/33_t1462.jpg",
+      "image_sha256": "e3c939d78bccf724460ebb13c09c78fc68ccc39f28996e884a52d38fb1c2fa52",
+      "original_size": [
+        3840,
+        2160
+      ]
+    },
+    {
+      "number": 34,
+      "seconds": 1507,
+      "frame_index": 15070,
+      "file": "images/34_t1507.png",
+      "preview": "previews/34_t1507.jpg",
+      "image_sha256": "9da8479d81e1d7b0075231e37e7c66664a849e899de2effd96ecbeaa84dea483",
+      "original_size": [
+        3840,
+        2160
+      ]
+    },
+    {
+      "number": 35,
+      "seconds": 1552,
+      "frame_index": 15520,
+      "file": "images/35_t1552.png",
+      "preview": "previews/35_t1552.jpg",
+      "image_sha256": "e63059475a99a15204e0069a8368dfd8820a23fdf68deae75a6d8c1ff145e472",
+      "original_size": [
+        3840,
+        2160
+      ]
+    },
+    {
+      "number": 36,
+      "seconds": 1597,
+      "frame_index": 15970,
+      "file": "images/36_t1597.png",
+      "preview": "previews/36_t1597.jpg",
+      "image_sha256": "ad5a69f76aba5ab32c82cf2374c4c69fdcb694fa9d7b3157b6a3186e9b105c08",
+      "original_size": [
+        3840,
+        2160
+      ]
+    },
+    {
+      "number": 37,
+      "seconds": 1642,
+      "frame_index": 16420,
+      "file": "images/37_t1642.png",
+      "preview": "previews/37_t1642.jpg",
+      "image_sha256": "c9ab85fd587ae3c92abcaa68a9e00624113eb0f6dbaf582297a4055854a785d5",
+      "original_size": [
+        3840,
+        2160
+      ]
+    },
+    {
+      "number": 38,
+      "seconds": 1687,
+      "frame_index": 16870,
+      "file": "images/38_t1687.png",
+      "preview": "previews/38_t1687.jpg",
+      "image_sha256": "96285efd1e5e53d8d6d5a17b9770b735b4d44264b8bcccb857d052022fed9f9f",
+      "original_size": [
+        3840,
+        2160
+      ]
+    },
+    {
+      "number": 39,
+      "seconds": 1732,
+      "frame_index": 17320,
+      "file": "images/39_t1732.png",
+      "preview": "previews/39_t1732.jpg",
+      "image_sha256": "bc8f83416fec6e0c7896b8e2abaa69c83ef4470d122e2682146a60ca065b6aeb",
+      "original_size": [
+        3840,
+        2160
+      ]
+    },
+    {
+      "number": 40,
+      "seconds": 1777,
+      "frame_index": 17770,
+      "file": "images/40_t1777.png",
+      "preview": "previews/40_t1777.jpg",
+      "image_sha256": "b30d9dd4323611589054d5d50fc3141ce10013e077e130e3ed344684d1153da0",
+      "original_size": [
+        3840,
+        2160
+      ]
+    }
+  ]
+}

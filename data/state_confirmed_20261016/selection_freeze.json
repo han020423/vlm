@@ -1,0 +1,47 @@
+{
+  "created_at": "2026-10-16T02:12:12.486555+00:00",
+  "datasets": {
+    "old50": {
+      "annotations": "data/evaluation50_states_confirmed_20261014/annotations.json",
+      "sha256": "f5737041bbb1ef0b59fbcf4d4054f83c6cbdcd2fa394111b6e62c548468bef5c",
+      "count": 50
+    },
+    "dev60": {
+      "annotations": "data/video_binary_holdout_20261015/annotations_user_review_20261016.json",
+      "sha256": "236e7cb2cb764884be1837de209e95370a2825fab9020166a3707f23e3fb931e",
+      "count": 60
+    }
+  },
+  "conditions": {
+    "baseline512": {
+      "path_mode": "path_binary_v1",
+      "image_edge": 512
+    },
+    "selected": {
+      "path_mode": "state_detail_v1",
+      "image_edge": 512
+    }
+  },
+  "source_sha256": {
+    "src/fast_queries.py": "b46baca623a0477b49f91164fb0c691225a8398f605d50a49f927e1cef3f5d43",
+    "src/refined_state.py": "268c1aa1916128a694c811aeff76efcbb41ffeef42d26d53d05feb3d7df981a0",
+    "src/fast_state.py": "9c46dc8c8786bc0b1641564f3ab7457f917aa7592bd7d7b97bca23356451ca5d",
+    "src/path_queries.py": "1e1332e3420f01eb2dcf1504de2aa8c40d23c19b981f8c032e0acaf640c96766",
+    "evaluation/run_resolution_state.py": "9d358a703072ea5ac256dc03a72be7b1f0c76dd4cedfe11896b2a01b5eac8bc1",
+    "scripts/run_video_vlm.py": "8666ddc9a91a7fe524dc528b9fad3f1e096271d637d78b1c5cd68f72c6a7f5a1",
+    "scripts/run_video_vlm.sh": "17784c0e7f06c6d8fe6a8e4ed6ba8b64d42192abbe68d19f249bcd34581617f8",
+    "evaluation/test_state_refinement.py": "33b284d999f6c3d1d5cd71f574d8526749ce53bfb4ba2511a315baa2471973a1",
+    "evaluation/install_confirmed_detail.py": "9965b9dbd82828e32ad526266a181a4d7dda1a17fb954c0d21d6319e332937d1",
+    "evaluation/run_confirmed_selection.py": "cfae0c9ad723b5ed8059d54c12697efa7e8999928da59301f50a23c17a9ec367"
+  },
+  "confirmed_only": true,
+  "independent_holdout": false,
+  "selection_note": {
+    "reason": "확정110장 비교에서 장비640px는 오탐을 줄였지만 전체640px는 사람·경로 정확도를 낮췄다. 사람·경로512px를 보존하고 장비만640px로 결합해 실제 조합 정확도와 전처리 포함700ms 목표를 다시 측정한다.",
+    "model": "기존 Qwen3-VL-2B INT4 AWQ 유지. 가중치·양자화·영어 질문·허용 출력 유지.",
+    "input": "사람·경로512px, 장비640px 전체 프레임2종, OpenCV AREA. 프레임당3회 질의.",
+    "output_bias": "장비 no +0.25, 경로 clear +0.3. 사람 보정 없음.",
+    "caveat": "확정110장으로 선택한 개발용 결과이며, 임시 정답·미확정 영상은 선택·채점에서 제외. 차단 검출과 정상 오차단을 따로 공개함."
+  },
+  "source_finalized_at": "2026-10-16T02:12:44.888625+00:00"
+}

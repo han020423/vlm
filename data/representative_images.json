@@ -1,0 +1,89 @@
+{
+  "description": "VLM 후보 모델의 초기 비교용 대표 이미지 12장. 장면 설명은 선정 메모이며 확정 이벤트 정답이 아닙니다.",
+  "images": [
+    {
+      "number": 1,
+      "file": "images/01_loco_person_vehicle_task05_000201_loco_004870_004870_2744456_6488.jpg",
+      "source_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\final_five_class\\loco_reviewed_v1\\images\\test\\task05_000201_loco_004870_004870_2744456_6488.jpg",
+      "source_split": "loco_reviewed_v1/test.txt",
+      "selection_note": "사람과 운반장비 공존"
+    },
+    {
+      "number": 2,
+      "file": "images/02_loco_near_person_task05_000193_loco_004862_004862_2714822_9329.jpg",
+      "source_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\final_five_class\\loco_reviewed_v1\\images\\test\\task05_000193_loco_004862_004862_2714822_9329.jpg",
+      "source_split": "loco_reviewed_v1/test.txt",
+      "selection_note": "가까운 사람과 주변 장비"
+    },
+    {
+      "number": 3,
+      "file": "images/03_aihub_person_box_frame_025470.jpg",
+      "source_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\aihub_v1\\test\\images\\S_I_051\\frame_025470.jpg",
+      "source_split": "aihub_v1/test",
+      "selection_note": "상자를 든 작업자"
+    },
+    {
+      "number": 4,
+      "file": "images/04_addverb_forklifts_1694032922271646261_camera1_png_jpg.rf.f82c526e7d3e2ec1c3526ebe713511e0.jpg",
+      "source_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\addverb_v1\\train\\images\\1694032922271646261_camera1_png_jpg.rf.f82c526e7d3e2ec1c3526ebe713511e0.jpg",
+      "source_split": "addverb_v2_grouped/test.txt",
+      "selection_note": "지게차와 기둥 가림"
+    },
+    {
+      "number": 5,
+      "file": "images/05_addverb_palletjack_pframe_0526_jpg.rf.81822ccd620e3068c9d5bd4b0109b078.jpg",
+      "source_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\addverb_v1\\train\\images\\pframe_0526_jpg.rf.81822ccd620e3068c9d5bd4b0109b078.jpg",
+      "source_split": "addverb_v2_grouped/test.txt",
+      "selection_note": "팔레트잭과 바닥 경계선"
+    },
+    {
+      "number": 6,
+      "file": "images/06_addverb_distant_amr_1694032918852841616_camera3_png_jpg.rf.acf1fc583fb6f0219f0ec90d3ab41b3e.jpg",
+      "source_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\addverb_v1\\train\\images\\1694032918852841616_camera3_png_jpg.rf.acf1fc583fb6f0219f0ec90d3ab41b3e.jpg",
+      "source_split": "addverb_v2_grouped/test.txt",
+      "selection_note": "원거리 AMR·밝은 조명"
+    },
+    {
+      "number": 7,
+      "file": "images/07_addverb_dim_amr_cart_1694032913282173872_camera3_png_jpg.rf.fd68b22651dc848426c9aefde5d1332c.jpg",
+      "source_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\addverb_v1\\train\\images\\1694032913282173872_camera3_png_jpg.rf.fd68b22651dc848426c9aefde5d1332c.jpg",
+      "source_split": "addverb_v2_grouped/test.txt",
+      "selection_note": "원거리 AMR·어두운 장면"
+    },
+    {
+      "number": 8,
+      "file": "images/08_loco_loaded_aisle_task05_000008_loco_001459_001459_514791644_4237.jpg",
+      "source_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\final_five_class\\loco_reviewed_v1\\images\\test\\task05_000008_loco_001459_001459_514791644_4237.jpg",
+      "source_split": "loco_reviewed_v1/test.txt",
+      "selection_note": "적재물 옆 통로·사람 없음"
+    },
+    {
+      "number": 9,
+      "file": "images/09_loco_backlit_storage_task05_000081_loco_001988_001988_1574676137.5289807.jpg",
+      "source_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\final_five_class\\loco_reviewed_v1\\images\\test\\task05_000081_loco_001988_001988_1574676137.5289807.jpg",
+      "source_split": "loco_reviewed_v1/test.txt",
+      "selection_note": "출입구 역광과 적재물"
+    },
+    {
+      "number": 10,
+      "file": "images/10_aihub_shelf_area_frame_028935.jpg",
+      "source_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\aihub_v1\\test\\images\\S_I_052\\frame_028935.jpg",
+      "source_split": "aihub_v1/test",
+      "selection_note": "선반 사이 공간·사람 없음"
+    },
+    {
+      "number": 11,
+      "file": "images/11_aihub_dark_door_frame_014175.jpg",
+      "source_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\aihub_v1\\test\\images\\S_I_049\\frame_014175.jpg",
+      "source_split": "aihub_v1/test",
+      "selection_note": "저조도 출입구"
+    },
+    {
+      "number": 12,
+      "file": "images/12_aihub_blurred_area_frame_010800.jpg",
+      "source_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\aihub_v1\\test\\images\\S_I_054\\frame_010800.jpg",
+      "source_split": "aihub_v1/test",
+      "selection_note": "원본 블러 영역·판단 불가 확인"
+    }
+  ]
+}

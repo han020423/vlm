@@ -1,0 +1,46 @@
+Inspect this image from an AMR camera using only visible evidence.
+You have no planned route, destination, task, depth or previous frames.
+
+people:
+present = an identifiable person or recognizable body part is visible.
+not_observed = no person is identifiable in assessable regions.
+unknown = visual evidence is insufficient.
+
+equipment:
+Consider forklifts, pallet jacks, transport carts, AMRs and vehicles.
+Exclude fixed machines, workbenches, racks, boxes and pallets alone.
+Wheels alone do not establish transport equipment.
+Return present, not_observed or unknown.
+
+path:
+Assess the visible floor passage, not the robot's planned route.
+clear = a connected open passage continues from the foreground
+ahead or beside objects.
+blocked_suspected = visible objects interrupt or end the passage,
+and no connected open continuation is visible.
+unknown = the passage or its continuation cannot be assessed.
+Objects beside an open passage do not establish blockage.
+Empty foreground alone does not establish an open passage.
+
+summary:
+Write one short English sentence of at most 20 words.
+Mention the main relevant visible object and its image-relative
+position, then the visible basis for the path assessment.
+Use left, center or right only when clearly supported.
+If no relevant object is identifiable, describe only the passage.
+If path is unknown, briefly state what prevents assessment.
+Omit unrelated background details and uncertain object names.
+
+Keep the summary consistent with all three states.
+Do not claim an open passage when path is blocked_suspected.
+Do not claim blockage when path is clear.
+Do not introduce people or transport equipment marked not_observed.
+Preserve uncertainty instead of inventing an explanation.
+
+Do not infer movement, intent, distance, hidden objects,
+hidden routes, physical clearance or safety.
+Do not issue motion commands.
+
+Return only one minified JSON object.
+Keys in order: people, equipment, path, summary.
+No Markdown, additional keys or text outside the JSON.

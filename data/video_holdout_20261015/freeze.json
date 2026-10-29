@@ -1,0 +1,17 @@
+{
+  "created_at": "2026-10-15T07:42:28.464062+00:00",
+  "annotations_sha256": "0695d615dc4d8fff636a0f3fb32724c2a4e66cc60200813a8a869a36ac97563b",
+  "manifest_sha256": "4805732aeed197cabbe5687682134985d62110524bd43613f7dacd1e6f8136ff",
+  "frozen_source_sha256": {
+    "src/fast_queries.py": "0edfb019f47b10a7fefcd004db9e48f4a14a8871016db153eda80616710343b5",
+    "src/path_queries.py": "1e1332e3420f01eb2dcf1504de2aa8c40d23c19b981f8c032e0acaf640c96766",
+    "src/fast_state.py": "0f96d024f4e85b344fb1ced736a8e1f4a40ebbcd65689730db82d37e06c17dd5",
+    "scripts/run_video_vlm.py": "c225dde7b96a64184282fd1f32bdcc03587ed4c0c6278ef4df9db9143a766ca2",
+    "scripts/run_video_fast.sh": "a2090d7d0b84f644451ea022b68cf6c8fb83b1edf8af7b6a60afb77a09188e00"
+  },
+  "reference_counts": {
+    "blocked_suspected": 14,
+    "clear": 21,
+    "unknown": 10
+  }
+}

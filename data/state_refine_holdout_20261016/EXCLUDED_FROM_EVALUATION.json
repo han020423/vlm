@@ -1,0 +1,7 @@
+{
+  "created_at": "2026-10-16T02:04:40.504240+00:00",
+  "excluded": true,
+  "reason": "임시정답 생성 중단. 사용자 확정 기존50장과 직접 검토한 영상60장만 사용.",
+  "active_plan": "../state_confirmed_20261016/plan.json",
+  "historical_files_retained": true
+}

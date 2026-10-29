@@ -1,0 +1,1089 @@
+{
+  "created_at": "2026-10-16T01:57:12.160415+00:00",
+  "frozen": true,
+  "reference_status": "assistant_provisional_before_new_sequence_inference",
+  "reference_method": "4K 추출 연락판40장과1280px 확대 장면을 도우미가 판독. S_I_054 모델 응답은 전혀 보지 않음.",
+  "caution": "별도 시퀀스의 검증용 임시 정답. 사용자 미확정이며 같은 산업시설 계열이다. 경계 항목은 medium으로 표시함.",
+  "images": [
+    {
+      "number": 1,
+      "seconds": 37,
+      "frame_index": 370,
+      "file": "images/01_t0037.png",
+      "preview": "previews/01_t0037.jpg",
+      "image_sha256": "bc4cc93e99a898189bc565226a6c994cca422f097c8d87a0142253123488678f",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "present",
+        "equipment": "present",
+        "path": "clear"
+      },
+      "confidence": {
+        "people": "high",
+        "equipment": "high",
+        "path": "high"
+      },
+      "reasons": {
+        "people": "식별 가능한 사람 또는 신체 일부가 보임.",
+        "equipment": "식별 가능한 지게차·팔레트잭·적재 운반 카트가 보임.",
+        "path": "전경에서 앞으로 또는 물체 옆으로 이어지는 열린 바닥 통로가 보임."
+      }
+    },
+    {
+      "number": 2,
+      "seconds": 82,
+      "frame_index": 820,
+      "file": "images/02_t0082.png",
+      "preview": "previews/02_t0082.jpg",
+      "image_sha256": "fc35f9d5480050bb5d00ddea7468112c287e4a674b3cb1fd2007d07e8196fac6",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "not_observed",
+        "path": "blocked_suspected"
+      },
+      "confidence": {
+        "people": "high",
+        "equipment": "high",
+        "path": "high"
+      },
+      "reasons": {
+        "people": "판독 가능한 영역에서 사람이 식별되지 않음. 가려진 사람은 추정하지 않음.",
+        "equipment": "식별 가능한 운반장비가 없음. 설비·선반·팔레트·작업 플랫폼 자체는 제외함.",
+        "path": "가까운 선반 정면으로 이어지는 바닥 통로가 보이지 않음."
+      }
+    },
+    {
+      "number": 3,
+      "seconds": 127,
+      "frame_index": 1270,
+      "file": "images/03_t0127.png",
+      "preview": "previews/03_t0127.jpg",
+      "image_sha256": "00cc4264e375cdb524a77fccacbf619a0b9c6c53c6b822e5ff6602fa9027fd24",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "not_observed",
+        "path": "clear"
+      },
+      "confidence": {
+        "people": "high",
+        "equipment": "high",
+        "path": "high"
+      },
+      "reasons": {
+        "people": "판독 가능한 영역에서 사람이 식별되지 않음. 가려진 사람은 추정하지 않음.",
+        "equipment": "식별 가능한 운반장비가 없음. 설비·선반·팔레트·작업 플랫폼 자체는 제외함.",
+        "path": "전경에서 앞으로 또는 물체 옆으로 이어지는 열린 바닥 통로가 보임."
+      }
+    },
+    {
+      "number": 4,
+      "seconds": 172,
+      "frame_index": 1720,
+      "file": "images/04_t0172.png",
+      "preview": "previews/04_t0172.jpg",
+      "image_sha256": "b871aed188eba3ad17a778675c3c23087b09e5fed127fda514d059b2b68bae1c",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "present",
+        "path": "clear"
+      },
+      "confidence": {
+        "people": "high",
+        "equipment": "medium",
+        "path": "high"
+      },
+      "reasons": {
+        "people": "판독 가능한 영역에서 사람이 식별되지 않음. 가려진 사람은 추정하지 않음.",
+        "equipment": "식별 가능한 지게차·팔레트잭·적재 운반 카트가 보임.",
+        "path": "전경에서 앞으로 또는 물체 옆으로 이어지는 열린 바닥 통로가 보임."
+      }
+    },
+    {
+      "number": 5,
+      "seconds": 217,
+      "frame_index": 2170,
+      "file": "images/05_t0217.png",
+      "preview": "previews/05_t0217.jpg",
+      "image_sha256": "b871f82ac9905713d88deffc4f079ed6275fc7d0bea9c094aeefcd580e0caaf6",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "not_observed",
+        "path": "blocked_suspected"
+      },
+      "confidence": {
+        "people": "high",
+        "equipment": "high",
+        "path": "high"
+      },
+      "reasons": {
+        "people": "판독 가능한 영역에서 사람이 식별되지 않음. 가려진 사람은 추정하지 않음.",
+        "equipment": "식별 가능한 운반장비가 없음. 설비·선반·팔레트·작업 플랫폼 자체는 제외함.",
+        "path": "선반 면으로 진행 공간이 끝나고 측면 연결 통로가 보이지 않음."
+      }
+    },
+    {
+      "number": 6,
+      "seconds": 262,
+      "frame_index": 2620,
+      "file": "images/06_t0262.png",
+      "preview": "previews/06_t0262.jpg",
+      "image_sha256": "f665387e5c96b4a1a5947d652ee423b9044f4acf2fef11aa2cc9150284204572",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "not_observed",
+        "path": "clear"
+      },
+      "confidence": {
+        "people": "high",
+        "equipment": "high",
+        "path": "high"
+      },
+      "reasons": {
+        "people": "판독 가능한 영역에서 사람이 식별되지 않음. 가려진 사람은 추정하지 않음.",
+        "equipment": "식별 가능한 운반장비가 없음. 설비·선반·팔레트·작업 플랫폼 자체는 제외함.",
+        "path": "전경에서 앞으로 또는 물체 옆으로 이어지는 열린 바닥 통로가 보임."
+      }
+    },
+    {
+      "number": 7,
+      "seconds": 307,
+      "frame_index": 3070,
+      "file": "images/07_t0307.png",
+      "preview": "previews/07_t0307.jpg",
+      "image_sha256": "6823911e5349fef897b71e785bccb0c7fdbe9bac67fd1579c452fcfe677c2562",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "not_observed",
+        "path": "clear"
+      },
+      "confidence": {
+        "people": "high",
+        "equipment": "high",
+        "path": "high"
+      },
+      "reasons": {
+        "people": "판독 가능한 영역에서 사람이 식별되지 않음. 가려진 사람은 추정하지 않음.",
+        "equipment": "식별 가능한 운반장비가 없음. 설비·선반·팔레트·작업 플랫폼 자체는 제외함.",
+        "path": "전경에서 앞으로 또는 물체 옆으로 이어지는 열린 바닥 통로가 보임."
+      }
+    },
+    {
+      "number": 8,
+      "seconds": 352,
+      "frame_index": 3520,
+      "file": "images/08_t0352.png",
+      "preview": "previews/08_t0352.jpg",
+      "image_sha256": "849a1f8eedf0f0d6978fbc37d9e453eaacd1d30fbbfdbde13cfc6c5fba2b4e14",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "present",
+        "equipment": "not_observed",
+        "path": "clear"
+      },
+      "confidence": {
+        "people": "medium",
+        "equipment": "high",
+        "path": "high"
+      },
+      "reasons": {
+        "people": "식별 가능한 사람 또는 신체 일부가 보임.",
+        "equipment": "식별 가능한 운반장비가 없음. 설비·선반·팔레트·작업 플랫폼 자체는 제외함.",
+        "path": "전경에서 앞으로 또는 물체 옆으로 이어지는 열린 바닥 통로가 보임."
+      }
+    },
+    {
+      "number": 9,
+      "seconds": 397,
+      "frame_index": 3970,
+      "file": "images/09_t0397.png",
+      "preview": "previews/09_t0397.jpg",
+      "image_sha256": "30239b669bd259289b117e7f10b8b4300684ba07b743c8c3effcf2c59a1744ff",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "present",
+        "equipment": "not_observed",
+        "path": "clear"
+      },
+      "confidence": {
+        "people": "medium",
+        "equipment": "high",
+        "path": "high"
+      },
+      "reasons": {
+        "people": "식별 가능한 사람 또는 신체 일부가 보임.",
+        "equipment": "식별 가능한 운반장비가 없음. 설비·선반·팔레트·작업 플랫폼 자체는 제외함.",
+        "path": "전경에서 앞으로 또는 물체 옆으로 이어지는 열린 바닥 통로가 보임."
+      }
+    },
+    {
+      "number": 10,
+      "seconds": 442,
+      "frame_index": 4420,
+      "file": "images/10_t0442.png",
+      "preview": "previews/10_t0442.jpg",
+      "image_sha256": "3b1fb3a1710a9fd74df4fa32f3d1e23f1259486b80f4b53e7b4f2870674635bf",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "not_observed",
+        "path": "clear"
+      },
+      "confidence": {
+        "people": "high",
+        "equipment": "high",
+        "path": "high"
+      },
+      "reasons": {
+        "people": "판독 가능한 영역에서 사람이 식별되지 않음. 가려진 사람은 추정하지 않음.",
+        "equipment": "식별 가능한 운반장비가 없음. 설비·선반·팔레트·작업 플랫폼 자체는 제외함.",
+        "path": "전경에서 앞으로 또는 물체 옆으로 이어지는 열린 바닥 통로가 보임."
+      }
+    },
+    {
+      "number": 11,
+      "seconds": 487,
+      "frame_index": 4870,
+      "file": "images/11_t0487.png",
+      "preview": "previews/11_t0487.jpg",
+      "image_sha256": "3d1a1630ecacdfcf5d670ecea09824082a0c90e5f956d3681ba3b6327d01c8a6",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "not_observed",
+        "path": "clear"
+      },
+      "confidence": {
+        "people": "high",
+        "equipment": "high",
+        "path": "high"
+      },
+      "reasons": {
+        "people": "판독 가능한 영역에서 사람이 식별되지 않음. 가려진 사람은 추정하지 않음.",
+        "equipment": "식별 가능한 운반장비가 없음. 설비·선반·팔레트·작업 플랫폼 자체는 제외함.",
+        "path": "전경에서 앞으로 또는 물체 옆으로 이어지는 열린 바닥 통로가 보임."
+      }
+    },
+    {
+      "number": 12,
+      "seconds": 532,
+      "frame_index": 5320,
+      "file": "images/12_t0532.png",
+      "preview": "previews/12_t0532.jpg",
+      "image_sha256": "53162f38266d7cf0dde6585e6a3027e6c9e12d8c1bcb8724bad21c1d28ec2965",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "not_observed",
+        "path": "blocked_suspected"
+      },
+      "confidence": {
+        "people": "high",
+        "equipment": "high",
+        "path": "high"
+      },
+      "reasons": {
+        "people": "판독 가능한 영역에서 사람이 식별되지 않음. 가려진 사람은 추정하지 않음.",
+        "equipment": "식별 가능한 운반장비가 없음. 설비·선반·팔레트·작업 플랫폼 자체는 제외함.",
+        "path": "가까운 닫힌 문으로 진행 공간이 끝남."
+      }
+    },
+    {
+      "number": 13,
+      "seconds": 577,
+      "frame_index": 5770,
+      "file": "images/13_t0577.png",
+      "preview": "previews/13_t0577.jpg",
+      "image_sha256": "d598e9ff19913bf792e02f9faaaed15ad20f79b6fe6683685a2330640363b218",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "present",
+        "equipment": "not_observed",
+        "path": "clear"
+      },
+      "confidence": {
+        "people": "high",
+        "equipment": "high",
+        "path": "medium"
+      },
+      "reasons": {
+        "people": "식별 가능한 사람 또는 신체 일부가 보임.",
+        "equipment": "식별 가능한 운반장비가 없음. 설비·선반·팔레트·작업 플랫폼 자체는 제외함.",
+        "path": "사람 왼쪽의 열린 출입구로 바닥이 이어짐."
+      }
+    },
+    {
+      "number": 14,
+      "seconds": 622,
+      "frame_index": 6220,
+      "file": "images/14_t0622.png",
+      "preview": "previews/14_t0622.jpg",
+      "image_sha256": "e4444216c4b73470a9246d7d685157af7a9c66a00bf63f78bbb192bffcdab912",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "present",
+        "equipment": "not_observed",
+        "path": "clear"
+      },
+      "confidence": {
+        "people": "medium",
+        "equipment": "high",
+        "path": "high"
+      },
+      "reasons": {
+        "people": "식별 가능한 사람 또는 신체 일부가 보임.",
+        "equipment": "식별 가능한 운반장비가 없음. 설비·선반·팔레트·작업 플랫폼 자체는 제외함.",
+        "path": "전경에서 앞으로 또는 물체 옆으로 이어지는 열린 바닥 통로가 보임."
+      }
+    },
+    {
+      "number": 15,
+      "seconds": 667,
+      "frame_index": 6670,
+      "file": "images/15_t0667.png",
+      "preview": "previews/15_t0667.jpg",
+      "image_sha256": "756bfbb31edb58c37f410137c64c6556424ba199ff158949b28956a882091ecc",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "not_observed",
+        "path": "clear"
+      },
+      "confidence": {
+        "people": "high",
+        "equipment": "high",
+        "path": "high"
+      },
+      "reasons": {
+        "people": "판독 가능한 영역에서 사람이 식별되지 않음. 가려진 사람은 추정하지 않음.",
+        "equipment": "식별 가능한 운반장비가 없음. 설비·선반·팔레트·작업 플랫폼 자체는 제외함.",
+        "path": "전경에서 앞으로 또는 물체 옆으로 이어지는 열린 바닥 통로가 보임."
+      }
+    },
+    {
+      "number": 16,
+      "seconds": 712,
+      "frame_index": 7120,
+      "file": "images/16_t0712.png",
+      "preview": "previews/16_t0712.jpg",
+      "image_sha256": "b6cc4cbf2af04c1e3d4ebc60207623d4a3dea086a84efd9f2a3c0471e02d8bce",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "not_observed",
+        "path": "clear"
+      },
+      "confidence": {
+        "people": "high",
+        "equipment": "high",
+        "path": "high"
+      },
+      "reasons": {
+        "people": "판독 가능한 영역에서 사람이 식별되지 않음. 가려진 사람은 추정하지 않음.",
+        "equipment": "식별 가능한 운반장비가 없음. 설비·선반·팔레트·작업 플랫폼 자체는 제외함.",
+        "path": "전경에서 앞으로 또는 물체 옆으로 이어지는 열린 바닥 통로가 보임."
+      }
+    },
+    {
+      "number": 17,
+      "seconds": 757,
+      "frame_index": 7570,
+      "file": "images/17_t0757.png",
+      "preview": "previews/17_t0757.jpg",
+      "image_sha256": "6f7fd73d843ded390f00ca8bad5390a38a3b145dfd53a9d970832cde927fff05",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "present",
+        "equipment": "present",
+        "path": "clear"
+      },
+      "confidence": {
+        "people": "medium",
+        "equipment": "high",
+        "path": "high"
+      },
+      "reasons": {
+        "people": "식별 가능한 사람 또는 신체 일부가 보임.",
+        "equipment": "식별 가능한 지게차·팔레트잭·적재 운반 카트가 보임.",
+        "path": "전경에서 앞으로 또는 물체 옆으로 이어지는 열린 바닥 통로가 보임."
+      }
+    },
+    {
+      "number": 18,
+      "seconds": 802,
+      "frame_index": 8020,
+      "file": "images/18_t0802.png",
+      "preview": "previews/18_t0802.jpg",
+      "image_sha256": "a608ff9a6e522caebf7ac9d643639e703a818335d99336bd5c88cc8dbc801f80",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "present",
+        "equipment": "present",
+        "path": "clear"
+      },
+      "confidence": {
+        "people": "high",
+        "equipment": "medium",
+        "path": "high"
+      },
+      "reasons": {
+        "people": "식별 가능한 사람 또는 신체 일부가 보임.",
+        "equipment": "식별 가능한 지게차·팔레트잭·적재 운반 카트가 보임.",
+        "path": "전경에서 앞으로 또는 물체 옆으로 이어지는 열린 바닥 통로가 보임."
+      }
+    },
+    {
+      "number": 19,
+      "seconds": 847,
+      "frame_index": 8470,
+      "file": "images/19_t0847.png",
+      "preview": "previews/19_t0847.jpg",
+      "image_sha256": "3bec9da9b204f098cf1e404f542cd4d67c0ecdad63eec6cb6f43f673ff8a3dda",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "present",
+        "equipment": "present",
+        "path": "clear"
+      },
+      "confidence": {
+        "people": "high",
+        "equipment": "high",
+        "path": "high"
+      },
+      "reasons": {
+        "people": "식별 가능한 사람 또는 신체 일부가 보임.",
+        "equipment": "식별 가능한 지게차·팔레트잭·적재 운반 카트가 보임.",
+        "path": "전경에서 앞으로 또는 물체 옆으로 이어지는 열린 바닥 통로가 보임."
+      }
+    },
+    {
+      "number": 20,
+      "seconds": 892,
+      "frame_index": 8920,
+      "file": "images/20_t0892.png",
+      "preview": "previews/20_t0892.jpg",
+      "image_sha256": "bd409af81ae84d501d23c31bc102f23f128316676d228950c4d22329041d1b4a",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "not_observed",
+        "path": "clear"
+      },
+      "confidence": {
+        "people": "high",
+        "equipment": "high",
+        "path": "high"
+      },
+      "reasons": {
+        "people": "판독 가능한 영역에서 사람이 식별되지 않음. 가려진 사람은 추정하지 않음.",
+        "equipment": "식별 가능한 운반장비가 없음. 설비·선반·팔레트·작업 플랫폼 자체는 제외함.",
+        "path": "전경에서 앞으로 또는 물체 옆으로 이어지는 열린 바닥 통로가 보임."
+      }
+    },
+    {
+      "number": 21,
+      "seconds": 937,
+      "frame_index": 9370,
+      "file": "images/21_t0937.png",
+      "preview": "previews/21_t0937.jpg",
+      "image_sha256": "30a4d0d1e627f604f116f3111bf15bc687ee605f955b0cfd85cefbf042b72f6f",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "present",
+        "path": "clear"
+      },
+      "confidence": {
+        "people": "high",
+        "equipment": "high",
+        "path": "high"
+      },
+      "reasons": {
+        "people": "판독 가능한 영역에서 사람이 식별되지 않음. 가려진 사람은 추정하지 않음.",
+        "equipment": "식별 가능한 지게차·팔레트잭·적재 운반 카트가 보임.",
+        "path": "전경에서 앞으로 또는 물체 옆으로 이어지는 열린 바닥 통로가 보임."
+      }
+    },
+    {
+      "number": 22,
+      "seconds": 982,
+      "frame_index": 9820,
+      "file": "images/22_t0982.png",
+      "preview": "previews/22_t0982.jpg",
+      "image_sha256": "54b2980efaa6dbb198f17409c3a86f94dda91dac971cebddc43545233b4fbefd",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "not_observed",
+        "path": "clear"
+      },
+      "confidence": {
+        "people": "high",
+        "equipment": "high",
+        "path": "medium"
+      },
+      "reasons": {
+        "people": "판독 가능한 영역에서 사람이 식별되지 않음. 가려진 사람은 추정하지 않음.",
+        "equipment": "식별 가능한 운반장비가 없음. 설비·선반·팔레트·작업 플랫폼 자체는 제외함.",
+        "path": "정면은 선반이지만 전경에서 붉은 횡단 통로가 왼쪽으로 이어짐."
+      }
+    },
+    {
+      "number": 23,
+      "seconds": 1027,
+      "frame_index": 10270,
+      "file": "images/23_t1027.png",
+      "preview": "previews/23_t1027.jpg",
+      "image_sha256": "4e34c50b6803edcb1bd8389a5e8c8b65f19219a3581bbc20a2bf151ae3bdf8f1",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "not_observed",
+        "path": "clear"
+      },
+      "confidence": {
+        "people": "high",
+        "equipment": "high",
+        "path": "medium"
+      },
+      "reasons": {
+        "people": "판독 가능한 영역에서 사람이 식별되지 않음. 가려진 사람은 추정하지 않음.",
+        "equipment": "식별 가능한 운반장비가 없음. 설비·선반·팔레트·작업 플랫폼 자체는 제외함.",
+        "path": "정면 선반 앞 녹색 바닥이 왼쪽 측면으로 연결됨."
+      }
+    },
+    {
+      "number": 24,
+      "seconds": 1072,
+      "frame_index": 10720,
+      "file": "images/24_t1072.png",
+      "preview": "previews/24_t1072.jpg",
+      "image_sha256": "2ce34ef5596e8d6e0fe775b8176e1236ae807200e48bd5d7c1d9e018d6f062b1",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "not_observed",
+        "path": "clear"
+      },
+      "confidence": {
+        "people": "high",
+        "equipment": "high",
+        "path": "high"
+      },
+      "reasons": {
+        "people": "판독 가능한 영역에서 사람이 식별되지 않음. 가려진 사람은 추정하지 않음.",
+        "equipment": "식별 가능한 운반장비가 없음. 설비·선반·팔레트·작업 플랫폼 자체는 제외함.",
+        "path": "벽 앞 붉은 횡단 통로가 좌우로 이어짐."
+      }
+    },
+    {
+      "number": 25,
+      "seconds": 1117,
+      "frame_index": 11170,
+      "file": "images/25_t1117.png",
+      "preview": "previews/25_t1117.jpg",
+      "image_sha256": "f5b4fb73e3e99d40dd70e73fd03de9a679bd1a980daa5b8c96957ccf950bd4ba",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "not_observed",
+        "path": "clear"
+      },
+      "confidence": {
+        "people": "high",
+        "equipment": "high",
+        "path": "medium"
+      },
+      "reasons": {
+        "people": "판독 가능한 영역에서 사람이 식별되지 않음. 가려진 사람은 추정하지 않음.",
+        "equipment": "식별 가능한 운반장비가 없음. 설비·선반·팔레트·작업 플랫폼 자체는 제외함.",
+        "path": "선반 사이 녹색 바닥이 왼쪽 붉은 측면 통로에 연결됨."
+      }
+    },
+    {
+      "number": 26,
+      "seconds": 1162,
+      "frame_index": 11620,
+      "file": "images/26_t1162.png",
+      "preview": "previews/26_t1162.jpg",
+      "image_sha256": "8c91a9249905ecc739ea9d476b14ded7ae27f7b1bfa40de6372a99569010c743",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "not_observed",
+        "path": "blocked_suspected"
+      },
+      "confidence": {
+        "people": "high",
+        "equipment": "high",
+        "path": "high"
+      },
+      "reasons": {
+        "people": "판독 가능한 영역에서 사람이 식별되지 않음. 가려진 사람은 추정하지 않음.",
+        "equipment": "식별 가능한 운반장비가 없음. 설비·선반·팔레트·작업 플랫폼 자체는 제외함.",
+        "path": "선반 사이 가까운 벽으로 진행 공간이 끝남."
+      }
+    },
+    {
+      "number": 27,
+      "seconds": 1207,
+      "frame_index": 12070,
+      "file": "images/27_t1207.png",
+      "preview": "previews/27_t1207.jpg",
+      "image_sha256": "fc9eabb2ba473bc9d834dc84a0437e6ee180fbf0b6d3eda0c540e9d87428f30d",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "not_observed",
+        "path": "blocked_suspected"
+      },
+      "confidence": {
+        "people": "high",
+        "equipment": "high",
+        "path": "high"
+      },
+      "reasons": {
+        "people": "판독 가능한 영역에서 사람이 식별되지 않음. 가려진 사람은 추정하지 않음.",
+        "equipment": "식별 가능한 운반장비가 없음. 설비·선반·팔레트·작업 플랫폼 자체는 제외함.",
+        "path": "선반과 적재물이 화면을 채워 연결 바닥이 보이지 않음."
+      }
+    },
+    {
+      "number": 28,
+      "seconds": 1252,
+      "frame_index": 12520,
+      "file": "images/28_t1252.png",
+      "preview": "previews/28_t1252.jpg",
+      "image_sha256": "56f38bb350bcdb2927a8103e010304e846666b6f814443272914b459867551c9",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "not_observed",
+        "path": "clear"
+      },
+      "confidence": {
+        "people": "high",
+        "equipment": "high",
+        "path": "high"
+      },
+      "reasons": {
+        "people": "판독 가능한 영역에서 사람이 식별되지 않음. 가려진 사람은 추정하지 않음.",
+        "equipment": "식별 가능한 운반장비가 없음. 설비·선반·팔레트·작업 플랫폼 자체는 제외함.",
+        "path": "전경에서 앞으로 또는 물체 옆으로 이어지는 열린 바닥 통로가 보임."
+      }
+    },
+    {
+      "number": 29,
+      "seconds": 1297,
+      "frame_index": 12970,
+      "file": "images/29_t1297.png",
+      "preview": "previews/29_t1297.jpg",
+      "image_sha256": "b566a4aa61134f63a7890479e2f5a1951158c8a8b6352635ed6c0314a229cd5f",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "not_observed",
+        "path": "clear"
+      },
+      "confidence": {
+        "people": "high",
+        "equipment": "high",
+        "path": "medium"
+      },
+      "reasons": {
+        "people": "판독 가능한 영역에서 사람이 식별되지 않음. 가려진 사람은 추정하지 않음.",
+        "equipment": "식별 가능한 운반장비가 없음. 설비·선반·팔레트·작업 플랫폼 자체는 제외함.",
+        "path": "선반 옆 오른쪽에 붉은 통로가 이어짐."
+      }
+    },
+    {
+      "number": 30,
+      "seconds": 1342,
+      "frame_index": 13420,
+      "file": "images/30_t1342.png",
+      "preview": "previews/30_t1342.jpg",
+      "image_sha256": "e1400917fb1b90ec172af44bb254937cc51da078b612d1276c3e00ee910e302d",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "present",
+        "equipment": "present",
+        "path": "clear"
+      },
+      "confidence": {
+        "people": "medium",
+        "equipment": "medium",
+        "path": "high"
+      },
+      "reasons": {
+        "people": "식별 가능한 사람 또는 신체 일부가 보임.",
+        "equipment": "식별 가능한 지게차·팔레트잭·적재 운반 카트가 보임.",
+        "path": "전경에서 앞으로 또는 물체 옆으로 이어지는 열린 바닥 통로가 보임."
+      }
+    },
+    {
+      "number": 31,
+      "seconds": 1387,
+      "frame_index": 13870,
+      "file": "images/31_t1387.png",
+      "preview": "previews/31_t1387.jpg",
+      "image_sha256": "78be90f9efe03c2e0065ebd66c6570efccda3f31eddfb9361b21a6b7caf26996",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "present",
+        "equipment": "present",
+        "path": "clear"
+      },
+      "confidence": {
+        "people": "high",
+        "equipment": "high",
+        "path": "medium"
+      },
+      "reasons": {
+        "people": "식별 가능한 사람 또는 신체 일부가 보임.",
+        "equipment": "식별 가능한 지게차·팔레트잭·적재 운반 카트가 보임.",
+        "path": "전방 지게차 왼쪽 녹색 바닥에 보이는 연결 공간이 있음."
+      }
+    },
+    {
+      "number": 32,
+      "seconds": 1432,
+      "frame_index": 14320,
+      "file": "images/32_t1432.png",
+      "preview": "previews/32_t1432.jpg",
+      "image_sha256": "6ffc2f86ee7374787c6015bb35477e40b0d90da1949b78ca620c74603df332f6",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "not_observed",
+        "path": "clear"
+      },
+      "confidence": {
+        "people": "high",
+        "equipment": "high",
+        "path": "high"
+      },
+      "reasons": {
+        "people": "판독 가능한 영역에서 사람이 식별되지 않음. 가려진 사람은 추정하지 않음.",
+        "equipment": "식별 가능한 운반장비가 없음. 설비·선반·팔레트·작업 플랫폼 자체는 제외함.",
+        "path": "전경에서 앞으로 또는 물체 옆으로 이어지는 열린 바닥 통로가 보임."
+      }
+    },
+    {
+      "number": 33,
+      "seconds": 1477,
+      "frame_index": 14770,
+      "file": "images/33_t1477.png",
+      "preview": "previews/33_t1477.jpg",
+      "image_sha256": "9d2509640810c5737d4e15c6fc427a84b75779de654d6506b35f19dc1b1c4185",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "not_observed",
+        "path": "clear"
+      },
+      "confidence": {
+        "people": "high",
+        "equipment": "high",
+        "path": "medium"
+      },
+      "reasons": {
+        "people": "판독 가능한 영역에서 사람이 식별되지 않음. 가려진 사람은 추정하지 않음.",
+        "equipment": "식별 가능한 운반장비가 없음. 설비·선반·팔레트·작업 플랫폼 자체는 제외함.",
+        "path": "안쪽이 어둡지만 전경 붉은 통로의 연결이 식별됨."
+      }
+    },
+    {
+      "number": 34,
+      "seconds": 1522,
+      "frame_index": 15220,
+      "file": "images/34_t1522.png",
+      "preview": "previews/34_t1522.jpg",
+      "image_sha256": "62d170ef3e756bc6bb678a4db695ea5431a02781c75601ecbd05f805282da470",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "not_observed",
+        "path": "blocked_suspected"
+      },
+      "confidence": {
+        "people": "high",
+        "equipment": "high",
+        "path": "high"
+      },
+      "reasons": {
+        "people": "판독 가능한 영역에서 사람이 식별되지 않음. 가려진 사람은 추정하지 않음.",
+        "equipment": "식별 가능한 운반장비가 없음. 설비·선반·팔레트·작업 플랫폼 자체는 제외함.",
+        "path": "가까운 벽과 상자로 이어지는 바닥 통로가 보이지 않음."
+      }
+    },
+    {
+      "number": 35,
+      "seconds": 1567,
+      "frame_index": 15670,
+      "file": "images/35_t1567.png",
+      "preview": "previews/35_t1567.jpg",
+      "image_sha256": "66e9faf2eb39aaed5261a3fb70e176f4abbf726129b69a2c1aedfb2fe0fefb23",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "not_observed",
+        "path": "blocked_suspected"
+      },
+      "confidence": {
+        "people": "high",
+        "equipment": "high",
+        "path": "medium"
+      },
+      "reasons": {
+        "people": "판독 가능한 영역에서 사람이 식별되지 않음. 가려진 사람은 추정하지 않음.",
+        "equipment": "식별 가능한 운반장비가 없음. 설비·선반·팔레트·작업 플랫폼 자체는 제외함.",
+        "path": "선반 정면이며 빈 전경 너머로 이어지는 통로가 식별되지 않음."
+      }
+    },
+    {
+      "number": 36,
+      "seconds": 1612,
+      "frame_index": 16120,
+      "file": "images/36_t1612.png",
+      "preview": "previews/36_t1612.jpg",
+      "image_sha256": "53135469d1be5d827bba0dd89a42e968a90334377d3a9b63a94857db246bc102",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "not_observed",
+        "path": "clear"
+      },
+      "confidence": {
+        "people": "high",
+        "equipment": "high",
+        "path": "high"
+      },
+      "reasons": {
+        "people": "판독 가능한 영역에서 사람이 식별되지 않음. 가려진 사람은 추정하지 않음.",
+        "equipment": "식별 가능한 운반장비가 없음. 설비·선반·팔레트·작업 플랫폼 자체는 제외함.",
+        "path": "선반 앞 붉은 횡단 통로가 좌우로 이어짐."
+      }
+    },
+    {
+      "number": 37,
+      "seconds": 1657,
+      "frame_index": 16570,
+      "file": "images/37_t1657.png",
+      "preview": "previews/37_t1657.jpg",
+      "image_sha256": "1cedab903925ec2aff303aabd2ce51c98f59c3de6f56d2707fdb6cd9abdbdc00",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "not_observed",
+        "path": "blocked_suspected"
+      },
+      "confidence": {
+        "people": "high",
+        "equipment": "high",
+        "path": "medium"
+      },
+      "reasons": {
+        "people": "판독 가능한 영역에서 사람이 식별되지 않음. 가려진 사람은 추정하지 않음.",
+        "equipment": "식별 가능한 운반장비가 없음. 설비·선반·팔레트·작업 플랫폼 자체는 제외함.",
+        "path": "가까운 선반·적재물 정면이며 연결 통로가 불분명함."
+      }
+    },
+    {
+      "number": 38,
+      "seconds": 1702,
+      "frame_index": 17020,
+      "file": "images/38_t1702.png",
+      "preview": "previews/38_t1702.jpg",
+      "image_sha256": "24305d55dd161dd9fb5b2c79fc17bb8d1f215ce46fa34329d7dbd638d6dbab8c",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "present",
+        "equipment": "present",
+        "path": "blocked_suspected"
+      },
+      "confidence": {
+        "people": "high",
+        "equipment": "medium",
+        "path": "medium"
+      },
+      "reasons": {
+        "people": "식별 가능한 사람 또는 신체 일부가 보임.",
+        "equipment": "식별 가능한 지게차·팔레트잭·적재 운반 카트가 보임.",
+        "path": "가까운 운반구와 적재물로 진행 공간이 가려지고 열린 연결이 식별되지 않음."
+      }
+    },
+    {
+      "number": 39,
+      "seconds": 1747,
+      "frame_index": 17470,
+      "file": "images/39_t1747.png",
+      "preview": "previews/39_t1747.jpg",
+      "image_sha256": "991344e93550ac358fd43ffee6b8c0f9ed29454163a927d8688cfecb1bb5d4e8",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "present",
+        "equipment": "not_observed",
+        "path": "blocked_suspected"
+      },
+      "confidence": {
+        "people": "medium",
+        "equipment": "high",
+        "path": "high"
+      },
+      "reasons": {
+        "people": "식별 가능한 사람 또는 신체 일부가 보임.",
+        "equipment": "식별 가능한 운반장비가 없음. 설비·선반·팔레트·작업 플랫폼 자체는 제외함.",
+        "path": "문 너머 바닥은 보이지만 닫힌 문이 전경의 진행 공간을 막음."
+      }
+    },
+    {
+      "number": 40,
+      "seconds": 1792,
+      "frame_index": 17920,
+      "file": "images/40_t1792.png",
+      "preview": "previews/40_t1792.jpg",
+      "image_sha256": "c7eb4c1cff28254fa670e9f97645e86612fd318a6e845dbc4eec0bae1fad4b05",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "present",
+        "equipment": "not_observed",
+        "path": "clear"
+      },
+      "confidence": {
+        "people": "high",
+        "equipment": "high",
+        "path": "high"
+      },
+      "reasons": {
+        "people": "식별 가능한 사람 또는 신체 일부가 보임.",
+        "equipment": "식별 가능한 운반장비가 없음. 설비·선반·팔레트·작업 플랫폼 자체는 제외함.",
+        "path": "전경에서 앞으로 또는 물체 옆으로 이어지는 열린 바닥 통로가 보임."
+      }
+    }
+  ]
+}

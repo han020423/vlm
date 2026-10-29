@@ -1,0 +1,5 @@
+"""확정110장 비교에서 선택한512px 경로 질문과 원문 매핑이다."""
+PATH_ONLY_MODE = "path512_v2"
+PATH_ONLY_PROMPT = 'Look at the floor and the space ahead in this warehouse image.\nReturn ONLY clear or blocked.\nclear: a connected open floor passage visibly continues from the foreground ahead, sideways, or around a visible corner beside objects.\nblocked: people, transport equipment, cargo, racks, workbenches or a wall interrupt or end the onward space, and no connected open passage is visible beside them.\nA view ending at the face of stored goods, a rack, a workbench or a wall is blocked when no onward or side passage is visible.\nPeople or equipment beside an open passage do not block it. A distant vehicle alone does not establish blockage if an open passage continues beside it.\nAn isolated patch of empty foreground is insufficient for clear. Inspect the visible floor connection.\nUse visible evidence only. Do not infer hidden routes, movement, distance, physical clearance or safety. No explanation.'
+PATH_ONLY_LABELS = {'clear': 'clear', 'blocked': 'blocked_suspected'}
+PATH_ONLY_BIASES = {'clear': 0.2}

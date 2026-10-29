@@ -1,0 +1,11 @@
+# 줄바꿈: 저장소는 LF로 통일 (Jetson·IPC Linux에서 .sh/.py 실행 오류 방지)
+* text=auto eol=lf
+*.ps1 text eol=crlf
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+# 바이너리 문서: Git LFS
+*.docx filter=lfs diff=lfs merge=lfs -text
+*.pdf filter=lfs diff=lfs merge=lfs -text
+*.xlsx filter=lfs diff=lfs merge=lfs -text
+*.pptx filter=lfs diff=lfs merge=lfs -text

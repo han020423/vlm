@@ -1,0 +1,1049 @@
+{
+  "description": "얼굴 블러 허용·AIHub 넓은 영역 블러 제외, 기존 11+추가 39장. 선정 메모는 정답 아님.",
+  "excluded_original_numbers": [
+    {
+      "number": 12,
+      "reason": "AIHub 넓은 영역 블러. 기존 원본과 과거 실측은 보존하고 새 50장 목록에서만 제외."
+    }
+  ],
+  "images": [
+    {
+      "number": 1,
+      "file": "images/01_loco_01_loco_person_vehicle_task05_000201_loco_004870_004870_2744456_6488.jpg",
+      "source_path": "C:\\Users\\RND-001\\prj\\vlm\\data\\images\\01_loco_person_vehicle_task05_000201_loco_004870_004870_2744456_6488.jpg",
+      "source_split": "loco_reviewed_v1/test.txt",
+      "selection_note": "사람과 팔레트잭",
+      "source": "loco",
+      "original_number": 1,
+      "original_dataset_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\final_five_class\\loco_reviewed_v1\\images\\test\\task05_000201_loco_004870_004870_2744456_6488.jpg",
+      "origin": "retained",
+      "image_sha256": "e9a8ee8081f12418b0f063f98427eb91d0cafcb05db64615954ade94bd94640e",
+      "review_status": "visual_selection_not_semantic_ground_truth"
+    },
+    {
+      "number": 2,
+      "file": "images/02_loco_02_loco_near_person_task05_000193_loco_004862_004862_2714822_9329.jpg",
+      "source_path": "C:\\Users\\RND-001\\prj\\vlm\\data\\images\\02_loco_near_person_task05_000193_loco_004862_004862_2714822_9329.jpg",
+      "source_split": "loco_reviewed_v1/test.txt",
+      "selection_note": "가까운 사람과 팔레트잭",
+      "source": "loco",
+      "original_number": 2,
+      "original_dataset_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\final_five_class\\loco_reviewed_v1\\images\\test\\task05_000193_loco_004862_004862_2714822_9329.jpg",
+      "origin": "retained",
+      "image_sha256": "94689a4e96f0ff74c77fa1a0c3209d378c604a685a1880a326e748c9f3362957",
+      "review_status": "visual_selection_not_semantic_ground_truth"
+    },
+    {
+      "number": 3,
+      "file": "images/03_aihub_03_aihub_person_box_frame_025470.jpg",
+      "source_path": "C:\\Users\\RND-001\\prj\\vlm\\data\\images\\03_aihub_person_box_frame_025470.jpg",
+      "source_split": "aihub_v1/test",
+      "selection_note": "상자를 든 작업자·얼굴 블러 허용",
+      "source": "aihub",
+      "original_number": 3,
+      "original_dataset_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\aihub_v1\\test\\images\\S_I_051\\frame_025470.jpg",
+      "origin": "retained",
+      "image_sha256": "8708f340dd251590fb4dbae1a23d5f5bd78150d462a1e1507f9ac7694ad64258",
+      "review_status": "visual_selection_not_semantic_ground_truth"
+    },
+    {
+      "number": 4,
+      "file": "images/04_addverb_04_addverb_forklifts_1694032922271646261_camera1_png_jpg.rf.f82c526e7d3e2ec1c3526ebe713511e0.jpg",
+      "source_path": "C:\\Users\\RND-001\\prj\\vlm\\data\\images\\04_addverb_forklifts_1694032922271646261_camera1_png_jpg.rf.f82c526e7d3e2ec1c3526ebe713511e0.jpg",
+      "source_split": "addverb_v2_grouped/test.txt",
+      "selection_note": "포크리프트와 기둥 가림",
+      "source": "addverb",
+      "original_number": 4,
+      "original_dataset_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\addverb_v1\\train\\images\\1694032922271646261_camera1_png_jpg.rf.f82c526e7d3e2ec1c3526ebe713511e0.jpg",
+      "origin": "retained",
+      "image_sha256": "b2190b65429227dabb19095f7c101a301fb4e464a267b8d6a8b92961cab27c5e",
+      "review_status": "visual_selection_not_semantic_ground_truth"
+    },
+    {
+      "number": 5,
+      "file": "images/05_addverb_05_addverb_palletjack_pframe_0526_jpg.rf.81822ccd620e3068c9d5bd4b0109b078.jpg",
+      "source_path": "C:\\Users\\RND-001\\prj\\vlm\\data\\images\\05_addverb_palletjack_pframe_0526_jpg.rf.81822ccd620e3068c9d5bd4b0109b078.jpg",
+      "source_split": "addverb_v2_grouped/test.txt",
+      "selection_note": "팔레트잭·포크리프트 혼재",
+      "source": "addverb",
+      "original_number": 5,
+      "original_dataset_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\addverb_v1\\train\\images\\pframe_0526_jpg.rf.81822ccd620e3068c9d5bd4b0109b078.jpg",
+      "origin": "retained",
+      "image_sha256": "70775d04f2629e87bfecec806d5f7c26e933f11cb7c4bad88b97bf75b838f21b",
+      "review_status": "visual_selection_not_semantic_ground_truth"
+    },
+    {
+      "number": 6,
+      "file": "images/06_addverb_06_addverb_distant_amr_1694032918852841616_camera3_png_jpg.rf.acf1fc583fb6f0219f0ec90d3ab41b3e.jpg",
+      "source_path": "C:\\Users\\RND-001\\prj\\vlm\\data\\images\\06_addverb_distant_amr_1694032918852841616_camera3_png_jpg.rf.acf1fc583fb6f0219f0ec90d3ab41b3e.jpg",
+      "source_split": "addverb_v2_grouped/test.txt",
+      "selection_note": "원거리 AMR 포함·밝은 조명",
+      "source": "addverb",
+      "original_number": 6,
+      "original_dataset_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\addverb_v1\\train\\images\\1694032918852841616_camera3_png_jpg.rf.acf1fc583fb6f0219f0ec90d3ab41b3e.jpg",
+      "origin": "retained",
+      "image_sha256": "3621f329d8be77980322fc6e8a40f1535c6875649b3937587a6ba1e141a38c01",
+      "review_status": "visual_selection_not_semantic_ground_truth"
+    },
+    {
+      "number": 7,
+      "file": "images/07_addverb_07_addverb_dim_amr_cart_1694032913282173872_camera3_png_jpg.rf.fd68b22651dc848426c9aefde5d1332c.jpg",
+      "source_path": "C:\\Users\\RND-001\\prj\\vlm\\data\\images\\07_addverb_dim_amr_cart_1694032913282173872_camera3_png_jpg.rf.fd68b22651dc848426c9aefde5d1332c.jpg",
+      "source_split": "addverb_v2_grouped/test.txt",
+      "selection_note": "AMR 포함·어두운 장면",
+      "source": "addverb",
+      "original_number": 7,
+      "original_dataset_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\addverb_v1\\train\\images\\1694032913282173872_camera3_png_jpg.rf.fd68b22651dc848426c9aefde5d1332c.jpg",
+      "origin": "retained",
+      "image_sha256": "cc9a5f8a48350542f2b413ac2ccf3a313af7cfef7bb78b97c92b20f696cb200b",
+      "review_status": "visual_selection_not_semantic_ground_truth"
+    },
+    {
+      "number": 8,
+      "file": "images/08_loco_08_loco_loaded_aisle_task05_000008_loco_001459_001459_514791644_4237.jpg",
+      "source_path": "C:\\Users\\RND-001\\prj\\vlm\\data\\images\\08_loco_loaded_aisle_task05_000008_loco_001459_001459_514791644_4237.jpg",
+      "source_split": "loco_reviewed_v1/test.txt",
+      "selection_note": "적재물 옆 공간",
+      "source": "loco",
+      "original_number": 8,
+      "original_dataset_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\final_five_class\\loco_reviewed_v1\\images\\test\\task05_000008_loco_001459_001459_514791644_4237.jpg",
+      "origin": "retained",
+      "image_sha256": "3370096d5d823f9bdfd77f3428aa9f9fb6b4ca1c93910ca300adebd149217e1e",
+      "review_status": "visual_selection_not_semantic_ground_truth"
+    },
+    {
+      "number": 9,
+      "file": "images/09_loco_09_loco_backlit_storage_task05_000081_loco_001988_001988_1574676137.5289807.jpg",
+      "source_path": "C:\\Users\\RND-001\\prj\\vlm\\data\\images\\09_loco_backlit_storage_task05_000081_loco_001988_001988_1574676137.5289807.jpg",
+      "source_split": "loco_reviewed_v1/test.txt",
+      "selection_note": "출입구 역광과 적재물·장비 오탐 확인",
+      "source": "loco",
+      "original_number": 9,
+      "original_dataset_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\final_five_class\\loco_reviewed_v1\\images\\test\\task05_000081_loco_001988_001988_1574676137.5289807.jpg",
+      "origin": "retained",
+      "image_sha256": "4263904582dfc2123317461aa4010c7f19dd2d66454d82b0847fd3628ede39e5",
+      "review_status": "visual_selection_not_semantic_ground_truth"
+    },
+    {
+      "number": 10,
+      "file": "images/10_aihub_10_aihub_shelf_area_frame_028935.jpg",
+      "source_path": "C:\\Users\\RND-001\\prj\\vlm\\data\\images\\10_aihub_shelf_area_frame_028935.jpg",
+      "source_split": "aihub_v1/test",
+      "selection_note": "선반과 앞쪽 바닥 공간",
+      "source": "aihub",
+      "original_number": 10,
+      "original_dataset_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\aihub_v1\\test\\images\\S_I_052\\frame_028935.jpg",
+      "origin": "retained",
+      "image_sha256": "5764c68fc87cd76c4f24fdb0f32a75a00d7386b775c2c4d56537b6d1b5498303",
+      "review_status": "visual_selection_not_semantic_ground_truth"
+    },
+    {
+      "number": 11,
+      "file": "images/11_aihub_11_aihub_dark_door_frame_014175.jpg",
+      "source_path": "C:\\Users\\RND-001\\prj\\vlm\\data\\images\\11_aihub_dark_door_frame_014175.jpg",
+      "source_split": "aihub_v1/test",
+      "selection_note": "저조도 출입구",
+      "source": "aihub",
+      "original_number": 11,
+      "original_dataset_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\aihub_v1\\test\\images\\S_I_049\\frame_014175.jpg",
+      "origin": "retained",
+      "image_sha256": "4ce5798f034a4eddffe565d573518e4235615e73ff40bba606e1e790902a7de2",
+      "review_status": "visual_selection_not_semantic_ground_truth"
+    },
+    {
+      "source": "addverb",
+      "source_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\addverb_v1\\valid\\images\\1694032896005114555_camera2_png_jpg.rf.dcd3e46a4e3af96e9cbb771ea41598b0.jpg",
+      "source_split": "addverb_v2_grouped/test.txt",
+      "detection_classes": [
+        "AMR",
+        "forklift"
+      ],
+      "detection_counts": {
+        "forklift": 1,
+        "AMR": 1
+      },
+      "candidate_group": "AMR",
+      "id": "C001",
+      "image_sha256": "a723050cafe34f67250ce1ca1c381fb0f6f3228b216209cce83c9ac5f9791916",
+      "original_size": [
+        640,
+        640
+      ],
+      "selection_note": "넓은 바닥과 원거리 운반장비",
+      "origin": "additional",
+      "number": 12,
+      "file": "images/12_addverb_1694032896005114555_camera2_png_jpg.rf.dcd3e46a4e3af96e9cbb771ea41598b0.jpg",
+      "review_status": "visual_selection_not_semantic_ground_truth"
+    },
+    {
+      "source": "addverb",
+      "source_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\addverb_v1\\train\\images\\1694032911897353411_camera4_png_jpg.rf.7da46bdb751a83cfaec73385d821531c.jpg",
+      "source_split": "addverb_v2_grouped/test.txt",
+      "detection_classes": [
+        "AMR"
+      ],
+      "detection_counts": {
+        "AMR": 2
+      },
+      "candidate_group": "AMR",
+      "id": "C005",
+      "image_sha256": "676693b628bb634c770af38048909ca4beb3e4152606e79e4aa4b99b82ba2a34",
+      "original_size": [
+        640,
+        640
+      ],
+      "selection_note": "다른 시점의 원거리 AMR 후보",
+      "origin": "additional",
+      "number": 13,
+      "file": "images/13_addverb_1694032911897353411_camera4_png_jpg.rf.7da46bdb751a83cfaec73385d821531c.jpg",
+      "review_status": "visual_selection_not_semantic_ground_truth"
+    },
+    {
+      "source": "addverb",
+      "source_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\addverb_v1\\train\\images\\1694032895438587904_camera4_png_jpg.rf.5d114f043f571d0aba578b4692f222a2.jpg",
+      "source_split": "addverb_v2_grouped/test.txt",
+      "detection_classes": [
+        "cart"
+      ],
+      "detection_counts": {
+        "cart": 1
+      },
+      "candidate_group": "cart",
+      "id": "C010",
+      "image_sha256": "b0b8609fdd45af63f9a47d65018b84c8db5cc27fe54fcf901bc64936e0c0ec74",
+      "original_size": [
+        640,
+        640
+      ],
+      "selection_note": "출입구 역광·원거리 카트 후보",
+      "origin": "additional",
+      "number": 14,
+      "file": "images/14_addverb_1694032895438587904_camera4_png_jpg.rf.5d114f043f571d0aba578b4692f222a2.jpg",
+      "review_status": "visual_selection_not_semantic_ground_truth"
+    },
+    {
+      "source": "addverb",
+      "source_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\addverb_v1\\train\\images\\1694032893717511177_camera4_png_jpg.rf.b927244eacd73b7204574b8d0ee606af.jpg",
+      "source_split": "addverb_v2_grouped/test.txt",
+      "detection_classes": [
+        "cart"
+      ],
+      "detection_counts": {
+        "cart": 1
+      },
+      "candidate_group": "cart",
+      "id": "C014",
+      "image_sha256": "5434043ee22d7147d8db4ae7355e86e47d10e6efaa9e666209d1ff2553118804",
+      "original_size": [
+        640,
+        640
+      ],
+      "selection_note": "어두운 출입구·장비 식별 난도",
+      "origin": "additional",
+      "number": 15,
+      "file": "images/15_addverb_1694032893717511177_camera4_png_jpg.rf.b927244eacd73b7204574b8d0ee606af.jpg",
+      "review_status": "visual_selection_not_semantic_ground_truth"
+    },
+    {
+      "source": "addverb",
+      "source_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\addverb_v1\\train\\images\\pframe_0612_jpg.rf.21e277de9f88b30aa34a176d87c5416c.jpg",
+      "source_split": "addverb_v2_grouped/test.txt",
+      "detection_classes": [
+        "forklift",
+        "palletjack"
+      ],
+      "detection_counts": {
+        "palletjack": 1,
+        "forklift": 1
+      },
+      "candidate_group": "forklift",
+      "id": "C019",
+      "image_sha256": "7bb230e6c6a51b4db3b005bc41661ec308b9780e0a7642dc948a149b3c41fb37",
+      "original_size": [
+        640,
+        640
+      ],
+      "selection_note": "가까운 포크리프트와 바닥 공간",
+      "origin": "additional",
+      "number": 16,
+      "file": "images/16_addverb_pframe_0612_jpg.rf.21e277de9f88b30aa34a176d87c5416c.jpg",
+      "review_status": "visual_selection_not_semantic_ground_truth"
+    },
+    {
+      "source": "addverb",
+      "source_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\addverb_v1\\train\\images\\1694033354981300592_camera1_png_jpg.rf.a818d0d971c144bb0d14700f1da7da79.jpg",
+      "source_split": "addverb_v2_grouped/test.txt",
+      "detection_classes": [
+        "pallet"
+      ],
+      "detection_counts": {
+        "pallet": 1
+      },
+      "candidate_group": "other",
+      "id": "C025",
+      "image_sha256": "29299c96e030806315abbba67945d31a8f0d0fe1ef4320bcad4c87febd45e46e",
+      "original_size": [
+        640,
+        640
+      ],
+      "selection_note": "화면 왼쪽의 적재 상자",
+      "origin": "additional",
+      "number": 17,
+      "file": "images/17_addverb_1694033354981300592_camera1_png_jpg.rf.a818d0d971c144bb0d14700f1da7da79.jpg",
+      "review_status": "visual_selection_not_semantic_ground_truth"
+    },
+    {
+      "source": "addverb",
+      "source_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\addverb_v1\\train\\images\\1694032789074720144_camera2_png_jpg.rf.bfedc30726ace9b0d6282101757565bd.jpg",
+      "source_split": "addverb_v2_grouped/test.txt",
+      "detection_classes": [
+        "palletjack"
+      ],
+      "detection_counts": {
+        "palletjack": 1
+      },
+      "candidate_group": "palletjack",
+      "id": "C028",
+      "image_sha256": "1ec74b7a27cb6e5d67f3adb71d772e56a8e9c9b3716cae59dcf1d788fbada643",
+      "original_size": [
+        640,
+        640
+      ],
+      "selection_note": "적재물과 운반장비의 겹침",
+      "origin": "additional",
+      "number": 18,
+      "file": "images/18_addverb_1694032789074720144_camera2_png_jpg.rf.bfedc30726ace9b0d6282101757565bd.jpg",
+      "review_status": "visual_selection_not_semantic_ground_truth"
+    },
+    {
+      "source": "addverb",
+      "source_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\addverb_v1\\train\\images\\1694033345756510019_camera4_png_jpg.rf.859c647c4f72d4b1ea41b69acde67b78.jpg",
+      "source_split": "addverb_v2_grouped/test.txt",
+      "detection_classes": [
+        "palletjack"
+      ],
+      "detection_counts": {
+        "palletjack": 1
+      },
+      "candidate_group": "palletjack",
+      "id": "C033",
+      "image_sha256": "347a3ef760ab28e285c2ca009bb115ee3d4bf51e7ced6e9d6d39dba18cfa8ece",
+      "original_size": [
+        640,
+        640
+      ],
+      "selection_note": "선반 앞 가까운 팔레트잭",
+      "origin": "additional",
+      "number": 19,
+      "file": "images/19_addverb_1694033345756510019_camera4_png_jpg.rf.859c647c4f72d4b1ea41b69acde67b78.jpg",
+      "review_status": "visual_selection_not_semantic_ground_truth"
+    },
+    {
+      "source": "addverb",
+      "source_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\addverb_v1\\train\\images\\1694032779851372004_camera1_png_jpg.rf.1ffb916ff1d88e66735a50d647a8059e.jpg",
+      "source_split": "addverb_v2_grouped/test.txt",
+      "detection_classes": [
+        "pallet",
+        "person"
+      ],
+      "detection_counts": {
+        "person": 2,
+        "pallet": 4
+      },
+      "candidate_group": "person",
+      "id": "C036",
+      "image_sha256": "a3d1da41d6cdbd17a3202da1a1b142eaa4433f39cdc328f8806edfcfc863ee8a",
+      "original_size": [
+        640,
+        640
+      ],
+      "selection_note": "어두운 장면의 사람과 적재물",
+      "origin": "additional",
+      "number": 20,
+      "file": "images/20_addverb_1694032779851372004_camera1_png_jpg.rf.1ffb916ff1d88e66735a50d647a8059e.jpg",
+      "review_status": "visual_selection_not_semantic_ground_truth"
+    },
+    {
+      "source": "addverb",
+      "source_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\addverb_v1\\train\\images\\1694032771912222385_camera3_png_jpg.rf.dc53226a3fcc0c8ba097f9d1893517f1.jpg",
+      "source_split": "addverb_v2_grouped/test.txt",
+      "detection_classes": [
+        "person"
+      ],
+      "detection_counts": {
+        "person": 4
+      },
+      "candidate_group": "person",
+      "id": "C039",
+      "image_sha256": "a6cae7446a39a3989aedba4058798b26c77442650065b1eff769480eaab1888a",
+      "original_size": [
+        640,
+        640
+      ],
+      "selection_note": "선반 앞 작업자와 열린 바닥",
+      "origin": "additional",
+      "number": 21,
+      "file": "images/21_addverb_1694032771912222385_camera3_png_jpg.rf.dc53226a3fcc0c8ba097f9d1893517f1.jpg",
+      "review_status": "visual_selection_not_semantic_ground_truth"
+    },
+    {
+      "source": "addverb",
+      "source_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\addverb_v1\\train\\images\\1694032920020353317_camera2_png_jpg.rf.75212bf41cfc17a7fb5a5f15c51d9386.jpg",
+      "source_split": "addverb_v2_grouped/test.txt",
+      "detection_classes": [
+        "forklift",
+        "palletjack",
+        "person"
+      ],
+      "detection_counts": {
+        "palletjack": 1,
+        "forklift": 1,
+        "person": 1
+      },
+      "candidate_group": "person+equipment",
+      "id": "C045",
+      "image_sha256": "6565142e8167006afb83a547d1094594eb8af5cd11c4e1f469d132758625cd98",
+      "original_size": [
+        640,
+        640
+      ],
+      "selection_note": "몸을 숙인 작업자와 주변 장비",
+      "origin": "additional",
+      "number": 22,
+      "file": "images/22_addverb_1694032920020353317_camera2_png_jpg.rf.75212bf41cfc17a7fb5a5f15c51d9386.jpg",
+      "review_status": "visual_selection_not_semantic_ground_truth"
+    },
+    {
+      "source": "addverb",
+      "source_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\addverb_v1\\train\\images\\1694032781085593224_camera3_png_jpg.rf.317a71711be1fa49b473cdf734d6cdda.jpg",
+      "source_split": "addverb_v2_grouped/test.txt",
+      "detection_classes": [
+        "pallet",
+        "palletjack",
+        "person"
+      ],
+      "detection_counts": {
+        "person": 1,
+        "pallet": 2,
+        "palletjack": 1
+      },
+      "candidate_group": "person+equipment",
+      "id": "C048",
+      "image_sha256": "56a52adcb8875a91f43f9e7f8de90d280307b9850f222f6c0cc806a9c803aca9",
+      "original_size": [
+        640,
+        640
+      ],
+      "selection_note": "작업자와 적재 팔레트·운반장비",
+      "origin": "additional",
+      "number": 23,
+      "file": "images/23_addverb_1694032781085593224_camera3_png_jpg.rf.317a71711be1fa49b473cdf734d6cdda.jpg",
+      "review_status": "visual_selection_not_semantic_ground_truth"
+    },
+    {
+      "source": "loco",
+      "source_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\final_five_class\\loco_reviewed_v1\\images\\test\\task05_000111_loco_002102_002102_1574679188.6949215.jpg",
+      "source_split": "final_five_class/loco_reviewed_v1/test.txt",
+      "detection_classes": [
+        "cart"
+      ],
+      "detection_counts": {
+        "cart": 1
+      },
+      "candidate_group": "cart",
+      "id": "C052",
+      "image_sha256": "c6d0a4c028f0e37c0b5283e01a88328653405fd08a011cbd4b6ef2fddece21e2",
+      "original_size": [
+        1280,
+        720
+      ],
+      "selection_note": "적재물과 카트 후보가 겹친 공간",
+      "origin": "additional",
+      "number": 24,
+      "file": "images/24_loco_task05_000111_loco_002102_002102_1574679188.6949215.jpg",
+      "review_status": "visual_selection_not_semantic_ground_truth"
+    },
+    {
+      "source": "loco",
+      "source_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\final_five_class\\loco_reviewed_v1\\images\\test\\task05_000061_loco_001907_001907_1574675667.9312239.jpg",
+      "source_split": "final_five_class/loco_reviewed_v1/test.txt",
+      "detection_classes": [
+        "cart"
+      ],
+      "detection_counts": {
+        "cart": 1
+      },
+      "candidate_group": "cart",
+      "id": "C053",
+      "image_sha256": "a3f3aa1ff97fdae38d5522d56eab92f2b31fce817576da535fb189946a57a1d0",
+      "original_size": [
+        1280,
+        720
+      ],
+      "selection_note": "빈 중앙 바닥과 주변 적재물",
+      "origin": "additional",
+      "number": 25,
+      "file": "images/25_loco_task05_000061_loco_001907_001907_1574675667.9312239.jpg",
+      "review_status": "visual_selection_not_semantic_ground_truth"
+    },
+    {
+      "source": "loco",
+      "source_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\final_five_class\\loco_reviewed_v1\\images\\test\\task05_000046_loco_001833_001833_1574675266.229948.jpg",
+      "source_split": "final_five_class/loco_reviewed_v1/test.txt",
+      "detection_classes": [
+        "cart"
+      ],
+      "detection_counts": {
+        "cart": 1
+      },
+      "candidate_group": "cart",
+      "id": "C054",
+      "image_sha256": "27cea63c4d9180658ff0d62cc58d8de98369e67a6f5dd8ba045da89007645324",
+      "original_size": [
+        1280,
+        720
+      ],
+      "selection_note": "금속 적재대와 상자·가림",
+      "origin": "additional",
+      "number": 26,
+      "file": "images/26_loco_task05_000046_loco_001833_001833_1574675266.229948.jpg",
+      "review_status": "visual_selection_not_semantic_ground_truth"
+    },
+    {
+      "source": "loco",
+      "source_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\final_five_class\\loco_reviewed_v1\\images\\test\\task05_000031_loco_001753_001753_1574674577.0927765.jpg",
+      "source_split": "final_five_class/loco_reviewed_v1/test.txt",
+      "detection_classes": [
+        "cart"
+      ],
+      "detection_counts": {
+        "cart": 1
+      },
+      "candidate_group": "cart",
+      "id": "C055",
+      "image_sha256": "f102e27aaf7cfa4b76272073dba0ccb43be8e083e2d34475ffdfe97e833f6394",
+      "original_size": [
+        1280,
+        720
+      ],
+      "selection_note": "비어 있는 트레일러 내부·출입구",
+      "origin": "additional",
+      "number": 27,
+      "file": "images/27_loco_task05_000031_loco_001753_001753_1574674577.0927765.jpg",
+      "review_status": "visual_selection_not_semantic_ground_truth"
+    },
+    {
+      "source": "loco",
+      "source_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\final_five_class\\loco_reviewed_v1\\images\\test\\task05_000044_loco_001793_001793_1574675028.6184518.jpg",
+      "source_split": "final_five_class/loco_reviewed_v1/test.txt",
+      "detection_classes": [
+        "forklift"
+      ],
+      "detection_counts": {
+        "forklift": 1
+      },
+      "candidate_group": "forklift",
+      "id": "C057",
+      "image_sha256": "71930b94ab90fb91b63f552538c33683090fefd2c2fed4620aba868e908107e6",
+      "original_size": [
+        1280,
+        720
+      ],
+      "selection_note": "화면 가까이 있는 운반장비",
+      "origin": "additional",
+      "number": 28,
+      "file": "images/28_loco_task05_000044_loco_001793_001793_1574675028.6184518.jpg",
+      "review_status": "visual_selection_not_semantic_ground_truth"
+    },
+    {
+      "source": "loco",
+      "source_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\final_five_class\\loco_reviewed_v1\\images\\test\\task05_000045_loco_001803_001803_1574675113.6869512.jpg",
+      "source_split": "final_five_class/loco_reviewed_v1/test.txt",
+      "detection_classes": [
+        "forklift"
+      ],
+      "detection_counts": {
+        "forklift": 2
+      },
+      "candidate_group": "forklift",
+      "id": "C059",
+      "image_sha256": "3785314c6d5e893312d3406ac047a09c902ea8be04f28e83064360f4833369c5",
+      "original_size": [
+        1280,
+        720
+      ],
+      "selection_note": "전경의 큰 적재함·이어지는 공간",
+      "origin": "additional",
+      "number": 29,
+      "file": "images/29_loco_task05_000045_loco_001803_001803_1574675113.6869512.jpg",
+      "review_status": "visual_selection_not_semantic_ground_truth"
+    },
+    {
+      "source": "loco",
+      "source_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\final_five_class\\loco_reviewed_v1\\images\\test\\task05_000114_loco_002136_002136_1574680198.7205002.jpg",
+      "source_split": "final_five_class/loco_reviewed_v1/test.txt",
+      "detection_classes": [],
+      "detection_counts": {},
+      "candidate_group": "other",
+      "id": "C061",
+      "image_sha256": "a1eb1d46e298e4801a650fde24454108b0ee1493ff02d930e00cb0405e80be63",
+      "original_size": [
+        1280,
+        720
+      ],
+      "selection_note": "포대 적재물 옆 좁은 공간",
+      "origin": "additional",
+      "number": 30,
+      "file": "images/30_loco_task05_000114_loco_002136_002136_1574680198.7205002.jpg",
+      "review_status": "visual_selection_not_semantic_ground_truth"
+    },
+    {
+      "source": "loco",
+      "source_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\final_five_class\\loco_reviewed_v1\\images\\test\\task05_000026_loco_001723_001723_1574675810.1605868.jpg",
+      "source_split": "final_five_class/loco_reviewed_v1/test.txt",
+      "detection_classes": [],
+      "detection_counts": {},
+      "candidate_group": "other",
+      "id": "C062",
+      "image_sha256": "14f033b3f05dc0f1b39581b34133972e13490c235f293c71ada674c8555d1e88",
+      "original_size": [
+        1280,
+        960
+      ],
+      "selection_note": "전경 팔레트와 상자·장비 오탐",
+      "origin": "additional",
+      "number": 31,
+      "file": "images/31_loco_task05_000026_loco_001723_001723_1574675810.1605868.jpg",
+      "review_status": "visual_selection_not_semantic_ground_truth"
+    },
+    {
+      "source": "loco",
+      "source_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\final_five_class\\loco_reviewed_v1\\images\\test\\task05_000033_loco_001762_001762_1574674863.9510927.jpg",
+      "source_split": "final_five_class/loco_reviewed_v1/test.txt",
+      "detection_classes": [],
+      "detection_counts": {},
+      "candidate_group": "other",
+      "id": "C063",
+      "image_sha256": "1085018dfe5b0d95e6ec64eb185f9679310921399e0fbbaee4d939b43e87e51d",
+      "original_size": [
+        1280,
+        720
+      ],
+      "selection_note": "닫힌 대형 문과 앞쪽 바닥",
+      "origin": "additional",
+      "number": 32,
+      "file": "images/32_loco_task05_000033_loco_001762_001762_1574674863.9510927.jpg",
+      "review_status": "visual_selection_not_semantic_ground_truth"
+    },
+    {
+      "source": "loco",
+      "source_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\final_five_class\\loco_reviewed_v1\\images\\test\\task05_000089_loco_002010_002010_1574676238.0701184.jpg",
+      "source_split": "final_five_class/loco_reviewed_v1/test.txt",
+      "detection_classes": [],
+      "detection_counts": {},
+      "candidate_group": "other",
+      "id": "C065",
+      "image_sha256": "6fc8f7348bd60e68fccbaa42524d5ca281e40890c0f2be46ba758cfaf23c031f",
+      "original_size": [
+        1280,
+        720
+      ],
+      "selection_note": "높은 적재물과 금속 프레임",
+      "origin": "additional",
+      "number": 33,
+      "file": "images/33_loco_task05_000089_loco_002010_002010_1574676238.0701184.jpg",
+      "review_status": "visual_selection_not_semantic_ground_truth"
+    },
+    {
+      "source": "loco",
+      "source_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\final_five_class\\loco_reviewed_v1\\images\\test\\task05_000168_loco_004831_004831_2536024_4622.jpg",
+      "source_split": "final_five_class/loco_reviewed_v1/test.txt",
+      "detection_classes": [],
+      "detection_counts": {},
+      "candidate_group": "other",
+      "id": "C072",
+      "image_sha256": "9b13663da7c087feedc64b4769aa2fcc8c897f47e9193900e19f1a1abf6debd9",
+      "original_size": [
+        1920,
+        1080
+      ],
+      "selection_note": "닫힌 셔터와 좁은 공간",
+      "origin": "additional",
+      "number": 34,
+      "file": "images/34_loco_task05_000168_loco_004831_004831_2536024_4622.jpg",
+      "review_status": "visual_selection_not_semantic_ground_truth"
+    },
+    {
+      "source": "loco",
+      "source_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\final_five_class\\loco_reviewed_v1\\images\\test\\task05_000053_loco_001863_001863_1574675447.1703067.jpg",
+      "source_split": "final_five_class/loco_reviewed_v1/test.txt",
+      "detection_classes": [],
+      "detection_counts": {},
+      "candidate_group": "other",
+      "id": "C073",
+      "image_sha256": "991e33b13666c6a63afd6bedf0b1a43fc9fdba0d01c00ac3bf7b927d6c22d4b9",
+      "original_size": [
+        1280,
+        720
+      ],
+      "selection_note": "어두운 선반 사이 공간",
+      "origin": "additional",
+      "number": 35,
+      "file": "images/35_loco_task05_000053_loco_001863_001863_1574675447.1703067.jpg",
+      "review_status": "visual_selection_not_semantic_ground_truth"
+    },
+    {
+      "source": "loco",
+      "source_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\final_five_class\\loco_reviewed_v1\\images\\test\\task05_000025_loco_001720_001720_1574675747.1029804.jpg",
+      "source_split": "final_five_class/loco_reviewed_v1/test.txt",
+      "detection_classes": [],
+      "detection_counts": {},
+      "candidate_group": "other",
+      "id": "C075",
+      "image_sha256": "13dedbeab2e049297512c213417cc4a31808d9c930d9ecc288e394d8f3d1cb5b",
+      "original_size": [
+        1280,
+        960
+      ],
+      "selection_note": "큰 포장 적재물과 옆쪽 공간",
+      "origin": "additional",
+      "number": 36,
+      "file": "images/36_loco_task05_000025_loco_001720_001720_1574675747.1029804.jpg",
+      "review_status": "visual_selection_not_semantic_ground_truth"
+    },
+    {
+      "source": "loco",
+      "source_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\final_five_class\\loco_reviewed_v1\\images\\test\\task05_000136_loco_003668_003668_2621054_5282.jpg",
+      "source_split": "final_five_class/loco_reviewed_v1/test.txt",
+      "detection_classes": [
+        "palletjack"
+      ],
+      "detection_counts": {
+        "palletjack": 2
+      },
+      "candidate_group": "palletjack",
+      "id": "C076",
+      "image_sha256": "7a30d123eea10d892086c31b2fbde849412f3642b42df708085c5c474ac27f16",
+      "original_size": [
+        1920,
+        1080
+      ],
+      "selection_note": "길게 이어지는 공간·원거리 장비",
+      "origin": "additional",
+      "number": 37,
+      "file": "images/37_loco_task05_000136_loco_003668_003668_2621054_5282.jpg",
+      "review_status": "visual_selection_not_semantic_ground_truth"
+    },
+    {
+      "source": "loco",
+      "source_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\final_five_class\\loco_reviewed_v1\\images\\test\\task05_000065_loco_001919_001919_1574675767.4095645.jpg",
+      "source_split": "final_five_class/loco_reviewed_v1/test.txt",
+      "detection_classes": [
+        "palletjack"
+      ],
+      "detection_counts": {
+        "palletjack": 1
+      },
+      "candidate_group": "palletjack",
+      "id": "C079",
+      "image_sha256": "3a22761464ec1f06ff77a23bfe68595ad2592c150b46d13fab15a5262d6679d0",
+      "original_size": [
+        1280,
+        720
+      ],
+      "selection_note": "중앙 적재 상자와 운반장비",
+      "origin": "additional",
+      "number": 38,
+      "file": "images/38_loco_task05_000065_loco_001919_001919_1574675767.4095645.jpg",
+      "review_status": "visual_selection_not_semantic_ground_truth"
+    },
+    {
+      "source": "loco",
+      "source_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\final_five_class\\loco_reviewed_v1\\images\\test\\task05_000086_loco_001996_001996_1574676179.5214062.jpg",
+      "source_split": "final_five_class/loco_reviewed_v1/test.txt",
+      "detection_classes": [
+        "palletjack"
+      ],
+      "detection_counts": {
+        "palletjack": 2
+      },
+      "candidate_group": "palletjack",
+      "id": "C082",
+      "image_sha256": "574410a7eed7b5d9ac1748886366d70a36580dcbe4923409e0ad7223bdc950c4",
+      "original_size": [
+        1280,
+        720
+      ],
+      "selection_note": "전경 빈 팔레트·장비 오탐",
+      "origin": "additional",
+      "number": 39,
+      "file": "images/39_loco_task05_000086_loco_001996_001996_1574676179.5214062.jpg",
+      "review_status": "visual_selection_not_semantic_ground_truth"
+    },
+    {
+      "source": "loco",
+      "source_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\final_five_class\\loco_reviewed_v1\\images\\test\\task05_000127_loco_002222_002222_1574681792.7728505.jpg",
+      "source_split": "final_five_class/loco_reviewed_v1/test.txt",
+      "detection_classes": [
+        "person"
+      ],
+      "detection_counts": {
+        "person": 1
+      },
+      "candidate_group": "person",
+      "id": "C088",
+      "image_sha256": "782b79072cba3482dfd4f235d1cb87bd06af79357139684f7f6eeb5544bc88b2",
+      "original_size": [
+        1280,
+        720
+      ],
+      "selection_note": "화면 가장자리의 부분적인 사람",
+      "origin": "additional",
+      "number": 40,
+      "file": "images/40_loco_task05_000127_loco_002222_002222_1574681792.7728505.jpg",
+      "review_status": "visual_selection_not_semantic_ground_truth"
+    },
+    {
+      "source": "loco",
+      "source_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\final_five_class\\loco_reviewed_v1\\images\\test\\task05_000130_loco_002229_002229_1574681810.3573685.jpg",
+      "source_split": "final_five_class/loco_reviewed_v1/test.txt",
+      "detection_classes": [
+        "person"
+      ],
+      "detection_counts": {
+        "person": 1
+      },
+      "candidate_group": "person",
+      "id": "C090",
+      "image_sha256": "54579147ec02a6f9fc26599d265316535eb8665f5a41bee968f3d2076c79743e",
+      "original_size": [
+        1280,
+        720
+      ],
+      "selection_note": "투명 커튼 뒤 부분 가림의 사람",
+      "origin": "additional",
+      "number": 41,
+      "file": "images/41_loco_task05_000130_loco_002229_002229_1574681810.3573685.jpg",
+      "review_status": "visual_selection_not_semantic_ground_truth"
+    },
+    {
+      "source": "loco",
+      "source_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\final_five_class\\loco_reviewed_v1\\images\\test\\task05_000182_loco_004851_004851_2644523_4134.jpg",
+      "source_split": "final_five_class/loco_reviewed_v1/test.txt",
+      "detection_classes": [
+        "person"
+      ],
+      "detection_counts": {
+        "person": 1
+      },
+      "candidate_group": "person",
+      "id": "C091",
+      "image_sha256": "3c29363abdbccb2215465150dc999bada2115be54450645c46fcd33ccdebd651",
+      "original_size": [
+        1920,
+        1080
+      ],
+      "selection_note": "가까운 작업자와 전경 팔레트",
+      "origin": "additional",
+      "number": 42,
+      "file": "images/42_loco_task05_000182_loco_004851_004851_2644523_4134.jpg",
+      "review_status": "visual_selection_not_semantic_ground_truth"
+    },
+    {
+      "source": "loco",
+      "source_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\final_five_class\\loco_reviewed_v1\\images\\test\\task05_000010_loco_001464_001464_515040422_5261.jpg",
+      "source_split": "final_five_class/loco_reviewed_v1/test.txt",
+      "detection_classes": [
+        "person"
+      ],
+      "detection_counts": {
+        "person": 1
+      },
+      "candidate_group": "person",
+      "id": "C093",
+      "image_sha256": "f41fada444374266e3fb0be9bcd8fd33c6d41186eca5e941ab1b3bf8a416b435",
+      "original_size": [
+        1920,
+        1080
+      ],
+      "selection_note": "화면 앞을 크게 가리는 사람 다리",
+      "origin": "additional",
+      "number": 43,
+      "file": "images/43_loco_task05_000010_loco_001464_001464_515040422_5261.jpg",
+      "review_status": "visual_selection_not_semantic_ground_truth"
+    },
+    {
+      "source": "loco",
+      "source_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\final_five_class\\loco_reviewed_v1\\images\\test\\task05_000069_loco_001948_001948_1574675876.8521795.jpg",
+      "source_split": "final_five_class/loco_reviewed_v1/test.txt",
+      "detection_classes": [
+        "person"
+      ],
+      "detection_counts": {
+        "person": 1
+      },
+      "candidate_group": "person",
+      "id": "C094",
+      "image_sha256": "5e5c9966b9e7411c14cd47c49b3108c4bc3addadc9fb917038a62da54b167bfc",
+      "original_size": [
+        1280,
+        720
+      ],
+      "selection_note": "원거리 작업자와 적재물",
+      "origin": "additional",
+      "number": 44,
+      "file": "images/44_loco_task05_000069_loco_001948_001948_1574675876.8521795.jpg",
+      "review_status": "visual_selection_not_semantic_ground_truth"
+    },
+    {
+      "source": "loco",
+      "source_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\final_five_class\\loco_reviewed_v1\\images\\test\\task05_000174_loco_004840_004840_2587723_785.jpg",
+      "source_split": "final_five_class/loco_reviewed_v1/test.txt",
+      "detection_classes": [
+        "person"
+      ],
+      "detection_counts": {
+        "person": 2
+      },
+      "candidate_group": "person",
+      "id": "C095",
+      "image_sha256": "07bd44436f94284fd024340a6cb7e6dcdaf14f03dca21b3181b472ed2c3d0999",
+      "original_size": [
+        1920,
+        1080
+      ],
+      "selection_note": "중앙 작업자와 큰 적재 용기",
+      "origin": "additional",
+      "number": 45,
+      "file": "images/45_loco_task05_000174_loco_004840_004840_2587723_785.jpg",
+      "review_status": "visual_selection_not_semantic_ground_truth"
+    },
+    {
+      "source": "loco",
+      "source_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\final_five_class\\loco_reviewed_v1\\images\\test\\task05_000042_loco_001788_001788_1574674997.6873972.jpg",
+      "source_split": "final_five_class/loco_reviewed_v1/test.txt",
+      "detection_classes": [
+        "person"
+      ],
+      "detection_counts": {
+        "person": 1
+      },
+      "candidate_group": "person",
+      "id": "C098",
+      "image_sha256": "9400adf9f69daf7c3b376ed4a92a92b26933d89beb6057496d4c3fee7b285fcc",
+      "original_size": [
+        1280,
+        720
+      ],
+      "selection_note": "매우 가까운 작업자·화면 가림",
+      "origin": "additional",
+      "number": 46,
+      "file": "images/46_loco_task05_000042_loco_001788_001788_1574674997.6873972.jpg",
+      "review_status": "visual_selection_not_semantic_ground_truth"
+    },
+    {
+      "source": "loco",
+      "source_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\final_five_class\\loco_reviewed_v1\\images\\test\\task05_000075_loco_001975_001975_1574676048.1215417.jpg",
+      "source_split": "final_five_class/loco_reviewed_v1/test.txt",
+      "detection_classes": [
+        "forklift",
+        "palletjack",
+        "person"
+      ],
+      "detection_counts": {
+        "palletjack": 1,
+        "person": 1,
+        "forklift": 1
+      },
+      "candidate_group": "person+equipment",
+      "id": "C101",
+      "image_sha256": "c7af815744be5d3419cdef3203ba3c934aff5d6df4bac76d7f8952bb74ef49da",
+      "original_size": [
+        1280,
+        720
+      ],
+      "selection_note": "작업자·운반장비·적재물 혼재",
+      "origin": "additional",
+      "number": 47,
+      "file": "images/47_loco_task05_000075_loco_001975_001975_1574676048.1215417.jpg",
+      "review_status": "visual_selection_not_semantic_ground_truth"
+    },
+    {
+      "source": "loco",
+      "source_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\final_five_class\\loco_reviewed_v1\\images\\test\\task05_000058_loco_001896_001896_1574675607.1531765.jpg",
+      "source_split": "final_five_class/loco_reviewed_v1/test.txt",
+      "detection_classes": [
+        "palletjack",
+        "person"
+      ],
+      "detection_counts": {
+        "person": 2,
+        "palletjack": 2
+      },
+      "candidate_group": "person+equipment",
+      "id": "C103",
+      "image_sha256": "0f837361aeb3ac20c55cf8f18a10128fddcdd1d2e67b6925101164ceab961c85",
+      "original_size": [
+        1280,
+        720
+      ],
+      "selection_note": "출입구 역광 속 사람과 장비",
+      "origin": "additional",
+      "number": 48,
+      "file": "images/48_loco_task05_000058_loco_001896_001896_1574675607.1531765.jpg",
+      "review_status": "visual_selection_not_semantic_ground_truth"
+    },
+    {
+      "source": "loco",
+      "source_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\final_five_class\\loco_reviewed_v1\\images\\test\\task05_000203_loco_004872_004872_2750622_676.jpg",
+      "source_split": "final_five_class/loco_reviewed_v1/test.txt",
+      "detection_classes": [
+        "cart",
+        "palletjack",
+        "person"
+      ],
+      "detection_counts": {
+        "person": 1,
+        "cart": 1,
+        "palletjack": 2
+      },
+      "candidate_group": "person+equipment",
+      "id": "C105",
+      "image_sha256": "ce1a94fbd5c197721e38a643886091e22b635644b40fd1c51e64eac33629198e",
+      "original_size": [
+        1920,
+        1080
+      ],
+      "selection_note": "작업자와 가까운 대형 운반장비",
+      "origin": "additional",
+      "number": 49,
+      "file": "images/49_loco_task05_000203_loco_004872_004872_2750622_676.jpg",
+      "review_status": "visual_selection_not_semantic_ground_truth"
+    },
+    {
+      "source": "loco",
+      "source_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\final_five_class\\loco_reviewed_v1\\images\\test\\task05_000160_loco_003746_003746_3622331_6569.jpg",
+      "source_split": "final_five_class/loco_reviewed_v1/test.txt",
+      "detection_classes": [
+        "palletjack",
+        "person"
+      ],
+      "detection_counts": {
+        "person": 2,
+        "palletjack": 1
+      },
+      "candidate_group": "person+equipment",
+      "id": "C110",
+      "image_sha256": "d8fcb71644c77827acbe2f5aea461bfd53a5b49c36082049949ab691683421bc",
+      "original_size": [
+        1920,
+        1080
+      ],
+      "selection_note": "중앙 작업자·적재물·원거리 가림",
+      "origin": "additional",
+      "number": 50,
+      "file": "images/50_loco_task05_000160_loco_003746_003746_3622331_6569.jpg",
+      "review_status": "visual_selection_not_semantic_ground_truth"
+    }
+  ]
+}

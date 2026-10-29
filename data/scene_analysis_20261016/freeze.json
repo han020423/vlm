@@ -1,0 +1,39 @@
+{
+  "created_at": "2026-10-16T06:29:56.920836+00:00",
+  "confirmed_only": true,
+  "datasets": {
+    "old50": {
+      "annotations": "data/evaluation50_states_confirmed_20261014/annotations_user_review_20261016.json",
+      "sha256": "59e9dc6bb06487e4f4ae6afa406099d7db05eb479d95f8259ba01288418b8a08",
+      "count": 50
+    },
+    "dev60": {
+      "annotations": "data/video_binary_holdout_20261015/annotations_user_review_20261016.json",
+      "sha256": "236e7cb2cb764884be1837de209e95370a2825fab9020166a3707f23e3fb931e",
+      "count": 60
+    }
+  },
+  "image_edge": 512,
+  "preprocessing": "opencv_area",
+  "prompt": "Describe the visible warehouse scene using only evidence in this image.\n\nFocus on:\n- Where visible people and transport equipment are located.\n- How objects are positioned relative to the visible floor passage.\n- What interrupts the passage, or where an open passage continues.\n\nRules:\n- Describe only clearly visible objects. Do not infer hidden people or objects.\n- Wheels alone do not prove that an object is transport equipment.\n- If the object type is unclear, use a general term such as \"object\" or \"frame\".\n- Do not infer motion, intent, distance, physical clearance, or safety.\n- Do not invent a passage behind an object.\n- If the passage cannot be assessed from the image, state that briefly.\n\nWrite your answer in Korean. Return exactly two lines, with one or two sentences per line:\n장면: <main visible objects and their positions>\n통로: <visible passage layout and the objects affecting it>\nDo not include a preamble or repeat these instructions.",
+  "output_language": "Korean",
+  "prompt_language": "English",
+  "model": "models/qwen3vl2b_int4_awq_128",
+  "sampling": {
+    "max_tokens": 384,
+    "temperature": 0,
+    "top_k": -1,
+    "seed": 1,
+    "reuse_context": false
+  },
+  "logit_bias": {},
+  "guided_decoding": null,
+  "prior_states_provided_to_model": false,
+  "speed_threshold": null,
+  "repetitions": 1,
+  "source_sha256": {
+    "evaluation/run_scene_analysis.py": "8fe2e6e9695e2ad15cdfbf26a45b3cd134b7eade61d6a87c4de3611c1b04ccfa",
+    "src/fast_state.py": "9c46dc8c8786bc0b1641564f3ab7457f917aa7592bd7d7b97bca23356451ca5d"
+  },
+  "note": "자유 설명의 정답은 생성하지 않음. 확정3항목 정답은 표시만 하고 모델 입력으로 전달하지 않음."
+}

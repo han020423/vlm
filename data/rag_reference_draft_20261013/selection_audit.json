@@ -1,0 +1,41 @@
+{
+  "approved": true,
+  "approved_on": "2026-10-13",
+  "set_version": "1.1",
+  "approval_basis": "추가 R16-R25 검토 후 사용자 확인: 좋네 다음단계는 어떻게돼",
+  "reviewed_inventory_entries": 68464,
+  "final_visual_candidate_count": 257,
+  "synthetic_candidate_count_reviewed": 24,
+  "reference_count": 25,
+  "query_count": 10,
+  "negative_crop_count": 3,
+  "original_hash_checks": 38,
+  "pixel_exact_crop_checks": 38,
+  "pending_review_ids": [],
+  "expansion_visual_candidate_count": 21,
+  "source_counts": {
+    "loco": 4,
+    "aihub": 19,
+    "addverb": 15
+  },
+  "excluded_examples": [
+    {
+      "candidate_id": "C147",
+      "reason": "person box points at flag, not person"
+    },
+    {
+      "candidate_id": "C118",
+      "reason": "cart box points at sign"
+    },
+    {
+      "candidate_id": "C143",
+      "reason": "palletjack box dominated by fixed rack and occlusion"
+    }
+  ],
+  "notes": [
+    "전체 목록 메타데이터 조사 후 최종 후보 257장과 합성 후보 24장을 시각 검토. 원본 68,464장을 모두 개별 열람한 것은 아님.",
+    "SORDI 합성 자료는 초기 참고 세트에서 제외.",
+    "AMR는 동일 출처·장소·장비 중심이며 독립 현장 평가 아님.",
+    "N 번호의 기대 ID는 선택 crop에만 적용. 전체 장면의 사람·장비 없음 정답 아님."
+  ]
+}

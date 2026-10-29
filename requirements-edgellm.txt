@@ -1,0 +1,8 @@
+# JetPack 7.2 / Python 3.12용 별도 환경이다. 기존 requirements.txt와 섞지 않는다.
+# TensorRT 자체는 JetPack 시스템 패키지를 사용하므로 pip 의존성에 넣지 않는다.
+tensorrt-edgellm[server]==0.11.0
+numpy==2.2.6
+Pillow==10.2.0
+# system-site-packages로 노출된 구형 SciPy·PyNaCl 의존성 충돌만 가상환경에서 해소한다.
+scipy==1.15.3
+cffi==2.1.1

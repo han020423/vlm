@@ -1,0 +1,5 @@
+[Scene]
+Where are the visible people and transport equipment in this image? Name only the main person or vehicle and its image location. Ignore fixed machines, shelves and storage frames. Answer in English with one brief phrase of at most 12 words, or None visible. Do not infer motion.
+
+[Passage]
+Describe the visible floor passage in this image in one brief English phrase of at most 12 words. State its open continuation, or the object blocking or ending it. Inspect the connected floor, not just empty foreground. Objects beside the passage are not blockers. Do not infer hidden routes or safety. If not assessable, say Unclear.

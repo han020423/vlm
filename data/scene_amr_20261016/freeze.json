@@ -1,0 +1,41 @@
+{
+  "created_at": "2026-10-16T07:49:49.441196+00:00",
+  "confirmed_only": true,
+  "datasets": {
+    "old50": {
+      "annotations": "data/evaluation50_states_confirmed_20261014/annotations_user_review_20261016.json",
+      "sha256": "59e9dc6bb06487e4f4ae6afa406099d7db05eb479d95f8259ba01288418b8a08",
+      "count": 50
+    },
+    "dev60": {
+      "annotations": "data/video_binary_holdout_20261015/annotations_user_review_20261016.json",
+      "sha256": "236e7cb2cb764884be1837de209e95370a2825fab9020166a3707f23e3fb931e",
+      "count": 60
+    }
+  },
+  "image_edge": 512,
+  "preprocessing": "opencv_area",
+  "prompt": "Summarize only the visible floor passage and the objects affecting it.\n\nReport:\n- Objects: people, transport equipment, or other objects in or beside the passage.\n  State their relation to the passage first; add image-relative position if useful.\n- Passage: where a connected open floor passage continues, or what visibly\n  interrupts or ends it.\n\nRules:\n- Do not name the place or describe unrelated background.\n- Objects beside an open passage are not blockers.\n- Empty foreground alone does not establish an onward passage.\n- Mention a side opening only when its floor connection is visible.\n- Wheels alone do not establish transport equipment.\n  Use a general object name when its type is unclear.\n- Do not infer hidden objects, motion, intent, distance, robot clearance, or safety.\n- If the passage continuation is not visible, say so briefly.\n- Do not repeat information or recommend an action.\n\nAnswer in English using exactly two lines.\nUse one short phrase per line, no more than 35 words total.\nObjects: <objects and their relation to the passage>\nPassage: <visible continuation or interruption>",
+  "output_language": "English",
+  "prompt_language": "English",
+  "model": "models/qwen3vl2b_int4_awq_128",
+  "sampling": {
+    "max_tokens": 384,
+    "temperature": 0,
+    "top_k": -1,
+    "seed": 1,
+    "reuse_context": false
+  },
+  "logit_bias": {},
+  "guided_decoding": null,
+  "prior_states_provided_to_model": false,
+  "speed_threshold": null,
+  "repetitions": 1,
+  "source_sha256": {
+    "evaluation/run_scene_analysis.py": "8fe2e6e9695e2ad15cdfbf26a45b3cd134b7eade61d6a87c4de3611c1b04ccfa",
+    "evaluation/run_scene_amr.py": "22686f6d3863546c186386b6422936feaab5282a2efb4a4fa3c36bad2f39be51",
+    "src/fast_state.py": "9c46dc8c8786bc0b1641564f3ab7457f917aa7592bd7d7b97bca23356451ca5d"
+  },
+  "note": "기존 긴 영문 시험과 같은 384토큰 상한. 35단어는 프롬프트 지시이며 강제 자르기/정규식/점수 보정 없음. 확정110장만 사용. 정답 입력 및 신규 임시정답 없음.",
+  "paired_with": "data/scene_analysis_en_20261016/freeze.json"
+}

@@ -1,0 +1,2008 @@
+{
+  "title": "최소 RAG 검색 검증용 확정 세트",
+  "approved": true,
+  "set_version": "1.1",
+  "approved_on": "2026-10-13",
+  "approval_basis": "추가 R16-R25 검토 후 사용자 확인: 좋네 다음단계는 어떻게돼",
+  "approved_scope": "초기 검색 단독 검증용 사진·종류 구성",
+  "pending_review_ids": [],
+  "previous_approved_version": "1.0",
+  "reference_target_per_class": 5,
+  "reference_object_classes": [
+    "forklift",
+    "palletjack",
+    "cart",
+    "AMR",
+    "person"
+  ],
+  "rag_implementation_complete": false,
+  "scope": "객체 종류 인식용 참고 자료. 고유 장비 ID·주행·경로 정답 아님.",
+  "image_processing": "원본 전체 사진 복사 + 픽셀 그대로의 객체 crop. 합성·복원·생성 없음.",
+  "query_crop_scope": "박스 crop은 검색 진단용. 실제 YOLO 입력 또는 자동 ROI 검증 결과가 아님.",
+  "negative_scope": "N 번호는 팔레트 영역만의 혼동 확인용. 전체 사진에 사람·장비가 없다는 정답이 아님.",
+  "coverage_limitations": [
+    "AMR는 Addverb의 동일 장소·장비 중심이며 독립 현장 일반화 평가 아님",
+    "수동·전동 팔레트잭을 기존 데이터셋 분류에 맞춰 하나의 종류로 묶음"
+  ],
+  "split_policy": "source train/valid for references, source test for queries; exclude evaluation50; disjoint heuristic temporal groups",
+  "images": [
+    {
+      "source": "loco",
+      "split": "train",
+      "class_name": "forklift",
+      "source_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\final_five_class\\loco_reviewed_v1\\images\\train\\task06_000068_loco_002380_002380_1576593978.8472974.jpg",
+      "label_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\final_five_class\\loco_reviewed_v1\\labels\\train\\task06_000068_loco_002380_002380_1576593978.8472974.txt",
+      "label_row": 2,
+      "source_class_id": 2,
+      "bbox_yolo": [
+        0.36640625,
+        0.49625,
+        0.50625,
+        0.8225
+      ],
+      "area": 0.41639062499999996,
+      "score": 0.4242640687119285,
+      "group_key": "loco:task06:window11",
+      "clipped": false,
+      "synthetic": false,
+      "image_sha256": "2573c70c9435be82faabadfc83d239d8d1a173dec31d9a902936d58aee1cfcb0",
+      "image_size": [
+        1280,
+        800
+      ],
+      "crop_size": [
+        752,
+        764
+      ],
+      "crop_bbox_xyxy": [
+        93,
+        15,
+        845,
+        779
+      ],
+      "brightness": 137.67,
+      "contrast": 62.81,
+      "id": "R01",
+      "candidate_id": "C226",
+      "role": "reference",
+      "description": "리치형 지게차. 높은 리프트 마스트, 운전 공간, 바퀴가 달린 차체와 앞쪽 포크가 보인다.",
+      "selection_note": "마스트·차체·포크가 함께 보이는 사선",
+      "review_status": "approved_by_user",
+      "file": "reference/originals/R01_forklift.jpg",
+      "crop_file": "reference/crops/R01_forklift.png",
+      "crop_sha256": "af818f9a1b58c676cdabbe861bed9873c1f795e2771438ef0b3ee92a45af2f57",
+      "object_id": "OBJ-FORKLIFT",
+      "crop_method": "dataset bbox + context padding; optionally visually adjusted; pixels preserved",
+      "expected_reference_object_ids": [
+        "OBJ-FORKLIFT"
+      ],
+      "expected_reference_scope": "selected_object_crop_only; not all objects in original scene"
+    },
+    {
+      "source": "aihub",
+      "split": "train",
+      "class_name": "forklift",
+      "source_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\final_six_class\\aihub_reviewed\\images\\train\\000026_000048_S_I_021_frame_000135.jpg",
+      "label_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\final_six_class\\aihub_reviewed\\labels\\train\\000026_000048_S_I_021_frame_000135.txt",
+      "label_row": 0,
+      "source_class_id": 2,
+      "bbox_yolo": [
+        0.797897,
+        0.453215,
+        0.298424,
+        0.522903
+      ],
+      "area": 0.156046804872,
+      "score": 0.3950276001395346,
+      "group_key": "aihub:S_I_021",
+      "clipped": false,
+      "synthetic": false,
+      "image_sha256": "58c9babad2a7427760712b1cdd81387757b2907c34843344c10a8da0cf814f3d",
+      "image_size": [
+        3840,
+        2160
+      ],
+      "crop_size": [
+        1330,
+        1312
+      ],
+      "crop_bbox_xyxy": [
+        2399,
+        323,
+        3729,
+        1635
+      ],
+      "brightness": 64.43,
+      "contrast": 48.84,
+      "id": "R02",
+      "candidate_id": "C167",
+      "role": "reference",
+      "description": "좌석형 지게차. 운전석과 상부 보호 프레임, 큰 바퀴와 뒤쪽 차체가 사선으로 보인다.",
+      "selection_note": "좌석형 지게차의 후방 사선",
+      "review_status": "approved_by_user",
+      "file": "reference/originals/R02_forklift.jpg",
+      "crop_file": "reference/crops/R02_forklift.png",
+      "crop_sha256": "f2471a1c9ed3113f579488b84701d38fced7bb54aa3e19c0f1cffd3d261ab7c3",
+      "object_id": "OBJ-FORKLIFT",
+      "crop_method": "dataset bbox + context padding; optionally visually adjusted; pixels preserved",
+      "expected_reference_object_ids": [
+        "OBJ-FORKLIFT"
+      ],
+      "expected_reference_scope": "selected_object_crop_only; not all objects in original scene"
+    },
+    {
+      "source": "addverb",
+      "split": "train",
+      "class_name": "forklift",
+      "source_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\addverb_v1\\test\\images\\1694032523564184666_camera2_png_jpg.rf.ac49199970b17e99c300c046140b95f2.jpg",
+      "label_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\addverb_v1\\test\\labels\\1694032523564184666_camera2_png_jpg.rf.ac49199970b17e99c300c046140b95f2.txt",
+      "label_row": 0,
+      "source_class_id": 2,
+      "bbox_yolo": [
+        0.60859375,
+        0.27578125,
+        0.4890625,
+        0.4484375
+      ],
+      "area": 0.21931396484375,
+      "score": 0.4242640687119285,
+      "group_key": "addverb:camera2:window338806504",
+      "clipped": false,
+      "synthetic": false,
+      "image_sha256": "4d0b95e0a54a6ad8ebbc44a5ef9c8f22436b5ad80607031e43ee6fc91e0312cd",
+      "image_size": [
+        640,
+        640
+      ],
+      "crop_size": [
+        365,
+        333
+      ],
+      "crop_bbox_xyxy": [
+        207,
+        10,
+        572,
+        343
+      ],
+      "brightness": 110.53,
+      "contrast": 43.58,
+      "id": "R03",
+      "candidate_id": "C062",
+      "role": "reference",
+      "description": "붉은 리치형 지게차. 높은 검은 마스트와 차체 바퀴, 낮은 포크 구조가 함께 보인다.",
+      "selection_note": "다른 출처의 리치형 지게차",
+      "review_status": "approved_by_user",
+      "file": "reference/originals/R03_forklift.jpg",
+      "crop_file": "reference/crops/R03_forklift.png",
+      "crop_sha256": "32f8197222e94179310fa79864b94f77b8d7c9a6b6321b1ee733b037e9925964",
+      "object_id": "OBJ-FORKLIFT",
+      "crop_method": "dataset bbox + context padding; optionally visually adjusted; pixels preserved",
+      "expected_reference_object_ids": [
+        "OBJ-FORKLIFT"
+      ],
+      "expected_reference_scope": "selected_object_crop_only; not all objects in original scene"
+    },
+    {
+      "source": "aihub",
+      "split": "train",
+      "class_name": "palletjack",
+      "source_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\final_six_class\\aihub_reviewed\\images\\train\\000049_000084_S_I_026_frame_000090.jpg",
+      "label_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\final_six_class\\aihub_reviewed\\labels\\train\\000049_000084_S_I_026_frame_000090.txt",
+      "label_row": 2,
+      "source_class_id": 4,
+      "bbox_yolo": [
+        0.724654,
+        0.782921,
+        0.141594,
+        0.393046
+      ],
+      "area": 0.055652955324,
+      "score": 0.2359087860254467,
+      "group_key": "aihub:S_I_026",
+      "clipped": false,
+      "synthetic": false,
+      "image_sha256": "e34d02c8383e383190419e61ac50397b53177669c9edc63514712b0eb2813690",
+      "image_size": [
+        3840,
+        2160
+      ],
+      "crop_size": [
+        632,
+        962
+      ],
+      "crop_bbox_xyxy": [
+        2467,
+        1198,
+        3099,
+        2160
+      ],
+      "brightness": 80.61,
+      "contrast": 37.4,
+      "id": "R04",
+      "candidate_id": "C192",
+      "role": "reference",
+      "description": "수동 팔레트잭. 긴 조작 손잡이, 낮은 두 갈래 포크와 손잡이 아래 바퀴가 보인다.",
+      "selection_note": "파란 수동 팔레트잭의 전체 형태",
+      "review_status": "approved_by_user",
+      "file": "reference/originals/R04_palletjack.jpg",
+      "crop_file": "reference/crops/R04_palletjack.png",
+      "crop_sha256": "e72ea488155c45ee061b7066cf73288be6d320c718ba9a60de949ea08cc40dfa",
+      "object_id": "OBJ-PALLETJACK",
+      "crop_method": "dataset bbox + context padding; optionally visually adjusted; pixels preserved",
+      "expected_reference_object_ids": [
+        "OBJ-PALLETJACK"
+      ],
+      "expected_reference_scope": "selected_object_crop_only; not all objects in original scene"
+    },
+    {
+      "source": "aihub",
+      "split": "train",
+      "class_name": "palletjack",
+      "source_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\final_six_class\\aihub_reviewed_v2\\images\\train\\000324_aihub__S_I_021_frame_002835.jpg",
+      "label_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\final_six_class\\aihub_reviewed_v2\\labels\\train\\000324_aihub__S_I_021_frame_002835.txt",
+      "label_row": 0,
+      "source_class_id": 4,
+      "bbox_yolo": [
+        0.434309,
+        0.606889,
+        0.145633,
+        0.368037
+      ],
+      "area": 0.053598332421000004,
+      "score": 0.23151313660567946,
+      "group_key": "aihub:S_I_021",
+      "clipped": false,
+      "synthetic": false,
+      "image_sha256": "b5136bdef91a2f7049467eedbbf03ec7f9acc5ce5ac9adc2b36f47b0dab419bd",
+      "image_size": [
+        3840,
+        2160
+      ],
+      "crop_size": [
+        650,
+        923
+      ],
+      "crop_bbox_xyxy": [
+        1343,
+        849,
+        1993,
+        1772
+      ],
+      "brightness": 119.84,
+      "contrast": 47.81,
+      "id": "R05",
+      "candidate_id": "C194",
+      "role": "reference",
+      "description": "수동 팔레트잭. 붉은 손잡이와 두 갈래의 낮고 긴 포크가 사선으로 보인다.",
+      "selection_note": "다른 색상·시점의 수동 팔레트잭",
+      "review_status": "approved_by_user",
+      "file": "reference/originals/R05_palletjack.jpg",
+      "crop_file": "reference/crops/R05_palletjack.png",
+      "crop_sha256": "14137b51c9e9c8729ce0f83d1e52616a709532cdff7b1e23aba49981ca8614e9",
+      "object_id": "OBJ-PALLETJACK",
+      "crop_method": "dataset bbox + context padding; optionally visually adjusted; pixels preserved",
+      "expected_reference_object_ids": [
+        "OBJ-PALLETJACK"
+      ],
+      "expected_reference_scope": "selected_object_crop_only; not all objects in original scene"
+    },
+    {
+      "source": "addverb",
+      "split": "train",
+      "class_name": "palletjack",
+      "source_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\addverb_v1\\test\\images\\1694032524815495491_camera1_png_jpg.rf.58fcf39ac921b5008e0d89b00e5d0026.jpg",
+      "label_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\addverb_v1\\test\\labels\\1694032524815495491_camera1_png_jpg.rf.58fcf39ac921b5008e0d89b00e5d0026.txt",
+      "label_row": 0,
+      "source_class_id": 5,
+      "bbox_yolo": [
+        0.4125,
+        0.35,
+        0.475,
+        0.4125
+      ],
+      "area": 0.1959375,
+      "score": 0.4242640687119285,
+      "group_key": "addverb:camera1:window338806504",
+      "clipped": false,
+      "synthetic": false,
+      "image_sha256": "ba6a2ed0c995f6a6eb0aae54a25d17e4a840051adc82daa3fb7de4f859488151",
+      "image_size": [
+        640,
+        640
+      ],
+      "crop_size": [
+        354,
+        308
+      ],
+      "crop_bbox_xyxy": [
+        87,
+        70,
+        441,
+        378
+      ],
+      "brightness": 124.56,
+      "contrast": 40.77,
+      "id": "R06",
+      "candidate_id": "C086",
+      "role": "reference",
+      "description": "전동 팔레트잭. 조작 손잡이와 구동 차체, 바닥 가까이 뻗은 긴 포크와 작은 바퀴가 보인다. 기존 데이터셋의 palletjack 분류를 사용자 확인 후 채택했다.",
+      "selection_note": "전동형 포함 · 사용자 사진 확인 완료",
+      "review_status": "approved_by_user",
+      "file": "reference/originals/R06_palletjack.jpg",
+      "crop_file": "reference/crops/R06_palletjack.png",
+      "crop_sha256": "03c31c4170c00e90f7847dcae8aa9906655d93cf805d37ba5d0ddfa12b047792",
+      "object_id": "OBJ-PALLETJACK",
+      "crop_method": "dataset bbox + context padding; optionally visually adjusted; pixels preserved",
+      "expected_reference_object_ids": [
+        "OBJ-PALLETJACK"
+      ],
+      "expected_reference_scope": "selected_object_crop_only; not all objects in original scene"
+    },
+    {
+      "source": "loco",
+      "split": "train",
+      "class_name": "cart",
+      "source_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\final_five_class\\loco_reviewed_v1\\images\\train\\task05_000303_loco_000287_000287_1564563323.027952.jpg",
+      "label_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\final_five_class\\loco_reviewed_v1\\labels\\train\\task05_000303_loco_000287_000287_1564563323.027952.txt",
+      "label_row": 1,
+      "source_class_id": 1,
+      "bbox_yolo": [
+        0.81239075,
+        0.45585449,
+        0.29303101,
+        0.66712484
+      ],
+      "area": 0.1954882656612884,
+      "score": 0.4242640687119285,
+      "group_key": "loco:task05:window1",
+      "clipped": false,
+      "synthetic": false,
+      "image_sha256": "d2d5efb1a7017bc34177ad64e0bfeec0b090f1e12dde223ccc220d2a1b4ae959",
+      "image_size": [
+        640,
+        480
+      ],
+      "crop_size": [
+        218,
+        372
+      ],
+      "crop_bbox_xyxy": [
+        411,
+        33,
+        629,
+        405
+      ],
+      "brightness": 88.37,
+      "contrast": 39.37,
+      "id": "R07",
+      "candidate_id": "C214",
+      "role": "reference",
+      "description": "운반 카트. 높고 열린 금속 프레임과 적재 받침, 하단 캐스터 바퀴가 보인다.",
+      "selection_note": "빈 프레임과 바퀴가 보이는 카트",
+      "review_status": "approved_by_user",
+      "file": "reference/originals/R07_cart.jpg",
+      "crop_file": "reference/crops/R07_cart.png",
+      "crop_sha256": "490b3156d6663cad315b0a273303c875af544aab2180f65f4ac49e40a931d9b4",
+      "object_id": "OBJ-CART",
+      "crop_method": "dataset bbox + context padding; optionally visually adjusted; pixels preserved",
+      "expected_reference_object_ids": [
+        "OBJ-CART"
+      ],
+      "expected_reference_scope": "selected_object_crop_only; not all objects in original scene"
+    },
+    {
+      "source": "aihub",
+      "split": "train",
+      "class_name": "cart",
+      "source_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\final_six_class\\aihub_reviewed\\images\\train\\000162_000222_S_I_024_frame_023625.jpg",
+      "label_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\final_six_class\\aihub_reviewed\\labels\\train\\000162_000222_S_I_024_frame_023625.txt",
+      "label_row": 2,
+      "source_class_id": 1,
+      "bbox_yolo": [
+        0.814456,
+        0.648558,
+        0.212547,
+        0.643764
+      ],
+      "area": 0.13683010690800002,
+      "score": 0.36990553781742713,
+      "group_key": "aihub:S_I_024",
+      "clipped": false,
+      "synthetic": false,
+      "image_sha256": "e2e9ea64a3b157fe7ab6070f251a7611b39bc9b1f9574695576cb68bbadd9473",
+      "image_size": [
+        3840,
+        2160
+      ],
+      "crop_size": [
+        947,
+        1566
+      ],
+      "crop_bbox_xyxy": [
+        2654,
+        594,
+        3601,
+        2160
+      ],
+      "brightness": 81.67,
+      "contrast": 49.06,
+      "id": "R08",
+      "candidate_id": "C154",
+      "role": "reference",
+      "description": "운반 카트. 파란 적재함과 높은 지지 프레임, 아래쪽 캐스터 바퀴가 보이며 도구가 실려 있다.",
+      "selection_note": "파란 도구 운반 카트",
+      "review_status": "approved_by_user",
+      "file": "reference/originals/R08_cart.jpg",
+      "crop_file": "reference/crops/R08_cart.png",
+      "crop_sha256": "ed9c09d69d2a7f4bb387a3b9946cf971e13dfb4002d3be5c3bbc6afc8c421a21",
+      "object_id": "OBJ-CART",
+      "crop_method": "dataset bbox + context padding; optionally visually adjusted; pixels preserved",
+      "expected_reference_object_ids": [
+        "OBJ-CART"
+      ],
+      "expected_reference_scope": "selected_object_crop_only; not all objects in original scene"
+    },
+    {
+      "source": "addverb",
+      "split": "train",
+      "class_name": "cart",
+      "source_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\addverb_v1\\train\\images\\1694032626272626162_camera2_png_jpg.rf.2321141520214626b254dd3296e8a97d.jpg",
+      "label_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\addverb_v1\\train\\labels\\1694032626272626162_camera2_png_jpg.rf.2321141520214626b254dd3296e8a97d.txt",
+      "label_row": 1,
+      "source_class_id": 1,
+      "bbox_yolo": [
+        0.6578125,
+        0.278125,
+        0.271875,
+        0.48125
+      ],
+      "area": 0.13083984375,
+      "score": 0.3617179063165107,
+      "group_key": "addverb:camera2:window338806525",
+      "clipped": false,
+      "synthetic": false,
+      "image_sha256": "ceb0e4da20437efecf058baa0be706c0d56c15830350538efb659b7e620bb5a3",
+      "image_size": [
+        640,
+        640
+      ],
+      "crop_size": [
+        202,
+        357
+      ],
+      "crop_bbox_xyxy": [
+        320,
+        0,
+        522,
+        357
+      ],
+      "brightness": 94.84,
+      "contrast": 40.2,
+      "id": "R09",
+      "candidate_id": "C050",
+      "role": "reference",
+      "description": "운반 카트. 상자를 실은 붉은 다단 프레임과 바닥의 여러 캐스터 바퀴가 보인다.",
+      "selection_note": "상자가 실려도 프레임·바퀴 확인 가능",
+      "review_status": "approved_by_user",
+      "file": "reference/originals/R09_cart.jpg",
+      "crop_file": "reference/crops/R09_cart.png",
+      "crop_sha256": "6a413130e952923204f214be295f3cedb33f6089d7828ec9b00298b66a0de804",
+      "object_id": "OBJ-CART",
+      "crop_method": "dataset bbox + context padding; optionally visually adjusted; pixels preserved",
+      "expected_reference_object_ids": [
+        "OBJ-CART"
+      ],
+      "expected_reference_scope": "selected_object_crop_only; not all objects in original scene"
+    },
+    {
+      "source": "addverb",
+      "split": "train",
+      "class_name": "AMR",
+      "source_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\addverb_v1\\train\\images\\1694032512155913353_camera4_png_jpg.rf.9561b6c0330979f1d6a27f84104f28cf.jpg",
+      "label_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\addverb_v1\\train\\labels\\1694032512155913353_camera4_png_jpg.rf.9561b6c0330979f1d6a27f84104f28cf.txt",
+      "label_row": 0,
+      "source_class_id": 0,
+      "bbox_yolo": [
+        0.5515625,
+        0.40390625,
+        0.55625,
+        0.25
+      ],
+      "area": 0.1390625,
+      "score": 0.37291084725440743,
+      "group_key": "addverb:camera4:window338806502",
+      "clipped": false,
+      "synthetic": false,
+      "image_sha256": "e61f53e1d75492e59dbd4c0c7800d82151b229981eb348537fd2f20f945b3838",
+      "image_size": [
+        640,
+        640
+      ],
+      "crop_size": [
+        414,
+        187
+      ],
+      "crop_bbox_xyxy": [
+        260,
+        225,
+        500,
+        350
+      ],
+      "brightness": 120.17,
+      "contrast": 42.54,
+      "id": "R10",
+      "candidate_id": "C038",
+      "role": "reference",
+      "crop_bbox_override": [
+        260,
+        225,
+        500,
+        350
+      ],
+      "description": "AMR 후보. 회색 운반 프레임 아래 낮은 붉은 로봇 본체와 녹색 표시등이 보인다. 종류는 Addverb 라벨에 근거하며 사진만으로 자율주행 여부를 확정하지 않는다.",
+      "selection_note": "운반 프레임 아래 로봇 본체 중심 crop",
+      "review_status": "approved_by_user",
+      "file": "reference/originals/R10_AMR.jpg",
+      "crop_file": "reference/crops/R10_AMR.png",
+      "crop_sha256": "e707859706b467470aedcfe0ae5a03b4ece9d862e02d9c8d52232c1f6f1d0746",
+      "object_id": "OBJ-AMR",
+      "crop_method": "dataset bbox + context padding; optionally visually adjusted; pixels preserved",
+      "expected_reference_object_ids": [
+        "OBJ-AMR"
+      ],
+      "expected_reference_scope": "selected_object_crop_only; not all objects in original scene"
+    },
+    {
+      "source": "addverb",
+      "split": "train",
+      "class_name": "AMR",
+      "source_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\addverb_v1\\test\\images\\1694032520093620300_camera4_png_jpg.rf.0be4f4a1eb70b7431a2893d4ac4f8f14.jpg",
+      "label_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\addverb_v1\\test\\labels\\1694032520093620300_camera4_png_jpg.rf.0be4f4a1eb70b7431a2893d4ac4f8f14.txt",
+      "label_row": 1,
+      "source_class_id": 0,
+      "bbox_yolo": [
+        0.28359375,
+        0.45234375,
+        0.3078125,
+        0.209375
+      ],
+      "area": 0.0644482421875,
+      "score": 0.253866583440003,
+      "group_key": "addverb:camera4:window338806504",
+      "clipped": false,
+      "synthetic": false,
+      "image_sha256": "054badbfd0fc72b3069c4d0065efe199a7f8823ccbb20c86e48ea89a7ff45085",
+      "image_size": [
+        640,
+        640
+      ],
+      "crop_size": [
+        229,
+        157
+      ],
+      "crop_bbox_xyxy": [
+        67,
+        211,
+        296,
+        368
+      ],
+      "brightness": 116.88,
+      "contrast": 50.35,
+      "id": "R11",
+      "candidate_id": "C042",
+      "role": "reference",
+      "description": "AMR 후보. 검은 상부와 낮은 붉은 본체, 하단 녹색 표시등이 보인다. 종류는 Addverb 라벨에 근거한다.",
+      "selection_note": "적재 프레임 없는 밝은 장면",
+      "review_status": "approved_by_user",
+      "file": "reference/originals/R11_AMR.jpg",
+      "crop_file": "reference/crops/R11_AMR.png",
+      "crop_sha256": "ce558c19103e6b21a8d4a1b383ea953e9b60cb883171fb2adf1682a51c5443b6",
+      "object_id": "OBJ-AMR",
+      "crop_method": "dataset bbox + context padding; optionally visually adjusted; pixels preserved",
+      "expected_reference_object_ids": [
+        "OBJ-AMR"
+      ],
+      "expected_reference_scope": "selected_object_crop_only; not all objects in original scene"
+    },
+    {
+      "source": "addverb",
+      "split": "train",
+      "class_name": "AMR",
+      "source_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\addverb_v1\\train\\images\\1694032517559843779_camera4_png_jpg.rf.1702cd72c351a3711ca982a4ddf002e3.jpg",
+      "label_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\addverb_v1\\train\\labels\\1694032517559843779_camera4_png_jpg.rf.1702cd72c351a3711ca982a4ddf002e3.txt",
+      "label_row": 1,
+      "source_class_id": 0,
+      "bbox_yolo": [
+        0.33671875,
+        0.45625,
+        0.3890625,
+        0.2
+      ],
+      "area": 0.0778125,
+      "score": 0.2789489200552675,
+      "group_key": "addverb:camera4:window338806503",
+      "clipped": false,
+      "synthetic": false,
+      "image_sha256": "a25d5731ad2f8949a9fb5f40a03321211bf9c08746bfdf2b4bd95bda82a81076",
+      "image_size": [
+        640,
+        640
+      ],
+      "crop_size": [
+        289,
+        150
+      ],
+      "crop_bbox_xyxy": [
+        71,
+        217,
+        360,
+        367
+      ],
+      "brightness": 50.0,
+      "contrast": 37.76,
+      "id": "R12",
+      "candidate_id": "C041",
+      "role": "reference",
+      "description": "AMR 후보. 저조도에서 낮은 붉은 본체와 검은 상부, 녹색 표시등이 보인다. 종류는 Addverb 라벨에 근거한다.",
+      "selection_note": "조명이 달라진 동일 장소·장비",
+      "review_status": "approved_by_user",
+      "file": "reference/originals/R12_AMR.jpg",
+      "crop_file": "reference/crops/R12_AMR.png",
+      "crop_sha256": "d8e54740647530f9595e71b449b21fd0cb6bcbaf57ec3745a2d9d565a8d4915d",
+      "object_id": "OBJ-AMR",
+      "crop_method": "dataset bbox + context padding; optionally visually adjusted; pixels preserved",
+      "expected_reference_object_ids": [
+        "OBJ-AMR"
+      ],
+      "expected_reference_scope": "selected_object_crop_only; not all objects in original scene"
+    },
+    {
+      "source": "addverb",
+      "split": "train",
+      "class_name": "person",
+      "source_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\addverb_v1\\train\\images\\1694032798565099478_camera2_png_jpg.rf.31e450284a4e6d1da351cf04d53ff0e2.jpg",
+      "label_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\addverb_v1\\train\\labels\\1694032798565099478_camera2_png_jpg.rf.31e450284a4e6d1da351cf04d53ff0e2.txt",
+      "label_row": 0,
+      "source_class_id": 6,
+      "bbox_yolo": [
+        0.25703125,
+        0.26796875,
+        0.1671875,
+        0.4984375
+      ],
+      "area": 0.08333251953125,
+      "score": 0.2886737250448159,
+      "group_key": "addverb:camera2:window338806559",
+      "clipped": false,
+      "synthetic": false,
+      "image_sha256": "f656d84355a028a191995979c76977b54e964b1bc8370b933afbcf7d6158ee52",
+      "image_size": [
+        640,
+        640
+      ],
+      "crop_size": [
+        125,
+        357
+      ],
+      "crop_bbox_xyxy": [
+        102,
+        0,
+        227,
+        357
+      ],
+      "brightness": 106.1,
+      "contrast": 43.22,
+      "id": "R13",
+      "candidate_id": "C103",
+      "role": "reference",
+      "description": "사람. 머리·몸통·두 팔·두 다리로 이어지는 전신 형태가 보인다. 옷 색상과 물건 보유 여부는 사람 판정의 필수 조건이 아니다.",
+      "selection_note": "밝은 상의의 전신·정면",
+      "review_status": "approved_by_user",
+      "file": "reference/originals/R13_person.jpg",
+      "crop_file": "reference/crops/R13_person.png",
+      "crop_sha256": "10f29b67a96f4907f06b1ff0204a31221ef186ce46c8e7ace09f08f8988b9d80",
+      "object_id": "OBJ-PERSON",
+      "crop_method": "dataset bbox + context padding; optionally visually adjusted; pixels preserved",
+      "expected_reference_object_ids": [
+        "OBJ-PERSON"
+      ],
+      "expected_reference_scope": "selected_object_crop_only; not all objects in original scene"
+    },
+    {
+      "source": "aihub",
+      "split": "train",
+      "class_name": "person",
+      "source_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\final_six_class\\aihub_reviewed\\images\\train\\000022_000044_S_I_007_frame_000045.jpg",
+      "label_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\final_six_class\\aihub_reviewed\\labels\\train\\000022_000044_S_I_007_frame_000045.txt",
+      "label_row": 0,
+      "source_class_id": 5,
+      "bbox_yolo": [
+        0.245841,
+        0.50237,
+        0.114948,
+        0.690907
+      ],
+      "area": 0.079418377836,
+      "score": 0.2818126644350818,
+      "group_key": "aihub:S_I_007",
+      "clipped": false,
+      "synthetic": false,
+      "image_sha256": "8407f89803bbfe738599a2acb78f8b98d4c8103cc6a1ff018df602f86ce1d746",
+      "image_size": [
+        3840,
+        2160
+      ],
+      "crop_size": [
+        513,
+        1732
+      ],
+      "crop_bbox_xyxy": [
+        688,
+        219,
+        1201,
+        1951
+      ],
+      "brightness": 94.41,
+      "contrast": 71.27,
+      "id": "R14",
+      "candidate_id": "C203",
+      "role": "reference",
+      "description": "사람. 실외 장면에서 머리·몸통·팔·다리와 신발이 보인다. 얼굴 블러는 원본에 있는 상태를 유지했다.",
+      "selection_note": "실외·측면 전신, 원본 얼굴 블러",
+      "review_status": "approved_by_user",
+      "file": "reference/originals/R14_person.jpg",
+      "crop_file": "reference/crops/R14_person.png",
+      "crop_sha256": "9a963286daea1a4fd0feabeea73a2370fe75337da888c97539f4a5484ee1ca18",
+      "object_id": "OBJ-PERSON",
+      "crop_method": "dataset bbox + context padding; optionally visually adjusted; pixels preserved",
+      "expected_reference_object_ids": [
+        "OBJ-PERSON"
+      ],
+      "expected_reference_scope": "selected_object_crop_only; not all objects in original scene"
+    },
+    {
+      "source": "loco",
+      "split": "train",
+      "class_name": "person",
+      "source_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\final_five_class\\loco_reviewed_v1\\images\\train\\task06_000442_loco_005034_005034_1583417643.9476528.jpg",
+      "label_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\final_five_class\\loco_reviewed_v1\\labels\\train\\task06_000442_loco_005034_005034_1583417643.9476528.txt",
+      "label_row": 0,
+      "source_class_id": 4,
+      "bbox_yolo": [
+        0.83899609,
+        0.36676875,
+        0.17892969,
+        0.6911125
+      ],
+      "area": 0.12366054538012501,
+      "score": 0.3516540137409568,
+      "group_key": "loco:task06:window25",
+      "clipped": false,
+      "synthetic": false,
+      "image_sha256": "5675e853081fa0d8eb72d31a1662fdd4eedb99837d388b30f81606d2b8078357",
+      "image_size": [
+        1280,
+        800
+      ],
+      "crop_size": [
+        266,
+        615
+      ],
+      "crop_bbox_xyxy": [
+        941,
+        0,
+        1207,
+        615
+      ],
+      "brightness": 128.18,
+      "contrast": 67.79,
+      "id": "R15",
+      "candidate_id": "C254",
+      "role": "reference",
+      "description": "사람. 선반 옆 작업자의 몸통과 팔·다리가 보인다. 뒤쪽 시점의 인체 형태를 참고한다.",
+      "selection_note": "창고 작업자의 후방·전신",
+      "review_status": "approved_by_user",
+      "file": "reference/originals/R15_person.jpg",
+      "crop_file": "reference/crops/R15_person.png",
+      "crop_sha256": "0cf353da3b0970f3c74d440d6b0d42f8c78a410a1cdef751d00d095b75588d2a",
+      "object_id": "OBJ-PERSON",
+      "crop_method": "dataset bbox + context padding; optionally visually adjusted; pixels preserved",
+      "expected_reference_object_ids": [
+        "OBJ-PERSON"
+      ],
+      "expected_reference_scope": "selected_object_crop_only; not all objects in original scene"
+    },
+    {
+      "source": "aihub",
+      "split": "train",
+      "class_name": "forklift",
+      "source_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\final_six_class\\aihub_reviewed_v2\\images\\train\\000072_aihub__S_I_010_frame_021825.jpg",
+      "label_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\final_six_class\\aihub_reviewed_v2\\labels\\train\\000072_aihub__S_I_010_frame_021825.txt",
+      "label_row": 0,
+      "source_class_id": 2,
+      "bbox_yolo": [
+        0.719279,
+        0.582882,
+        0.239766,
+        0.521995
+      ],
+      "area": 0.12515665317,
+      "score": 0.35377486226412413,
+      "group_key": "aihub:S_I_010",
+      "clipped": false,
+      "synthetic": false,
+      "image_sha256": "f32208cbdf76833398900b7bd7bd96b9fa193e49b2c5a6ebe851292f69b4a5a6",
+      "image_size": [
+        3840,
+        2160
+      ],
+      "crop_size": [
+        1069,
+        1308
+      ],
+      "crop_bbox_xyxy": [
+        2228,
+        605,
+        3297,
+        1913
+      ],
+      "brightness": 63.97,
+      "contrast": 52.68,
+      "id": "R16",
+      "candidate_id": "C168",
+      "role": "reference",
+      "description": "좌석형 지게차의 앞쪽 사선. 검은 리프트 마스트와 포크·적재 받침, 운전석 보호 프레임, 바퀴가 보인다.",
+      "selection_note": "마스트·포크가 보이는 전방 사선",
+      "review_status": "approved_by_user",
+      "file": "reference/originals/R16_forklift.jpg",
+      "crop_file": "reference/crops/R16_forklift.png",
+      "crop_sha256": "33da76eaa814f70df46ebd2d6a51bb16ee1ca657b551f5b1d6cefac4f6d76f1f",
+      "object_id": "OBJ-FORKLIFT",
+      "crop_method": "dataset bbox + context padding; optionally visually adjusted; pixels preserved",
+      "expected_reference_object_ids": [
+        "OBJ-FORKLIFT"
+      ],
+      "expected_reference_scope": "selected_object_crop_only; not all objects in original scene"
+    },
+    {
+      "source": "aihub",
+      "split": "train",
+      "class_name": "forklift",
+      "source_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\final_six_class\\aihub_reviewed_v2\\images\\train\\000477_aihub__S_I_014_frame_025200.jpg",
+      "label_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\final_six_class\\aihub_reviewed_v2\\labels\\train\\000477_aihub__S_I_014_frame_025200.txt",
+      "label_row": 0,
+      "source_class_id": 2,
+      "bbox_yolo": [
+        0.47628,
+        0.548053,
+        0.135112,
+        0.284218
+      ],
+      "area": 0.038401262416000004,
+      "score": 0.19596240051601738,
+      "group_key": "aihub:S_I_014",
+      "clipped": false,
+      "synthetic": false,
+      "image_sha256": "570972427e66c28377fffa68a4136427b13f23f1d1600020424f777b48b4d4a3",
+      "image_size": [
+        3840,
+        2160
+      ],
+      "crop_size": [
+        603,
+        713
+      ],
+      "crop_bbox_xyxy": [
+        1527,
+        827,
+        2130,
+        1540
+      ],
+      "brightness": 63.73,
+      "contrast": 49.38,
+      "id": "R17",
+      "candidate_id": "C176",
+      "role": "reference",
+      "description": "노란 좌석형 지게차의 실외 후방 사선. 운전석과 보호 프레임, 차체와 바퀴가 보인다.",
+      "selection_note": "실외·다른 색상의 좌석형 지게차",
+      "review_status": "approved_by_user",
+      "file": "reference/originals/R17_forklift.jpg",
+      "crop_file": "reference/crops/R17_forklift.png",
+      "crop_sha256": "2e2333ffab59305f006653cba3318e474e87709ba2856d2a60c269ba2be9ec20",
+      "object_id": "OBJ-FORKLIFT",
+      "crop_method": "dataset bbox + context padding; optionally visually adjusted; pixels preserved",
+      "expected_reference_object_ids": [
+        "OBJ-FORKLIFT"
+      ],
+      "expected_reference_scope": "selected_object_crop_only; not all objects in original scene"
+    },
+    {
+      "source": "aihub",
+      "split": "train",
+      "class_name": "palletjack",
+      "source_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\final_six_class\\aihub_reviewed_v2\\images\\train\\000172_aihub__S_I_010_frame_005490.jpg",
+      "label_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\final_six_class\\aihub_reviewed_v2\\labels\\train\\000172_aihub__S_I_010_frame_005490.txt",
+      "label_row": 1,
+      "source_class_id": 4,
+      "bbox_yolo": [
+        0.671368,
+        0.721308,
+        0.102081,
+        0.318199
+      ],
+      "area": 0.032482072119000005,
+      "score": 0.18022783391862646,
+      "group_key": "aihub:S_I_010",
+      "clipped": false,
+      "synthetic": false,
+      "image_sha256": "61fc032a5847ff20858a7902e7f17ec4fe52eba00f99924588e5ba87a2ccbfff",
+      "image_size": [
+        3840,
+        2160
+      ],
+      "crop_size": [
+        456,
+        798
+      ],
+      "crop_bbox_xyxy": [
+        2350,
+        1159,
+        2806,
+        1957
+      ],
+      "brightness": 103.1,
+      "contrast": 47.42,
+      "id": "R18",
+      "candidate_id": "C197",
+      "role": "reference",
+      "description": "주황색 수동 팔레트잭. 검은 조작 손잡이, 낮은 두 갈래 포크와 손잡이 아래 차륜이 보인다.",
+      "selection_note": "주황색 수동형의 정면·사선",
+      "review_status": "approved_by_user",
+      "file": "reference/originals/R18_palletjack.jpg",
+      "crop_file": "reference/crops/R18_palletjack.png",
+      "crop_sha256": "6e387e5fc5fca5265fd6d1a0be92f3cda7cf0595fe26e6ba1a86c7a612671963",
+      "object_id": "OBJ-PALLETJACK",
+      "crop_method": "dataset bbox + context padding; optionally visually adjusted; pixels preserved",
+      "expected_reference_object_ids": [
+        "OBJ-PALLETJACK"
+      ],
+      "expected_reference_scope": "selected_object_crop_only; not all objects in original scene"
+    },
+    {
+      "source": "aihub",
+      "split": "train",
+      "class_name": "palletjack",
+      "source_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\final_six_class\\aihub_reviewed_v2\\images\\train\\000159_aihub__S_I_011_frame_007425.jpg",
+      "label_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\final_six_class\\aihub_reviewed_v2\\labels\\train\\000159_aihub__S_I_011_frame_007425.txt",
+      "label_row": 2,
+      "source_class_id": 4,
+      "bbox_yolo": [
+        0.584375,
+        0.66315,
+        0.10701,
+        0.239829
+      ],
+      "area": 0.025664101289999998,
+      "score": 0.16020019129202062,
+      "group_key": "aihub:S_I_011",
+      "clipped": false,
+      "synthetic": false,
+      "image_sha256": "d7d54729ef2abf09ad76b92db704ff003b6aae670da8d1d1eb8078a8bb0e3a19",
+      "image_size": [
+        3840,
+        2160
+      ],
+      "crop_size": [
+        478,
+        602
+      ],
+      "crop_bbox_xyxy": [
+        2005,
+        1131,
+        2483,
+        1733
+      ],
+      "brightness": 116.61,
+      "contrast": 53.98,
+      "id": "R19",
+      "candidate_id": "C199",
+      "role": "reference",
+      "description": "노란 수동 팔레트잭. 세워진 조작 손잡이와 낮은 두 갈래 포크가 보이며 주변 적재 용기와 일부 겹친다.",
+      "selection_note": "노란 수동형·다른 시점",
+      "review_status": "approved_by_user",
+      "file": "reference/originals/R19_palletjack.jpg",
+      "crop_file": "reference/crops/R19_palletjack.png",
+      "crop_sha256": "94acdc0efebbf54e24d780ae43f82459e165aed9f6df8583ae76d6be702c2b82",
+      "object_id": "OBJ-PALLETJACK",
+      "crop_method": "dataset bbox + context padding; optionally visually adjusted; pixels preserved",
+      "expected_reference_object_ids": [
+        "OBJ-PALLETJACK"
+      ],
+      "expected_reference_scope": "selected_object_crop_only; not all objects in original scene"
+    },
+    {
+      "source": "aihub",
+      "split": "train",
+      "class_name": "cart",
+      "source_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\final_six_class\\aihub_reviewed_v2\\images\\train\\000128_aihub__S_I_022_frame_002205.jpg",
+      "label_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\final_six_class\\aihub_reviewed_v2\\labels\\train\\000128_aihub__S_I_022_frame_002205.txt",
+      "label_row": 0,
+      "source_class_id": 1,
+      "bbox_yolo": [
+        0.318302,
+        0.724417,
+        0.309438,
+        0.360407
+      ],
+      "area": 0.11152362126599999,
+      "score": 0.3339515253236613,
+      "group_key": "aihub:S_I_022",
+      "clipped": false,
+      "synthetic": false,
+      "image_sha256": "967685ecbbbeabf49c649b23ffaa8d5b50a93bcf97001f399b4bac3773a37a5d",
+      "image_size": [
+        3840,
+        2160
+      ],
+      "crop_size": [
+        1379,
+        904
+      ],
+      "crop_bbox_xyxy": [
+        533,
+        1113,
+        1912,
+        2017
+      ],
+      "brightness": 75.75,
+      "contrast": 37.83,
+      "id": "R20",
+      "candidate_id": "C156",
+      "role": "reference",
+      "description": "낮은 붉은 운반 카트. 수평 적재 받침과 금속 프레임, 아래쪽 캐스터 바퀴가 보인다.",
+      "selection_note": "낮은 대차 형태·바퀴 확인 가능",
+      "review_status": "approved_by_user",
+      "file": "reference/originals/R20_cart.jpg",
+      "crop_file": "reference/crops/R20_cart.png",
+      "crop_sha256": "02efb484296089de936be4e3ba99a78f435b63fb309f2a8023270622f9ad58da",
+      "object_id": "OBJ-CART",
+      "crop_method": "dataset bbox + context padding; optionally visually adjusted; pixels preserved",
+      "expected_reference_object_ids": [
+        "OBJ-CART"
+      ],
+      "expected_reference_scope": "selected_object_crop_only; not all objects in original scene"
+    },
+    {
+      "source": "loco",
+      "split": "train",
+      "class_name": "cart",
+      "source_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\final_five_class\\loco_reviewed_v1\\images\\train\\task06_000220_loco_003454_003454_838366_4091.jpg",
+      "label_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\final_five_class\\loco_reviewed_v1\\labels\\train\\task06_000220_loco_003454_003454_838366_4091.txt",
+      "label_row": 2,
+      "source_class_id": 1,
+      "bbox_yolo": [
+        0.40944367,
+        0.38747654,
+        0.23048249,
+        0.75587065
+      ],
+      "area": 0.1742149495299185,
+      "score": 0.4173906437977719,
+      "group_key": "loco:task06:window17",
+      "clipped": false,
+      "synthetic": false,
+      "image_sha256": "3cad38dc8580129658403af17ab6e2d944edb9b2ec6623e432b0fa95f31804d6",
+      "image_size": [
+        1920,
+        1080
+      ],
+      "crop_size": [
+        514,
+        892
+      ],
+      "crop_bbox_xyxy": [
+        529,
+        0,
+        1043,
+        892
+      ],
+      "brightness": 108.32,
+      "contrast": 54.53,
+      "id": "R21",
+      "candidate_id": "C223",
+      "role": "reference",
+      "description": "빈 롤테이너형 운반 카트. 높은 열린 금속 프레임, 낮은 적재 받침과 여러 캐스터 바퀴가 보인다.",
+      "selection_note": "빈 롤테이너의 사선 시점",
+      "review_status": "approved_by_user",
+      "file": "reference/originals/R21_cart.jpg",
+      "crop_file": "reference/crops/R21_cart.png",
+      "crop_sha256": "1b3239aec7a007e0d17dfeb448772a3fe0861e9ff9f89a627dfcf27f71d0a922",
+      "object_id": "OBJ-CART",
+      "crop_method": "dataset bbox + context padding; optionally visually adjusted; pixels preserved",
+      "expected_reference_object_ids": [
+        "OBJ-CART"
+      ],
+      "expected_reference_scope": "selected_object_crop_only; not all objects in original scene"
+    },
+    {
+      "source": "addverb",
+      "split": "valid",
+      "class_name": "AMR",
+      "source_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\addverb_v1\\train\\images\\1694032872785949469_camera2_png_jpg.rf.59a01ff83114c692399966761dcd4324.jpg",
+      "label_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\addverb_v1\\train\\labels\\1694032872785949469_camera2_png_jpg.rf.59a01ff83114c692399966761dcd4324.txt",
+      "label_row": 0,
+      "source_class_id": 0,
+      "bbox_yolo": [
+        0.3359375,
+        0.40546875,
+        0.515625,
+        0.253125
+      ],
+      "area": 0.130517578125,
+      "group_key": "addverb:camera2:window338806574",
+      "synthetic": false,
+      "image_sha256": "08141e0e0da8661700d1c2e049cb24212a6f900e76bf44c5e8bf212266988cf3",
+      "image_size": [
+        640,
+        640
+      ],
+      "crop_size": [
+        384,
+        189
+      ],
+      "crop_bbox_xyxy": [
+        80,
+        235,
+        350,
+        348
+      ],
+      "score": 10.199464468100418,
+      "detail_variance": 1816.96,
+      "id": "R22",
+      "candidate_id": "A003",
+      "role": "reference",
+      "crop_bbox_override": [
+        80,
+        235,
+        350,
+        348
+      ],
+      "description": "AMR 참고 사진. 다른 카메라에서 운반 프레임 아래 낮은 붉은 로봇 본체 일부가 보이며 프레임에 가려져 있다. 종류는 Addverb 라벨에 근거한다.",
+      "selection_note": "카메라2 측면·운반 프레임 가림",
+      "review_status": "approved_by_user",
+      "file": "reference/originals/R22_AMR.jpg",
+      "crop_file": "reference/crops/R22_AMR.png",
+      "crop_sha256": "a70417afea9caddb691a296356e833cde7c7dcf4767acb8bf94e7953e8390353",
+      "object_id": "OBJ-AMR",
+      "crop_method": "dataset bbox + context padding; optionally visually adjusted; pixels preserved",
+      "expected_reference_object_ids": [
+        "OBJ-AMR"
+      ],
+      "expected_reference_scope": "selected_object_crop_only; not all objects in original scene"
+    },
+    {
+      "source": "addverb",
+      "split": "train",
+      "class_name": "AMR",
+      "source_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\addverb_v1\\train\\images\\1694033490182511806_camera1_png_jpg.rf.847a9c83fcc2c8c60930575341d55c4b.jpg",
+      "label_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\addverb_v1\\train\\labels\\1694033490182511806_camera1_png_jpg.rf.847a9c83fcc2c8c60930575341d55c4b.txt",
+      "label_row": 0,
+      "source_class_id": 0,
+      "bbox_yolo": [
+        0.63046875,
+        0.49921875,
+        0.3421875,
+        0.128125
+      ],
+      "area": 0.043842773437499996,
+      "group_key": "addverb:camera1:window338806698",
+      "synthetic": false,
+      "image_sha256": "0e6c09f3bcf46507d4400401b519cf06a1d879541878a9754bed75fb1e672579",
+      "image_size": [
+        640,
+        640
+      ],
+      "crop_size": [
+        255,
+        97
+      ],
+      "crop_bbox_xyxy": [
+        276,
+        271,
+        531,
+        368
+      ],
+      "score": 7.889050478692842,
+      "detail_variance": 552.53,
+      "id": "R23",
+      "candidate_id": "A001",
+      "role": "reference",
+      "description": "AMR 참고 사진. 다른 카메라·촬영 구간에서 낮은 붉은 차체와 검은 상부, 녹색 표시등이 사선으로 보인다. 종류는 Addverb 라벨에 근거한다.",
+      "selection_note": "카메라1·다른 촬영 구간 사선",
+      "review_status": "approved_by_user",
+      "file": "reference/originals/R23_AMR.jpg",
+      "crop_file": "reference/crops/R23_AMR.png",
+      "crop_sha256": "49a6ae15d87d52d16fd79a0bc1c1c38f3b1be21871cd3bb0450e6263bdbb6adf",
+      "object_id": "OBJ-AMR",
+      "crop_method": "dataset bbox + context padding; optionally visually adjusted; pixels preserved",
+      "expected_reference_object_ids": [
+        "OBJ-AMR"
+      ],
+      "expected_reference_scope": "selected_object_crop_only; not all objects in original scene"
+    },
+    {
+      "source": "aihub",
+      "split": "train",
+      "class_name": "person",
+      "source_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\final_six_class\\aihub_reviewed_v2\\images\\train\\000216_aihub__S_I_015_frame_017055.jpg",
+      "label_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\final_six_class\\aihub_reviewed_v2\\labels\\train\\000216_aihub__S_I_015_frame_017055.txt",
+      "label_row": 7,
+      "source_class_id": 5,
+      "bbox_yolo": [
+        0.549259,
+        0.670708,
+        0.11018,
+        0.36025
+      ],
+      "area": 0.039692345000000004,
+      "score": 0.19922937785376935,
+      "group_key": "aihub:S_I_015",
+      "clipped": false,
+      "synthetic": false,
+      "image_sha256": "db9f9edc15297746299e39e4286a79892e6450be886712cddb4a4655e1982e88",
+      "image_size": [
+        3840,
+        2160
+      ],
+      "crop_size": [
+        492,
+        904
+      ],
+      "crop_bbox_xyxy": [
+        1863,
+        997,
+        2355,
+        1901
+      ],
+      "brightness": 83.16,
+      "contrast": 52.25,
+      "id": "R24",
+      "candidate_id": "C207",
+      "role": "reference",
+      "description": "몸을 앞으로 숙인 작업자. 머리·몸통·팔·다리의 연결과 신발이 보인다. 자세가 달라져도 인체 형태를 참고한다.",
+      "selection_note": "앞으로 숙인 자세·전신",
+      "review_status": "approved_by_user",
+      "file": "reference/originals/R24_person.jpg",
+      "crop_file": "reference/crops/R24_person.png",
+      "crop_sha256": "05184f4bd0be1595b388379b8194c25a8b86a0e99796e65a7993153f113d1ebf",
+      "object_id": "OBJ-PERSON",
+      "crop_method": "dataset bbox + context padding; optionally visually adjusted; pixels preserved",
+      "expected_reference_object_ids": [
+        "OBJ-PERSON"
+      ],
+      "expected_reference_scope": "selected_object_crop_only; not all objects in original scene"
+    },
+    {
+      "source": "aihub",
+      "split": "train",
+      "class_name": "person",
+      "source_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\final_six_class\\aihub_reviewed_v2\\images\\train\\000136_aihub__S_I_047_frame_011655.jpg",
+      "label_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\final_six_class\\aihub_reviewed_v2\\labels\\train\\000136_aihub__S_I_047_frame_011655.txt",
+      "label_row": 10,
+      "source_class_id": 5,
+      "bbox_yolo": [
+        0.841829,
+        0.817347,
+        0.100773,
+        0.30238
+      ],
+      "area": 0.03047173974,
+      "score": 0.17456156432617118,
+      "group_key": "aihub:S_I_047",
+      "clipped": false,
+      "synthetic": false,
+      "image_sha256": "3d959cac3e254bffb64dfdf2fafdbd9085a2797e80d195ddc5b67936fffa6698",
+      "image_size": [
+        3840,
+        2160
+      ],
+      "crop_size": [
+        450,
+        759
+      ],
+      "crop_bbox_xyxy": [
+        3008,
+        1386,
+        3458,
+        2145
+      ],
+      "brightness": 71.33,
+      "contrast": 53.21,
+      "id": "R25",
+      "candidate_id": "C213",
+      "role": "reference",
+      "description": "낮은 곳에 앉은 작업자. 안전모를 쓴 머리와 몸통, 굽힌 팔·다리, 신발이 보인다. 얼굴과 일부 신체가 가려진 자세다.",
+      "selection_note": "앉은 자세·굽힌 팔과 다리",
+      "review_status": "approved_by_user",
+      "file": "reference/originals/R25_person.jpg",
+      "crop_file": "reference/crops/R25_person.png",
+      "crop_sha256": "1bc647fd3fad216df324f0ea08994577c160b00b2634b12bca1635eae2a96386",
+      "object_id": "OBJ-PERSON",
+      "crop_method": "dataset bbox + context padding; optionally visually adjusted; pixels preserved",
+      "expected_reference_object_ids": [
+        "OBJ-PERSON"
+      ],
+      "expected_reference_scope": "selected_object_crop_only; not all objects in original scene"
+    },
+    {
+      "source": "addverb",
+      "split": "test",
+      "class_name": "forklift",
+      "source_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\addverb_v1\\train\\images\\1694032917685337543_camera1_png_jpg.rf.05c07e54f09caa2492702834c7ce148a.jpg",
+      "label_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\addverb_v1\\train\\labels\\1694032917685337543_camera1_png_jpg.rf.05c07e54f09caa2492702834c7ce148a.txt",
+      "label_row": 0,
+      "source_class_id": 2,
+      "bbox_yolo": [
+        0.59765625,
+        0.28359375,
+        0.3453125,
+        0.5546875
+      ],
+      "area": 0.19154052734375002,
+      "score": 0.4242640687119285,
+      "group_key": "addverb:camera1:window338806583",
+      "clipped": false,
+      "synthetic": false,
+      "image_sha256": "83f1fa877261646f86360e779fc91640610d9f15badac3576c8697f92fbca86d",
+      "image_size": [
+        640,
+        640
+      ],
+      "crop_size": [
+        257,
+        388
+      ],
+      "crop_bbox_xyxy": [
+        254,
+        0,
+        511,
+        388
+      ],
+      "brightness": 118.16,
+      "contrast": 42.39,
+      "id": "Q01",
+      "candidate_id": "C005",
+      "role": "query",
+      "description": "리치형 지게차의 사선. 참고 사진과 다른 촬영 구간에서 검은 마스트와 붉은 차체가 보인다.",
+      "selection_note": "다른 구간의 리치형 지게차",
+      "review_status": "approved_by_user",
+      "file": "query/originals/Q01_forklift.jpg",
+      "crop_file": "query/crops/Q01_forklift.png",
+      "crop_sha256": "40c72f5c9d3f85801a8312ccb66a2bc1bf52044d367d0cff5dce7e476e5618ad",
+      "object_id": "OBJ-FORKLIFT",
+      "crop_method": "dataset bbox + context padding; optionally visually adjusted; pixels preserved",
+      "expected_reference_object_ids": [
+        "OBJ-FORKLIFT"
+      ],
+      "expected_reference_scope": "selected_object_crop_only; not all objects in original scene"
+    },
+    {
+      "source": "aihub",
+      "split": "test",
+      "class_name": "forklift",
+      "source_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\final_six_class\\aihub_reviewed_v2\\images\\test\\000303_aihub__S_I_019_frame_003465.jpg",
+      "label_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\final_six_class\\aihub_reviewed_v2\\labels\\test\\000303_aihub__S_I_019_frame_003465.txt",
+      "label_row": 1,
+      "source_class_id": 2,
+      "bbox_yolo": [
+        0.197422,
+        0.435537,
+        0.145083,
+        0.216741
+      ],
+      "area": 0.031445434503,
+      "score": 0.17732860599181396,
+      "group_key": "aihub:S_I_019",
+      "clipped": false,
+      "synthetic": false,
+      "image_sha256": "e67554290954b78fc7809c6eca54f2c6299c91a32ed80f848b9708d8b8a6bb1f",
+      "image_size": [
+        3840,
+        2160
+      ],
+      "crop_size": [
+        648,
+        544
+      ],
+      "crop_bbox_xyxy": [
+        434,
+        669,
+        1082,
+        1213
+      ],
+      "brightness": 61.59,
+      "contrast": 55.15,
+      "id": "Q02",
+      "candidate_id": "C123",
+      "role": "query",
+      "description": "좌석형 지게차의 측면. 높은 보호 프레임, 운전석, 바퀴와 차체가 보인다.",
+      "selection_note": "다른 시퀀스의 좌석형 측면",
+      "review_status": "approved_by_user",
+      "file": "query/originals/Q02_forklift.jpg",
+      "crop_file": "query/crops/Q02_forklift.png",
+      "crop_sha256": "914bbb29aa2bb3d18f049916985de2f8f59cc59370ba08a6f46b084ada8ada3c",
+      "object_id": "OBJ-FORKLIFT",
+      "crop_method": "dataset bbox + context padding; optionally visually adjusted; pixels preserved",
+      "expected_reference_object_ids": [
+        "OBJ-FORKLIFT"
+      ],
+      "expected_reference_scope": "selected_object_crop_only; not all objects in original scene"
+    },
+    {
+      "source": "aihub",
+      "split": "test",
+      "class_name": "palletjack",
+      "source_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\final_six_class\\aihub_reviewed_v2\\images\\test\\000193_aihub__S_I_018_frame_015660.jpg",
+      "label_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\final_six_class\\aihub_reviewed_v2\\labels\\test\\000193_aihub__S_I_018_frame_015660.txt",
+      "label_row": 0,
+      "source_class_id": 4,
+      "bbox_yolo": [
+        0.846937,
+        0.64069,
+        0.19599,
+        0.465556
+      ],
+      "area": 0.09124432044,
+      "score": 0.3020667483189767,
+      "group_key": "aihub:S_I_018",
+      "clipped": false,
+      "synthetic": false,
+      "image_sha256": "c7848ff5dcc3089d3794a71b85b4396d8214eb0bcc7a427359f72395913e0f61",
+      "image_size": [
+        3840,
+        2160
+      ],
+      "crop_size": [
+        874,
+        1168
+      ],
+      "crop_bbox_xyxy": [
+        2815,
+        800,
+        3689,
+        1968
+      ],
+      "brightness": 67.96,
+      "contrast": 48.57,
+      "id": "Q03",
+      "candidate_id": "C139",
+      "role": "query",
+      "description": "수동 팔레트잭. 손잡이·차륜·낮은 포크가 보이며 주변 적재물과 겹치는 장면이다.",
+      "selection_note": "적재물 옆 주황색 수동 팔레트잭",
+      "review_status": "approved_by_user",
+      "file": "query/originals/Q03_palletjack.jpg",
+      "crop_file": "query/crops/Q03_palletjack.png",
+      "crop_sha256": "17a76fe8046131d678707df2c8062e1d0ac5676af5471a48d034e8affffdf55d",
+      "object_id": "OBJ-PALLETJACK",
+      "crop_method": "dataset bbox + context padding; optionally visually adjusted; pixels preserved",
+      "expected_reference_object_ids": [
+        "OBJ-PALLETJACK"
+      ],
+      "expected_reference_scope": "selected_object_crop_only; not all objects in original scene"
+    },
+    {
+      "source": "addverb",
+      "split": "test",
+      "class_name": "palletjack",
+      "source_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\addverb_v1\\test\\images\\1694032771211698055_camera2_png_jpg.rf.d11606e930595125d73a7df5dccc5ed8.jpg",
+      "label_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\addverb_v1\\test\\labels\\1694032771211698055_camera2_png_jpg.rf.d11606e930595125d73a7df5dccc5ed8.txt",
+      "label_row": 0,
+      "source_class_id": 5,
+      "bbox_yolo": [
+        0.78984375,
+        0.296875,
+        0.3109375,
+        0.4484375
+      ],
+      "area": 0.13943603515625,
+      "score": 0.3734113484566986,
+      "group_key": "addverb:camera2:window338806554",
+      "clipped": false,
+      "synthetic": false,
+      "image_sha256": "a22a05c671d169a4819060086041fb42caf5307ccfed73e22cc4b7425b508143",
+      "image_size": [
+        640,
+        640
+      ],
+      "crop_size": [
+        231,
+        334
+      ],
+      "crop_bbox_xyxy": [
+        390,
+        23,
+        621,
+        357
+      ],
+      "brightness": 119.01,
+      "contrast": 54.98,
+      "id": "Q04",
+      "candidate_id": "C017",
+      "role": "query",
+      "description": "전동 팔레트잭의 뒤쪽 시점. 조작 손잡이와 차체, 바닥 가까운 받침 구조가 보인다. 기존 데이터셋의 palletjack 분류를 사용자 확인 후 채택했다.",
+      "selection_note": "전동형 뒤쪽 시점 · 사진 확인 완료",
+      "review_status": "approved_by_user",
+      "file": "query/originals/Q04_palletjack.jpg",
+      "crop_file": "query/crops/Q04_palletjack.png",
+      "crop_sha256": "f2718837132dde0df88e56ca9f822dbe940fb44dce28edad5073ea8ab631b3d6",
+      "object_id": "OBJ-PALLETJACK",
+      "crop_method": "dataset bbox + context padding; optionally visually adjusted; pixels preserved",
+      "expected_reference_object_ids": [
+        "OBJ-PALLETJACK"
+      ],
+      "expected_reference_scope": "selected_object_crop_only; not all objects in original scene"
+    },
+    {
+      "source": "aihub",
+      "split": "test",
+      "class_name": "cart",
+      "source_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\final_six_class\\aihub_reviewed_v2\\images\\test\\000446_aihub__S_I_019_frame_011700.jpg",
+      "label_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\final_six_class\\aihub_reviewed_v2\\labels\\test\\000446_aihub__S_I_019_frame_011700.txt",
+      "label_row": 2,
+      "source_class_id": 1,
+      "bbox_yolo": [
+        0.84694,
+        0.563262,
+        0.189141,
+        0.126329
+      ],
+      "area": 0.023893993389,
+      "score": 0.15457682034833037,
+      "group_key": "aihub:S_I_019",
+      "clipped": false,
+      "synthetic": false,
+      "image_sha256": "a5621fdd4bba4d37c97f425545935c58e70b3a8c06e5f9e04147a2d824193da2",
+      "image_size": [
+        3840,
+        2160
+      ],
+      "crop_size": [
+        844,
+        317
+      ],
+      "crop_bbox_xyxy": [
+        2830,
+        1058,
+        3674,
+        1375
+      ],
+      "brightness": 54.52,
+      "contrast": 38.73,
+      "id": "Q05",
+      "candidate_id": "C115",
+      "role": "query",
+      "description": "낮은 운반 카트. 수평 적재 받침과 금속 프레임, 하단 바퀴가 보인다.",
+      "selection_note": "다단 카트와 다른 낮은 형태",
+      "review_status": "approved_by_user",
+      "file": "query/originals/Q05_cart.jpg",
+      "crop_file": "query/crops/Q05_cart.png",
+      "crop_sha256": "bb3018caaf74d807d22e5a900338af137c6b645350fcd46d1d0cf4e5db2bf290",
+      "object_id": "OBJ-CART",
+      "crop_method": "dataset bbox + context padding; optionally visually adjusted; pixels preserved",
+      "expected_reference_object_ids": [
+        "OBJ-CART"
+      ],
+      "expected_reference_scope": "selected_object_crop_only; not all objects in original scene"
+    },
+    {
+      "source": "addverb",
+      "split": "test",
+      "class_name": "cart",
+      "source_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\addverb_v1\\train\\images\\1694032909962614059_camera3_png_jpg.rf.2078445750d992c718aa85bdea3c7898.jpg",
+      "label_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\addverb_v1\\train\\labels\\1694032909962614059_camera3_png_jpg.rf.2078445750d992c718aa85bdea3c7898.txt",
+      "label_row": 1,
+      "source_class_id": 1,
+      "bbox_yolo": [
+        0.25234375,
+        0.49609375,
+        0.1859375,
+        0.134375
+      ],
+      "area": 0.0249853515625,
+      "score": 0.15806755379425597,
+      "group_key": "addverb:camera3:window338806581",
+      "clipped": false,
+      "synthetic": false,
+      "image_sha256": "a0ab23f484423fd76cb9a9e1b72d10e365fba3031f3ee7dcf5894334ca8fbce8",
+      "image_size": [
+        640,
+        640
+      ],
+      "crop_size": [
+        139,
+        101
+      ],
+      "crop_bbox_xyxy": [
+        92,
+        267,
+        231,
+        368
+      ],
+      "brightness": 59.94,
+      "contrast": 30.1,
+      "id": "Q06",
+      "candidate_id": "C004",
+      "role": "query",
+      "description": "상자가 실린 붉은 운반 카트. 원거리에서 프레임과 바퀴를 구분하는 검색 테스트다.",
+      "selection_note": "원거리·작은 객체 검색 난도",
+      "review_status": "approved_by_user",
+      "file": "query/originals/Q06_cart.jpg",
+      "crop_file": "query/crops/Q06_cart.png",
+      "crop_sha256": "f31f316efa9cfca151ba2b561ced3697e6675bbb36344422e64aee2d0d1f723f",
+      "object_id": "OBJ-CART",
+      "crop_method": "dataset bbox + context padding; optionally visually adjusted; pixels preserved",
+      "expected_reference_object_ids": [
+        "OBJ-CART"
+      ],
+      "expected_reference_scope": "selected_object_crop_only; not all objects in original scene"
+    },
+    {
+      "source": "addverb",
+      "split": "test",
+      "class_name": "AMR",
+      "source_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\addverb_v1\\valid\\images\\1694032906443839788_camera4_png_jpg.rf.86ecbd148c3a7ef18ad739019d918d8f.jpg",
+      "label_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\addverb_v1\\valid\\labels\\1694032906443839788_camera4_png_jpg.rf.86ecbd148c3a7ef18ad739019d918d8f.txt",
+      "label_row": 0,
+      "source_class_id": 0,
+      "bbox_yolo": [
+        0.821875,
+        0.43203125,
+        0.25625,
+        0.153125
+      ],
+      "area": 0.03923828125,
+      "score": 0.19808654989675598,
+      "group_key": "addverb:camera4:window338806581",
+      "clipped": false,
+      "synthetic": false,
+      "image_sha256": "cf502139bfe4aa5bb26146ec24b4bb149f2e9ee96de1254aef5b00eca826d6dc",
+      "image_size": [
+        640,
+        640
+      ],
+      "crop_size": [
+        192,
+        115
+      ],
+      "crop_bbox_xyxy": [
+        430,
+        219,
+        622,
+        334
+      ],
+      "brightness": 133.5,
+      "contrast": 43.65,
+      "id": "Q07",
+      "candidate_id": "C001",
+      "role": "query",
+      "description": "AMR 후보. 원거리의 운반 프레임 아래 로봇 본체 일부가 보인다. Addverb 라벨에 근거한 검토 초안이다.",
+      "selection_note": "원거리·운반 프레임과 겹침",
+      "review_status": "approved_by_user",
+      "file": "query/originals/Q07_AMR.jpg",
+      "crop_file": "query/crops/Q07_AMR.png",
+      "crop_sha256": "32f00fca66f2e7907c922b0d9ba53b3c37af3d7d6f88d7d6599f43bceca382ef",
+      "object_id": "OBJ-AMR",
+      "crop_method": "dataset bbox + context padding; optionally visually adjusted; pixels preserved",
+      "expected_reference_object_ids": [
+        "OBJ-AMR"
+      ],
+      "expected_reference_scope": "selected_object_crop_only; not all objects in original scene"
+    },
+    {
+      "source": "addverb",
+      "split": "test",
+      "class_name": "AMR",
+      "source_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\addverb_v1\\train\\images\\1694032893717511177_camera3_png_jpg.rf.e1a14b0eb5d13bd9e698323eae28050c.jpg",
+      "label_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\addverb_v1\\train\\labels\\1694032893717511177_camera3_png_jpg.rf.e1a14b0eb5d13bd9e698323eae28050c.txt",
+      "label_row": 0,
+      "source_class_id": 0,
+      "bbox_yolo": [
+        0.79609375,
+        0.52265625,
+        0.1671875,
+        0.1
+      ],
+      "area": 0.01671875,
+      "score": 0.1293010054098575,
+      "group_key": "addverb:camera3:window338806578",
+      "clipped": false,
+      "synthetic": false,
+      "image_sha256": "6917d4bd1870bb18c6e4b93e6680ad7b3bcb3b86e18aa320ceb2a9b1aae108d1",
+      "image_size": [
+        640,
+        640
+      ],
+      "crop_size": [
+        125,
+        75
+      ],
+      "crop_bbox_xyxy": [
+        447,
+        297,
+        572,
+        372
+      ],
+      "brightness": 64.12,
+      "contrast": 34.67,
+      "id": "Q08",
+      "candidate_id": "C002",
+      "role": "query",
+      "description": "AMR 후보. 다른 카메라에서 낮은 붉은 차체와 검은 상부가 작게 보인다. Addverb 라벨에 근거한다.",
+      "selection_note": "다른 카메라·작은 로봇 본체",
+      "review_status": "approved_by_user",
+      "file": "query/originals/Q08_AMR.jpg",
+      "crop_file": "query/crops/Q08_AMR.png",
+      "crop_sha256": "50da3ad77326e57c07209d163252dbf95aadbcbb048e0b7abf474c36b445fe69",
+      "object_id": "OBJ-AMR",
+      "crop_method": "dataset bbox + context padding; optionally visually adjusted; pixels preserved",
+      "expected_reference_object_ids": [
+        "OBJ-AMR"
+      ],
+      "expected_reference_scope": "selected_object_crop_only; not all objects in original scene"
+    },
+    {
+      "source": "aihub",
+      "split": "test",
+      "class_name": "person",
+      "source_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\final_six_class\\aihub_reviewed_v2\\images\\test\\000098_aihub__S_I_009_frame_004320.jpg",
+      "label_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\final_six_class\\aihub_reviewed_v2\\labels\\test\\000098_aihub__S_I_009_frame_004320.txt",
+      "label_row": 2,
+      "source_class_id": 5,
+      "bbox_yolo": [
+        0.40743,
+        0.455924,
+        0.064458,
+        0.303977
+      ],
+      "area": 0.019593749466,
+      "score": 0.13997767488424717,
+      "group_key": "aihub:S_I_009",
+      "clipped": false,
+      "synthetic": false,
+      "image_sha256": "97fa22852ddc6a435d18582aa69e6e5282176544b0f17253929f1d999c4b0b64",
+      "image_size": [
+        3840,
+        2160
+      ],
+      "crop_size": [
+        289,
+        763
+      ],
+      "crop_bbox_xyxy": [
+        1420,
+        603,
+        1709,
+        1366
+      ],
+      "brightness": 74.43,
+      "contrast": 53.59,
+      "id": "Q09",
+      "candidate_id": "C148",
+      "role": "query",
+      "description": "창고 통로의 작업자. 머리·몸통·팔·다리의 인체 형태가 보인다.",
+      "selection_note": "다른 시퀀스의 전신 작업자",
+      "review_status": "approved_by_user",
+      "file": "query/originals/Q09_person.jpg",
+      "crop_file": "query/crops/Q09_person.png",
+      "crop_sha256": "5589d65c7381827cf75d0955454b9e7105daef120e4385534a7b284d7891cce8",
+      "object_id": "OBJ-PERSON",
+      "crop_method": "dataset bbox + context padding; optionally visually adjusted; pixels preserved",
+      "expected_reference_object_ids": [
+        "OBJ-PERSON"
+      ],
+      "expected_reference_scope": "selected_object_crop_only; not all objects in original scene"
+    },
+    {
+      "source": "addverb",
+      "split": "test",
+      "class_name": "person",
+      "source_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\addverb_v1\\train\\images\\1694032767042056799_camera3_png_jpg.rf.0ef3bfe2fa1ba571ee80eb0cd3cb3bdb.jpg",
+      "label_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\addverb_v1\\train\\labels\\1694032767042056799_camera3_png_jpg.rf.0ef3bfe2fa1ba571ee80eb0cd3cb3bdb.txt",
+      "label_row": 0,
+      "source_class_id": 6,
+      "bbox_yolo": [
+        0.225,
+        0.37578125,
+        0.090625,
+        0.340625
+      ],
+      "area": 0.030869140625,
+      "score": 0.17569615996088248,
+      "group_key": "addverb:camera3:window338806553",
+      "clipped": false,
+      "synthetic": false,
+      "image_sha256": "beb87a110d38ba3c81c0736af1c58d15ecaebcbb3142b570a02daa2469fdadfd",
+      "image_size": [
+        640,
+        640
+      ],
+      "crop_size": [
+        68,
+        253
+      ],
+      "crop_bbox_xyxy": [
+        110,
+        114,
+        178,
+        367
+      ],
+      "brightness": 63.2,
+      "contrast": 44.73,
+      "id": "Q10",
+      "candidate_id": "C032",
+      "role": "query",
+      "description": "선반 옆 작업자. 안전 조끼와 팔·다리가 보이며 참고 사진과 다른 복장이다.",
+      "selection_note": "다른 복장·선반 옆 작업자",
+      "review_status": "approved_by_user",
+      "file": "query/originals/Q10_person.jpg",
+      "crop_file": "query/crops/Q10_person.png",
+      "crop_sha256": "8507f529aae2f5265d1d20e5a92d07e70cb0f84efea6cfd0cc4579b671920261",
+      "object_id": "OBJ-PERSON",
+      "crop_method": "dataset bbox + context padding; optionally visually adjusted; pixels preserved",
+      "expected_reference_object_ids": [
+        "OBJ-PERSON"
+      ],
+      "expected_reference_scope": "selected_object_crop_only; not all objects in original scene"
+    },
+    {
+      "source": "aihub",
+      "split": "test",
+      "class_name": "pallet",
+      "source_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\final_six_class\\aihub_reviewed_v2\\images\\test\\000565_aihub__S_I_002_frame_012888.jpg",
+      "label_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\final_six_class\\aihub_reviewed_v2\\labels\\test\\000565_aihub__S_I_002_frame_012888.txt",
+      "label_row": 0,
+      "source_class_id": 3,
+      "bbox_yolo": [
+        0.698253,
+        0.63856,
+        0.411073,
+        0.121546
+      ],
+      "area": 0.049964278858000005,
+      "score": 0.22352690857702123,
+      "group_key": "aihub:S_I_002",
+      "clipped": false,
+      "synthetic": false,
+      "image_sha256": "54320b681e80377f77ac94f6f7232ca5f1870d89264faaa941dbc7c2fee8a645",
+      "image_size": [
+        3840,
+        2160
+      ],
+      "crop_size": [
+        1832,
+        305
+      ],
+      "crop_bbox_xyxy": [
+        1765,
+        1227,
+        3597,
+        1532
+      ],
+      "brightness": 119.47,
+      "contrast": 69.07,
+      "id": "N01",
+      "candidate_id": "C128",
+      "role": "negative",
+      "description": "팔레트 영역만의 혼동 확인. 적재 받침의 개구부가 보이지만 이 crop에서 바퀴·차체·조작 손잡이는 보이지 않는다. 전체 장면의 사람·장비 부재를 뜻하지 않는다.",
+      "selection_note": "어두운 선반의 팔레트 영역",
+      "review_status": "approved_by_user",
+      "file": "negative/originals/N01_pallet.jpg",
+      "crop_file": "negative/crops/N01_pallet.png",
+      "crop_sha256": "200476fe87cf61458bee7fe7ac42cd108a41d5195a08791b83a97bc2448beead",
+      "object_id": null,
+      "crop_method": "dataset bbox + context padding; optionally visually adjusted; pixels preserved",
+      "expected_reference_object_ids": [],
+      "expected_reference_scope": "selected_object_crop_only; not all objects in original scene"
+    },
+    {
+      "source": "aihub",
+      "split": "test",
+      "class_name": "pallet",
+      "source_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\final_six_class\\aihub_reviewed_v2\\images\\test\\000368_aihub__S_I_027_frame_010440.jpg",
+      "label_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\final_six_class\\aihub_reviewed_v2\\labels\\test\\000368_aihub__S_I_027_frame_010440.txt",
+      "label_row": 7,
+      "source_class_id": 3,
+      "bbox_yolo": [
+        0.868866,
+        0.90425,
+        0.226945,
+        0.140046
+      ],
+      "area": 0.03178273947,
+      "score": 0.17827714230938302,
+      "group_key": "aihub:S_I_027",
+      "clipped": false,
+      "synthetic": false,
+      "image_sha256": "bc382b7b4ca0f69892d52341d3b0432b06cd6384749faefbfd847e6864d80f7d",
+      "image_size": [
+        3840,
+        2160
+      ],
+      "crop_size": [
+        1010,
+        352
+      ],
+      "crop_bbox_xyxy": [
+        2830,
+        1777,
+        3840,
+        2129
+      ],
+      "brightness": 98.14,
+      "contrast": 46.45,
+      "id": "N02",
+      "candidate_id": "C131",
+      "role": "negative",
+      "description": "팔레트 영역만의 혼동 확인. 적재물 아래 나무 받침이 보이며 이 crop에서 운반장비의 바퀴나 차체는 보이지 않는다.",
+      "selection_note": "나무 팔레트와 적재물",
+      "review_status": "approved_by_user",
+      "file": "negative/originals/N02_pallet.jpg",
+      "crop_file": "negative/crops/N02_pallet.png",
+      "crop_sha256": "d553354cfd2e8a0c5f5360c8ee320e3a62e44f0b054fe8f4bba6235fd8b42a99",
+      "object_id": null,
+      "crop_method": "dataset bbox + context padding; optionally visually adjusted; pixels preserved",
+      "expected_reference_object_ids": [],
+      "expected_reference_scope": "selected_object_crop_only; not all objects in original scene"
+    },
+    {
+      "source": "aihub",
+      "split": "test",
+      "class_name": "pallet",
+      "source_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\final_six_class\\aihub_reviewed_v2\\images\\test\\000058_aihub__S_I_037_frame_001215.jpg",
+      "label_path": "C:\\Users\\RND-001\\prj\\amr_detection\\data\\processed\\final_six_class\\aihub_reviewed_v2\\labels\\test\\000058_aihub__S_I_037_frame_001215.txt",
+      "label_row": 4,
+      "source_class_id": 3,
+      "bbox_yolo": [
+        0.150872,
+        0.799537,
+        0.230042,
+        0.121407
+      ],
+      "area": 0.027928709093999998,
+      "score": 0.16711884721359227,
+      "group_key": "aihub:S_I_037",
+      "clipped": false,
+      "synthetic": false,
+      "image_sha256": "bc7d201c830afdd8c5055cc3ff446ddf8d3068800c31805f0d86cf2896c6bb94",
+      "image_size": [
+        3840,
+        2160
+      ],
+      "crop_size": [
+        1026,
+        306
+      ],
+      "crop_bbox_xyxy": [
+        66,
+        1574,
+        1092,
+        1880
+      ],
+      "brightness": 152.46,
+      "contrast": 65.42,
+      "id": "N03",
+      "candidate_id": "C134",
+      "role": "negative",
+      "description": "팔레트 영역만의 혼동 확인. 받침 위 판재와 빗살 모양의 적재물이 보인다. 이 crop에서 운반장비의 바퀴·차체·조작 손잡이는 보이지 않는다.",
+      "selection_note": "판재·완충재 적재물 혼동 확인",
+      "review_status": "approved_by_user",
+      "file": "negative/originals/N03_pallet.jpg",
+      "crop_file": "negative/crops/N03_pallet.png",
+      "crop_sha256": "786cc8f76d3fe4798df73655dac654820462eb5b038b02de1dc765f0cf623b8c",
+      "object_id": null,
+      "crop_method": "dataset bbox + context padding; optionally visually adjusted; pixels preserved",
+      "expected_reference_object_ids": [],
+      "expected_reference_scope": "selected_object_crop_only; not all objects in original scene"
+    }
+  ]
+}

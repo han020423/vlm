@@ -1,0 +1,18 @@
+{
+  "created_at": "2026-10-16T02:04:40.504240+00:00",
+  "instruction": "임시정답 생성 중단. 사용자 확정 기존50장과 직접 검토한 영상60장만 사용.",
+  "active_datasets": {
+    "old50": {
+      "annotations": "data/evaluation50_states_confirmed_20261014/annotations.json",
+      "sha256": "f5737041bbb1ef0b59fbcf4d4054f83c6cbdcd2fa394111b6e62c548468bef5c",
+      "count": 50
+    },
+    "dev60": {
+      "annotations": "data/video_binary_holdout_20261015/annotations_user_review_20261016.json",
+      "sha256": "236e7cb2cb764884be1837de209e95370a2825fab9020166a3707f23e3fb931e",
+      "count": 60
+    }
+  },
+  "new_provisional_annotations_allowed": false,
+  "scope": "110장은 개발·비교용으로만 사용. 새 시퀀스 일반화·독립 검증 정확도로 주장하지 않음."
+}

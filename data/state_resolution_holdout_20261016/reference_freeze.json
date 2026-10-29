@@ -1,0 +1,20 @@
+{
+  "created_at": "2026-10-16T01:57:12.160415+00:00",
+  "annotations_sha256": "818bfc4b677ab78d9ec02a65005c538aa61b0b0a58c0b51c0939630f1672d520",
+  "manifest_sha256": "f5bf70511059a1176e58f8c74ee71b05a414c4ff21e2a9715bd4a3df4244b85e",
+  "video_sha256": "8ce37dec2398e515d661d5b4cec1e70f3ac509001f2168d1db34072f6669407e",
+  "counts": {
+    "people": {
+      "present": 13,
+      "not_observed": 27
+    },
+    "equipment": {
+      "present": 9,
+      "not_observed": 31
+    },
+    "path": {
+      "clear": 30,
+      "blocked_suspected": 10
+    }
+  }
+}

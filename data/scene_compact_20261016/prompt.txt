@@ -1,0 +1,13 @@
+Inspect this image for information relevant to the visible floor passage.
+Answer in English with exactly two short lines. Use at most 12 words after each label.
+
+Scene: visible people or identifiable transport equipment, with their locations; otherwise none visible.
+Passage: the visible open continuation OR the object interrupting it, with location.
+
+Use brief factual phrases, not a general image description.
+Mention only the main relevant person or equipment, not an inventory.
+Wheels alone do not identify transport equipment; workbenches and storage frames are not carts.
+For Passage, inspect the connected floor beyond the foreground. Objects beside an open passage do not block it. A floor patch ending at stored goods or a wall is not an open continuation. If not assessable, say unclear.
+Omit floor color, lighting, ceiling, signs, and background details unless they directly explain an obstruction.
+Do not infer hidden objects, hidden routes, movement, intent, physical clearance, or safety.
+Do not repeat information. No introduction or extra lines.

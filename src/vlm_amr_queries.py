@@ -1,0 +1,199 @@
+"""AMR 운영용 VLM 질의 v1 (reports/vlm_prompt_config_v1_2026-10-26.md).
+
+A1은 path512_v2 경로 질의를 그대로 쓴다(src.fast_queries.query_settings('path512_v2')).
+B2의 {POS}는 amr 탐지 박스·깊이로 만든 위치 문구다(position_phrase).
+실행 범위(2026-10-26 사용자 승인): A1 + C1 + B2(가장 가까운 사람 1명). B1은 보류라 실행하지 않는다.
+v2(2026-10-27 사용자 승인): A1 + P(통로를 칠한 사진으로 경로 안 사람 yes/no). 바닥 위험물(C1)은 보류라 넣지 않는다.
+"""
+import hashlib
+import math
+import time
+
+QUERY_SET = 'vlm_amr_v1'
+PATH_MODE = 'path512_v2'
+
+C1 = """Look at the floor in the passage ahead.
+Is there liquid, debris, a cable, a hose or fallen goods lying on it?
+Do not count floor markings, shadows or reflections.
+Return ONLY one word:
+yes: such an item is visible on the passage floor.
+no: the passage floor is visible and no such item is on it.
+unknown: the passage floor itself cannot be seen.
+No explanation."""
+
+# in_path 정의는 2026-10-26 수정안(보고서 9·10장: 40장 35→37, 새 기록 33장 5→14).
+B2 = """Look at the person {POS}.
+Where is the person relative to the floor passage the camera is facing?
+Return ONLY one word:
+in_path: the person stands on the open floor straight ahead of the camera.
+beside: the person is at the edge of the passage, outside it but within a step.
+away: the person is clearly outside the passage.
+Judge position only. Do not guess movement or intent. No explanation."""
+
+B1 = """Look at the object {POS}.
+What is it? Answer with ONE common English noun.
+Use only visible evidence. No other words."""
+
+# v2 경로 안 사람(P): 사진에 진행 통로(src.corridor, 폭 1.5m × 앞 0.3~4m)를 초록으로 칠해 묻는다.
+# 2026-10-27 141장(범위 B 정답) 81%, 출력 보정 없음(보고서 18-1절, 평가 이름 MIXXB).
+PERSON_PATH = """The green area on the floor is the robot's travel path: the floor strip straight ahead of the camera, about 1.5 m wide and up to about 4 m ahead.
+In the image, this strip starts at the bottom of the image and narrows toward the image center.
+People in the background beyond the far end of the green area are outside the path.
+Is any person standing inside the green area?
+Return ONLY one word:
+yes: at least one person's feet are inside the green area.
+no: no person's feet are inside the green area.
+Judge position only. No explanation."""
+
+GUIDES = {'C1': ('regex', '(yes|no|unknown)'), 'B2': ('regex', '(in_path|beside|away)'), 'B1': ('regex', '[a-z]{2,20}'),
+          'P': ('regex', '(yes|no)')}
+QUERY_SET_V2 = 'vlm_amr_v2'
+FLOOR_HAZARD = ('yes', 'no', 'unknown')
+PERSON_POSITION = ('in_path', 'beside', 'away')
+# person.status: ok(B2 실행) / no_person(amr 결과에 사람 없음) / unavailable(amr 결과 미수신)
+PERSON_STATUS = ('ok', 'no_person', 'unavailable')
+
+
+def position_phrase(center_x, image_width, distance_m=None):
+    """박스 가로 중심의 3등분 위치 + 0.5m 단위 거리. 거리가 없으면 위치만."""
+    ratio = center_x / image_width if image_width else 0.5
+    side = 'left' if ratio < 1 / 3 else ('right' if ratio > 2 / 3 else 'center')
+    words = f'at the {side} of the image'
+    if isinstance(distance_m, (int, float)) and math.isfinite(distance_m) and distance_m > 0:
+        words += f', about {max(0.5, round(distance_m * 2) / 2):.1f} m away'
+    return words
+
+
+def _distance(obj):
+    z = (obj.get('position') or [None, None, None])[2]
+    return z if isinstance(z, (int, float)) and math.isfinite(z) and z > 0 else None
+
+
+def choose_person(objects):
+    """amr 사람 박스 중 가장 가까운 1명. 거리가 없으면 큰 박스(가까울 가능성) 순."""
+    persons = [o for o in objects or [] if o.get('class_id') == 'person']
+    if not persons:
+        return None
+    return sorted(persons, key=lambda o: (_distance(o) is None, _distance(o) or 0.0,
+                                          -(o['bbox'][2] * o['bbox'][3])))[0]
+
+
+def infer_v1(model, sampling_params, uri, objects, detections_status, image_width):
+    """한 프레임에 A1·C1, 사람이 있으면 B2를 묻는다.
+
+    objects: IPC가 전송 이미지 픽셀로 바꾼 amr 박스 목록(bbox=[중심x, 중심y, 폭, 높이], position=[x,y,z] m).
+    반환: (amr_queries 결과 항목, 질의 원문 기록 목록)
+    """
+    from src.fast_queries import query_settings, query_policy, word_token_id
+    calls = []
+
+    def ask(query, prompt, guide, word_bias=None):
+        tick = time.perf_counter()
+        bias = {word_token_id(str(model.bundle_dir), w): v for w, v in (word_bias or {}).items()}
+        options = {'logit_bias': bias} if bias else {}
+        reply = model.chat([{'role': 'user', 'content': [
+            {'type': 'image_url', 'image_url': {'url': uri}}, {'type': 'text', 'text': prompt}]}],
+            sampling_params(max_tokens=8, temperature=0, top_k=-1, seed=1, reuse_context=False,
+                            guided_decoding=guide, **options))
+        calls.append({'query': query, 'response': reply.text, 'finish_reason': reply.finish_reason,
+                      'generated_tokens': len(reply.token_ids), 'prompt_tokens': reply.prompt_tokens,
+                      'word_bias': word_bias or {}, 'prompt_sha256': hashlib.sha256(prompt.encode()).hexdigest(),
+                      'inference_ms': (time.perf_counter() - tick) * 1000})
+        if reply.finish_reason != 'stop':
+            raise ValueError(f'{query} 응답이 정상 종료되지 않았습니다: {reply.finish_reason}')
+        return reply.text
+
+    _, a1_prompt, a1_labels = [q for q in query_settings(PATH_MODE) if q[0] == 'path'][0]
+    a1 = ask('A1', a1_prompt, ('regex', '(' + '|'.join(a1_labels) + ')'),
+             query_policy(PATH_MODE)['word_biases'].get('path'))
+    if a1 not in a1_labels:
+        raise ValueError('A1 응답이 허용 단어가 아닙니다: ' + repr(a1))
+    c1 = ask('C1', C1, GUIDES['C1'])
+    if c1 not in FLOOR_HAZARD:
+        raise ValueError('C1 응답이 허용 단어가 아닙니다: ' + repr(c1))
+    target = choose_person(objects) if detections_status == 'ok' else None
+    if detections_status != 'ok':
+        person = {'status': 'unavailable'}
+    elif target is None:
+        person = {'status': 'no_person'}
+    else:
+        pos = position_phrase(target['bbox'][0], image_width, _distance(target))
+        b2 = ask('B2', B2.replace('{POS}', pos), GUIDES['B2'])
+        if b2 not in PERSON_POSITION:
+            raise ValueError('B2 응답이 허용 단어가 아닙니다: ' + repr(b2))
+        person = {'status': 'ok', 'answer': b2, 'target_id': target.get('id'), 'position_phrase': pos,
+                  'distance_m': _distance(target)}
+    entry = {'query_set': QUERY_SET, 'path': a1_labels[a1], 'floor_hazard': c1, 'person': person,
+             'detections_status': detections_status,
+             'persons_detected': sum(o.get('class_id') == 'person' for o in objects or [])}
+    return entry, calls
+
+
+def _ask(model, sampling_params, calls, query, uri, prompt, guide, word_bias=None):
+    from src.fast_queries import word_token_id
+    tick = time.perf_counter()
+    bias = {word_token_id(str(model.bundle_dir), w): v for w, v in (word_bias or {}).items()}
+    options = {'logit_bias': bias} if bias else {}
+    reply = model.chat([{'role': 'user', 'content': [
+        {'type': 'image_url', 'image_url': {'url': uri}}, {'type': 'text', 'text': prompt}]}],
+        sampling_params(max_tokens=8, temperature=0, top_k=-1, seed=1, reuse_context=False,
+                        guided_decoding=guide, **options))
+    calls.append({'query': query, 'response': reply.text, 'finish_reason': reply.finish_reason,
+                  'generated_tokens': len(reply.token_ids), 'prompt_tokens': reply.prompt_tokens,
+                  'word_bias': word_bias or {}, 'prompt_sha256': hashlib.sha256(prompt.encode()).hexdigest(),
+                  'image_uri_sha256': hashlib.sha256(uri.encode()).hexdigest(),
+                  'inference_ms': (time.perf_counter() - tick) * 1000})
+    if reply.finish_reason != 'stop':
+        raise ValueError(f'{query} 응답이 정상 종료되지 않았습니다: {reply.finish_reason}')
+    return reply.text
+
+
+def corridor_png(frame, floor):
+    """512px 프레임(BGR)에 진행 통로를 칠한 PNG 바이트. floor: floor_plane 메시지(dict)."""
+    import cv2
+    from src.corridor import corridor_polygon, draw_corridor
+    poly = corridor_polygon(floor['camera_k'], floor)
+    over = draw_corridor(frame, poly, frame.shape[1] / float(floor['image_width']))
+    ok, encoded = cv2.imencode('.png', over, [cv2.IMWRITE_PNG_COMPRESSION, 1])
+    if not ok:
+        raise RuntimeError('통로 그림 PNG 인코딩 실패')
+    return encoded.tobytes()
+
+
+def infer_v2(model, sampling_params, uri, frame, floor):
+    """한 프레임에 A1(경로, 원본 사진)과 P(경로 안 사람, 통로를 칠한 사진)를 묻는다.
+
+    floor: 최신 바닥 평면 메시지(dict) 또는 None(amr 바닥 정보 없음 → P를 묻지 않음).
+    반환: (amr_queries 결과 항목, 질의 원문 기록 목록)
+    """
+    import base64
+    from src.fast_queries import query_settings, query_policy
+    from src.corridor import valid_plane
+    calls = []
+    _, a1_prompt, a1_labels = [q for q in query_settings(PATH_MODE) if q[0] == 'path'][0]
+    a1 = _ask(model, sampling_params, calls, 'A1', uri, a1_prompt, ('regex', '(' + '|'.join(a1_labels) + ')'),
+              query_policy(PATH_MODE)['word_biases'].get('path'))
+    if a1 not in a1_labels:
+        raise ValueError('A1 응답이 허용 단어가 아닙니다: ' + repr(a1))
+    if floor is None or not valid_plane(floor):
+        person = {'status': 'unavailable'}
+    else:
+        png = corridor_png(frame, floor)
+        p = _ask(model, sampling_params, calls, 'P', 'data:image/png;base64,' + base64.b64encode(png).decode(),
+                 PERSON_PATH, GUIDES['P'])
+        if p not in ('yes', 'no'):
+            raise ValueError('P 응답이 허용 단어가 아닙니다: ' + repr(p))
+        person = {'status': 'ok', 'in_path': p, 'floor_source': floor.get('source'),
+                  'floor_stamp_ns': floor.get('stamp_ns'), 'corridor_png_sha256': hashlib.sha256(png).hexdigest()}
+    entry = {'query_set': QUERY_SET_V2, 'path': a1_labels[a1], 'person_in_path': person}
+    return entry, calls
+
+
+def response_text(entry):
+    """로그·GUI용 한 줄 요약."""
+    if entry['query_set'] == QUERY_SET_V2:
+        p = entry['person_in_path']
+        return f"path={entry['path']};person_in_path={p['in_path'] if p['status'] == 'ok' else p['status']}"
+    person = entry['person']
+    who = person['answer'] if person['status'] == 'ok' else person['status']
+    return f"path={entry['path']};floor={entry['floor_hazard']};person={who}"

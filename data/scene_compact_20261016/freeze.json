@@ -1,0 +1,45 @@
+{
+  "created_at": "2026-10-16T07:04:46.533958+00:00",
+  "confirmed_only": true,
+  "datasets": {
+    "old50": {
+      "annotations": "data/evaluation50_states_confirmed_20261014/annotations_user_review_20261016.json",
+      "sha256": "59e9dc6bb06487e4f4ae6afa406099d7db05eb479d95f8259ba01288418b8a08",
+      "count": 50
+    },
+    "dev60": {
+      "annotations": "data/video_binary_holdout_20261015/annotations_user_review_20261016.json",
+      "sha256": "236e7cb2cb764884be1837de209e95370a2825fab9020166a3707f23e3fb931e",
+      "count": 60
+    }
+  },
+  "image_edge": 512,
+  "preprocessing": "opencv_area",
+  "prompt": "Inspect this image for information relevant to the visible floor passage.\nAnswer in English with exactly two short lines. Use at most 12 words after each label.\n\nScene: visible people or identifiable transport equipment, with their locations; otherwise none visible.\nPassage: the visible open continuation OR the object interrupting it, with location.\n\nUse brief factual phrases, not a general image description.\nMention only the main relevant person or equipment, not an inventory.\nWheels alone do not identify transport equipment; workbenches and storage frames are not carts.\nFor Passage, inspect the connected floor beyond the foreground. Objects beside an open passage do not block it. A floor patch ending at stored goods or a wall is not an open continuation. If not assessable, say unclear.\nOmit floor color, lighting, ceiling, signs, and background details unless they directly explain an obstruction.\nDo not infer hidden objects, hidden routes, movement, intent, physical clearance, or safety.\nDo not repeat information. No introduction or extra lines.",
+  "output_language": "English",
+  "prompt_language": "English",
+  "model": "models/qwen3vl2b_int4_awq_128",
+  "sampling": {
+    "max_tokens": 128,
+    "temperature": 0,
+    "top_k": -1,
+    "seed": 1,
+    "reuse_context": false,
+    "guided_decoding": [
+      "regex",
+      "Scene: [A-Za-z0-9][A-Za-z0-9,;:'()/.-]*( [A-Za-z0-9][A-Za-z0-9,;:'()/.-]*){0,11}\\nPassage: [A-Za-z0-9][A-Za-z0-9,;:'()/.-]*( [A-Za-z0-9][A-Za-z0-9,;:'()/.-]*){0,11}"
+    ]
+  },
+  "logit_bias": {},
+  "prior_states_provided_to_model": false,
+  "speed_threshold": null,
+  "repetitions": 1,
+  "source_sha256": {
+    "evaluation/run_scene_analysis.py": "8fe2e6e9695e2ad15cdfbf26a45b3cd134b7eade61d6a87c4de3611c1b04ccfa",
+    "evaluation/run_scene_compact.py": "93ced021ac1a0fb996fa74d595fd608bf0702e1d49d25eeba1f35df3de3fa95c",
+    "src/fast_state.py": "9c46dc8c8786bc0b1641564f3ab7457f917aa7592bd7d7b97bca23356451ca5d"
+  },
+  "baseline": "results/scene_analysis_en_20261016/results.json",
+  "max_words_per_field": 12,
+  "note": "사람 확정110장만 사용. 프롬프트+출력 길이/형식 제약의 결합 변경. 정답·기존 판정을 입력에 전달하지 않음. 생성 후 요약/자르기 없음."
+}

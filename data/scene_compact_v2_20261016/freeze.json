@@ -1,0 +1,46 @@
+{
+  "created_at": "2026-10-16T07:08:25.543077+00:00",
+  "confirmed_only": true,
+  "datasets": {
+    "old50": {
+      "annotations": "data/evaluation50_states_confirmed_20261014/annotations_user_review_20261016.json",
+      "sha256": "59e9dc6bb06487e4f4ae6afa406099d7db05eb479d95f8259ba01288418b8a08",
+      "count": 50
+    },
+    "dev60": {
+      "annotations": "data/video_binary_holdout_20261015/annotations_user_review_20261016.json",
+      "sha256": "236e7cb2cb764884be1837de209e95370a2825fab9020166a3707f23e3fb931e",
+      "count": 60
+    }
+  },
+  "image_edge": 512,
+  "preprocessing": "opencv_area",
+  "prompt": "Look at this image. Which people or transport equipment are visible, and where are they? Where does the floor passage continue, or what visibly blocks or ends it?\n\nGive your observations in English, not instructions. Write exactly two lines labeled Scene: and Passage:. Use at most 12 words after each label.\nUse short factual phrases. In Scene, name only the main visible person or transport equipment and location. If neither is identifiable, say none visible.\nIn Passage, describe the connected opening or the blocking object and its location. If not assessable, say unclear.\nIgnore ceiling, lighting, signs, floor color, and unrelated inventory.\nWorkbenches and storage frames are not transport carts merely because of wheels.\nObjects beside an open passage do not block it. Empty foreground ending at goods or a wall is insufficient for an open continuation.\nUse visible evidence only. Do not infer movement, hidden objects, hidden routes, clearance, or safety. Do not copy the question or repeat phrases.",
+  "output_language": "English",
+  "prompt_language": "English",
+  "model": "models/qwen3vl2b_int4_awq_128",
+  "sampling": {
+    "max_tokens": 128,
+    "temperature": 0,
+    "top_k": -1,
+    "seed": 1,
+    "reuse_context": false,
+    "guided_decoding": [
+      "regex",
+      "Scene: [A-Za-z0-9][A-Za-z0-9,;:'()/.-]*( [A-Za-z0-9][A-Za-z0-9,;:'()/.-]*){0,11}\\nPassage: [A-Za-z0-9][A-Za-z0-9,;:'()/.-]*( [A-Za-z0-9][A-Za-z0-9,;:'()/.-]*){0,11}"
+    ]
+  },
+  "logit_bias": {},
+  "prior_states_provided_to_model": false,
+  "speed_threshold": null,
+  "repetitions": 1,
+  "source_sha256": {
+    "evaluation/run_scene_compact_v2.py": "baf7aa10392fafbf73e539bc478fd4edbcdf7028165d54255d70c18e4a53d7a8",
+    "src/fast_state.py": "9c46dc8c8786bc0b1641564f3ab7457f917aa7592bd7d7b97bca23356451ca5d"
+  },
+  "baseline": "results/scene_analysis_en_20261016/results.json",
+  "max_words_per_field": 12,
+  "note": "사람 확정110장만 사용. 프롬프트+출력 길이/형식 제약의 결합 변경. 정답·기존 판정을 입력에 전달하지 않음. 생성 후 요약/자르기 없음.",
+  "rejected_predecessor": "data/scene_compact_20261016/freeze.json",
+  "pilot": "각 세트 처음6장씩 형식·복사 실패 점검 후 전체 실행"
+}

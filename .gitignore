@@ -1,0 +1,48 @@
+# 환경·캐시
+.venv*/
+.cache/
+.pytest_cache/
+__pycache__/
+*.pyc
+Ultralytics/
+
+# 외부 저장소: 커밋 해시만 README에 기록
+tools/TensorRT-Edge-LLM/
+
+# 데이터: 이미지·영상은 Git 밖에서 관리 (별도 백업), 정답·프롬프트(json/txt)만 포함
+data/**
+!data/**/
+!data/**/*.json
+!data/**/*.txt
+
+# 모델: 수 GB 단위라 Git 밖에서 관리 (재생성 방법은 README)
+models/
+
+# 실행 산출물
+results/
+output/
+dist/
+ros2_install/
+img/
+jetson_screenshots/
+tmp/
+
+# 이미지·영상·대용량 결과물
+*.jpg
+*.jpeg
+*.png
+*.mp4
+*.log
+*.jsonl
+*.npy
+*.har
+*.tar.gz
+
+# 가중치·엔진
+*.pt
+*.onnx
+*.engine
+*.hef
+*.safetensors
+.bak_*
+*.bak_*

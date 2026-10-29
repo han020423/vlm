@@ -1,0 +1,332 @@
+{
+ "created": "2026-10-27",
+ "purpose": "VLM v1 A1(경로)·C1(바닥 위험물) 추가 시험. 110장과 별도 묶음.",
+ "selection": [
+  "- addverb(바닥 가까운 로봇 카메라, 640x640 저장본) 24장: 카메라 4대 × 6장, 카메라별 촬영 시각을 고르게 나눠 선택",
+  "- LOCO(물류 창고) 16장: 확정 110장(old50)과 같은 사진(SHA-256)은 제외하고 번호 순서를 고르게 나눠 선택"
+ ],
+ "approved_for_evaluation": false,
+ "labels": "사용자가 확인 페이지에서 고른 값만 정답으로 쓴다(labels_det_extra40.json).",
+ "images": [
+  {
+   "number": 1,
+   "file": "images/01_addverb_camera1.jpg",
+   "source": "addverb",
+   "camera": "camera1",
+   "original": "/mnt/c/Users/RND-001/prj/amr_detection/data/processed/final_five_no_pallet_addverb_full/seed_v1/images/0f778392a53d_000606_1694032506885421991_camera1_png_jpg.rf.3a100a59fd0b4d.jpg",
+   "image_sha256": "c74f45e2705d92f7eba6bf591711a3b8f7a0b674cf3725dc05ee732c34e8ec1d"
+  },
+  {
+   "number": 2,
+   "file": "images/02_addverb_camera1.jpg",
+   "source": "addverb",
+   "camera": "camera1",
+   "original": "/mnt/c/Users/RND-001/prj/amr_detection/data/processed/final_five_no_pallet_addverb_full/seed_v1/images/70bd6a4a7e5b_004258_1694032675241673946_camera1_png_jpg.rf.839666e3ec6ebf.jpg",
+   "image_sha256": "95fa3c91e226b42bc1d2ce04bdffde49f40b6319889ca550299c42f26967aebe"
+  },
+  {
+   "number": 3,
+   "file": "images/03_addverb_camera1.jpg",
+   "source": "addverb",
+   "camera": "camera1",
+   "original": "/mnt/c/Users/RND-001/prj/amr_detection/data/processed/final_five_no_pallet_addverb_full/seed_v1/images/0695792d6769_007269_1694032938834157228_camera1_png_jpg.rf.37f0dfb0ea081f.jpg",
+   "image_sha256": "ba6a000d321b5d43916ad40a770e24cb09f868f5bd9cb5d8705f50f221a76ad3"
+  },
+  {
+   "number": 4,
+   "file": "images/04_addverb_camera1.jpg",
+   "source": "addverb",
+   "camera": "camera1",
+   "original": "/mnt/c/Users/RND-001/prj/amr_detection/data/processed/final_five_no_pallet_addverb_full/seed_v1/images/12077322f041_009752_1694033149926349640_camera1_png_jpg.rf.5492685c87bd8d.jpg",
+   "image_sha256": "668992eed451f4c5b20737a386b4ed2825835882a1e0cfc0fb2a673ed485afa4"
+  },
+  {
+   "number": 5,
+   "file": "images/05_addverb_camera1.jpg",
+   "source": "addverb",
+   "camera": "camera1",
+   "original": "/mnt/c/Users/RND-001/prj/amr_detection/data/processed/final_five_no_pallet_addverb_full/seed_v1/images/79372a4cae7e_015538_1694033275121095419_camera1_png_jpg.rf.53ed9053292bc4.jpg",
+   "image_sha256": "d7994faf848c6ff380b6109ed5b73381dd5064fc7c2a64b6a30642002b686df5"
+  },
+  {
+   "number": 6,
+   "file": "images/06_addverb_camera1.jpg",
+   "source": "addverb",
+   "camera": "camera1",
+   "original": "/mnt/c/Users/RND-001/prj/amr_detection/data/processed/final_five_no_pallet_addverb_full/seed_v1/images/47863b663777_013573_1694033574927722454_camera1_png_jpg.rf.11ac56e8f31a51.jpg",
+   "image_sha256": "7e60ab738d536036de2122d4d63258431ff10b49eb9fa97fc7c3116c3aa6874e"
+  },
+  {
+   "number": 7,
+   "file": "images/07_addverb_camera2.jpg",
+   "source": "addverb",
+   "camera": "camera2",
+   "original": "/mnt/c/Users/RND-001/prj/amr_detection/data/processed/final_five_no_pallet_addverb_full/seed_v1/images/1033169ce1a2_014957_1694032507502755880_camera2_png_jpg.rf.cffc6bceca4f18.jpg",
+   "image_sha256": "7fe04821472fa125bccfccaea72e9f6d1a7f8ff2dd0863f591a54d16b450fd5a"
+  },
+  {
+   "number": 8,
+   "file": "images/08_addverb_camera2.jpg",
+   "source": "addverb",
+   "camera": "camera2",
+   "original": "/mnt/c/Users/RND-001/prj/amr_detection/data/processed/final_five_no_pallet_addverb_full/seed_v1/images/e16e94b32304_015109_1694032652525053263_camera2_png_jpg.rf.7f1a3213fdeada.jpg",
+   "image_sha256": "026929ee0876aa194855878ac1caa24abc1933e270d636194fe918959949d78a"
+  },
+  {
+   "number": 9,
+   "file": "images/09_addverb_camera2.jpg",
+   "source": "addverb",
+   "camera": "camera2",
+   "original": "/mnt/c/Users/RND-001/prj/amr_detection/data/processed/final_five_no_pallet_addverb_full/seed_v1/images/5fd6a9a8c540_006819_1694032851253265142_camera2_png_jpg.rf.7f492717ac0926.jpg",
+   "image_sha256": "89bd9f50c93662ff9349661a8f578f19d9e78776cba43f981e8fb629675565f8"
+  },
+  {
+   "number": 10,
+   "file": "images/10_addverb_camera2.jpg",
+   "source": "addverb",
+   "camera": "camera2",
+   "original": "/mnt/c/Users/RND-001/prj/amr_detection/data/processed/final_five_no_pallet_addverb_full/seed_v1/images/2b328c09a24c_009463_1694033131712388277_camera2_png_jpg.rf.45085107c2e99e.jpg",
+   "image_sha256": "b6482ea8800fd4799dd2ab18edae2bca63bb8efbbc4e0a126b7c1ae79907de74"
+  },
+  {
+   "number": 11,
+   "file": "images/11_addverb_camera2.jpg",
+   "source": "addverb",
+   "camera": "camera2",
+   "original": "/mnt/c/Users/RND-001/prj/amr_detection/data/processed/final_five_no_pallet_addverb_full/seed_v1/images/0a8755322b42_011783_1694033311997818470_camera2_png_jpg.rf.056ad21278b82a.jpg",
+   "image_sha256": "b389c65f380ba984c06d8c1857ce43ba43a72cd87c007e6e1e68a9fa08e3dd2b"
+  },
+  {
+   "number": 12,
+   "file": "images/12_addverb_camera2.jpg",
+   "source": "addverb",
+   "camera": "camera2",
+   "original": "/mnt/c/Users/RND-001/prj/amr_detection/data/processed/final_five_no_pallet_addverb_full/seed_v1/images/04da6d36e473_013551_1694033517218088865_camera2_png_jpg.rf.3d8699899980f0.jpg",
+   "image_sha256": "c3ef3c8c97e306b752d8ae1428c4c530828ea5f4092f8d4383aa8c05574f8d6b"
+  },
+  {
+   "number": 13,
+   "file": "images/13_addverb_camera3.jpg",
+   "source": "addverb",
+   "camera": "camera3",
+   "original": "/mnt/c/Users/RND-001/prj/amr_detection/data/processed/final_five_no_pallet_addverb_full/seed_v1/images/d6a14278c111_014956_1694032503548299313_camera3_png_jpg.rf.7feef92fb6c486.jpg",
+   "image_sha256": "0315cab0c96d77db47d55400d1a61f3319d668f9e0d74fabc6a2d37a75de5b0e"
+  },
+  {
+   "number": 14,
+   "file": "images/14_addverb_camera3.jpg",
+   "source": "addverb",
+   "camera": "camera3",
+   "original": "/mnt/c/Users/RND-001/prj/amr_detection/data/processed/final_five_no_pallet_addverb_full/seed_v1/images/0ad5415bacec_002316_1694032578220939636_camera3_png_jpg.rf.d18fb306fee0d3.jpg",
+   "image_sha256": "57adf94f4e28ade877df4b027e0d8615c53098878fdf78bc83717ee0c9f62d06"
+  },
+  {
+   "number": 15,
+   "file": "images/15_addverb_camera3.jpg",
+   "source": "addverb",
+   "camera": "camera3",
+   "original": "/mnt/c/Users/RND-001/prj/amr_detection/data/processed/final_five_no_pallet_addverb_full/seed_v1/images/148cbe4f8ff6_003881_1694032652525053263_camera3_png_jpg.rf.b58983f53ae010.jpg",
+   "image_sha256": "824d9f6ba6f92add34d6e31650f76d8ff63de3ecae844a2032b98c0f2f7ddf17"
+  },
+  {
+   "number": 16,
+   "file": "images/16_addverb_camera3.jpg",
+   "source": "addverb",
+   "camera": "camera3",
+   "original": "/mnt/c/Users/RND-001/prj/amr_detection/data/processed/final_five_no_pallet_addverb_full/seed_v1/images/1474e67f952d_005506_1694032740556014299_camera3_png_jpg.rf.4234c22bcb5fd0.jpg",
+   "image_sha256": "a5a732c82fdbb9e5b550e513bf9b136d63342cccd7fb4709d52911cd67786866"
+  },
+  {
+   "number": 17,
+   "file": "images/17_addverb_camera3.jpg",
+   "source": "addverb",
+   "camera": "camera3",
+   "original": "/mnt/c/Users/RND-001/prj/amr_detection/data/processed/final_five_no_pallet_addverb_full/seed_v1/images/036d4282788b_006651_1694032839177720785_camera3_png_jpg.rf.692efe0e7d6244.jpg",
+   "image_sha256": "51c303592164b3cf7e9c3e5d26cdd8ce089c8b87c44beac0733e2d591c104c68"
+  },
+  {
+   "number": 18,
+   "file": "images/18_addverb_camera3.jpg",
+   "source": "addverb",
+   "camera": "camera3",
+   "original": "/mnt/c/Users/RND-001/prj/amr_detection/data/processed/final_five_no_pallet_addverb_full/seed_v1/images/d4848f48f89c_015324_1694032981704756498_camera3_png_jpg.rf.9f8ffe50c387f8.jpg",
+   "image_sha256": "0eb05e56220df583396e9b615debd0cda6cac6f312b333eb4f2aa3c14415ff21"
+  },
+  {
+   "number": 19,
+   "file": "images/19_addverb_camera4.jpg",
+   "source": "addverb",
+   "camera": "camera4",
+   "original": "/mnt/c/Users/RND-001/prj/amr_detection/data/processed/final_five_no_pallet_addverb_full/seed_v1/images/0941ab2db1b6_000015_1694032503548299313_camera4_png_jpg.rf.30fc0b7c621b53.jpg",
+   "image_sha256": "28cc9bf668309b03da3e7948a5607780415c42f1ed1f44a32e78e3ec2b38d26a"
+  },
+  {
+   "number": 20,
+   "file": "images/20_addverb_camera4.jpg",
+   "source": "addverb",
+   "camera": "camera4",
+   "original": "/mnt/c/Users/RND-001/prj/amr_detection/data/processed/final_five_no_pallet_addverb_full/seed_v1/images/135eb8c2a133_003278_1694032626272626162_camera4_png_jpg.rf.3b1a69c74cc380.jpg",
+   "image_sha256": "2644e7ad3c7a3fb3c9f679e07910b4124abdf2052787e0bd0eab0ca38bc2e841"
+  },
+  {
+   "number": 21,
+   "file": "images/21_addverb_camera4.jpg",
+   "source": "addverb",
+   "camera": "camera4",
+   "original": "/mnt/c/Users/RND-001/prj/amr_detection/data/processed/final_five_no_pallet_addverb_full/seed_v1/images/383e03efb560_005839_1694032754734911442_camera4_png_jpg.rf.2572bf7d4d5cb8.jpg",
+   "image_sha256": "93a53e2e548cfed4d6452c3af9320bf82110714e1fe54a030540bc5cfecf4017"
+  },
+  {
+   "number": 22,
+   "file": "images/22_addverb_camera4.jpg",
+   "source": "addverb",
+   "camera": "camera4",
+   "original": "/mnt/c/Users/RND-001/prj/amr_detection/data/processed/final_five_no_pallet_addverb_full/seed_v1/images/249df6bc497e_008661_1694033048181972742_camera4_png_jpg.rf.0bf2837aba4593.jpg",
+   "image_sha256": "4841303241d9984b038ba012fb1fdaca9f88bbc56618892d0c24718556e75b6b"
+  },
+  {
+   "number": 23,
+   "file": "images/23_addverb_camera4.jpg",
+   "source": "addverb",
+   "camera": "camera4",
+   "original": "/mnt/c/Users/RND-001/prj/amr_detection/data/processed/final_five_no_pallet_addverb_full/seed_v1/images/175f72964928_010791_1694033204300772429_camera4_png_jpg.rf.58e6e724137e2e.jpg",
+   "image_sha256": "79ccc1fed3349b334d445cbd536f142ddc5f7fae3fc73faeb1b624ef0df9ed87"
+  },
+  {
+   "number": 24,
+   "file": "images/24_addverb_camera4.jpg",
+   "source": "addverb",
+   "camera": "camera4",
+   "original": "/mnt/c/Users/RND-001/prj/amr_detection/data/processed/final_five_no_pallet_addverb_full/seed_v1/images/25c53c6dc47e_013325_1694033475286779881_camera4_png_jpg.rf.c679149cc415a0.jpg",
+   "image_sha256": "feca027bb23fdbf662a0880d83b2da349de040973604c763ea8c6b1a83a9371e"
+  },
+  {
+   "number": 25,
+   "file": "images/25_loco.jpg",
+   "source": "loco",
+   "camera": null,
+   "original": "/mnt/c/Users/RND-001/prj/amr_detection/data/processed/final_five_class/loco_all_5593_pool_v1/images/000001.jpg",
+   "image_sha256": "541de2c6deea47f3e019565352f6b9734986a7bef14ef48254e7234f672a5fb8"
+  },
+  {
+   "number": 26,
+   "file": "images/26_loco.jpg",
+   "source": "loco",
+   "camera": null,
+   "original": "/mnt/c/Users/RND-001/prj/amr_detection/data/processed/final_five_class/loco_all_5593_pool_v1/images/000244.jpg",
+   "image_sha256": "222cb4d5480364db4ea5f40c756ea58c686d4a466ec32cb31c74d09eb3f12d8b"
+  },
+  {
+   "number": 27,
+   "file": "images/27_loco.jpg",
+   "source": "loco",
+   "camera": null,
+   "original": "/mnt/c/Users/RND-001/prj/amr_detection/data/processed/final_five_class/loco_all_5593_pool_v1/images/000487.jpg",
+   "image_sha256": "e5595723c4af7e9e0d05b5223242bcf9697128abc214f998691cdbaa72ffc5b0"
+  },
+  {
+   "number": 28,
+   "file": "images/28_loco.jpg",
+   "source": "loco",
+   "camera": null,
+   "original": "/mnt/c/Users/RND-001/prj/amr_detection/data/processed/final_five_class/loco_all_5593_pool_v1/images/000730.jpg",
+   "image_sha256": "dcfc72bbaf8e5808cddf43c253164fcf7deff2df42e99b69b1e877f5f7bdc71b"
+  },
+  {
+   "number": 29,
+   "file": "images/29_loco.jpg",
+   "source": "loco",
+   "camera": null,
+   "original": "/mnt/c/Users/RND-001/prj/amr_detection/data/processed/final_five_class/loco_all_5593_pool_v1/images/000974.jpg",
+   "image_sha256": "29c89af040a071facc757e74bd5c25858e2bd6caa2333cf4a2fd0c3e67b8899c"
+  },
+  {
+   "number": 30,
+   "file": "images/30_loco.jpg",
+   "source": "loco",
+   "camera": null,
+   "original": "/mnt/c/Users/RND-001/prj/amr_detection/data/processed/final_five_class/loco_all_5593_pool_v1/images/001217.jpg",
+   "image_sha256": "b5ec867761cb5b2a15f4f4f5067dea4a8710cf4379742cae62139bc3a8a0d44e"
+  },
+  {
+   "number": 31,
+   "file": "images/31_loco.jpg",
+   "source": "loco",
+   "camera": null,
+   "original": "/mnt/c/Users/RND-001/prj/amr_detection/data/processed/final_five_class/loco_all_5593_pool_v1/images/001460.jpg",
+   "image_sha256": "0bcc5774eb605623b29a00cc9d1ea4def82d5bde76e8977d9aca3870dd9fb9e7"
+  },
+  {
+   "number": 32,
+   "file": "images/32_loco.jpg",
+   "source": "loco",
+   "camera": null,
+   "original": "/mnt/c/Users/RND-001/prj/amr_detection/data/processed/final_five_class/loco_all_5593_pool_v1/images/001703.jpg",
+   "image_sha256": "87e791612cf30ba9322fe93ed36562973cbe35ab557b99b89f88a4654cbe457d"
+  },
+  {
+   "number": 33,
+   "file": "images/33_loco.jpg",
+   "source": "loco",
+   "camera": null,
+   "original": "/mnt/c/Users/RND-001/prj/amr_detection/data/processed/final_five_class/loco_all_5593_pool_v1/images/001946.jpg",
+   "image_sha256": "099254cd020f1b00fdd22a6c78f96ba8379a07fb705b6c22467578de7135dc6a"
+  },
+  {
+   "number": 34,
+   "file": "images/34_loco.jpg",
+   "source": "loco",
+   "camera": null,
+   "original": "/mnt/c/Users/RND-001/prj/amr_detection/data/processed/final_five_class/loco_all_5593_pool_v1/images/002189.jpg",
+   "image_sha256": "7acca0209226d75d403b2f7e653241c05f77527cfd22c686268060ae4ccef6f9"
+  },
+  {
+   "number": 35,
+   "file": "images/35_loco.jpg",
+   "source": "loco",
+   "camera": null,
+   "original": "/mnt/c/Users/RND-001/prj/amr_detection/data/processed/final_five_class/loco_all_5593_pool_v1/images/002432.jpg",
+   "image_sha256": "d6041248516c8aa65f16552c5e389d6aabf35ff5022cc5ff0b7c4bfc31ae23ad"
+  },
+  {
+   "number": 36,
+   "file": "images/36_loco.jpg",
+   "source": "loco",
+   "camera": null,
+   "original": "/mnt/c/Users/RND-001/prj/amr_detection/data/processed/final_five_class/loco_all_5593_pool_v1/images/002675.jpg",
+   "image_sha256": "7bec0627b773b47181bb1060c80fe660c4a44581d742b99d23b637b9caa3fb62"
+  },
+  {
+   "number": 37,
+   "file": "images/37_loco.jpg",
+   "source": "loco",
+   "camera": null,
+   "original": "/mnt/c/Users/RND-001/prj/amr_detection/data/processed/final_five_class/loco_all_5593_pool_v1/images/002919.jpg",
+   "image_sha256": "2c63ea88bd6c3318ab9c70ef4b4c5ae58bc299c0dc83e24e5472719493fc0177"
+  },
+  {
+   "number": 38,
+   "file": "images/38_loco.jpg",
+   "source": "loco",
+   "camera": null,
+   "original": "/mnt/c/Users/RND-001/prj/amr_detection/data/processed/final_five_class/loco_all_5593_pool_v1/images/003162.jpg",
+   "image_sha256": "2526f9b4d7e3afdd622d1ea12840881b32446e2e007e000eb9ba3eebaa5aef75"
+  },
+  {
+   "number": 39,
+   "file": "images/39_loco.jpg",
+   "source": "loco",
+   "camera": null,
+   "original": "/mnt/c/Users/RND-001/prj/amr_detection/data/processed/final_five_class/loco_all_5593_pool_v1/images/003405.jpg",
+   "image_sha256": "da7b3853a42bd11286e8a582fd437a69f37e50b74b592498e73f5b445be03698"
+  },
+  {
+   "number": 40,
+   "file": "images/40_loco.jpg",
+   "source": "loco",
+   "camera": null,
+   "original": "/mnt/c/Users/RND-001/prj/amr_detection/data/processed/final_five_class/loco_all_5593_pool_v1/images/003648.jpg",
+   "image_sha256": "e1fb6aa318ca9ffcc8dc8016c4429f06d579f4f456f6a36136c2228ebcdfe0af"
+  }
+ ]
+}

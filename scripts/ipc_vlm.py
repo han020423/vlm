@@ -1,0 +1,676 @@
+#!/usr/bin/python3
+"""Ubuntu IPC/WSL에서 Gemini RGB 수집·ROS 송수신·실시간 화면을 함께 실행한다."""
+import argparse
+from collections import OrderedDict, deque
+from datetime import datetime
+import hashlib
+import json
+import os
+from pathlib import Path
+import signal
+import sys
+import threading
+import time
+import uuid
+
+ROOT = Path(os.environ.get('VLM_PROJECT_ROOT', Path(__file__).resolve().parents[1])).resolve()
+LABELS = {'present':'있음', 'not_observed':'관찰되지 않음', 'unknown':'판단 불가',
+          'clear':'열린 통로', 'blocked_suspected':'차단 의심', 'unavailable':'평가 불가'}
+MODE_NAMES = {'states':'path512_v2', 'sentence':'문장 출력', 'append_summary':'path512_v2 + summary'}
+V1_NAME = 'vlm_amr_v1 (경로·바닥 위험·사람 위치)'
+V2_NAME = 'vlm_amr_v2 (경로·경로 안 사람)'
+FLOOR_LABELS = {'yes':'있음', 'no':'없음', 'unknown':'판단 불가'}
+PERSON_LABELS = {'in_path':'통로 안', 'beside':'통로 옆', 'away':'통로 밖'}
+PERSON_STATUS_LABELS = {'no_person':'사람 없음 (amr 탐지 기준)', 'unavailable':'판단 안 함 (amr 결과 미수신)'}
+
+
+def check_amr_queries(entry):
+    """schema 3(query_set vlm_amr_v1/v2) 결과 항목. 값 정의는 Jetson src/vlm_amr_queries.py와 같다."""
+    if isinstance(entry, dict) and entry.get('query_set') == 'vlm_amr_v2':
+        if entry.get('path') not in ('clear', 'blocked_suspected'):
+            raise ValueError('허용되지 않은 경로 값')
+        p = entry.get('person_in_path')
+        if not isinstance(p, dict) or p.get('status') not in ('ok', 'unavailable') \
+                or (p['status'] == 'ok' and p.get('in_path') not in ('yes', 'no')):
+            raise ValueError('허용되지 않은 경로 안 사람 값')
+        return
+    if not isinstance(entry, dict) or entry.get('query_set') != 'vlm_amr_v1':
+        raise ValueError('알 수 없는 query_set')
+    if entry.get('path') not in ('clear', 'blocked_suspected') or entry.get('floor_hazard') not in FLOOR_LABELS:
+        raise ValueError('허용되지 않은 경로/바닥 값')
+    person = entry.get('person')
+    if not isinstance(person, dict) or person.get('status') not in ('ok', 'no_person', 'unavailable'):
+        raise ValueError('허용되지 않은 사람 상태')
+    if person['status'] == 'ok' and person.get('answer') not in PERSON_LABELS:
+        raise ValueError('허용되지 않은 사람 위치')
+
+
+def check_result(item, sent):
+    """Jetson 출력 모드별로 응답 형식과 송신 이미지 일치를 확인한다."""
+    mode = item.get('output_mode', 'states')
+    if mode not in MODE_NAMES:
+        raise ValueError('알 수 없는 출력 모드')
+    if item.get('schema_version') not in (1, 2, 3) or item.get('path_mode') != 'path512_v2' or item.get('stamp_ns') != sent['stamp_ns']:
+        raise ValueError('프레임 메타데이터 불일치')
+    # schema 2는 Jetson object_context:=text 결과다. 물체 정보 항목이 있어야 한다.
+    if item['schema_version'] == 2 and not (isinstance(item.get('object_context'), dict)
+                                            and item['object_context'].get('status') in ('ok', 'unavailable')):
+        raise ValueError('schema 2 결과에 object_context가 없습니다.')
+    # schema 3은 Jetson query_set:=vlm_amr_v1 결과다(세 상태 대신 경로·바닥 위험·사람 위치).
+    v1 = item['schema_version'] == 3
+    if v1 and (mode != 'states' or item.get('query_set') not in ('vlm_amr_v1', 'vlm_amr_v2')):
+        raise ValueError('schema 3 결과의 query_set이 다릅니다.')
+    # summary 추가형은 summary가 실패해도 완료된 상태 판정을 보존한다.
+    has_states = mode != 'sentence' and (item['success'] or item.get('state_success'))
+    if (item['success'] or has_states) and item.get('input_sha256') != sent['input_sha256']:
+        raise ValueError('송신 이미지와 추론 이미지 해시가 다릅니다.')
+    if has_states and v1:
+        check_amr_queries(item.get('amr_queries'))
+    elif has_states and any(item['states'][k] not in LABELS for k in ('people','equipment','path')):
+        raise ValueError('허용되지 않은 추론 상태')
+    if mode == 'sentence' and item['success'] and not (isinstance(item.get('description'), str) and item['description'].strip()):
+        raise ValueError('문장 응답이 없습니다.')
+    return mode
+
+
+def send_ratio(frame):
+    """encode_image와 같은 축소 비율. 박스 좌표 변환에 쓴다."""
+    h, w = frame.shape[:2]
+    return min(1., 512/max(h, w))
+
+
+def scale_box(center_x, center_y, size_x, size_y, ratio):
+    """원본 픽셀 박스(중심·크기)를 전송 이미지 픽셀로 바꾼다."""
+    return center_x*ratio, center_y*ratio, size_x*ratio, size_y*ratio
+
+
+class FramePairer:
+    """amr detections와 같은 촬영 시각(stamp)의 카메라 프레임을 골라 보낸다.
+
+    detections는 촬영 후 약 0.2초 뒤 최대 10Hz로 오고 모든 프레임에 있지는 않다.
+    짝이 있으면 그 프레임과 박스를 함께 보내고, timeout_s 동안 짝이 없으면 최신 프레임만 보낸다
+    (amr이 멈춰도 상태 판단은 계속하고 결과에 물체 정보 없음으로 남는다).
+    """
+    def __init__(self, timeout_s=.6):
+        self.timeout_s = timeout_s
+        self.last_pair_at = None
+
+    def choose(self, frames, detections, last_sent_stamp, now):
+        """frames: [(seq, captured, stamp, frame)] 오래된→최신, detections: {stamp: msg}.
+        반환 ('pair', frame, msg) / ('image', frame, None) / ('wait', None, None)."""
+        by_stamp = {f[2]: f for f in frames}
+        for stamp in sorted(detections, reverse=True):
+            if stamp > last_sent_stamp and stamp in by_stamp:
+                self.last_pair_at = now
+                return 'pair', by_stamp[stamp], detections[stamp]
+        if frames and (self.last_pair_at is None or now - self.last_pair_at > self.timeout_s) \
+                and frames[-1][2] > last_sent_stamp:
+            return 'image', frames[-1], None
+        return 'wait', None, None
+
+
+def encode_image(frame):
+    """기존 path512_v2의 전체 장면 INTER_AREA 축소와 PNG 인코딩을 유지한다."""
+    import cv2
+    h,w = frame.shape[:2]
+    ratio = min(1.,512/max(h,w))
+    small = cv2.resize(frame,(max(1,round(w*ratio)),max(1,round(h*ratio))),interpolation=cv2.INTER_AREA) if ratio<1 else frame
+    ok,png = cv2.imencode('.png',small,[cv2.IMWRITE_PNG_COMPRESSION,1])
+    if not ok:
+        raise RuntimeError('전송 PNG 인코딩 실패')
+    return png.tobytes()
+
+
+def find_camera(device):
+    """번호가 바뀌어도 깊이/IR 대신 Gemini 335L의 RGB 캡처 노드만 선택한다."""
+    if device != 'auto':
+        if not Path(device).exists():
+            raise FileNotFoundError(f'카메라 장치가 없습니다: {device}')
+        return device
+    matches = []
+    for entry in Path('/sys/class/video4linux').glob('video*'):
+        try:
+            if (entry/'index').read_text().strip() != '0':
+                continue
+            parents = list(entry.resolve().parents)
+            usb = next((p for p in parents if (p/'idVendor').exists()), None)
+            interface = next(((p/'interface').read_text().strip() for p in parents if (p/'interface').exists()), '')
+            if usb and (usb/'idVendor').read_text().strip() == '2bc5' and (usb/'idProduct').read_text().strip() == '0804' and 'RGB' in interface:
+                matches.append('/dev/'+entry.name)
+        except (OSError, StopIteration):
+            continue
+    if len(matches) != 1:
+        raise RuntimeError(f'Gemini 335L RGB 장치 {len(matches)}개 발견. USB 연결 또는 --device를 확인하세요.')
+    return matches[0]
+
+
+class Camera:
+    """캡처는 추론/GUI와 독립적으로 계속 읽고 가장 최근 프레임만 보관한다."""
+    def __init__(self, config, stop):
+        self.config, self.stop = config, stop
+        self.lock = threading.Lock()
+        self.latest = None
+        self.error = '카메라 연결 중'
+        self.count = self.reconnects = 0
+        self.times = deque(maxlen=90)
+        self.device = None
+        self.actual = {}
+        self.thread = threading.Thread(target=self.run, daemon=True)
+
+    def snapshot(self):
+        with self.lock:
+            fps = (len(self.times)-1)/(self.times[-1]-self.times[0]) if len(self.times)>1 and self.times[-1]>self.times[0] else 0
+            return self.latest, self.error, fps
+
+    def run(self):
+        import cv2
+        last_stamp = 0
+        while not self.stop.is_set():
+            cap = None
+            try:
+                device = find_camera(self.config['device'])
+                cap = cv2.VideoCapture(device, cv2.CAP_V4L2)
+                if not cap.isOpened():
+                    raise RuntimeError(f'RGB 카메라 열기 실패: {device}')
+                cap.set(cv2.CAP_PROP_FOURCC, cv2.VideoWriter_fourcc(*'MJPG'))
+                cap.set(cv2.CAP_PROP_FRAME_WIDTH, self.config['width'])
+                cap.set(cv2.CAP_PROP_FRAME_HEIGHT, self.config['height'])
+                cap.set(cv2.CAP_PROP_FPS, self.config['fps'])
+                cap.set(cv2.CAP_PROP_BUFFERSIZE, 1)
+                self.device = device
+                self.actual = dict(width=cap.get(3), height=cap.get(4), fps=cap.get(5))
+                while not self.stop.is_set():
+                    ok, frame = cap.read()
+                    captured = time.monotonic()
+                    if not ok or frame is None or frame.ndim != 3 or frame.shape[2] != 3:
+                        raise RuntimeError('RGB 프레임 수신 실패. 카메라 재연결 중')
+                    # OS 시계가 조정돼도 같은 실행 안에서는 키가 중복되지 않게 한다.
+                    last_stamp = max(time.time_ns(), last_stamp+1)
+                    with self.lock:
+                        self.count += 1
+                        self.latest = (self.count, captured, last_stamp, frame)
+                        self.times.append(captured)
+                        self.error = None
+            except Exception as exc:
+                with self.lock:
+                    self.error = str(exc)
+                    self.latest = None
+                    self.times.clear()
+                self.reconnects += 1
+            finally:
+                if cap is not None:
+                    cap.release()
+            self.stop.wait(2)
+
+
+class RosCamera:
+    """카메라 드라이버가 발행하는 RGB 토픽에서 가장 최근 프레임만 보관한다."""
+    def __init__(self, config, stop):
+        self.config, self.stop = config, stop
+        self.lock = threading.Lock()
+        self.latest = None
+        self.error = '카메라 토픽 수신 대기'
+        self.count = self.reconnects = 0
+        self.times = deque(maxlen=90)
+        self.device = config['topic']
+        self.actual = {}
+        self.last_stamp = 0
+        # amr detections와 짝짓기 위해 원래 촬영 시각 그대로 최근 프레임을 보관한다(약 1초).
+        self.frames = deque(maxlen=int(config.get('frame_buffer', 30)))
+        self.thread = threading.Thread(target=self.run, daemon=True)
+
+    snapshot = Camera.snapshot
+
+    def recent_frames(self):
+        with self.lock:
+            return list(self.frames)
+
+    def attach(self, node):
+        """Link의 ROS 노드에서 함께 구독해 별도 노드나 스레드를 만들지 않는다."""
+        from rclpy.qos import qos_profile_sensor_data
+        from sensor_msgs.msg import Image
+        node.create_subscription(Image, self.config['topic'], self.on_image, qos_profile_sensor_data)
+
+    def on_image(self, msg):
+        import numpy as np
+        received = time.monotonic()
+        try:
+            if msg.encoding not in ('rgb8', 'bgr8') or msg.step < msg.width*3 or len(msg.data) < msg.step*msg.height:
+                raise ValueError(f'지원하지 않는 카메라 영상 형식: {msg.encoding}')
+            rows = np.frombuffer(msg.data, dtype=np.uint8, count=msg.step*msg.height).reshape(msg.height, msg.step)
+            frame = rows[:, :msg.width*3].reshape(msg.height, msg.width, 3)
+            # 이후 전처리·표시는 V4L2와 같은 BGR 배열을 사용한다.
+            frame = frame[:, :, ::-1].copy() if msg.encoding == 'rgb8' else frame.copy()
+            stamp = msg.header.stamp.sec*1_000_000_000 + msg.header.stamp.nanosec
+            # 드라이버 촬영 시각부터 지연을 재되, 시계가 맞지 않으면 수신 시각을 쓴다.
+            age = (time.time_ns()-stamp)/1e9
+            captured = received-age if 0 <= age < 2 else received
+            self.last_stamp = max(stamp, self.last_stamp+1)
+            with self.lock:
+                self.count += 1
+                self.latest = (self.count, captured, self.last_stamp, frame)
+                if stamp > 0:
+                    self.frames.append((self.count, captured, stamp, frame))
+                self.times.append(received)
+                self.actual = dict(width=msg.width, height=msg.height, encoding=msg.encoding,
+                                   frame_id=msg.header.frame_id, stamp_age_ms=age*1000)
+                self.error = None
+        except ValueError as exc:
+            with self.lock:
+                self.error = str(exc)
+
+    def run(self):
+        while not self.stop.wait(.5):
+            with self.lock:
+                if self.latest is not None and time.monotonic()-self.times[-1] > 2:
+                    self.error = '카메라 토픽 수신 끊김'
+                    self.latest = None
+                    self.times.clear()
+                    self.reconnects += 1
+
+
+class Link:
+    """송신 프레임과 응답을 식별자·해시로 연결하고 지연은 IPC 시계로 측정한다."""
+    def __init__(self, config, camera, stop, output):
+        self.config, self.camera, self.stop, self.output = config, camera, stop, output
+        self.lock = threading.Lock()
+        self.source = 'gemini335l_'+uuid.uuid4().hex+'_color_optical_frame'
+        self.last_result = None
+        self.status = {}
+        self.status_at = 0
+        self.error = None
+        self.sent = self.received = self.failures = self.unmatched = self.invalid = 0
+        self.floor_relayed = 0
+        self.last_sent_seq = 0
+        self.last_result_seq = 0
+        self.sent_frames = OrderedDict()
+        self.thread = threading.Thread(target=self.run, daemon=True)
+        self.latency_sum = self.latency_max = 0.
+
+    def snapshot(self):
+        with self.lock:
+            return self.last_result, dict(self.status), self.status_at, self.error
+
+    def run(self):
+        import cv2
+        import rclpy
+        from rclpy.node import Node
+        from rclpy.qos import QoSProfile, ReliabilityPolicy
+        from sensor_msgs.msg import CompressedImage
+        from std_msgs.msg import String
+        node = None
+        try:
+            from rclpy.signals import SignalHandlerOptions
+            rclpy.init(signal_handler_options=SignalHandlerOptions.NO)
+            node = Node('ipc_gemini_vlm')
+            if isinstance(self.camera, RosCamera):
+                self.camera.attach(node)
+            prefix = self.config['network']['topic_prefix'].rstrip('/')
+            pub = node.create_publisher(CompressedImage, prefix+'/image/compressed',
+                                       QoSProfile(depth=1, reliability=ReliabilityPolicy.BEST_EFFORT))
+            with (self.output/'responses.jsonl').open('w', buffering=1) as log:
+                def on_result(msg):
+                    try:
+                        item = json.loads(msg.data)
+                        if not isinstance(item, dict):
+                            raise ValueError('객체 형태의 응답이 필요합니다.')
+                        if item.get('source_id') != self.source:
+                            return
+                        key = item['request_id']
+                        sent = self.sent_frames.pop(key, None)
+                        if sent is None:
+                            self.unmatched += 1
+                            return
+                        mode = check_result(item, sent)
+                        now = time.monotonic()
+                        item.update(frame_index=sent['frame_index'], captured_monotonic=sent['captured_monotonic'],
+                                    received_monotonic=now, frame_to_output_ms=(now-sent['captured_monotonic'])*1000,
+                                    publish_to_result_ms=(now-sent['published_monotonic'])*1000)
+                        self.received += 1
+                        self.failures += not item['success']
+                        self.latency_sum += item['frame_to_output_ms']
+                        self.latency_max = max(self.latency_max, item['frame_to_output_ms'])
+                        log.write(json.dumps(item, ensure_ascii=False)+'\n')
+                        if sent['frame_index'] > self.last_result_seq:
+                            self.last_result_seq = sent['frame_index']
+                            with self.lock:
+                                self.last_result = item
+                        text = item.get('response', item.get('error'))
+                        if mode == 'append_summary':
+                            text = f"{text} | summary: {item.get('summary_response', item.get('summary_error', item.get('error')))}"
+                        if item.get('object_context'):
+                            context = item['object_context']
+                            text = f"{text} | objects: {len(context['objects'])} ({context['status']})"
+                        print(f"RESULT frame={item['frame_index']} success={item['success']} {text} elapsed={item['frame_to_output_ms']:.0f}ms", flush=True)
+                    except (ValueError, KeyError, TypeError):
+                        self.invalid += 1
+                def on_status(msg):
+                    try:
+                        item = json.loads(msg.data)
+                        if not isinstance(item, dict) or item.get('path_mode') != 'path512_v2' or item.get('output_mode', 'states') not in MODE_NAMES:
+                            return
+                        with self.lock:
+                            self.status, self.status_at = item, time.monotonic()
+                    except (ValueError, TypeError):
+                        self.invalid += 1
+                node.create_subscription(String, prefix+'/result', on_result, 10)
+                node.create_subscription(String, prefix+'/status', on_status, 1)
+                detections_on = self.config['ipc'].get('detections_enable', False)
+                if detections_on:
+                    from vision_msgs.msg import Detection2D, Detection2DArray
+                    pending = OrderedDict()
+                    pairer = FramePairer(self.config['ipc'].get('detections_timeout_s', .6))
+                    det_pub = node.create_publisher(Detection2DArray, prefix+'/detections',
+                                                    QoSProfile(depth=10, reliability=ReliabilityPolicy.RELIABLE))
+                    def on_detections(msg):
+                        pending[msg.header.stamp.sec*1_000_000_000 + msg.header.stamp.nanosec] = msg
+                        while len(pending) > 20:
+                            pending.popitem(last=False)
+                    node.create_subscription(Detection2DArray, self.config['network'].get('detections_topic', '/amr/vision/detections'),
+                                             on_detections, QoSProfile(depth=5, reliability=ReliabilityPolicy.RELIABLE))
+                    self.last_sent_stamp = 0
+                    # amr 바닥 평면(JSON)을 그대로 Jetson으로 중계한다(query_set vlm_amr_v2의 통로 그림용).
+                    # 마지막 값이 늦게 켜진 Jetson에도 가도록 TRANSIENT_LOCAL로 다시 낸다.
+                    from rclpy.qos import DurabilityPolicy
+                    latched = QoSProfile(depth=1, reliability=ReliabilityPolicy.RELIABLE, durability=DurabilityPolicy.TRANSIENT_LOCAL)
+                    floor_pub = node.create_publisher(String, prefix+'/floor_plane', latched)
+                    def on_floor(msg):
+                        self.floor_relayed += 1
+                        floor_pub.publish(msg)
+                    self.floor_relayed = 0
+                    node.create_subscription(String, self.config['network'].get('floor_plane_topic', '/amr/vision/floor_plane'),
+                                             on_floor, latched)
+                def send_frame(seq, captured, stamp, frame, det_msg=None):
+                    raw = encode_image(frame)
+                    msg = CompressedImage()
+                    msg.header.frame_id = self.source
+                    msg.header.stamp.sec, msg.header.stamp.nanosec = divmod(stamp, 1_000_000_000)
+                    msg.format = 'bgr8; png compressed bgr8'
+                    msg.data = raw
+                    key = f'{self.source}:{stamp}'
+                    self.sent_frames[key] = dict(frame_index=seq, stamp_ns=stamp,
+                        captured_monotonic=captured, published_monotonic=time.monotonic(), input_sha256=hashlib.sha256(raw).hexdigest(),
+                        detections=len(det_msg.detections) if det_msg is not None else None)
+                    # 사용하지 않은 프레임의 작은 메타데이터만 최대 60초/300개 보존한다.
+                    while self.sent_frames and (len(self.sent_frames)>300 or time.monotonic()-next(iter(self.sent_frames.values()))['published_monotonic']>60):
+                        self.sent_frames.popitem(last=False)
+                    if det_msg is not None:
+                        # 박스를 먼저 보낸다. Jetson은 같은 source:stamp의 영상과 짝짓는다.
+                        ratio = send_ratio(frame)
+                        out = Detection2DArray()
+                        out.header = msg.header
+                        for d in det_msg.detections:
+                            item = Detection2D()
+                            item.header = msg.header
+                            item.id = d.id
+                            item.results = d.results
+                            (item.bbox.center.position.x, item.bbox.center.position.y,
+                             item.bbox.size_x, item.bbox.size_y) = scale_box(d.bbox.center.position.x, d.bbox.center.position.y,
+                                                                             d.bbox.size_x, d.bbox.size_y, ratio)
+                            out.detections.append(item)
+                        det_pub.publish(out)
+                    pub.publish(msg)
+                    self.last_sent_seq = seq
+                    self.sent += 1
+                def publish_latest():
+                    if pub.get_subscription_count() == 0:
+                        return
+                    if detections_on:
+                        now = time.monotonic()
+                        frames = [f for f in self.camera.recent_frames() if now-f[1] <= 1]
+                        action, frame, det_msg = pairer.choose(frames, pending, self.last_sent_stamp, now)
+                        if action == 'wait':
+                            return
+                        if det_msg is not None:
+                            for stamp in [s for s in pending if s <= frame[2]]:
+                                pending.pop(stamp)
+                        self.last_sent_stamp = frame[2]
+                        send_frame(*frame, det_msg)
+                        return
+                    packet, error, _ = self.camera.snapshot()
+                    if error or packet is None or packet[0] == self.last_sent_seq or time.monotonic()-packet[1] > 1:
+                        return
+                    send_frame(*packet)
+                node.create_timer(1/self.config['ipc']['send_fps'], publish_latest)
+                while not self.stop.is_set():
+                    rclpy.spin_once(node, timeout_sec=.05)
+        except Exception as exc:
+            with self.lock:
+                self.error = f'{type(exc).__name__}: {exc}'
+            print(self.error, flush=True)
+            self.stop.set()
+        finally:
+            if node:
+                node.destroy_node()
+            if rclpy.ok():
+                rclpy.shutdown()
+
+
+def show_window(args, camera, link, stop, settings):
+    """원본 영상 옆에 결과를 표시하고 과거 결과는 경과 시간과 함께 구분한다."""
+    import tkinter as tk
+    from tkinter import ttk
+    import cv2
+    from PIL import Image, ImageTk
+    root = tk.Tk()
+    root.title('Gemini 335L | 영상 및 VLM 결과')
+    root.configure(bg='white')
+    root.protocol('WM_DELETE_WINDOW', stop.set)
+    root.bind('<Escape>', lambda e: stop.set())
+    root.option_add('*Font', ('Noto Sans CJK KR', 11))
+    body = tk.Frame(root, bg='white', padx=10, pady=10)
+    body.pack(fill='both', expand=True)
+    left = tk.Frame(body, bg='white')
+    left.pack(side='left', fill='both', expand=True)
+    display_width = min(settings['ipc']['display_width'], max(480,root.winfo_screenwidth()-370))
+    video_box=tk.Frame(left,bg='#eeeeee',width=display_width,height=round(display_width*settings['camera']['height']/settings['camera']['width']))
+    video_box.pack()
+    video_box.pack_propagate(False)
+    view = tk.Label(video_box,bg='#eeeeee',fg='black',text='카메라 연결 대기',bd=0)
+    view.pack(fill='both',expand=True)
+    camera_text = tk.Label(left,bg='white',fg='black',anchor='w')
+    camera_text.pack(fill='x',pady=(6,0))
+    right=tk.Frame(body,bg='white')
+    right.pack(side='right',fill='both',padx=(16,0))
+    information=tk.Text(right,width=31,height=25,bg='white',fg='black',bd=0,
+                        highlightthickness=0,wrap='word',state='disabled',cursor='arrow')
+    information.pack(fill='both',expand=True,pady=(0,12))
+    ttk.Button(right, text='종료', command=stop.set).pack(side='bottom',fill='x')
+    started = time.monotonic()
+    shown = -1
+    captured_snapshot = False
+    def tick():
+        nonlocal shown, captured_snapshot
+        now = time.monotonic()
+        if stop.is_set() or (args.duration and now-started >= args.duration):
+            stop.set()
+            root.destroy()
+            return
+        packet, camera_error, fps = camera.snapshot()
+        camera_ok = packet is not None and camera_error is None and now-packet[1] < 1
+        if packet is not None and shown != packet[0]:
+            shown = packet[0]
+            h,w = packet[3].shape[:2]
+            width = display_width
+            video_box.configure(height=round(h*width/w))
+            picture = cv2.resize(packet[3],(width,round(h*width/w)),interpolation=cv2.INTER_AREA)
+            view.image = ImageTk.PhotoImage(Image.fromarray(cv2.cvtColor(picture,cv2.COLOR_BGR2RGB)))
+            view.configure(image=view.image, width=0, height=0, text='')
+        elif packet is None and shown == -1:
+            view.configure(text='카메라 연결 대기')
+        camera_text.configure(text=(f'RGB {packet[3].shape[1]}×{packet[3].shape[0]}  |  {fps:.1f} FPS  |  프레임 {packet[0]}' if camera_ok else (camera_error or '카메라 프레임 수신 지연')))
+        result,status,status_at,error = link.snapshot()
+        online = now-status_at < settings['ipc']['stale_seconds']
+        state = status.get('state','waiting')
+        state_text = {'waiting':'연결 대기','loading':'모델 준비 중','busy':'추론 중','ready':'추론 준비 완료','error':'오류','stopped':'종료'}
+        connection=error or (state_text.get(state,state) if online else '연결 대기 / 끊김')
+        mode = (result or status).get('output_mode','states')
+        has_states = bool(result and mode != 'sentence' and (result['success'] or result.get('state_success')))
+        done = bool(result and (result['success'] or has_states))
+        valid = bool(done and camera_ok and online and state in ('ready','busy') and now-result['captured_monotonic'] <= settings['ipc']['stale_seconds'])
+        lines=[f'Jetson: {connection}','', '분석 결과' if valid else '분석 결과 (현재 판단 아님)']
+        query_set = (result or status).get('query_set')
+        v1 = query_set == 'vlm_amr_v1'
+        if query_set == 'vlm_amr_v2':
+            entry = result.get('amr_queries') if has_states else None
+            p = (entry or {}).get('person_in_path', {})
+            lines.extend([f"경로: {LABELS[entry['path']] if entry else '—'}",
+                          '경로 안 사람: ' + ('—' if not entry else
+                                         {'yes': '있음', 'no': '없음'}[p['in_path']] if p.get('status') == 'ok'
+                                         else '판단 안 함 (amr 바닥 정보 미수신)')])
+        elif v1:
+            entry = result.get('amr_queries') if has_states else None
+            person = (entry or {}).get('person', {})
+            if not entry:
+                person_text = '—'
+            elif person.get('status') == 'ok':
+                person_text = f"{PERSON_LABELS[person['answer']]} ({person['position_phrase']})"
+            else:
+                person_text = PERSON_STATUS_LABELS[person['status']]
+            lines.extend([f"경로: {LABELS[entry['path']] if entry else '—'}",
+                          f"바닥 위험물: {FLOOR_LABELS[entry['floor_hazard']] if entry else '—'}",
+                          f'가까운 사람: {person_text}'])
+            if entry and entry['detections_status'] == 'ok':
+                lines.append(f"amr 탐지 사람: {entry['persons_detected']}명")
+        elif mode != 'sentence':
+            for field,name in [('people','사람'),('equipment','운반장비'),('path','경로')]:
+                value=LABELS.get(result['states'][field],'—') if has_states else '—'
+                lines.append(f'{name}: {value}')
+        if mode != 'states':
+            if result and result['success']:
+                text = result['description'] if mode == 'sentence' else result['summary']
+            else:
+                text = '생성 실패' if has_states else '—'
+            lines.extend(['',f'설명: {text}'])
+        if result and result.get('object_context'):
+            context = result['object_context']
+            registered = sum(o['class_id'].startswith('registered:') for o in context['objects'])
+            lines.extend(['', f"물체 정보: {len(context['objects'])}개 (등록 {registered})" if context['status'] == 'ok'
+                          else '물체 정보: 없음 (amr 결과 미수신)'])
+        lines.append('')
+        if result:
+            age = now-result['captured_monotonic']
+            if done:
+                lines.append(f"추론 시간: {result['inference_ms']:.0f} ms")
+                if mode == 'append_summary':
+                    lines.append(f"  상태 {result['state_inference_ms']:.0f} / summary {result['summary_inference_ms']:.0f} ms")
+                lines.extend([f"수집 → 결과: {result['frame_to_output_ms']:.0f} ms",
+                              f"결과 경과: {age:.1f}초",f"분석 프레임: {result['frame_index']}"])
+                if not valid:
+                    lines.extend(['','이전 결과입니다. 현재 판단에 사용하지 마세요.'])
+            else:
+                lines.extend(['추론 실패',result.get('error','오류')])
+        else:
+            lines.append('첫 추론 결과 대기 중')
+        lines.extend(['',f'송신: {link.sent} / 수신: {link.received}',
+                      '', '모델: Qwen3-VL-2B',f"설정: {V2_NAME if query_set == 'vlm_amr_v2' else V1_NAME if v1 else MODE_NAMES[mode]}",'',
+                      '영상은 실시간으로 갱신됩니다.','결과는 분석 프레임 기준입니다.'])
+        information.configure(state='normal')
+        information.delete('1.0','end')
+        information.insert('1.0','\n'.join(lines))
+        information.configure(state='disabled')
+        if args.snapshot and not captured_snapshot and valid:
+            try:
+                root.update_idletasks()
+                # WSLg는 루트 화면 캡처를 지원하지 않으므로 앱 X11 창만 읽는다.
+                from Xlib import X, display
+                connection_x = display.Display()
+                try:
+                    window_x = connection_x.create_resource_object('window',root.winfo_id())
+                    width,height = root.winfo_width(),root.winfo_height()
+                    pixels = window_x.get_image(0,0,width,height,X.ZPixmap,0xffffffff)
+                    Image.frombytes('RGB',(width,height),pixels.data,'raw','BGRX').save(args.output_dir/'window.png')
+                finally:
+                    connection_x.close()
+                cv2.imwrite(str(args.output_dir/'camera.png'),packet[3])
+                captured_snapshot = True
+            except Exception as exc:
+                print(f'화면 캡처 실패: {exc}',flush=True)
+                captured_snapshot = True
+        root.after(33,tick)
+    root.after(0,tick)
+    root.mainloop()
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--config',type=Path,default=ROOT/'config/ipc_vlm.json')
+    parser.add_argument('--peer',help='실행 쉘에서 사용하는 상대 IP')
+    parser.add_argument('--topic-prefix',help='ROS 토픽 접두사 덮어쓰기')
+    parser.add_argument('--device',help='auto 또는 /dev/v4l/by-id/... RGB 장치')
+    parser.add_argument('--camera-source',choices=('v4l2','ros'),
+                        help='v4l2: 카메라 직접 열기, ros: 카메라 드라이버 토픽 구독')
+    parser.add_argument('--detections',action='store_true',
+                        help='amr /amr/vision/detections를 같은 촬영 시각 영상과 묶어 Jetson으로 보냄(camera_source ros 필요)')
+    parser.add_argument('--headless',action='store_true')
+    parser.add_argument('--duration',type=float,default=0)
+    parser.add_argument('--snapshot',action='store_true',help='첫 성공 결과의 화면/원본을 로그 폴더에 한 번 저장')
+    parser.add_argument('--output-dir',type=Path)
+    from rclpy.utilities import remove_ros_args
+    args = parser.parse_args(remove_ros_args(args=sys.argv)[1:])
+    settings = json.loads(args.config.read_text())
+    if args.device:
+        settings['camera']['device'] = args.device
+    if args.camera_source:
+        settings['camera']['source'] = args.camera_source
+    settings['camera'].setdefault('source','v4l2')
+    settings['camera'].setdefault('topic','/camera/color/image_raw')
+    if settings['camera']['source'] not in ('v4l2','ros'):
+        parser.error('camera.source는 v4l2 또는 ros여야 합니다.')
+    if args.detections:
+        settings['ipc']['detections_enable'] = True
+    if settings['ipc'].get('detections_enable') and settings['camera']['source'] != 'ros':
+        parser.error('detections는 camera_source ros에서만 씁니다(amr과 같은 카메라 토픽·촬영 시각 필요).')
+    if args.topic_prefix:
+        settings['network']['topic_prefix'] = args.topic_prefix
+    if args.duration<0 or not 0<settings['ipc']['send_fps']<=30 or settings['ipc']['stale_seconds']<=0:
+        parser.error('시간/전송 FPS 범위를 확인하세요.')
+    # launch와 직접 실행 모두 같은 잠금을 사용해 카메라 중복 점유를 막는다.
+    import fcntl
+    lock_dir=ROOT/'.cache/ipc_vlm'
+    lock_dir.mkdir(parents=True,exist_ok=True)
+    instance_lock=(lock_dir/'ipc.lock').open('a')
+    try:
+        fcntl.flock(instance_lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+    except BlockingIOError:
+        print('IPC 프로그램이 이미 실행 중입니다.',flush=True)
+        return 73
+    args.output_dir = (args.output_dir or ROOT/'results/ipc_vlm'/('ipc_'+datetime.now().strftime('%Y%m%d_%H%M%S_%f'))).resolve()
+    args.output_dir.mkdir(parents=True,exist_ok=False)
+    stop = threading.Event()
+    for sig in (signal.SIGINT,signal.SIGTERM):
+        signal.signal(sig,lambda *_:stop.set())
+    camera = (RosCamera if settings['camera']['source']=='ros' else Camera)(settings['camera'],stop)
+    link = Link(settings,camera,stop,args.output_dir)
+    session = dict(role='ipc',settings=settings,source_id=link.source,started=datetime.now().isoformat())
+    started = time.monotonic()
+    error = None
+    try:
+        camera.thread.start()
+        link.thread.start()
+        print(f'IPC RGB / ROS / GUI 시작 | 로그 {args.output_dir}',flush=True)
+        if args.headless:
+            while not stop.wait(.1):
+                if args.duration and time.monotonic()-started>=args.duration:
+                    break
+        else:
+            show_window(args,camera,link,stop,settings)
+    except Exception as exc:
+        error = f'{type(exc).__name__}: {exc}'
+        print(error,flush=True)
+    finally:
+        stop.set()
+        link.thread.join(timeout=3)
+        camera.thread.join(timeout=2)
+        session.update(ended=datetime.now().isoformat(),elapsed_seconds=time.monotonic()-started,
+            camera_device=camera.device,camera_actual=camera.actual,captured=camera.count,
+            camera_reconnects=camera.reconnects,camera_error=camera.error,sent=link.sent,received=link.received,failures=link.failures,
+            unmatched=link.unmatched,invalid=link.invalid,floor_plane_relayed=link.floor_relayed,error=error or link.error,
+            mean_frame_to_output_ms=link.latency_sum/link.received if link.received else None,
+            max_frame_to_output_ms=link.latency_max if link.received else None)
+        (args.output_dir/'session.json').write_text(json.dumps(session,ensure_ascii=False,indent=2))
+    return 1 if error or link.error else 0
+
+
+if __name__=='__main__':
+    raise SystemExit(main())

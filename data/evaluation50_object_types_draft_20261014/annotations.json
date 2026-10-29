@@ -1,0 +1,856 @@
+{
+  "schema_version": "object-types-evaluation50-draft-0.1",
+  "created_date": "2026-10-14",
+  "review_status": "pending_user_review",
+  "approved_for_evaluation": false,
+  "annotation_method": "50장 원본 전체 사진을 번호별로 직접 검토. YOLO·검색 순위·신규 VLM 응답·파일명/선정 메모를 정답으로 사용하지 않음.",
+  "source_manifest": "../evaluation50/manifest.json",
+  "source_manifest_sha256": "85f6db131a6e3a47681316b0c651cc5220d7398d27160bd247df2013d44a6ee1",
+  "catalog": {
+    "AMR": "OBJ-AMR",
+    "cart": "OBJ-CART",
+    "forklift": "OBJ-FORKLIFT",
+    "palletjack": "OBJ-PALLETJACK",
+    "person": "OBJ-PERSON"
+  },
+  "scope": "등록 종류의 이미지 단위 존재 집합. 개체 수·박스·고유 장비 일련번호 정답이 아님.",
+  "unknown_policy": "unknown은 종류 미판정 표시이며 새 객체 종류/개체 존재 증명이 아님. 일부 목표가 가려지거나 미등록 운반 차량이 보이거나 주요 영역 판독이 불충분하면 사용. 알려진 종류와 함께 가능.",
+  "empty_policy": "판독 가능한 영역에서 등록 대상 종류 미관찰. 상자·팔레트·고정 선반/설비는 별도 등록하지 않음.",
+  "coverage": {
+    "AMR": 0,
+    "cart": 17,
+    "forklift": 14,
+    "palletjack": 13,
+    "person": 24,
+    "unknown": 9
+  },
+  "coverage_note": "AMR 확정 양성은 초안에서 0장. 사용자 수정 전에는 이 세트로 AMR 재현율을 평가할 수 없음.",
+  "scoring_policy": "사용자 확인 전 초안을 승인 정답으로 채점하지 않음. 승인 후 종류별 누락/오분류/오탐·종류 집합 전체 일치·unknown을 구분하고 기존 4상태는 기존 승인 파일로 따로 평가.",
+  "images": [
+    {
+      "number": 1,
+      "file": "../evaluation50/images/01_loco_01_loco_person_vehicle_task05_000201_loco_004870_004870_2744456_6488.jpg",
+      "image_sha256": "e9a8ee8081f12418b0f063f98427eb91d0cafcb05db64615954ade94bd94640e",
+      "expected_object_types": [
+        "cart",
+        "person",
+        "unknown"
+      ],
+      "expected_category_ids": [
+        "OBJ-CART",
+        "OBJ-PERSON"
+      ],
+      "visual_evidence": "노란 롤카트와 작업자들. 주황색 좌석형 운반차는 견인차/팔레트 운반차 등 세부 종류 확인이 필요해 unknown.",
+      "needs_attention": true,
+      "review_status": "pending_user_review",
+      "approved": false,
+      "original_whole_image_visually_inspected": true
+    },
+    {
+      "number": 2,
+      "file": "../evaluation50/images/02_loco_02_loco_near_person_task05_000193_loco_004862_004862_2714822_9329.jpg",
+      "image_sha256": "94689a4e96f0ff74c77fa1a0c3209d378c604a685a1880a326e748c9f3362957",
+      "expected_object_types": [
+        "cart",
+        "palletjack",
+        "person",
+        "unknown"
+      ],
+      "expected_category_ids": [
+        "OBJ-CART",
+        "OBJ-PALLETJACK",
+        "OBJ-PERSON"
+      ],
+      "visual_evidence": "전경 작업자, 왼쪽으로 뻗은 낮은 포크의 전동 운반차, 노란/붉은 롤카트. 오른쪽 좌석형 운반차의 등록 종류는 확인 필요.",
+      "needs_attention": true,
+      "review_status": "pending_user_review",
+      "approved": false,
+      "original_whole_image_visually_inspected": true
+    },
+    {
+      "number": 3,
+      "file": "../evaluation50/images/03_aihub_03_aihub_person_box_frame_025470.jpg",
+      "image_sha256": "8708f340dd251590fb4dbae1a23d5f5bd78150d462a1e1507f9ac7694ad64258",
+      "expected_object_types": [
+        "person"
+      ],
+      "expected_category_ids": [
+        "OBJ-PERSON"
+      ],
+      "visual_evidence": "상자를 들고 있는 작업자. 상자·팔레트·선반은 대상 종류에서 제외.",
+      "needs_attention": false,
+      "review_status": "pending_user_review",
+      "approved": false,
+      "original_whole_image_visually_inspected": true
+    },
+    {
+      "number": 4,
+      "file": "../evaluation50/images/04_addverb_04_addverb_forklifts_1694032922271646261_camera1_png_jpg.rf.f82c526e7d3e2ec1c3526ebe713511e0.jpg",
+      "image_sha256": "b2190b65429227dabb19095f7c101a301fb4e464a267b8d6a8b92961cab27c5e",
+      "expected_object_types": [
+        "forklift"
+      ],
+      "expected_category_ids": [
+        "OBJ-FORKLIFT"
+      ],
+      "visual_evidence": "왼쪽과 중앙의 긴 승강 마스트, 오른쪽 붉은 리치형 운반장비.",
+      "needs_attention": false,
+      "review_status": "pending_user_review",
+      "approved": false,
+      "original_whole_image_visually_inspected": true
+    },
+    {
+      "number": 5,
+      "file": "../evaluation50/images/05_addverb_05_addverb_palletjack_pframe_0526_jpg.rf.81822ccd620e3068c9d5bd4b0109b078.jpg",
+      "image_sha256": "70775d04f2629e87bfecec806d5f7c26e933f11cb7c4bad88b97bf75b838f21b",
+      "expected_object_types": [
+        "cart",
+        "forklift",
+        "palletjack"
+      ],
+      "expected_category_ids": [
+        "OBJ-CART",
+        "OBJ-FORKLIFT",
+        "OBJ-PALLETJACK"
+      ],
+      "visual_evidence": "왼쪽 마스트형 지게차, 전경 낮은 포크 운반차, 뒤쪽 바퀴 달린 롤카트. 전경의 높은 보호 프레임을 마스트로 볼지 확인.",
+      "needs_attention": true,
+      "review_status": "pending_user_review",
+      "approved": false,
+      "original_whole_image_visually_inspected": true
+    },
+    {
+      "number": 6,
+      "file": "../evaluation50/images/06_addverb_06_addverb_distant_amr_1694032918852841616_camera3_png_jpg.rf.acf1fc583fb6f0219f0ec90d3ab41b3e.jpg",
+      "image_sha256": "3621f329d8be77980322fc6e8a40f1535c6875649b3937587a6ba1e141a38c01",
+      "expected_object_types": [
+        "forklift",
+        "person"
+      ],
+      "expected_category_ids": [
+        "OBJ-FORKLIFT",
+        "OBJ-PERSON"
+      ],
+      "visual_evidence": "붉은 차체/검은 마스트 장비들. 오른쪽 끝 먼 인물 후보는 작고 흐려 확인 필요.",
+      "needs_attention": true,
+      "review_status": "pending_user_review",
+      "approved": false,
+      "original_whole_image_visually_inspected": true
+    },
+    {
+      "number": 7,
+      "file": "../evaluation50/images/07_addverb_07_addverb_dim_amr_cart_1694032913282173872_camera3_png_jpg.rf.fd68b22651dc848426c9aefde5d1332c.jpg",
+      "image_sha256": "cc9a5f8a48350542f2b413ac2ccf3a313af7cfef7bb78b97c92b20f696cb200b",
+      "expected_object_types": [
+        "forklift"
+      ],
+      "expected_category_ids": [
+        "OBJ-FORKLIFT"
+      ],
+      "visual_evidence": "어두운 배경의 붉은 차체와 수직 마스트 장비들.",
+      "needs_attention": false,
+      "review_status": "pending_user_review",
+      "approved": false,
+      "original_whole_image_visually_inspected": true
+    },
+    {
+      "number": 8,
+      "file": "../evaluation50/images/08_loco_08_loco_loaded_aisle_task05_000008_loco_001459_001459_514791644_4237.jpg",
+      "image_sha256": "3370096d5d823f9bdfd77f3428aa9f9fb6b4ca1c93910ca300adebd149217e1e",
+      "expected_object_types": [],
+      "expected_category_ids": [],
+      "visual_evidence": "드럼 적재물·팔레트·고정 선반만 보이며 등록 5종은 미관찰.",
+      "needs_attention": false,
+      "review_status": "pending_user_review",
+      "approved": false,
+      "original_whole_image_visually_inspected": true
+    },
+    {
+      "number": 9,
+      "file": "../evaluation50/images/09_loco_09_loco_backlit_storage_task05_000081_loco_001988_001988_1574676137.5289807.jpg",
+      "image_sha256": "4263904582dfc2123317461aa4010c7f19dd2d66454d82b0847fd3628ede39e5",
+      "expected_object_types": [],
+      "expected_category_ids": [],
+      "visual_evidence": "코일을 담은 금속 적재 케이지들. 하부가 바퀴인지 받침인지 불명확해 cart로 확정하지 않음.",
+      "needs_attention": true,
+      "review_status": "pending_user_review",
+      "approved": false,
+      "original_whole_image_visually_inspected": true
+    },
+    {
+      "number": 10,
+      "file": "../evaluation50/images/10_aihub_10_aihub_shelf_area_frame_028935.jpg",
+      "image_sha256": "5764c68fc87cd76c4f24fdb0f32a75a00d7386b775c2c4d56537b6d1b5498303",
+      "expected_object_types": [],
+      "expected_category_ids": [],
+      "visual_evidence": "팔레트·상자·선반만 보이며 등록 5종은 미관찰.",
+      "needs_attention": false,
+      "review_status": "pending_user_review",
+      "approved": false,
+      "original_whole_image_visually_inspected": true
+    },
+    {
+      "number": 11,
+      "file": "../evaluation50/images/11_aihub_11_aihub_dark_door_frame_014175.jpg",
+      "image_sha256": "4ce5798f034a4eddffe565d573518e4235615e73ff40bba606e1e790902a7de2",
+      "expected_object_types": [
+        "unknown"
+      ],
+      "expected_category_ids": [],
+      "visual_evidence": "매우 어두운 내부와 오른쪽 가려진 구조. 주요 영역의 종류 판독을 유보.",
+      "needs_attention": true,
+      "review_status": "pending_user_review",
+      "approved": false,
+      "original_whole_image_visually_inspected": true
+    },
+    {
+      "number": 12,
+      "file": "../evaluation50/images/12_addverb_1694032896005114555_camera2_png_jpg.rf.dcd3e46a4e3af96e9cbb771ea41598b0.jpg",
+      "image_sha256": "a723050cafe34f67250ce1ca1c381fb0f6f3228b216209cce83c9ac5f9791916",
+      "expected_object_types": [
+        "cart",
+        "forklift"
+      ],
+      "expected_category_ids": [
+        "OBJ-CART",
+        "OBJ-FORKLIFT"
+      ],
+      "visual_evidence": "높은 승강 마스트와 붉은 차체 장비들. 왼쪽 뒤 롤카트 후보의 바퀴 확인 필요.",
+      "needs_attention": true,
+      "review_status": "pending_user_review",
+      "approved": false,
+      "original_whole_image_visually_inspected": true
+    },
+    {
+      "number": 13,
+      "file": "../evaluation50/images/13_addverb_1694032911897353411_camera4_png_jpg.rf.7da46bdb751a83cfaec73385d821531c.jpg",
+      "image_sha256": "676693b628bb634c770af38048909ca4beb3e4152606e79e4aa4b99b82ba2a34",
+      "expected_object_types": [
+        "cart",
+        "forklift",
+        "person",
+        "unknown"
+      ],
+      "expected_category_ids": [
+        "OBJ-CART",
+        "OBJ-FORKLIFT",
+        "OBJ-PERSON"
+      ],
+      "visual_evidence": "왼쪽 마스트형 장비, 중앙 작업자, 바퀴 있는 낮은 운반 프레임. 작업자 옆 주황 장비는 상세 종류가 가려짐.",
+      "needs_attention": true,
+      "review_status": "pending_user_review",
+      "approved": false,
+      "original_whole_image_visually_inspected": true
+    },
+    {
+      "number": 14,
+      "file": "../evaluation50/images/14_addverb_1694032895438587904_camera4_png_jpg.rf.5d114f043f571d0aba578b4692f222a2.jpg",
+      "image_sha256": "b0b8609fdd45af63f9a47d65018b84c8db5cc27fe54fcf901bc64936e0c0ec74",
+      "expected_object_types": [
+        "cart",
+        "person"
+      ],
+      "expected_category_ids": [
+        "OBJ-CART",
+        "OBJ-PERSON"
+      ],
+      "visual_evidence": "왼쪽 작업자들과 중앙 오른쪽 붉은 롤카트. 문 앞 녹색 표시등 주변 장비는 형태가 가려져 추가 확인.",
+      "needs_attention": true,
+      "review_status": "pending_user_review",
+      "approved": false,
+      "original_whole_image_visually_inspected": true
+    },
+    {
+      "number": 15,
+      "file": "../evaluation50/images/15_addverb_1694032893717511177_camera4_png_jpg.rf.b927244eacd73b7204574b8d0ee606af.jpg",
+      "image_sha256": "5434043ee22d7147d8db4ae7355e86e47d10e6efaa9e666209d1ff2553118804",
+      "expected_object_types": [
+        "cart",
+        "unknown"
+      ],
+      "expected_category_ids": [
+        "OBJ-CART"
+      ],
+      "visual_evidence": "문 왼쪽 롤카트 형태가 보이나 바퀴와 주변 대상이 어두워 부분 판독.",
+      "needs_attention": true,
+      "review_status": "pending_user_review",
+      "approved": false,
+      "original_whole_image_visually_inspected": true
+    },
+    {
+      "number": 16,
+      "file": "../evaluation50/images/16_addverb_pframe_0612_jpg.rf.21e277de9f88b30aa34a176d87c5416c.jpg",
+      "image_sha256": "7bb230e6c6a51b4db3b005bc41661ec308b9780e0a7642dc948a149b3c41fb37",
+      "expected_object_types": [
+        "cart",
+        "forklift",
+        "palletjack"
+      ],
+      "expected_category_ids": [
+        "OBJ-CART",
+        "OBJ-FORKLIFT",
+        "OBJ-PALLETJACK"
+      ],
+      "visual_evidence": "전경 낮은 두 포크 장비, 왼쪽 마스트형 장비, 뒤 롤카트. 전경 보호 프레임/승강 마스트 구분 확인.",
+      "needs_attention": true,
+      "review_status": "pending_user_review",
+      "approved": false,
+      "original_whole_image_visually_inspected": true
+    },
+    {
+      "number": 17,
+      "file": "../evaluation50/images/17_addverb_1694033354981300592_camera1_png_jpg.rf.a818d0d971c144bb0d14700f1da7da79.jpg",
+      "image_sha256": "29299c96e030806315abbba67945d31a8f0d0fe1ef4320bcad4c87febd45e46e",
+      "expected_object_types": [
+        "forklift",
+        "unknown"
+      ],
+      "expected_category_ids": [
+        "OBJ-FORKLIFT"
+      ],
+      "visual_evidence": "전경 적재물 아래 바퀴/운반부는 보이나 차체가 가려져 종류 유보. 오른쪽 먼 마스트 장비도 확인 필요.",
+      "needs_attention": true,
+      "review_status": "pending_user_review",
+      "approved": false,
+      "original_whole_image_visually_inspected": true
+    },
+    {
+      "number": 18,
+      "file": "../evaluation50/images/18_addverb_1694032789074720144_camera2_png_jpg.rf.bfedc30726ace9b0d6282101757565bd.jpg",
+      "image_sha256": "1ec74b7a27cb6e5d67f3adb71d772e56a8e9c9b3716cae59dcf1d788fbada643",
+      "expected_object_types": [
+        "forklift",
+        "palletjack",
+        "person"
+      ],
+      "expected_category_ids": [
+        "OBJ-FORKLIFT",
+        "OBJ-PALLETJACK",
+        "OBJ-PERSON"
+      ],
+      "visual_evidence": "왼쪽 가장자리 작업자, 전경 저상 포크 장비, 뒤 붉은 마스트형 장비. 전경 보호대/마스트 구분 확인.",
+      "needs_attention": true,
+      "review_status": "pending_user_review",
+      "approved": false,
+      "original_whole_image_visually_inspected": true
+    },
+    {
+      "number": 19,
+      "file": "../evaluation50/images/19_addverb_1694033345756510019_camera4_png_jpg.rf.859c647c4f72d4b1ea41b69acde67b78.jpg",
+      "image_sha256": "347a3ef760ab28e285c2ca009bb115ee3d4bf51e7ced6e9d6d39dba18cfa8ece",
+      "expected_object_types": [
+        "palletjack"
+      ],
+      "expected_category_ids": [
+        "OBJ-PALLETJACK"
+      ],
+      "visual_evidence": "낮은 포크/롤러와 둥근 조작 핸들의 붉은 전동 팔레트 운반차.",
+      "needs_attention": false,
+      "review_status": "pending_user_review",
+      "approved": false,
+      "original_whole_image_visually_inspected": true
+    },
+    {
+      "number": 20,
+      "file": "../evaluation50/images/20_addverb_1694032779851372004_camera1_png_jpg.rf.1ffb916ff1d88e66735a50d647a8059e.jpg",
+      "image_sha256": "a3d1da41d6cdbd17a3202da1a1b142eaa4433f39cdc328f8806edfcfc863ee8a",
+      "expected_object_types": [
+        "person"
+      ],
+      "expected_category_ids": [
+        "OBJ-PERSON"
+      ],
+      "visual_evidence": "중앙과 오른쪽 작업자들. 상자와 팔레트는 제외.",
+      "needs_attention": false,
+      "review_status": "pending_user_review",
+      "approved": false,
+      "original_whole_image_visually_inspected": true
+    },
+    {
+      "number": 21,
+      "file": "../evaluation50/images/21_addverb_1694032771912222385_camera3_png_jpg.rf.dc53226a3fcc0c8ba097f9d1893517f1.jpg",
+      "image_sha256": "a6cae7446a39a3989aedba4058798b26c77442650065b1eff769480eaab1888a",
+      "expected_object_types": [
+        "person"
+      ],
+      "expected_category_ids": [
+        "OBJ-PERSON"
+      ],
+      "visual_evidence": "전경과 배경 작업자들. 적재물 뒤 운반장비는 확인되지 않아 추가하지 않음.",
+      "needs_attention": false,
+      "review_status": "pending_user_review",
+      "approved": false,
+      "original_whole_image_visually_inspected": true
+    },
+    {
+      "number": 22,
+      "file": "../evaluation50/images/22_addverb_1694032920020353317_camera2_png_jpg.rf.75212bf41cfc17a7fb5a5f15c51d9386.jpg",
+      "image_sha256": "6565142e8167006afb83a547d1094594eb8af5cd11c4e1f469d132758625cd98",
+      "expected_object_types": [
+        "forklift",
+        "palletjack",
+        "person"
+      ],
+      "expected_category_ids": [
+        "OBJ-FORKLIFT",
+        "OBJ-PALLETJACK",
+        "OBJ-PERSON"
+      ],
+      "visual_evidence": "왼쪽 작업자, 중앙 낮은 붉은 팔레트 운반차, 오른쪽 긴 마스트 장비.",
+      "needs_attention": false,
+      "review_status": "pending_user_review",
+      "approved": false,
+      "original_whole_image_visually_inspected": true
+    },
+    {
+      "number": 23,
+      "file": "../evaluation50/images/23_addverb_1694032781085593224_camera3_png_jpg.rf.317a71711be1fa49b473cdf734d6cdda.jpg",
+      "image_sha256": "56a52adcb8875a91f43f9e7f8de90d280307b9850f222f6c0cc806a9c803aca9",
+      "expected_object_types": [
+        "palletjack",
+        "person"
+      ],
+      "expected_category_ids": [
+        "OBJ-PALLETJACK",
+        "OBJ-PERSON"
+      ],
+      "visual_evidence": "작업자들 뒤 적재물 아래 낮은 운반부와 붉은 조작 본체.",
+      "needs_attention": false,
+      "review_status": "pending_user_review",
+      "approved": false,
+      "original_whole_image_visually_inspected": true
+    },
+    {
+      "number": 24,
+      "file": "../evaluation50/images/24_loco_task05_000111_loco_002102_002102_1574679188.6949215.jpg",
+      "image_sha256": "c6d0a4c028f0e37c0b5283e01a88328653405fd08a011cbd4b6ef2fddece21e2",
+      "expected_object_types": [
+        "cart"
+      ],
+      "expected_category_ids": [
+        "OBJ-CART"
+      ],
+      "visual_evidence": "중앙의 녹색 손잡이 프레임과 하부 바퀴가 있는 운반 카트.",
+      "needs_attention": false,
+      "review_status": "pending_user_review",
+      "approved": false,
+      "original_whole_image_visually_inspected": true
+    },
+    {
+      "number": 25,
+      "file": "../evaluation50/images/25_loco_task05_000061_loco_001907_001907_1574675667.9312239.jpg",
+      "image_sha256": "a3f3aa1ff97fdae38d5522d56eab92f2b31fce817576da535fb189946a57a1d0",
+      "expected_object_types": [
+        "cart"
+      ],
+      "expected_category_ids": [
+        "OBJ-CART"
+      ],
+      "visual_evidence": "오른쪽의 바퀴 달린 적재 케이지. 바닥 금속 막대와 팔레트는 제외.",
+      "needs_attention": false,
+      "review_status": "pending_user_review",
+      "approved": false,
+      "original_whole_image_visually_inspected": true
+    },
+    {
+      "number": 26,
+      "file": "../evaluation50/images/26_loco_task05_000046_loco_001833_001833_1574675266.229948.jpg",
+      "image_sha256": "27cea63c4d9180658ff0d62cc58d8de98369e67a6f5dd8ba045da89007645324",
+      "expected_object_types": [],
+      "expected_category_ids": [],
+      "visual_evidence": "팔레트 사이 파란/회색 프레임은 바퀴가 확인되지 않아 cart로 확정하지 않음.",
+      "needs_attention": true,
+      "review_status": "pending_user_review",
+      "approved": false,
+      "original_whole_image_visually_inspected": true
+    },
+    {
+      "number": 27,
+      "file": "../evaluation50/images/27_loco_task05_000031_loco_001753_001753_1574674577.0927765.jpg",
+      "image_sha256": "f102e27aaf7cfa4b76272073dba0ccb43be8e083e2d34475ffdfe97e833f6394",
+      "expected_object_types": [
+        "palletjack",
+        "unknown"
+      ],
+      "expected_category_ids": [
+        "OBJ-PALLETJACK"
+      ],
+      "visual_evidence": "왼쪽 문턱의 손잡이/낮은 포크 후보 확인 필요. 바깥 트럭은 등록 5종 밖의 운반 차량이므로 unknown.",
+      "needs_attention": true,
+      "review_status": "pending_user_review",
+      "approved": false,
+      "original_whole_image_visually_inspected": true
+    },
+    {
+      "number": 28,
+      "file": "../evaluation50/images/28_loco_task05_000044_loco_001793_001793_1574675028.6184518.jpg",
+      "image_sha256": "71930b94ab90fb91b63f552538c33683090fefd2c2fed4620aba868e908107e6",
+      "expected_object_types": [
+        "forklift"
+      ],
+      "expected_category_ids": [
+        "OBJ-FORKLIFT"
+      ],
+      "visual_evidence": "오른쪽 붉은 리치형 차량에 긴 승강 마스트와 바퀴가 보임.",
+      "needs_attention": false,
+      "review_status": "pending_user_review",
+      "approved": false,
+      "original_whole_image_visually_inspected": true
+    },
+    {
+      "number": 29,
+      "file": "../evaluation50/images/29_loco_task05_000045_loco_001803_001803_1574675113.6869512.jpg",
+      "image_sha256": "3785314c6d5e893312d3406ac047a09c902ea8be04f28e83064360f4833369c5",
+      "expected_object_types": [
+        "cart",
+        "forklift"
+      ],
+      "expected_category_ids": [
+        "OBJ-CART",
+        "OBJ-FORKLIFT"
+      ],
+      "visual_evidence": "왼쪽 먼 붉은 마스트 장비와 갈색 운반 프레임 후보. 프레임 아래 바퀴 여부 확인.",
+      "needs_attention": true,
+      "review_status": "pending_user_review",
+      "approved": false,
+      "original_whole_image_visually_inspected": true
+    },
+    {
+      "number": 30,
+      "file": "../evaluation50/images/30_loco_task05_000114_loco_002136_002136_1574680198.7205002.jpg",
+      "image_sha256": "a1eb1d46e298e4801a650fde24454108b0ee1493ff02d930e00cb0405e80be63",
+      "expected_object_types": [],
+      "expected_category_ids": [],
+      "visual_evidence": "포대·팔레트·고정 선반만 보이며 등록 5종은 미관찰.",
+      "needs_attention": false,
+      "review_status": "pending_user_review",
+      "approved": false,
+      "original_whole_image_visually_inspected": true
+    },
+    {
+      "number": 31,
+      "file": "../evaluation50/images/31_loco_task05_000026_loco_001723_001723_1574675810.1605868.jpg",
+      "image_sha256": "14f033b3f05dc0f1b39581b34133972e13490c235f293c71ada674c8555d1e88",
+      "expected_object_types": [],
+      "expected_category_ids": [],
+      "visual_evidence": "적재 상자·판재와 목재 팔레트. 등록 5종은 미관찰.",
+      "needs_attention": false,
+      "review_status": "pending_user_review",
+      "approved": false,
+      "original_whole_image_visually_inspected": true
+    },
+    {
+      "number": 32,
+      "file": "../evaluation50/images/32_loco_task05_000033_loco_001762_001762_1574674863.9510927.jpg",
+      "image_sha256": "1085018dfe5b0d95e6ec64eb185f9679310921399e0fbbaee4d939b43e87e51d",
+      "expected_object_types": [],
+      "expected_category_ids": [],
+      "visual_evidence": "상자·팔레트·고정 선반과 벽. 등록 5종은 미관찰.",
+      "needs_attention": false,
+      "review_status": "pending_user_review",
+      "approved": false,
+      "original_whole_image_visually_inspected": true
+    },
+    {
+      "number": 33,
+      "file": "../evaluation50/images/33_loco_task05_000089_loco_002010_002010_1574676238.0701184.jpg",
+      "image_sha256": "6fc8f7348bd60e68fccbaa42524d5ca281e40890c0f2be46ba758cfaf23c031f",
+      "expected_object_types": [],
+      "expected_category_ids": [],
+      "visual_evidence": "전경 회색 빈 적재 프레임과 왼쪽 뒤 케이지의 바닥이 바퀴인지 고정 받침인지 확인 필요.",
+      "needs_attention": true,
+      "review_status": "pending_user_review",
+      "approved": false,
+      "original_whole_image_visually_inspected": true
+    },
+    {
+      "number": 34,
+      "file": "../evaluation50/images/34_loco_task05_000168_loco_004831_004831_2536024_4622.jpg",
+      "image_sha256": "9b13663da7c087feedc64b4769aa2fcc8c897f47e9193900e19f1a1abf6debd9",
+      "expected_object_types": [
+        "cart"
+      ],
+      "expected_category_ids": [
+        "OBJ-CART"
+      ],
+      "visual_evidence": "오른쪽 붉은 운반함 아래 캐스터 바퀴가 보임.",
+      "needs_attention": false,
+      "review_status": "pending_user_review",
+      "approved": false,
+      "original_whole_image_visually_inspected": true
+    },
+    {
+      "number": 35,
+      "file": "../evaluation50/images/35_loco_task05_000053_loco_001863_001863_1574675447.1703067.jpg",
+      "image_sha256": "991e33b13666c6a63afd6bedf0b1a43fc9fdba0d01c00ac3bf7b927d6c22d4b9",
+      "expected_object_types": [
+        "unknown"
+      ],
+      "expected_category_ids": [],
+      "visual_evidence": "먼 역광 출입구 주변 인물/운반 대상의 종류가 명확하지 않아 유보.",
+      "needs_attention": true,
+      "review_status": "pending_user_review",
+      "approved": false,
+      "original_whole_image_visually_inspected": true
+    },
+    {
+      "number": 36,
+      "file": "../evaluation50/images/36_loco_task05_000025_loco_001720_001720_1574675747.1029804.jpg",
+      "image_sha256": "13dedbeab2e049297512c213417cc4a31808d9c930d9ecc288e394d8f3d1cb5b",
+      "expected_object_types": [],
+      "expected_category_ids": [],
+      "visual_evidence": "포장 적재물과 목재 팔레트만 보이며 등록 5종은 미관찰.",
+      "needs_attention": false,
+      "review_status": "pending_user_review",
+      "approved": false,
+      "original_whole_image_visually_inspected": true
+    },
+    {
+      "number": 37,
+      "file": "../evaluation50/images/37_loco_task05_000136_loco_003668_003668_2621054_5282.jpg",
+      "image_sha256": "7a30d123eea10d892086c31b2fbde849412f3642b42df708085c5c474ac27f16",
+      "expected_object_types": [
+        "palletjack"
+      ],
+      "expected_category_ids": [
+        "OBJ-PALLETJACK"
+      ],
+      "visual_evidence": "통로 양쪽 노란 저상 운반차와 조작부. 높은 승강 마스트의 유무와 세부 종류 확인 필요.",
+      "needs_attention": true,
+      "review_status": "pending_user_review",
+      "approved": false,
+      "original_whole_image_visually_inspected": true
+    },
+    {
+      "number": 38,
+      "file": "../evaluation50/images/38_loco_task05_000065_loco_001919_001919_1574675767.4095645.jpg",
+      "image_sha256": "3a22761464ec1f06ff77a23bfe68595ad2592c150b46d13fab15a5262d6679d0",
+      "expected_object_types": [
+        "palletjack",
+        "person"
+      ],
+      "expected_category_ids": [
+        "OBJ-PALLETJACK",
+        "OBJ-PERSON"
+      ],
+      "visual_evidence": "중앙 오른쪽 붉은 손잡이 팔레트 운반차와 오른쪽 먼 작업자.",
+      "needs_attention": false,
+      "review_status": "pending_user_review",
+      "approved": false,
+      "original_whole_image_visually_inspected": true
+    },
+    {
+      "number": 39,
+      "file": "../evaluation50/images/39_loco_task05_000086_loco_001996_001996_1574676179.5214062.jpg",
+      "image_sha256": "574410a7eed7b5d9ac1748886366d70a36580dcbe4923409e0ad7223bdc950c4",
+      "expected_object_types": [
+        "palletjack",
+        "person"
+      ],
+      "expected_category_ids": [
+        "OBJ-PALLETJACK",
+        "OBJ-PERSON"
+      ],
+      "visual_evidence": "오른쪽 안전조끼 작업자와 뒤 붉은 조작 본체의 저상 운반차들. 금속 케이지 자체는 별도 카트로 추가하지 않음.",
+      "needs_attention": false,
+      "review_status": "pending_user_review",
+      "approved": false,
+      "original_whole_image_visually_inspected": true
+    },
+    {
+      "number": 40,
+      "file": "../evaluation50/images/40_loco_task05_000127_loco_002222_002222_1574681792.7728505.jpg",
+      "image_sha256": "782b79072cba3482dfd4f235d1cb87bd06af79357139684f7f6eeb5544bc88b2",
+      "expected_object_types": [
+        "cart",
+        "person"
+      ],
+      "expected_category_ids": [
+        "OBJ-CART",
+        "OBJ-PERSON"
+      ],
+      "visual_evidence": "왼쪽 작업자 일부와 붉은 운반함의 캐스터. 중앙 적재함 자체만으로 AMR를 추정하지 않음.",
+      "needs_attention": false,
+      "review_status": "pending_user_review",
+      "approved": false,
+      "original_whole_image_visually_inspected": true
+    },
+    {
+      "number": 41,
+      "file": "../evaluation50/images/41_loco_task05_000130_loco_002229_002229_1574681810.3573685.jpg",
+      "image_sha256": "54579147ec02a6f9fc26599d265316535eb8665f5a41bee968f3d2076c79743e",
+      "expected_object_types": [
+        "person"
+      ],
+      "expected_category_ids": [
+        "OBJ-PERSON"
+      ],
+      "visual_evidence": "오른쪽 투명 가림 뒤 작업자의 몸통과 다리. 고정 설비는 종류에서 제외.",
+      "needs_attention": false,
+      "review_status": "pending_user_review",
+      "approved": false,
+      "original_whole_image_visually_inspected": true
+    },
+    {
+      "number": 42,
+      "file": "../evaluation50/images/42_loco_task05_000182_loco_004851_004851_2644523_4134.jpg",
+      "image_sha256": "3c29363abdbccb2215465150dc999bada2115be54450645c46fcd33ccdebd651",
+      "expected_object_types": [
+        "cart",
+        "person"
+      ],
+      "expected_category_ids": [
+        "OBJ-CART",
+        "OBJ-PERSON"
+      ],
+      "visual_evidence": "작업자들과 중앙 왼쪽 붉은 운반함 아래 캐스터 바퀴.",
+      "needs_attention": false,
+      "review_status": "pending_user_review",
+      "approved": false,
+      "original_whole_image_visually_inspected": true
+    },
+    {
+      "number": 43,
+      "file": "../evaluation50/images/43_loco_task05_000010_loco_001464_001464_515040422_5261.jpg",
+      "image_sha256": "f41fada444374266e3fb0be9bcd8fd33c6d41186eca5e941ab1b3bf8a416b435",
+      "expected_object_types": [
+        "person"
+      ],
+      "expected_category_ids": [
+        "OBJ-PERSON"
+      ],
+      "visual_evidence": "전경의 식별 가능한 사람 다리. 팔레트와 드럼은 제외.",
+      "needs_attention": false,
+      "review_status": "pending_user_review",
+      "approved": false,
+      "original_whole_image_visually_inspected": true
+    },
+    {
+      "number": 44,
+      "file": "../evaluation50/images/44_loco_task05_000069_loco_001948_001948_1574675876.8521795.jpg",
+      "image_sha256": "5e5c9966b9e7411c14cd47c49b3108c4bc3addadc9fb917038a62da54b167bfc",
+      "expected_object_types": [
+        "person"
+      ],
+      "expected_category_ids": [
+        "OBJ-PERSON"
+      ],
+      "visual_evidence": "중앙 왼쪽 안전조끼 작업자. 고정 선반·적재물은 제외.",
+      "needs_attention": false,
+      "review_status": "pending_user_review",
+      "approved": false,
+      "original_whole_image_visually_inspected": true
+    },
+    {
+      "number": 45,
+      "file": "../evaluation50/images/45_loco_task05_000174_loco_004840_004840_2587723_785.jpg",
+      "image_sha256": "07bd44436f94284fd024340a6cb7e6dcdaf14f03dca21b3181b472ed2c3d0999",
+      "expected_object_types": [
+        "cart",
+        "person"
+      ],
+      "expected_category_ids": [
+        "OBJ-CART",
+        "OBJ-PERSON"
+      ],
+      "visual_evidence": "작업자들과 중앙 붉은 운반함의 캐스터 바퀴.",
+      "needs_attention": false,
+      "review_status": "pending_user_review",
+      "approved": false,
+      "original_whole_image_visually_inspected": true
+    },
+    {
+      "number": 46,
+      "file": "../evaluation50/images/46_loco_task05_000042_loco_001788_001788_1574674997.6873972.jpg",
+      "image_sha256": "9400adf9f69daf7c3b376ed4a92a92b26933d89beb6057496d4c3fee7b285fcc",
+      "expected_object_types": [
+        "person"
+      ],
+      "expected_category_ids": [
+        "OBJ-PERSON"
+      ],
+      "visual_evidence": "전경 안전조끼 작업자. 포장 상자·팔레트는 제외.",
+      "needs_attention": false,
+      "review_status": "pending_user_review",
+      "approved": false,
+      "original_whole_image_visually_inspected": true
+    },
+    {
+      "number": 47,
+      "file": "../evaluation50/images/47_loco_task05_000075_loco_001975_001975_1574676048.1215417.jpg",
+      "image_sha256": "c7af815744be5d3419cdef3203ba3c934aff5d6df4bac76d7f8952bb74ef49da",
+      "expected_object_types": [
+        "cart",
+        "forklift",
+        "palletjack",
+        "person"
+      ],
+      "expected_category_ids": [
+        "OBJ-CART",
+        "OBJ-FORKLIFT",
+        "OBJ-PALLETJACK",
+        "OBJ-PERSON"
+      ],
+      "visual_evidence": "왼쪽 지게차와 작업자, 바퀴 달린 케이지. 오른쪽 뒤 손잡이/바퀴 장비가 팔레트잭인지 확인 필요.",
+      "needs_attention": true,
+      "review_status": "pending_user_review",
+      "approved": false,
+      "original_whole_image_visually_inspected": true
+    },
+    {
+      "number": 48,
+      "file": "../evaluation50/images/48_loco_task05_000058_loco_001896_001896_1574675607.1531765.jpg",
+      "image_sha256": "0f837361aeb3ac20c55cf8f18a10128fddcdd1d2e67b6925101164ceab961c85",
+      "expected_object_types": [
+        "forklift",
+        "person"
+      ],
+      "expected_category_ids": [
+        "OBJ-FORKLIFT",
+        "OBJ-PERSON"
+      ],
+      "visual_evidence": "출입구의 작업자들, 적재 상자 뒤 검은 승강 마스트. 오른쪽 가려진 고리 손잡이 장비의 종류 추가 여부 확인.",
+      "needs_attention": true,
+      "review_status": "pending_user_review",
+      "approved": false,
+      "original_whole_image_visually_inspected": true
+    },
+    {
+      "number": 49,
+      "file": "../evaluation50/images/49_loco_task05_000203_loco_004872_004872_2750622_676.jpg",
+      "image_sha256": "ce1a94fbd5c197721e38a643886091e22b635644b40fd1c51e64eac33629198e",
+      "expected_object_types": [
+        "cart",
+        "person",
+        "unknown"
+      ],
+      "expected_category_ids": [
+        "OBJ-CART",
+        "OBJ-PERSON"
+      ],
+      "visual_evidence": "작업자들과 붉은 캐스터 운반함. 주황 좌석형 차량은 포크/견인 구조가 가려져 등록 종류 유보.",
+      "needs_attention": true,
+      "review_status": "pending_user_review",
+      "approved": false,
+      "original_whole_image_visually_inspected": true
+    },
+    {
+      "number": 50,
+      "file": "../evaluation50/images/50_loco_task05_000160_loco_003746_003746_3622331_6569.jpg",
+      "image_sha256": "d8fcb71644c77827acbe2f5aea461bfd53a5b49c36082049949ab691683421bc",
+      "expected_object_types": [
+        "palletjack",
+        "person"
+      ],
+      "expected_category_ids": [
+        "OBJ-PALLETJACK",
+        "OBJ-PERSON"
+      ],
+      "visual_evidence": "작업자 둘과 중앙 적재물 뒤 검은 조작 핸들/낮은 운반부.",
+      "needs_attention": false,
+      "review_status": "pending_user_review",
+      "approved": false,
+      "original_whole_image_visually_inspected": true
+    }
+  ]
+}

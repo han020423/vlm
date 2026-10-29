@@ -1,0 +1,58 @@
+{
+  "created_at": "2026-10-16T07:10:44.849970+00:00",
+  "confirmed_only": true,
+  "datasets": {
+    "old50": {
+      "annotations": "data/evaluation50_states_confirmed_20261014/annotations_user_review_20261016.json",
+      "sha256": "59e9dc6bb06487e4f4ae6afa406099d7db05eb479d95f8259ba01288418b8a08",
+      "count": 50
+    },
+    "dev60": {
+      "annotations": "data/video_binary_holdout_20261015/annotations_user_review_20261016.json",
+      "sha256": "236e7cb2cb764884be1837de209e95370a2825fab9020166a3707f23e3fb931e",
+      "count": 60
+    }
+  },
+  "image_edge": 512,
+  "preprocessing": "opencv_area",
+  "prompt": "[Scene]\nWhere are the visible people and transport equipment in this image? Name only the main person or vehicle and its image location. Ignore fixed machines, shelves and storage frames. Answer in English with one brief phrase of at most 12 words, or None visible. Do not infer motion.\n\n[Passage]\nDescribe the visible floor passage in this image in one brief English phrase of at most 12 words. State its open continuation, or the object blocking or ending it. Inspect the connected floor, not just empty foreground. Objects beside the passage are not blockers. Do not infer hidden routes or safety. If not assessable, say Unclear.",
+  "output_language": "English",
+  "prompt_language": "English",
+  "model": "models/qwen3vl2b_int4_awq_128",
+  "sampling": {
+    "max_tokens": 64,
+    "temperature": 0,
+    "top_k": -1,
+    "seed": 1,
+    "reuse_context": false,
+    "stop": [
+      "\n",
+      "\r",
+      "."
+    ]
+  },
+  "logit_bias": {},
+  "prior_states_provided_to_model": false,
+  "speed_threshold": null,
+  "repetitions": 1,
+  "source_sha256": {
+    "evaluation/run_scene_compact_v3.py": "1e9ae53bb746e7af9b25396aedc69c12ffcf6a8a2161ad1687701e06ab0b3e2b",
+    "src/fast_state.py": "9c46dc8c8786bc0b1641564f3ab7457f917aa7592bd7d7b97bca23356451ca5d"
+  },
+  "baseline": "results/scene_analysis_en_20261016/results.json",
+  "max_words_per_field": null,
+  "note": "짧은 독립 질의2회. 같은 입력/시각캐시 재사용. 첫 줄바꿈/마침표에서 생성 종료. 길이 문법 강제/생성후요약 없음. 항목명은 프로그램이 표시하고 raw_calls에 원문 보존.",
+  "rejected_predecessor": "data/scene_compact_v2_20261016/freeze.json",
+  "pilot": "각 세트 처음6장씩 형식·복사 실패 점검 후 전체 실행",
+  "queries": [
+    [
+      "Scene",
+      "Where are the visible people and transport equipment in this image? Name only the main person or vehicle and its image location. Ignore fixed machines, shelves and storage frames. Answer in English with one brief phrase of at most 12 words, or None visible. Do not infer motion."
+    ],
+    [
+      "Passage",
+      "Describe the visible floor passage in this image in one brief English phrase of at most 12 words. State its open continuation, or the object blocking or ending it. Inspect the connected floor, not just empty foreground. Objects beside the passage are not blockers. Do not infer hidden routes or safety. If not assessable, say Unclear."
+    ]
+  ],
+  "requested_words_per_field": 12
+}

@@ -1,0 +1,19 @@
+Describe the visible warehouse scene using only evidence in this image.
+
+Focus on:
+- Where visible people and transport equipment are located.
+- How objects are positioned relative to the visible floor passage.
+- What interrupts the passage, or where an open passage continues.
+
+Rules:
+- Describe only clearly visible objects. Do not infer hidden people or objects.
+- Wheels alone do not prove that an object is transport equipment.
+- If the object type is unclear, use a general term such as "object" or "frame".
+- Do not infer motion, intent, distance, physical clearance, or safety.
+- Do not invent a passage behind an object.
+- If the passage cannot be assessed from the image, state that briefly.
+
+Write your answer in Korean. Return exactly two lines, with one or two sentences per line:
+장면: <main visible objects and their positions>
+통로: <visible passage layout and the objects affecting it>
+Do not include a preamble or repeat these instructions.

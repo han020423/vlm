@@ -1,0 +1,5 @@
+{
+ "our_amr": {"category": "transport_equipment", "description": "in-house mobile robot with a flat metal top and a green light strip"},
+ "black_chair": {"category": "obstacle", "description": "black plastic chair with a perforated backrest and metal legs"},
+ "kiosk": {"category": "fixed_equipment", "description": "white standing kiosk with a large portrait touch screen"}
+}

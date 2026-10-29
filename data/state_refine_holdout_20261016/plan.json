@@ -1,0 +1,310 @@
+{
+  "created_at": "2026-10-16T01:04:31.284257+00:00",
+  "video": "../videos/S_I_053_Video.mp4",
+  "video_sha256": "ac8ab96dfdb434b3ae4a0f37d7f35bc82d06e826c09a83334a0c0da630b028a5",
+  "source": "C:\\Users\\RND-001\\Downloads\\121.로봇 관점 주행 영상 데이터\\01.데이터\\2.Validation\\1.원천데이터_230202_add\\S(특수상황)\\I(산업시설)\\2.동영상\\VS_S_I_049~054\\S_I_053\\video\\S_I_053_Video.mp4",
+  "sequence": "S_I_053",
+  "source_fps": 10,
+  "source_frames": 18020,
+  "modes": [
+    "path_binary_v1",
+    "state_refined_v1"
+  ],
+  "image_edge": 512,
+  "temperature": 0,
+  "seed": 1,
+  "reuse_context": false,
+  "sampling": "별도 시퀀스 00:22부터 45초 간격 40장. 모델 응답을 보기 전에 고정.",
+  "independence": "기존 50장 AIHub 시퀀스(S_I_049/050/051/052), 앞선 45장(S_I_051)·확정60장(S_I_050)과 다른 S_I_053. 같은 산업시설 계열이며 새 현장 검증은 아님.",
+  "pre_selection_source_sha256": {
+    "src/fast_queries.py": "04e50d150be3790a517095d0232746e48216d87f340af82a37773fbc28043b9b",
+    "src/path_queries.py": "1e1332e3420f01eb2dcf1504de2aa8c40d23c19b981f8c032e0acaf640c96766",
+    "src/fast_state.py": "0f96d024f4e85b344fb1ced736a8e1f4a40ebbcd65689730db82d37e06c17dd5",
+    "scripts/run_video_vlm.py": "79256ca868857ad7bfa5d022923588c732a32e15657901b1a3897e47c07c26bc",
+    "scripts/run_video_fast.sh": "7605ec3bc74ff8b5b8610f9751a25caed9229d438dfc92a8070b614199f548f0",
+    "scripts/launch_video_desktop.py": "966532a582f34a1018c1cdf0a5580913d62b025ed5f5c7c6591f059b8b5c51c8"
+  },
+  "prompt_selection_pending": true,
+  "images": [
+    {
+      "number": 1,
+      "seconds": 22,
+      "frame_index": 220,
+      "file": "images/01_t0022.png",
+      "preview": "previews/01_t0022.jpg"
+    },
+    {
+      "number": 2,
+      "seconds": 67,
+      "frame_index": 670,
+      "file": "images/02_t0067.png",
+      "preview": "previews/02_t0067.jpg"
+    },
+    {
+      "number": 3,
+      "seconds": 112,
+      "frame_index": 1120,
+      "file": "images/03_t0112.png",
+      "preview": "previews/03_t0112.jpg"
+    },
+    {
+      "number": 4,
+      "seconds": 157,
+      "frame_index": 1570,
+      "file": "images/04_t0157.png",
+      "preview": "previews/04_t0157.jpg"
+    },
+    {
+      "number": 5,
+      "seconds": 202,
+      "frame_index": 2020,
+      "file": "images/05_t0202.png",
+      "preview": "previews/05_t0202.jpg"
+    },
+    {
+      "number": 6,
+      "seconds": 247,
+      "frame_index": 2470,
+      "file": "images/06_t0247.png",
+      "preview": "previews/06_t0247.jpg"
+    },
+    {
+      "number": 7,
+      "seconds": 292,
+      "frame_index": 2920,
+      "file": "images/07_t0292.png",
+      "preview": "previews/07_t0292.jpg"
+    },
+    {
+      "number": 8,
+      "seconds": 337,
+      "frame_index": 3370,
+      "file": "images/08_t0337.png",
+      "preview": "previews/08_t0337.jpg"
+    },
+    {
+      "number": 9,
+      "seconds": 382,
+      "frame_index": 3820,
+      "file": "images/09_t0382.png",
+      "preview": "previews/09_t0382.jpg"
+    },
+    {
+      "number": 10,
+      "seconds": 427,
+      "frame_index": 4270,
+      "file": "images/10_t0427.png",
+      "preview": "previews/10_t0427.jpg"
+    },
+    {
+      "number": 11,
+      "seconds": 472,
+      "frame_index": 4720,
+      "file": "images/11_t0472.png",
+      "preview": "previews/11_t0472.jpg"
+    },
+    {
+      "number": 12,
+      "seconds": 517,
+      "frame_index": 5170,
+      "file": "images/12_t0517.png",
+      "preview": "previews/12_t0517.jpg"
+    },
+    {
+      "number": 13,
+      "seconds": 562,
+      "frame_index": 5620,
+      "file": "images/13_t0562.png",
+      "preview": "previews/13_t0562.jpg"
+    },
+    {
+      "number": 14,
+      "seconds": 607,
+      "frame_index": 6070,
+      "file": "images/14_t0607.png",
+      "preview": "previews/14_t0607.jpg"
+    },
+    {
+      "number": 15,
+      "seconds": 652,
+      "frame_index": 6520,
+      "file": "images/15_t0652.png",
+      "preview": "previews/15_t0652.jpg"
+    },
+    {
+      "number": 16,
+      "seconds": 697,
+      "frame_index": 6970,
+      "file": "images/16_t0697.png",
+      "preview": "previews/16_t0697.jpg"
+    },
+    {
+      "number": 17,
+      "seconds": 742,
+      "frame_index": 7420,
+      "file": "images/17_t0742.png",
+      "preview": "previews/17_t0742.jpg"
+    },
+    {
+      "number": 18,
+      "seconds": 787,
+      "frame_index": 7870,
+      "file": "images/18_t0787.png",
+      "preview": "previews/18_t0787.jpg"
+    },
+    {
+      "number": 19,
+      "seconds": 832,
+      "frame_index": 8320,
+      "file": "images/19_t0832.png",
+      "preview": "previews/19_t0832.jpg"
+    },
+    {
+      "number": 20,
+      "seconds": 877,
+      "frame_index": 8770,
+      "file": "images/20_t0877.png",
+      "preview": "previews/20_t0877.jpg"
+    },
+    {
+      "number": 21,
+      "seconds": 922,
+      "frame_index": 9220,
+      "file": "images/21_t0922.png",
+      "preview": "previews/21_t0922.jpg"
+    },
+    {
+      "number": 22,
+      "seconds": 967,
+      "frame_index": 9670,
+      "file": "images/22_t0967.png",
+      "preview": "previews/22_t0967.jpg"
+    },
+    {
+      "number": 23,
+      "seconds": 1012,
+      "frame_index": 10120,
+      "file": "images/23_t1012.png",
+      "preview": "previews/23_t1012.jpg"
+    },
+    {
+      "number": 24,
+      "seconds": 1057,
+      "frame_index": 10570,
+      "file": "images/24_t1057.png",
+      "preview": "previews/24_t1057.jpg"
+    },
+    {
+      "number": 25,
+      "seconds": 1102,
+      "frame_index": 11020,
+      "file": "images/25_t1102.png",
+      "preview": "previews/25_t1102.jpg"
+    },
+    {
+      "number": 26,
+      "seconds": 1147,
+      "frame_index": 11470,
+      "file": "images/26_t1147.png",
+      "preview": "previews/26_t1147.jpg"
+    },
+    {
+      "number": 27,
+      "seconds": 1192,
+      "frame_index": 11920,
+      "file": "images/27_t1192.png",
+      "preview": "previews/27_t1192.jpg"
+    },
+    {
+      "number": 28,
+      "seconds": 1237,
+      "frame_index": 12370,
+      "file": "images/28_t1237.png",
+      "preview": "previews/28_t1237.jpg"
+    },
+    {
+      "number": 29,
+      "seconds": 1282,
+      "frame_index": 12820,
+      "file": "images/29_t1282.png",
+      "preview": "previews/29_t1282.jpg"
+    },
+    {
+      "number": 30,
+      "seconds": 1327,
+      "frame_index": 13270,
+      "file": "images/30_t1327.png",
+      "preview": "previews/30_t1327.jpg"
+    },
+    {
+      "number": 31,
+      "seconds": 1372,
+      "frame_index": 13720,
+      "file": "images/31_t1372.png",
+      "preview": "previews/31_t1372.jpg"
+    },
+    {
+      "number": 32,
+      "seconds": 1417,
+      "frame_index": 14170,
+      "file": "images/32_t1417.png",
+      "preview": "previews/32_t1417.jpg"
+    },
+    {
+      "number": 33,
+      "seconds": 1462,
+      "frame_index": 14620,
+      "file": "images/33_t1462.png",
+      "preview": "previews/33_t1462.jpg"
+    },
+    {
+      "number": 34,
+      "seconds": 1507,
+      "frame_index": 15070,
+      "file": "images/34_t1507.png",
+      "preview": "previews/34_t1507.jpg"
+    },
+    {
+      "number": 35,
+      "seconds": 1552,
+      "frame_index": 15520,
+      "file": "images/35_t1552.png",
+      "preview": "previews/35_t1552.jpg"
+    },
+    {
+      "number": 36,
+      "seconds": 1597,
+      "frame_index": 15970,
+      "file": "images/36_t1597.png",
+      "preview": "previews/36_t1597.jpg"
+    },
+    {
+      "number": 37,
+      "seconds": 1642,
+      "frame_index": 16420,
+      "file": "images/37_t1642.png",
+      "preview": "previews/37_t1642.jpg"
+    },
+    {
+      "number": 38,
+      "seconds": 1687,
+      "frame_index": 16870,
+      "file": "images/38_t1687.png",
+      "preview": "previews/38_t1687.jpg"
+    },
+    {
+      "number": 39,
+      "seconds": 1732,
+      "frame_index": 17320,
+      "file": "images/39_t1732.png",
+      "preview": "previews/39_t1732.jpg"
+    },
+    {
+      "number": 40,
+      "seconds": 1777,
+      "frame_index": 17770,
+      "file": "images/40_t1777.png",
+      "preview": "previews/40_t1777.jpg"
+    }
+  ]
+}

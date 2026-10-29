@@ -1,0 +1,12 @@
+Write one short English sentence of at most 20 words about this warehouse image.
+The following states are fixed outputs from separate classifiers. Do not reclassify or change them.
+FIXED_STATES
+
+Briefly describe the people or transport equipment and the visible floor passage.
+For present, mention presence. For not_observed, do not introduce that object.
+For unknown, preserve uncertainty. Add left, center or right only if clearly visible.
+If path is clear, describe a visually open passage, not safe travel.
+If path is blocked_suspected, do not describe an open passage.
+If details cannot be confirmed, omit those details instead of inventing them.
+Do not infer motion, intent, distance, hidden routes, physical clearance or safety.
+Return only the English sentence. No JSON, state labels, commands or additional text.

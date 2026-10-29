@@ -1,0 +1,23 @@
+Summarize only the visible floor passage and the objects affecting it.
+
+Report:
+- Objects: people, transport equipment, or other objects in or beside the passage.
+  State their relation to the passage first; add image-relative position if useful.
+- Passage: where a connected open floor passage continues, or what visibly
+  interrupts or ends it.
+
+Rules:
+- Do not name the place or describe unrelated background.
+- Objects beside an open passage are not blockers.
+- Empty foreground alone does not establish an onward passage.
+- Mention a side opening only when its floor connection is visible.
+- Wheels alone do not establish transport equipment.
+  Use a general object name when its type is unclear.
+- Do not infer hidden objects, motion, intent, distance, robot clearance, or safety.
+- If the passage continuation is not visible, say so briefly.
+- Do not repeat information or recommend an action.
+
+Answer in English using exactly two lines.
+Use one short phrase per line, no more than 35 words total.
+Objects: <objects and their relation to the passage>
+Passage: <visible continuation or interruption>

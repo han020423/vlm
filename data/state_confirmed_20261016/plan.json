@@ -1,0 +1,48 @@
+{
+  "created_at": "2026-10-16T02:04:40.504240+00:00",
+  "instruction": "임시정답 생성 중단. 사용자 확정 기존50장과 직접 검토한 영상60장만 사용.",
+  "active_datasets": {
+    "old50": {
+      "annotations": "data/evaluation50_states_confirmed_20261014/annotations_user_review_20261016.json",
+      "sha256": "59e9dc6bb06487e4f4ae6afa406099d7db05eb479d95f8259ba01288418b8a08",
+      "count": 50
+    },
+    "dev60": {
+      "annotations": "data/video_binary_holdout_20261015/annotations_user_review_20261016.json",
+      "sha256": "236e7cb2cb764884be1837de209e95370a2825fab9020166a3707f23e3fb931e",
+      "count": 60
+    }
+  },
+  "new_provisional_annotations_allowed": false,
+  "scope": "110장은 개발·비교용으로만 사용. 새 시퀀스 일반화·독립 검증 정확도로 주장하지 않음.",
+  "latest_user_correction": {
+    "user_message": "50장의 29번은 장비없음, 31번 경로차단, 33번 장비없음, 34번 장비없음이야",
+    "changes": [
+      {
+        "number": 29,
+        "field": "equipment",
+        "previous": "present",
+        "revised": "not_observed"
+      },
+      {
+        "number": 31,
+        "field": "path",
+        "previous": "clear",
+        "revised": "blocked_suspected"
+      },
+      {
+        "number": 33,
+        "field": "equipment",
+        "previous": "present",
+        "revised": "not_observed"
+      },
+      {
+        "number": 34,
+        "field": "equipment",
+        "previous": "present",
+        "revised": "not_observed"
+      }
+    ],
+    "report": "results/prompt512_20261016/user_review50_20261016/report.html"
+  }
+}

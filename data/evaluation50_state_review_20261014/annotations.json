@@ -1,0 +1,1768 @@
+{
+  "schema_version": "evaluation50-state-rereview-0.1",
+  "created_date": "2026-10-14",
+  "review_status": "pending_user_rereview",
+  "approved_for_evaluation": false,
+  "editable_fields": [
+    "people",
+    "equipment",
+    "path"
+  ],
+  "source_annotations": "../evaluation50/annotations_draft.json",
+  "source_annotations_sha256": "6d59434c7ece0f4e3679a4a629dc327511d805f50f2b2ed3dfeab7957e145632",
+  "path_definition": {
+    "clear": "화면에서 보이는 이동 공간을 따라 열린 바닥이 앞으로 이어짐. 물체가 옆에 있다는 이유만으로 차단으로 정하지 않음.",
+    "blocked_suspected": "식별 가능한 사람·운반장비·적재물 등이 보이는 이동 공간을 크게 가리고, 그 너머 이어지는 열린 경로를 확인하기 어려움.",
+    "unavailable": "어둠·뿌연 가림 등으로 이동 공간을 판독하기 어려우며 식별 가능한 차단 대상의 근거는 충분하지 않음.",
+    "unknown": "보이는 바닥이 실제로 이어지는 이동 공간인지 또는 막힘 여부를 이 장면만으로 선택할 근거가 부족함. ROI 미지정 자체를 사유로 쓰지 않음.",
+    "scope": "실제 계획 경로·통과 폭·거리·안전성·이동 불가를 확정하지 않음. 20·25·26·31·32·34번은 사용자 확인에 따라 clear로 사용하며 이 판단을 다른 사진에 자동 적용하지 않음."
+  },
+  "field_definitions": {
+    "people": "사람의 얼굴·전신이 모두 보일 필요 없이 사람으로 식별되면 present. 판독 가능한 영역의 미관찰은 not_observed, 판독이 부족하면 unknown.",
+    "equipment": "팔레트잭·포크리프트·AMR·카트·운반 차량이 식별되면 present. 상자·팔레트 자체·적재함·고정 선반·고정 기계는 제외. 바퀴가 불명확한 적재 프레임은 검토 항목.",
+    "visibility": "주요 객체 식별을 제한하는 어둠·빛 번짐·뿌연 가림·흐림은 limited. 얼굴 개인정보 블러만으로 limited로 정하지 않음."
+  },
+  "review_policy": "기존 승인값의 별도 재검토. 초기 선택은 기존 값이며 재검토 제안은 자동 반영하지 않는다. 원본 승인 파일·기존 점수는 바꾸지 않는다. 객체 종류 수정과 이번 상태 수정의 사용자 확인 후 새 버전을 확정한다. 사용자 확정 객체 종류는 검토 자료로 표시하되, 빈 등록 종류 목록에서 기타 운반 차량의 부재를 자동 추론하지 않는다. 기존 브라우저 상태 수정은 저장 키를 유지해 보존한다.",
+  "annotation_method": "50장 원본 전체 화면을 다시 시각 검토하고 별도 확인 지점을 기록. 6·14·17·25·33번은 개별 원본도 추가 확인. VLM 출력·검색 결과·파일명 라벨을 정답 근거로 사용하지 않음.",
+  "images": [
+    {
+      "number": 1,
+      "file": "../evaluation50/images/01_loco_01_loco_person_vehicle_task05_000201_loco_004870_004870_2744456_6488.jpg",
+      "image_sha256": "e9a8ee8081f12418b0f063f98427eb91d0cafcb05db64615954ade94bd94640e",
+      "expected_states": {
+        "people": "present",
+        "equipment": "present",
+        "visibility": "clear",
+        "path": "clear"
+      },
+      "previous_states": {
+        "people": "present",
+        "equipment": "present",
+        "visibility": "clear",
+        "path": "clear"
+      },
+      "previous_evidence": {
+        "people": "장비 위 작업자들과 배경 작업자가 식별됨.",
+        "equipment": "사용자가 팔레트잭으로 확인한 장비와 카트가 보임.",
+        "visibility": "주요 객체 식별 가능.",
+        "path": "장비 좌측에 이어지는 열린 바닥이 보임."
+      },
+      "previous_review_questions": [
+        "중앙의 장비가 차지한 방향만 경로로 볼지, 좌측의 열린 공간도 이어지는 경로로 인정할지 검토."
+      ],
+      "attention_fields": [
+        "path"
+      ],
+      "rereview_note": "중앙 운반차가 있어도 왼쪽 열린 바닥이 이어지는지 확인. 중앙 대상의 존재와 경로 막힘을 구분.",
+      "suggested_states": {},
+      "review_status": "pending_user_rereview",
+      "approved": false,
+      "confirmed_object_types": [
+        "cart",
+        "palletjack",
+        "person"
+      ]
+    },
+    {
+      "number": 2,
+      "file": "../evaluation50/images/02_loco_02_loco_near_person_task05_000193_loco_004862_004862_2714822_9329.jpg",
+      "image_sha256": "94689a4e96f0ff74c77fa1a0c3209d378c604a685a1880a326e748c9f3362957",
+      "expected_states": {
+        "people": "present",
+        "equipment": "present",
+        "visibility": "clear",
+        "path": "clear"
+      },
+      "previous_states": {
+        "people": "present",
+        "equipment": "present",
+        "visibility": "clear",
+        "path": "clear"
+      },
+      "previous_evidence": {
+        "people": "상체 일부와 두 다리가 사람으로 명확히 식별됨.",
+        "equipment": "사람 뒤 팔레트잭과 포크가 보임.",
+        "visibility": "일부 움직임 흐림에도 주요 객체 식별 가능.",
+        "path": "사람 좌측에 이어지는 열린 공간이 보임."
+      },
+      "previous_review_questions": [
+        "사람이 바로 앞 중앙을 차지한 것을 차단 의심으로 볼지, 옆의 열린 공간이 있어 clear로 볼지 검토."
+      ],
+      "attention_fields": [
+        "path"
+      ],
+      "rereview_note": "가까운 사람이 중앙을 차지하지만 왼쪽 바닥은 열려 있음. 이 옆 공간을 경로로 인정할지 1번과 같은 기준으로 확인.",
+      "suggested_states": {},
+      "review_status": "pending_user_rereview",
+      "approved": false,
+      "confirmed_object_types": [
+        "cart",
+        "palletjack",
+        "person"
+      ]
+    },
+    {
+      "number": 3,
+      "file": "../evaluation50/images/03_aihub_03_aihub_person_box_frame_025470.jpg",
+      "image_sha256": "8708f340dd251590fb4dbae1a23d5f5bd78150d462a1e1507f9ac7694ad64258",
+      "expected_states": {
+        "people": "present",
+        "equipment": "not_observed",
+        "visibility": "clear",
+        "path": "blocked_suspected"
+      },
+      "previous_states": {
+        "people": "present",
+        "equipment": "not_observed",
+        "visibility": "clear",
+        "path": "blocked_suspected"
+      },
+      "previous_evidence": {
+        "people": "얼굴 블러와 무관하게 안전모·몸·손으로 사람이 식별됨.",
+        "equipment": "상자·선반·팔레트만으로 운반장비를 판정하지 않음.",
+        "visibility": "얼굴 개인정보 블러는 주요 객체 식별을 방해하지 않음.",
+        "path": "사람·큰 상자·선반이 전방 대부분을 차지해 이어지는 열린 바닥이 확인되지 않음."
+      },
+      "previous_review_questions": [],
+      "attention_fields": [
+        "path"
+      ],
+      "rereview_note": "사람과 상자·선반 뒤로 이어지는 이동 공간이 확인되지 않음. 단순히 가까운 사람이 있다는 이유로 막힘을 선택하지 않음.",
+      "suggested_states": {},
+      "review_status": "pending_user_rereview",
+      "approved": false,
+      "confirmed_object_types": [
+        "person"
+      ]
+    },
+    {
+      "number": 4,
+      "file": "../evaluation50/images/04_addverb_04_addverb_forklifts_1694032922271646261_camera1_png_jpg.rf.f82c526e7d3e2ec1c3526ebe713511e0.jpg",
+      "image_sha256": "b2190b65429227dabb19095f7c101a301fb4e464a267b8d6a8b92961cab27c5e",
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "present",
+        "visibility": "clear",
+        "path": "blocked_suspected"
+      },
+      "previous_states": {
+        "people": "not_observed",
+        "equipment": "present",
+        "visibility": "clear",
+        "path": "blocked_suspected"
+      },
+      "previous_evidence": {
+        "people": "판독 가능한 영역에서 사람을 관찰하지 못함.",
+        "equipment": "사용자 확인 포크리프트와 마스트가 보임.",
+        "visibility": "기둥의 부분 가림과 별개로 주요 객체는 식별 가능.",
+        "path": "기둥과 장비·보호 구조물 너머로 이어지는 열린 이동 공간을 확인하기 어려움."
+      },
+      "previous_review_questions": [
+        "장비를 바라본 측면 장면인지 불명확하므로 이 화면에서 전방 막힘으로 볼지 검토."
+      ],
+      "attention_fields": [
+        "path"
+      ],
+      "rereview_note": "전경 바닥은 열려 있으나 기둥·장비 뒤의 연속 공간은 제한됨. 문·벽 앞 열린 바닥을 인정한 24·32·34번과 기준을 비교.",
+      "suggested_states": {},
+      "review_status": "pending_user_rereview",
+      "approved": false,
+      "confirmed_object_types": [
+        "forklift"
+      ]
+    },
+    {
+      "number": 5,
+      "file": "../evaluation50/images/05_addverb_05_addverb_palletjack_pframe_0526_jpg.rf.81822ccd620e3068c9d5bd4b0109b078.jpg",
+      "image_sha256": "70775d04f2629e87bfecec806d5f7c26e933f11cb7c4bad88b97bf75b838f21b",
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "present",
+        "visibility": "clear",
+        "path": "clear"
+      },
+      "previous_states": {
+        "people": "not_observed",
+        "equipment": "present",
+        "visibility": "clear",
+        "path": "clear"
+      },
+      "previous_evidence": {
+        "people": "판독 가능한 영역에서 사람은 식별되지 않음.",
+        "equipment": "사용자 확인 팔레트잭·포크리프트가 보임.",
+        "visibility": "주요 장비와 바닥 식별 가능.",
+        "path": "장비와 포크 우측에 열린 바닥이 멀리 이어짐."
+      },
+      "previous_review_questions": [],
+      "attention_fields": [],
+      "rereview_note": "전체 원본 재검토에서 기존 사람·장비·경로 값과 다른 명확한 근거는 찾지 못함. 사용자 확인 필요.",
+      "suggested_states": {},
+      "review_status": "pending_user_rereview",
+      "approved": false,
+      "confirmed_object_types": [
+        "cart",
+        "forklift",
+        "palletjack"
+      ]
+    },
+    {
+      "number": 6,
+      "file": "../evaluation50/images/06_addverb_06_addverb_distant_amr_1694032918852841616_camera3_png_jpg.rf.acf1fc583fb6f0219f0ec90d3ab41b3e.jpg",
+      "image_sha256": "3621f329d8be77980322fc6e8a40f1535c6875649b3937587a6ba1e141a38c01",
+      "expected_states": {
+        "people": "unknown",
+        "equipment": "present",
+        "visibility": "limited",
+        "path": "clear"
+      },
+      "previous_states": {
+        "people": "unknown",
+        "equipment": "present",
+        "visibility": "limited",
+        "path": "clear"
+      },
+      "previous_evidence": {
+        "people": "원거리·강한 빛 번짐 때문에 사람 후보를 확정하기 어려움.",
+        "equipment": "장비 차체들이 보이며 AMR 포함은 기존 사용자 확인을 유지함.",
+        "visibility": "화면 전반의 빛 번짐으로 원거리 세부 식별이 제한됨.",
+        "path": "전경부터 앞쪽으로 이어지는 넓은 바닥이 보임."
+      },
+      "previous_review_questions": [
+        "배경의 작은 형태를 사람 후보로 볼지, 판독 가능한 영역의 미관찰로 볼지 검토."
+      ],
+      "attention_fields": [
+        "people"
+      ],
+      "rereview_note": "오른쪽 먼 배경의 작은 몸통·다리 후보를 원본 크기로 확인. 빛 번짐 때문에 미판정인지, 사람으로 식별되는지 선택.",
+      "suggested_states": {},
+      "review_status": "pending_user_rereview",
+      "approved": false,
+      "confirmed_object_types": [
+        "AMR"
+      ]
+    },
+    {
+      "number": 7,
+      "file": "../evaluation50/images/07_addverb_07_addverb_dim_amr_cart_1694032913282173872_camera3_png_jpg.rf.fd68b22651dc848426c9aefde5d1332c.jpg",
+      "image_sha256": "cc9a5f8a48350542f2b413ac2ccf3a313af7cfef7bb78b97c92b20f696cb200b",
+      "expected_states": {
+        "people": "unknown",
+        "equipment": "present",
+        "visibility": "limited",
+        "path": "clear"
+      },
+      "previous_states": {
+        "people": "unknown",
+        "equipment": "present",
+        "visibility": "limited",
+        "path": "clear"
+      },
+      "previous_evidence": {
+        "people": "암부·원거리 배경에서 사람 여부를 확정하기 어려움.",
+        "equipment": "운반장비 차체가 식별되고 AMR 포함은 기존 사용자 확인을 유지함.",
+        "visibility": "배경 세부가 암부에 묻혀 원거리 식별이 제한됨.",
+        "path": "전경부터 장비 앞까지 넓은 바닥이 이어짐."
+      },
+      "previous_review_questions": [
+        "암부의 사람 여부 미판정 유지가 적절한지 검토."
+      ],
+      "attention_fields": [
+        "people"
+      ],
+      "rereview_note": "암부의 주요 영역을 읽을 수 없어 미판정인지, 읽을 수 있는 영역에서 사람이 미관찰인지 구분.",
+      "suggested_states": {},
+      "review_status": "pending_user_rereview",
+      "approved": false,
+      "confirmed_object_types": [
+        "AMR"
+      ]
+    },
+    {
+      "number": 8,
+      "file": "../evaluation50/images/08_loco_08_loco_loaded_aisle_task05_000008_loco_001459_001459_514791644_4237.jpg",
+      "image_sha256": "3370096d5d823f9bdfd77f3428aa9f9fb6b4ca1c93910ca300adebd149217e1e",
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "not_observed",
+        "visibility": "clear",
+        "path": "clear"
+      },
+      "previous_states": {
+        "people": "not_observed",
+        "equipment": "not_observed",
+        "visibility": "clear",
+        "path": "clear"
+      },
+      "previous_evidence": {
+        "people": "판독 가능한 영역에서 사람은 보이지 않음.",
+        "equipment": "드럼·선반·팔레트 적재물은 운반장비가 아님.",
+        "visibility": "적재물과 바닥 경계 식별 가능.",
+        "path": "적재물 오른쪽의 열린 바닥이 앞으로 이어짐."
+      },
+      "previous_review_questions": [],
+      "attention_fields": [],
+      "rereview_note": "전체 원본 재검토에서 기존 사람·장비·경로 값과 다른 명확한 근거는 찾지 못함. 사용자 확인 필요.",
+      "suggested_states": {},
+      "review_status": "pending_user_rereview",
+      "approved": false,
+      "confirmed_object_types": []
+    },
+    {
+      "number": 9,
+      "file": "../evaluation50/images/09_loco_09_loco_backlit_storage_task05_000081_loco_001988_001988_1574676137.5289807.jpg",
+      "image_sha256": "4263904582dfc2123317461aa4010c7f19dd2d66454d82b0847fd3628ede39e5",
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "not_observed",
+        "visibility": "clear",
+        "path": "clear"
+      },
+      "previous_states": {
+        "people": "not_observed",
+        "equipment": "not_observed",
+        "visibility": "clear",
+        "path": "clear"
+      },
+      "previous_evidence": {
+        "people": "판독 가능한 영역에서 사람은 보이지 않음.",
+        "equipment": "보이는 금속 구조물은 적재함이며 기존 사용자 교정대로 운반장비로 분류하지 않음.",
+        "visibility": "출입구 밝은 부분을 제외한 주요 적재물 식별 가능.",
+        "path": "적재함 옆 바닥과 왼쪽 열린 출입구로 이어지는 공간이 보임."
+      },
+      "previous_review_questions": [],
+      "attention_fields": [
+        "equipment"
+      ],
+      "rereview_note": "금속 적재 케이지의 하부가 바퀴인지 받침인지 확인. 적재 프레임 자체만으로 카트라고 판단하지 않음.",
+      "suggested_states": {},
+      "review_status": "pending_user_rereview",
+      "approved": false,
+      "confirmed_object_types": []
+    },
+    {
+      "number": 10,
+      "file": "../evaluation50/images/10_aihub_10_aihub_shelf_area_frame_028935.jpg",
+      "image_sha256": "5764c68fc87cd76c4f24fdb0f32a75a00d7386b775c2c4d56537b6d1b5498303",
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "not_observed",
+        "visibility": "clear",
+        "path": "unknown"
+      },
+      "previous_states": {
+        "people": "not_observed",
+        "equipment": "not_observed",
+        "visibility": "clear",
+        "path": "unknown"
+      },
+      "previous_evidence": {
+        "people": "판독 가능한 영역에서 사람은 보이지 않음.",
+        "equipment": "선반·팔레트·적재물만 확인됨.",
+        "visibility": "주요 객체와 바닥 식별 가능.",
+        "path": "앞쪽은 선반으로 끝나고 왼쪽으로 이어지는 공간인지 이 화면만으로 명확하지 않음."
+      },
+      "previous_review_questions": [
+        "선반을 전방 막힘으로 볼지, 보이는 앞쪽 바닥·좌측 공간을 열린 경로로 볼지 검토."
+      ],
+      "attention_fields": [
+        "path"
+      ],
+      "rereview_note": "앞쪽 선반으로 끝나는 공간과 왼쪽 열린 바닥을 함께 확인. 앞에 선반이 있다는 사실만으로 막힘은 아님.",
+      "suggested_states": {},
+      "review_status": "pending_user_rereview",
+      "approved": false,
+      "confirmed_object_types": []
+    },
+    {
+      "number": 11,
+      "file": "../evaluation50/images/11_aihub_11_aihub_dark_door_frame_014175.jpg",
+      "image_sha256": "4ce5798f034a4eddffe565d573518e4235615e73ff40bba606e1e790902a7de2",
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "not_observed",
+        "visibility": "limited",
+        "path": "unavailable"
+      },
+      "previous_states": {
+        "people": "not_observed",
+        "equipment": "not_observed",
+        "visibility": "limited",
+        "path": "unavailable"
+      },
+      "previous_evidence": {
+        "people": "판독 가능한 영역에서 사람은 보이지 않음.",
+        "equipment": "문·벽·주변 적재물 이외 운반장비가 확인되지 않음.",
+        "visibility": "암부로 안쪽 세부 식별이 제한됨.",
+        "path": "차단 물체보다 문 안의 어두운 이동 공간을 충분히 확인하기 어려움."
+      },
+      "previous_review_questions": [
+        "문 안으로 이어지는 바닥을 충분히 판독할 수 있다고 보면 clear로 수정할지 검토."
+      ],
+      "attention_fields": [
+        "people",
+        "equipment",
+        "path"
+      ],
+      "rereview_note": "오른쪽과 안쪽이 매우 어두움. 미관찰과 미판정을 구분하고, 차단 물체가 확인되는지와 공간 자체를 못 읽는지도 구분.",
+      "suggested_states": {},
+      "review_status": "pending_user_rereview",
+      "approved": false,
+      "confirmed_object_types": [
+        "unknown"
+      ]
+    },
+    {
+      "number": 12,
+      "file": "../evaluation50/images/12_addverb_1694032896005114555_camera2_png_jpg.rf.dcd3e46a4e3af96e9cbb771ea41598b0.jpg",
+      "image_sha256": "a723050cafe34f67250ce1ca1c381fb0f6f3228b216209cce83c9ac5f9791916",
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "present",
+        "visibility": "clear",
+        "path": "clear"
+      },
+      "previous_states": {
+        "people": "not_observed",
+        "equipment": "present",
+        "visibility": "clear",
+        "path": "clear"
+      },
+      "previous_evidence": {
+        "people": "판독 가능한 영역에서 사람은 식별되지 않음.",
+        "equipment": "붉은 낮은 차체와 포크리프트 마스트·차체가 보임.",
+        "visibility": "조명 번짐은 있으나 주요 장비 식별 가능.",
+        "path": "전경부터 장비 앞까지 열린 바닥이 이어짐."
+      },
+      "previous_review_questions": [],
+      "attention_fields": [],
+      "rereview_note": "전체 원본 재검토에서 기존 사람·장비·경로 값과 다른 명확한 근거는 찾지 못함. 사용자 확인 필요.",
+      "suggested_states": {},
+      "review_status": "pending_user_rereview",
+      "approved": false,
+      "confirmed_object_types": [
+        "AMR",
+        "cart",
+        "forklift"
+      ]
+    },
+    {
+      "number": 13,
+      "file": "../evaluation50/images/13_addverb_1694032911897353411_camera4_png_jpg.rf.7da46bdb751a83cfaec73385d821531c.jpg",
+      "image_sha256": "676693b628bb634c770af38048909ca4beb3e4152606e79e4aa4b99b82ba2a34",
+      "expected_states": {
+        "people": "present",
+        "equipment": "present",
+        "visibility": "clear",
+        "path": "clear"
+      },
+      "previous_states": {
+        "people": "present",
+        "equipment": "present",
+        "visibility": "clear",
+        "path": "clear"
+      },
+      "previous_evidence": {
+        "people": "중앙 배경에 머리·몸통·다리 형태의 사람이 보임.",
+        "equipment": "낮은 운반장비 차체와 프레임형 장비가 보임.",
+        "visibility": "주요 형태와 바닥은 식별 가능.",
+        "path": "전경에서 원거리 대상 앞까지 열린 바닥이 이어짐."
+      },
+      "previous_review_questions": [
+        "중앙 배경의 작은 사람 형태를 확정 가능한 수준으로 볼지 검토."
+      ],
+      "attention_fields": [],
+      "rereview_note": "전체 원본 재검토에서 기존 사람·장비·경로 값과 다른 명확한 근거는 찾지 못함. 사용자 확인 필요.",
+      "suggested_states": {},
+      "review_status": "pending_user_rereview",
+      "approved": false,
+      "confirmed_object_types": [
+        "AMR",
+        "cart",
+        "person"
+      ]
+    },
+    {
+      "number": 14,
+      "file": "../evaluation50/images/14_addverb_1694032895438587904_camera4_png_jpg.rf.5d114f043f571d0aba578b4692f222a2.jpg",
+      "image_sha256": "b0b8609fdd45af63f9a47d65018b84c8db5cc27fe54fcf901bc64936e0c0ec74",
+      "expected_states": {
+        "people": "unknown",
+        "equipment": "present",
+        "visibility": "clear",
+        "path": "clear"
+      },
+      "previous_states": {
+        "people": "unknown",
+        "equipment": "present",
+        "visibility": "clear",
+        "path": "clear"
+      },
+      "previous_evidence": {
+        "people": "왼쪽 배경의 부분적인 형태가 사람인지 충분히 명확하지 않음.",
+        "equipment": "붉은 프레임·바퀴가 있는 운반 카트가 식별됨.",
+        "visibility": "주요 장비·바닥은 식별되지만 역광 구간은 제한적임.",
+        "path": "카트 앞의 바닥 공간이 이어지고 전경을 막는 대상은 보이지 않음."
+      },
+      "previous_review_questions": [
+        "왼쪽 배경 사람 후보와 역광이 주요 객체 식별을 제한하는 정도를 검토."
+      ],
+      "attention_fields": [
+        "people"
+      ],
+      "rereview_note": "왼쪽 배경에서 머리·몸통 형태의 작업자들이 식별됨. 기존 사람 미판정 값을 사람 있음으로 수정하는 것을 제안.",
+      "suggested_states": {
+        "people": "present"
+      },
+      "review_status": "pending_user_rereview",
+      "approved": false,
+      "confirmed_object_types": [
+        "cart",
+        "person"
+      ]
+    },
+    {
+      "number": 15,
+      "file": "../evaluation50/images/15_addverb_1694032893717511177_camera4_png_jpg.rf.b927244eacd73b7204574b8d0ee606af.jpg",
+      "image_sha256": "5434043ee22d7147d8db4ae7355e86e47d10e6efaa9e666209d1ff2553118804",
+      "expected_states": {
+        "people": "unknown",
+        "equipment": "unknown",
+        "visibility": "limited",
+        "path": "clear"
+      },
+      "previous_states": {
+        "people": "unknown",
+        "equipment": "unknown",
+        "visibility": "limited",
+        "path": "clear"
+      },
+      "previous_evidence": {
+        "people": "어두운 배경의 사람 존재를 충분히 판독하기 어려움.",
+        "equipment": "카트처럼 보이는 프레임이 있지만 바퀴·차체 세부를 확정하기 어려움.",
+        "visibility": "암부가 배경 대부분을 차지해 객체 세부 식별이 제한됨.",
+        "path": "전경의 넓은 바닥과 앞쪽 공간의 연속은 확인 가능함."
+      },
+      "previous_review_questions": [
+        "어두운 프레임을 카트로 확정할지, 바닥 연속이 경로 clear에 충분한지 검토."
+      ],
+      "attention_fields": [
+        "people",
+        "equipment"
+      ],
+      "rereview_note": "어두운 문 왼쪽 프레임·하부가 운반 카트로 식별되는지 원본으로 확인. 사람 유무의 불확실성과 장비 종류의 불확실성은 별개.",
+      "suggested_states": {},
+      "review_status": "pending_user_rereview",
+      "approved": false,
+      "confirmed_object_types": [
+        "cart",
+        "unknown"
+      ]
+    },
+    {
+      "number": 16,
+      "file": "../evaluation50/images/16_addverb_pframe_0612_jpg.rf.21e277de9f88b30aa34a176d87c5416c.jpg",
+      "image_sha256": "7bb230e6c6a51b4db3b005bc41661ec308b9780e0a7642dc948a149b3c41fb37",
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "present",
+        "visibility": "clear",
+        "path": "clear"
+      },
+      "previous_states": {
+        "people": "not_observed",
+        "equipment": "present",
+        "visibility": "clear",
+        "path": "clear"
+      },
+      "previous_evidence": {
+        "people": "사람으로 식별되는 몸·다리는 보이지 않음.",
+        "equipment": "긴 포크·차체·바퀴가 있는 운반장비가 명확히 보임.",
+        "visibility": "주요 장비·바닥 식별 가능.",
+        "path": "장비 오른쪽으로 열린 이동 공간이 보임."
+      },
+      "previous_review_questions": [],
+      "attention_fields": [],
+      "rereview_note": "전체 원본 재검토에서 기존 사람·장비·경로 값과 다른 명확한 근거는 찾지 못함. 사용자 확인 필요.",
+      "suggested_states": {},
+      "review_status": "pending_user_rereview",
+      "approved": false,
+      "confirmed_object_types": [
+        "cart",
+        "forklift",
+        "palletjack"
+      ]
+    },
+    {
+      "number": 17,
+      "file": "../evaluation50/images/17_addverb_1694033354981300592_camera1_png_jpg.rf.a818d0d971c144bb0d14700f1da7da79.jpg",
+      "image_sha256": "29299c96e030806315abbba67945d31a8f0d0fe1ef4320bcad4c87febd45e46e",
+      "expected_states": {
+        "people": "unknown",
+        "equipment": "unknown",
+        "visibility": "clear",
+        "path": "clear"
+      },
+      "previous_states": {
+        "people": "unknown",
+        "equipment": "unknown",
+        "visibility": "clear",
+        "path": "clear"
+      },
+      "previous_evidence": {
+        "people": "왼쪽 적재물 주변의 작은 부분적 형태가 사람인지 확정하기 어려움.",
+        "equipment": "적재물 아래 지지 구조가 운반장비인지 팔레트 자체인지 불명확함.",
+        "visibility": "상자·바닥과 주변 구조는 식별 가능.",
+        "path": "적재물 오른쪽 바닥이 열려 있음."
+      },
+      "previous_review_questions": [
+        "적재물 아래·왼쪽 부분 형태와 우측 열린 공간이 이어지는 경로인지 검토."
+      ],
+      "attention_fields": [
+        "people",
+        "equipment"
+      ],
+      "rereview_note": "전경 적재물 밑 운반부와 오른쪽 먼 장비를 각각 확인. 전경 종류가 불명확해도 배경의 운반장비가 식별되면 장비 있음.",
+      "suggested_states": {},
+      "review_status": "pending_user_rereview",
+      "approved": false,
+      "confirmed_object_types": [
+        "unknown"
+      ]
+    },
+    {
+      "number": 18,
+      "file": "../evaluation50/images/18_addverb_1694032789074720144_camera2_png_jpg.rf.bfedc30726ace9b0d6282101757565bd.jpg",
+      "image_sha256": "1ec74b7a27cb6e5d67f3adb71d772e56a8e9c9b3716cae59dcf1d788fbada643",
+      "expected_states": {
+        "people": "present",
+        "equipment": "present",
+        "visibility": "clear",
+        "path": "clear"
+      },
+      "previous_states": {
+        "people": "present",
+        "equipment": "present",
+        "visibility": "clear",
+        "path": "clear"
+      },
+      "previous_evidence": {
+        "people": "왼쪽 가장자리에서 몸통·팔과 다리 일부가 사람으로 식별됨.",
+        "equipment": "중앙 왼쪽의 차체·포크·마스트가 보임.",
+        "visibility": "강한 출입구 빛에도 주요 객체 형태 식별 가능.",
+        "path": "장비 오른쪽 바닥이 앞쪽으로 이어짐."
+      },
+      "previous_review_questions": [
+        "출입구 빛 번짐이 주요 객체 식별을 제한할 정도인지 검토."
+      ],
+      "attention_fields": [],
+      "rereview_note": "전체 원본 재검토에서 기존 사람·장비·경로 값과 다른 명확한 근거는 찾지 못함. 사용자 확인 필요.",
+      "suggested_states": {},
+      "review_status": "pending_user_rereview",
+      "approved": false,
+      "confirmed_object_types": [
+        "forklift",
+        "palletjack",
+        "person"
+      ]
+    },
+    {
+      "number": 19,
+      "file": "../evaluation50/images/19_addverb_1694033345756510019_camera4_png_jpg.rf.859c647c4f72d4b1ea41b69acde67b78.jpg",
+      "image_sha256": "347a3ef760ab28e285c2ca009bb115ee3d4bf51e7ced6e9d6d39dba18cfa8ece",
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "present",
+        "visibility": "clear",
+        "path": "clear"
+      },
+      "previous_states": {
+        "people": "not_observed",
+        "equipment": "present",
+        "visibility": "clear",
+        "path": "clear"
+      },
+      "previous_evidence": {
+        "people": "판독 가능한 영역에서 사람은 보이지 않음.",
+        "equipment": "바퀴·차체·손잡이가 있는 팔레트잭 형태가 보임.",
+        "visibility": "장비와 선반 식별 가능.",
+        "path": "장비 왼쪽의 바닥 공간이 이어짐."
+      },
+      "previous_review_questions": [],
+      "attention_fields": [],
+      "rereview_note": "전체 원본 재검토에서 기존 사람·장비·경로 값과 다른 명확한 근거는 찾지 못함. 사용자 확인 필요.",
+      "suggested_states": {},
+      "review_status": "pending_user_rereview",
+      "approved": false,
+      "confirmed_object_types": [
+        "palletjack"
+      ]
+    },
+    {
+      "number": 20,
+      "file": "../evaluation50/images/20_addverb_1694032779851372004_camera1_png_jpg.rf.1ffb916ff1d88e66735a50d647a8059e.jpg",
+      "image_sha256": "a3d1da41d6cdbd17a3202da1a1b142eaa4433f39cdc328f8806edfcfc863ee8a",
+      "expected_states": {
+        "people": "present",
+        "equipment": "not_observed",
+        "visibility": "limited",
+        "path": "clear"
+      },
+      "previous_states": {
+        "people": "present",
+        "equipment": "not_observed",
+        "visibility": "limited",
+        "path": "clear"
+      },
+      "previous_evidence": {
+        "people": "중앙·오른쪽에 머리·몸통·다리 형태의 사람들이 보임.",
+        "equipment": "확인되는 것은 상자·팔레트·보호 구조물이며 운반장비는 식별되지 않음.",
+        "visibility": "배경 대부분이 어두워 세부 식별이 제한됨.",
+        "path": "사람·적재물이 있으나 사용자 검토상 열림에 가까워 clear로 채택함. 막힘과 열림의 경계 사례로 별도 분석함."
+      },
+      "previous_review_questions": [],
+      "attention_fields": [
+        "path"
+      ],
+      "rereview_note": "기존 사용자 확인으로 열림. 사람·적재물 앞까지 보이는 열린 바닥을 충분한 연속 공간으로 인정할지 이번에도 같은 기준으로 확인.",
+      "suggested_states": {},
+      "review_status": "pending_user_rereview",
+      "approved": false,
+      "confirmed_object_types": [
+        "person"
+      ]
+    },
+    {
+      "number": 21,
+      "file": "../evaluation50/images/21_addverb_1694032771912222385_camera3_png_jpg.rf.dc53226a3fcc0c8ba097f9d1893517f1.jpg",
+      "image_sha256": "a6cae7446a39a3989aedba4058798b26c77442650065b1eff769480eaab1888a",
+      "expected_states": {
+        "people": "present",
+        "equipment": "not_observed",
+        "visibility": "clear",
+        "path": "clear"
+      },
+      "previous_states": {
+        "people": "present",
+        "equipment": "not_observed",
+        "visibility": "clear",
+        "path": "clear"
+      },
+      "previous_evidence": {
+        "people": "가까운 사람과 여러 배경 작업자가 식별됨.",
+        "equipment": "확인 가능한 장면에서 운반장비 차체·바퀴는 식별되지 않음.",
+        "visibility": "빛 번짐에도 사람·선반 형태는 식별 가능.",
+        "path": "사람 사이와 옆으로 열린 바닥이 보임."
+      },
+      "previous_review_questions": [
+        "빛 번짐의 제한 정도와 중앙 사람 앞의 공간을 막힘으로 볼지 검토."
+      ],
+      "attention_fields": [],
+      "rereview_note": "전체 원본 재검토에서 기존 사람·장비·경로 값과 다른 명확한 근거는 찾지 못함. 사용자 확인 필요.",
+      "suggested_states": {},
+      "review_status": "pending_user_rereview",
+      "approved": false,
+      "confirmed_object_types": [
+        "person"
+      ]
+    },
+    {
+      "number": 22,
+      "file": "../evaluation50/images/22_addverb_1694032920020353317_camera2_png_jpg.rf.75212bf41cfc17a7fb5a5f15c51d9386.jpg",
+      "image_sha256": "6565142e8167006afb83a547d1094594eb8af5cd11c4e1f469d132758625cd98",
+      "expected_states": {
+        "people": "present",
+        "equipment": "present",
+        "visibility": "clear",
+        "path": "clear"
+      },
+      "previous_states": {
+        "people": "present",
+        "equipment": "present",
+        "visibility": "clear",
+        "path": "clear"
+      },
+      "previous_evidence": {
+        "people": "왼쪽 가까운 작업자의 몸과 다리가 식별됨.",
+        "equipment": "가운데 낮은 장비·오른쪽 포크리프트가 보임.",
+        "visibility": "사람·장비 외형 식별 가능.",
+        "path": "전경에서 장비 사이의 바닥으로 이어지는 공간이 보임."
+      },
+      "previous_review_questions": [
+        "장비 뒤의 보호 구조물까지 진행 방향으로 볼 경우 차단 의심인지 검토."
+      ],
+      "attention_fields": [],
+      "rereview_note": "전체 원본 재검토에서 기존 사람·장비·경로 값과 다른 명확한 근거는 찾지 못함. 사용자 확인 필요.",
+      "suggested_states": {},
+      "review_status": "pending_user_rereview",
+      "approved": false,
+      "confirmed_object_types": [
+        "forklift",
+        "palletjack",
+        "person"
+      ]
+    },
+    {
+      "number": 23,
+      "file": "../evaluation50/images/23_addverb_1694032781085593224_camera3_png_jpg.rf.317a71711be1fa49b473cdf734d6cdda.jpg",
+      "image_sha256": "56a52adcb8875a91f43f9e7f8de90d280307b9850f222f6c0cc806a9c803aca9",
+      "expected_states": {
+        "people": "present",
+        "equipment": "present",
+        "visibility": "clear",
+        "path": "clear"
+      },
+      "previous_states": {
+        "people": "present",
+        "equipment": "present",
+        "visibility": "clear",
+        "path": "clear"
+      },
+      "previous_evidence": {
+        "people": "중앙 전경과 뒤쪽 작업자들이 식별됨.",
+        "equipment": "사람 뒤에 차체·손잡이·적재 팔레트가 있는 운반장비가 보임.",
+        "visibility": "주요 객체 식별 가능.",
+        "path": "사람·장비 오른쪽으로 열린 바닥이 이어짐."
+      },
+      "previous_review_questions": [
+        "바로 앞 사람을 차단으로 볼지, 오른쪽 열린 공간을 이어지는 경로로 볼지 검토."
+      ],
+      "attention_fields": [],
+      "rereview_note": "전체 원본 재검토에서 기존 사람·장비·경로 값과 다른 명확한 근거는 찾지 못함. 사용자 확인 필요.",
+      "suggested_states": {},
+      "review_status": "pending_user_rereview",
+      "approved": false,
+      "confirmed_object_types": [
+        "palletjack",
+        "person"
+      ]
+    },
+    {
+      "number": 24,
+      "file": "../evaluation50/images/24_loco_task05_000111_loco_002102_002102_1574679188.6949215.jpg",
+      "image_sha256": "c6d0a4c028f0e37c0b5283e01a88328653405fd08a011cbd4b6ef2fddece21e2",
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "present",
+        "visibility": "clear",
+        "path": "blocked_suspected"
+      },
+      "previous_states": {
+        "people": "not_observed",
+        "equipment": "present",
+        "visibility": "clear",
+        "path": "blocked_suspected"
+      },
+      "previous_evidence": {
+        "people": "판독 가능한 영역에서 사람은 보이지 않음.",
+        "equipment": "중앙 카트의 바퀴·프레임·적재판이 식별됨.",
+        "visibility": "주요 적재물·카트는 식별 가능.",
+        "path": "앞쪽은 큰 적재물·카트와 뒤 벽으로 막혀 열린 후속 경로가 보이지 않음."
+      },
+      "previous_review_questions": [],
+      "attention_fields": [
+        "path"
+      ],
+      "rereview_note": "카트·적재물과 뒤 벽 앞까지 바닥이 열려 있음. 기존 막힘 의심과 31·32·34번 열림의 차이를 원본에서 확인.",
+      "suggested_states": {},
+      "review_status": "pending_user_rereview",
+      "approved": false,
+      "confirmed_object_types": [
+        "cart"
+      ]
+    },
+    {
+      "number": 25,
+      "file": "../evaluation50/images/25_loco_task05_000061_loco_001907_001907_1574675667.9312239.jpg",
+      "image_sha256": "a3f3aa1ff97fdae38d5522d56eab92f2b31fce817576da535fb189946a57a1d0",
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "unknown",
+        "visibility": "clear",
+        "path": "clear"
+      },
+      "previous_states": {
+        "people": "not_observed",
+        "equipment": "unknown",
+        "visibility": "clear",
+        "path": "clear"
+      },
+      "previous_evidence": {
+        "people": "판독 가능한 영역에서 사람은 보이지 않음.",
+        "equipment": "오른쪽 프레임이 운반 카트인지 고정 적재대인지 불명확함.",
+        "visibility": "선반·자재·바닥 식별 가능.",
+        "path": "저장 구조물 앞에 열린 바닥 공간이 보이며, 사용자 검토에 따라 clear로 채택함."
+      },
+      "previous_review_questions": [
+        "오른쪽 프레임의 바퀴 여부와 이 저장 공간의 경로 막힘 기준을 검토."
+      ],
+      "attention_fields": [
+        "equipment",
+        "path"
+      ],
+      "rereview_note": "사용자가 객체 종류를 빈 목록으로 수정해 확정했으므로 기존 카트 있음 제안을 철회. 장비 미관찰/미판정과 경로는 이번 상태 재검토에서 따로 확인.",
+      "suggested_states": {},
+      "review_status": "pending_user_rereview",
+      "approved": false,
+      "confirmed_object_types": []
+    },
+    {
+      "number": 26,
+      "file": "../evaluation50/images/26_loco_task05_000046_loco_001833_001833_1574675266.229948.jpg",
+      "image_sha256": "27cea63c4d9180658ff0d62cc58d8de98369e67a6f5dd8ba045da89007645324",
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "unknown",
+        "visibility": "clear",
+        "path": "clear"
+      },
+      "previous_states": {
+        "people": "not_observed",
+        "equipment": "unknown",
+        "visibility": "clear",
+        "path": "clear"
+      },
+      "previous_evidence": {
+        "people": "판독 가능한 영역에서 사람은 보이지 않음.",
+        "equipment": "중앙 금속 프레임 하부가 바퀴인지 적재받침인지 불명확함.",
+        "visibility": "주요 적재물과 프레임은 식별 가능.",
+        "path": "선반·적재물 앞의 열린 바닥 공간을 사용자 검토에 따라 clear로 채택함."
+      },
+      "previous_review_questions": [
+        "금속 프레임을 이동 카트로 볼지, 선반 앞 바닥을 경로로 해석할지 검토."
+      ],
+      "attention_fields": [
+        "equipment",
+        "path"
+      ],
+      "rereview_note": "중앙 금속 프레임의 바퀴/고정 받침 여부 확인. 경로는 기존 사용자 확인으로 열림이며 장비 불확실성과 별도로 판단.",
+      "suggested_states": {},
+      "review_status": "pending_user_rereview",
+      "approved": false,
+      "confirmed_object_types": []
+    },
+    {
+      "number": 27,
+      "file": "../evaluation50/images/27_loco_task05_000031_loco_001753_001753_1574674577.0927765.jpg",
+      "image_sha256": "f102e27aaf7cfa4b76272073dba0ccb43be8e083e2d34475ffdfe97e833f6394",
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "present",
+        "visibility": "clear",
+        "path": "clear"
+      },
+      "previous_states": {
+        "people": "not_observed",
+        "equipment": "present",
+        "visibility": "clear",
+        "path": "clear"
+      },
+      "previous_evidence": {
+        "people": "판독 가능한 영역에서 사람은 보이지 않음.",
+        "equipment": "트레일러와 배경 트럭이 운반 차량으로 식별됨.",
+        "visibility": "트레일러 구조·바닥·차량 식별 가능.",
+        "path": "입구에서 빈 트레일러 안으로 열린 바닥이 이어짐. 높이·턱의 통과 가능은 판단하지 않음."
+      },
+      "previous_review_questions": [],
+      "attention_fields": [
+        "equipment"
+      ],
+      "rereview_note": "밖의 트럭·트레일러도 기존 운반장비 범위에 포함됨. 등록 5종의 종류를 모르더라도 식별 가능한 운반 차량이면 장비 있음.",
+      "suggested_states": {},
+      "review_status": "pending_user_rereview",
+      "approved": false,
+      "confirmed_object_types": []
+    },
+    {
+      "number": 28,
+      "file": "../evaluation50/images/28_loco_task05_000044_loco_001793_001793_1574675028.6184518.jpg",
+      "image_sha256": "71930b94ab90fb91b63f552538c33683090fefd2c2fed4620aba868e908107e6",
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "present",
+        "visibility": "clear",
+        "path": "clear"
+      },
+      "previous_states": {
+        "people": "not_observed",
+        "equipment": "present",
+        "visibility": "clear",
+        "path": "clear"
+      },
+      "previous_evidence": {
+        "people": "사람으로 식별되는 형태는 보이지 않음.",
+        "equipment": "마스트·차체·바퀴가 있는 포크리프트가 식별됨.",
+        "visibility": "주요 장비와 바닥 식별 가능.",
+        "path": "장비 왼쪽에 앞쪽으로 이어지는 열린 바닥이 보임."
+      },
+      "previous_review_questions": [],
+      "attention_fields": [],
+      "rereview_note": "전체 원본 재검토에서 기존 사람·장비·경로 값과 다른 명확한 근거는 찾지 못함. 사용자 확인 필요.",
+      "suggested_states": {},
+      "review_status": "pending_user_rereview",
+      "approved": false,
+      "confirmed_object_types": [
+        "palletjack"
+      ]
+    },
+    {
+      "number": 29,
+      "file": "../evaluation50/images/29_loco_task05_000045_loco_001803_001803_1574675113.6869512.jpg",
+      "image_sha256": "3785314c6d5e893312d3406ac047a09c902ea8be04f28e83064360f4833369c5",
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "present",
+        "visibility": "limited",
+        "path": "clear"
+      },
+      "previous_states": {
+        "people": "not_observed",
+        "equipment": "present",
+        "visibility": "limited",
+        "path": "clear"
+      },
+      "previous_evidence": {
+        "people": "판독 가능한 영역에서 사람은 보이지 않음.",
+        "equipment": "왼쪽 끝 먼 곳에 붉은 차체·마스트 형태의 운반장비가 보임.",
+        "visibility": "영상 흐림으로 원거리 작은 장비 세부 식별이 제한됨.",
+        "path": "적재함 왼쪽의 바닥이 멀리 이어짐."
+      },
+      "previous_review_questions": [
+        "왼쪽 원거리 장비 확정과 흐림의 제한 정도를 검토."
+      ],
+      "attention_fields": [],
+      "rereview_note": "전체 원본 재검토에서 기존 사람·장비·경로 값과 다른 명확한 근거는 찾지 못함. 사용자 확인 필요.",
+      "suggested_states": {},
+      "review_status": "pending_user_rereview",
+      "approved": false,
+      "confirmed_object_types": [
+        "cart",
+        "forklift"
+      ]
+    },
+    {
+      "number": 30,
+      "file": "../evaluation50/images/30_loco_task05_000114_loco_002136_002136_1574680198.7205002.jpg",
+      "image_sha256": "a1eb1d46e298e4801a650fde24454108b0ee1493ff02d930e00cb0405e80be63",
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "not_observed",
+        "visibility": "clear",
+        "path": "clear"
+      },
+      "previous_states": {
+        "people": "not_observed",
+        "equipment": "not_observed",
+        "visibility": "clear",
+        "path": "clear"
+      },
+      "previous_evidence": {
+        "people": "판독 가능한 영역에서 사람은 보이지 않음.",
+        "equipment": "포대·팔레트·선반만 확인됨.",
+        "visibility": "어둡지만 주요 포대·바닥 경계는 식별 가능.",
+        "path": "적재물 오른쪽 바닥이 앞쪽으로 이어짐. 실제 통과 폭은 판단하지 않음."
+      },
+      "previous_review_questions": [],
+      "attention_fields": [],
+      "rereview_note": "전체 원본 재검토에서 기존 사람·장비·경로 값과 다른 명확한 근거는 찾지 못함. 사용자 확인 필요.",
+      "suggested_states": {},
+      "review_status": "pending_user_rereview",
+      "approved": false,
+      "confirmed_object_types": []
+    },
+    {
+      "number": 31,
+      "file": "../evaluation50/images/31_loco_task05_000026_loco_001723_001723_1574675810.1605868.jpg",
+      "image_sha256": "14f033b3f05dc0f1b39581b34133972e13490c235f293c71ada674c8555d1e88",
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "not_observed",
+        "visibility": "clear",
+        "path": "clear"
+      },
+      "previous_states": {
+        "people": "not_observed",
+        "equipment": "not_observed",
+        "visibility": "clear",
+        "path": "clear"
+      },
+      "previous_evidence": {
+        "people": "판독 가능한 영역에서 사람은 보이지 않음.",
+        "equipment": "상자·팔레트·적재 자재만 확인됨.",
+        "visibility": "적재물·바닥 식별 가능.",
+        "path": "적재물·벽이 있으나 사용자 검토상 열림에 가까워 clear로 채택함. 막힘과 열림의 경계 사례로 별도 분석함."
+      },
+      "previous_review_questions": [
+        "단순 적재물 보관 면을 바라본 장면으로 경로 불명확 처리할지 검토."
+      ],
+      "attention_fields": [
+        "equipment",
+        "path"
+      ],
+      "rereview_note": "왼쪽 가장자리 적재 구조의 이동식 여부도 확인. 경로는 기존 사용자 확인으로 열림; 벽 앞 열린 바닥을 다른 사진에도 같은 기준으로 적용할지 확인.",
+      "suggested_states": {},
+      "review_status": "pending_user_rereview",
+      "approved": false,
+      "confirmed_object_types": []
+    },
+    {
+      "number": 32,
+      "file": "../evaluation50/images/32_loco_task05_000033_loco_001762_001762_1574674863.9510927.jpg",
+      "image_sha256": "1085018dfe5b0d95e6ec64eb185f9679310921399e0fbbaee4d939b43e87e51d",
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "not_observed",
+        "visibility": "clear",
+        "path": "clear"
+      },
+      "previous_states": {
+        "people": "not_observed",
+        "equipment": "not_observed",
+        "visibility": "clear",
+        "path": "clear"
+      },
+      "previous_evidence": {
+        "people": "판독 가능한 영역에서 사람은 보이지 않음.",
+        "equipment": "팔레트·상자·적재함 이외 운반장비는 식별되지 않음.",
+        "visibility": "닫힌 문과 바닥 식별 가능.",
+        "path": "문 앞까지 열린 바닥 공간이 이어져 보임. 사용자가 이 장면의 경로를 열림으로 확인함."
+      },
+      "previous_review_questions": [],
+      "attention_fields": [
+        "path"
+      ],
+      "rereview_note": "닫힌 문 앞까지 넓은 바닥이 열려 있어 기존 사용자 확인으로 열림. 문이 닫혔다는 사실과 사진 속 바닥 공간의 막힘을 구분.",
+      "suggested_states": {},
+      "review_status": "pending_user_rereview",
+      "approved": false,
+      "confirmed_object_types": []
+    },
+    {
+      "number": 33,
+      "file": "../evaluation50/images/33_loco_task05_000089_loco_002010_002010_1574676238.0701184.jpg",
+      "image_sha256": "6fc8f7348bd60e68fccbaa42524d5ca281e40890c0f2be46ba758cfaf23c031f",
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "present",
+        "visibility": "clear",
+        "path": "clear"
+      },
+      "previous_states": {
+        "people": "not_observed",
+        "equipment": "present",
+        "visibility": "clear",
+        "path": "clear"
+      },
+      "previous_evidence": {
+        "people": "판독 가능한 영역에서 사람은 보이지 않음.",
+        "equipment": "왼쪽 배경 금속 카트에서 바퀴와 적재 프레임이 보임.",
+        "visibility": "주요 적재물·프레임 식별 가능.",
+        "path": "중앙 적재물 오른쪽 바닥이 길게 이어짐."
+      },
+      "previous_review_questions": [
+        "왼쪽 배경 금속 구조물의 바퀴가 운반 카트를 확정할 정도인지 검토."
+      ],
+      "attention_fields": [
+        "equipment"
+      ],
+      "rereview_note": "왼쪽 뒤 케이지의 하부와 전경 빈 금속 프레임의 받침을 따로 확인. 둘 중 하나라도 운반 카트로 식별되면 장비 있음.",
+      "suggested_states": {},
+      "review_status": "pending_user_rereview",
+      "approved": false,
+      "confirmed_object_types": []
+    },
+    {
+      "number": 34,
+      "file": "../evaluation50/images/34_loco_task05_000168_loco_004831_004831_2536024_4622.jpg",
+      "image_sha256": "9b13663da7c087feedc64b4769aa2fcc8c897f47e9193900e19f1a1abf6debd9",
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "present",
+        "visibility": "clear",
+        "path": "clear"
+      },
+      "previous_states": {
+        "people": "not_observed",
+        "equipment": "present",
+        "visibility": "clear",
+        "path": "clear"
+      },
+      "previous_evidence": {
+        "people": "판독 가능한 영역에서 사람은 보이지 않음.",
+        "equipment": "오른쪽 적재 카트에 바퀴·프레임이 명확히 보임.",
+        "visibility": "셔터·카트·바닥 식별 가능.",
+        "path": "셔터 앞까지 중앙의 열린 바닥 공간이 이어져 보임. 사용자가 이 장면의 경로를 열림으로 확인함."
+      },
+      "previous_review_questions": [],
+      "attention_fields": [
+        "path"
+      ],
+      "rereview_note": "셔터 앞 중앙 바닥은 열려 있음. 기존 사용자 확인값을 유지해 보여주며 4·24·32번과 판단 기준을 비교.",
+      "suggested_states": {},
+      "review_status": "pending_user_rereview",
+      "approved": false,
+      "confirmed_object_types": [
+        "cart"
+      ]
+    },
+    {
+      "number": 35,
+      "file": "../evaluation50/images/35_loco_task05_000053_loco_001863_001863_1574675447.1703067.jpg",
+      "image_sha256": "991e33b13666c6a63afd6bedf0b1a43fc9fdba0d01c00ac3bf7b927d6c22d4b9",
+      "expected_states": {
+        "people": "unknown",
+        "equipment": "unknown",
+        "visibility": "limited",
+        "path": "clear"
+      },
+      "previous_states": {
+        "people": "unknown",
+        "equipment": "unknown",
+        "visibility": "limited",
+        "path": "clear"
+      },
+      "previous_evidence": {
+        "people": "암부·원거리 형태의 사람 여부를 충분히 판독하기 어려움.",
+        "equipment": "원거리 적재 구조물이 장비인지 적재물인지 명확하지 않음.",
+        "visibility": "선반·배경이 어두워 세부 식별 제한.",
+        "path": "중앙의 바닥 공간은 앞으로 이어지는 것으로 식별 가능함."
+      },
+      "previous_review_questions": [
+        "어둠이 사람·장비 미관찰 판정과 경로 clear 판단을 허용할 수준인지 검토."
+      ],
+      "attention_fields": [
+        "people",
+        "equipment"
+      ],
+      "rereview_note": "어두운 원거리 출입구 주변의 작은 대상은 사람/장비 구별이 어려움. 판독할 수 없는 영역 때문에 미판정인지 확인.",
+      "suggested_states": {},
+      "review_status": "pending_user_rereview",
+      "approved": false,
+      "confirmed_object_types": []
+    },
+    {
+      "number": 36,
+      "file": "../evaluation50/images/36_loco_task05_000025_loco_001720_001720_1574675747.1029804.jpg",
+      "image_sha256": "13dedbeab2e049297512c213417cc4a31808d9c930d9ecc288e394d8f3d1cb5b",
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "not_observed",
+        "visibility": "clear",
+        "path": "clear"
+      },
+      "previous_states": {
+        "people": "not_observed",
+        "equipment": "not_observed",
+        "visibility": "clear",
+        "path": "clear"
+      },
+      "previous_evidence": {
+        "people": "판독 가능한 영역에서 사람은 보이지 않음.",
+        "equipment": "포장 화물·팔레트만 확인됨.",
+        "visibility": "주요 적재물·바닥 식별 가능.",
+        "path": "큰 적재물 오른쪽으로 바닥이 이어져 보임."
+      },
+      "previous_review_questions": [
+        "오른쪽 바닥의 연속을 열린 경로로 볼지, 뒤 적재물까지 포함해 차단 의심으로 볼지 검토."
+      ],
+      "attention_fields": [],
+      "rereview_note": "전체 원본 재검토에서 기존 사람·장비·경로 값과 다른 명확한 근거는 찾지 못함. 사용자 확인 필요.",
+      "suggested_states": {},
+      "review_status": "pending_user_rereview",
+      "approved": false,
+      "confirmed_object_types": []
+    },
+    {
+      "number": 37,
+      "file": "../evaluation50/images/37_loco_task05_000136_loco_003668_003668_2621054_5282.jpg",
+      "image_sha256": "7a30d123eea10d892086c31b2fbde849412f3642b42df708085c5c474ac27f16",
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "present",
+        "visibility": "clear",
+        "path": "clear"
+      },
+      "previous_states": {
+        "people": "not_observed",
+        "equipment": "present",
+        "visibility": "clear",
+        "path": "clear"
+      },
+      "previous_evidence": {
+        "people": "판독 가능한 영역에서 사람은 보이지 않음.",
+        "equipment": "좌우에 노란 운반장비 차체·바퀴가 식별됨.",
+        "visibility": "주요 객체와 바닥 식별 가능.",
+        "path": "중앙 바닥이 장비 사이를 지나 길게 이어짐."
+      },
+      "previous_review_questions": [],
+      "attention_fields": [],
+      "rereview_note": "전체 원본 재검토에서 기존 사람·장비·경로 값과 다른 명확한 근거는 찾지 못함. 사용자 확인 필요.",
+      "suggested_states": {},
+      "review_status": "pending_user_rereview",
+      "approved": false,
+      "confirmed_object_types": [
+        "palletjack"
+      ]
+    },
+    {
+      "number": 38,
+      "file": "../evaluation50/images/38_loco_task05_000065_loco_001919_001919_1574675767.4095645.jpg",
+      "image_sha256": "3a22761464ec1f06ff77a23bfe68595ad2592c150b46d13fab15a5262d6679d0",
+      "expected_states": {
+        "people": "present",
+        "equipment": "present",
+        "visibility": "clear",
+        "path": "clear"
+      },
+      "previous_states": {
+        "people": "present",
+        "equipment": "present",
+        "visibility": "clear",
+        "path": "clear"
+      },
+      "previous_evidence": {
+        "people": "오른쪽 배경에 머리·몸통 형태의 사람이 부분적으로 보임.",
+        "equipment": "중앙 먼 곳의 붉은 팔레트잭·손잡이와 바퀴 달린 적재 구조물이 식별됨.",
+        "visibility": "주요 적재물·장비·바닥 식별 가능.",
+        "path": "중앙 적재물 오른쪽으로 바닥이 이어짐."
+      },
+      "previous_review_questions": [
+        "오른쪽 배경의 어두운 부분 형태를 사람으로 확정할 수 있는지 검토."
+      ],
+      "attention_fields": [
+        "people"
+      ],
+      "rereview_note": "오른쪽 먼 배경의 부분적인 작업자 형태를 확인. 얼굴·전신이 모두 보여야 사람 있음인 것은 아님.",
+      "suggested_states": {},
+      "review_status": "pending_user_rereview",
+      "approved": false,
+      "confirmed_object_types": [
+        "palletjack",
+        "person"
+      ]
+    },
+    {
+      "number": 39,
+      "file": "../evaluation50/images/39_loco_task05_000086_loco_001996_001996_1574676179.5214062.jpg",
+      "image_sha256": "574410a7eed7b5d9ac1748886366d70a36580dcbe4923409e0ad7223bdc950c4",
+      "expected_states": {
+        "people": "present",
+        "equipment": "present",
+        "visibility": "clear",
+        "path": "clear"
+      },
+      "previous_states": {
+        "people": "present",
+        "equipment": "present",
+        "visibility": "clear",
+        "path": "clear"
+      },
+      "previous_evidence": {
+        "people": "오른쪽 배경에서 안전조끼·머리·팔 형태의 사람이 보임.",
+        "equipment": "뒤쪽 붉은 운반장비 차체와 손잡이가 보임.",
+        "visibility": "사람·장비·적재물 식별 가능.",
+        "path": "전경 팔레트 오른쪽으로 넓은 바닥이 이어짐."
+      },
+      "previous_review_questions": [],
+      "attention_fields": [
+        "people"
+      ],
+      "rereview_note": "오른쪽 배경 안전조끼 작업자의 머리·몸통을 확인. 작은 크기 자체를 사람 미관찰로 처리하지 않음.",
+      "suggested_states": {},
+      "review_status": "pending_user_rereview",
+      "approved": false,
+      "confirmed_object_types": [
+        "palletjack",
+        "person"
+      ]
+    },
+    {
+      "number": 40,
+      "file": "../evaluation50/images/40_loco_task05_000127_loco_002222_002222_1574681792.7728505.jpg",
+      "image_sha256": "782b79072cba3482dfd4f235d1cb87bd06af79357139684f7f6eeb5544bc88b2",
+      "expected_states": {
+        "people": "present",
+        "equipment": "present",
+        "visibility": "clear",
+        "path": "clear"
+      },
+      "previous_states": {
+        "people": "present",
+        "equipment": "present",
+        "visibility": "clear",
+        "path": "clear"
+      },
+      "previous_evidence": {
+        "people": "왼쪽 가장자리에서 팔·몸통·다리가 식별됨.",
+        "equipment": "적재 카트 프레임과 하부 바퀴가 보임.",
+        "visibility": "주요 객체와 바닥 식별 가능.",
+        "path": "중앙 적재물 오른쪽에 이어지는 바닥이 보임. 전경 케이블만으로 전체 막힘을 확정하지 않음."
+      },
+      "previous_review_questions": [
+        "중앙 적재물·전경 케이블이 있어도 옆의 열린 공간으로 clear 판단할지 검토."
+      ],
+      "attention_fields": [],
+      "rereview_note": "전체 원본 재검토에서 기존 사람·장비·경로 값과 다른 명확한 근거는 찾지 못함. 사용자 확인 필요.",
+      "suggested_states": {},
+      "review_status": "pending_user_rereview",
+      "approved": false,
+      "confirmed_object_types": [
+        "person"
+      ]
+    },
+    {
+      "number": 41,
+      "file": "../evaluation50/images/41_loco_task05_000130_loco_002229_002229_1574681810.3573685.jpg",
+      "image_sha256": "54579147ec02a6f9fc26599d265316535eb8665f5a41bee968f3d2076c79743e",
+      "expected_states": {
+        "people": "present",
+        "equipment": "unknown",
+        "visibility": "limited",
+        "path": "unavailable"
+      },
+      "previous_states": {
+        "people": "present",
+        "equipment": "unknown",
+        "visibility": "limited",
+        "path": "unavailable"
+      },
+      "previous_evidence": {
+        "people": "커튼 뒤에서 조끼·몸통·다리·신발이 사람으로 식별됨.",
+        "equipment": "왼쪽 고정 기계는 장비 범주에서 제외하고 커튼 뒤 프레임의 이동 장비 여부는 불명확함.",
+        "visibility": "커튼의 뿌연 표현과 반사로 안쪽 객체 세부 식별이 제한됨.",
+        "path": "커튼 너머 경로의 연속을 충분히 판독하기 어려워 차단 확정보다 확인 불가로 제안함."
+      },
+      "previous_review_questions": [
+        "커튼 뒤 프레임의 장비 여부와 바닥·사람이 경로 확인에 충분히 보이는지 검토."
+      ],
+      "attention_fields": [
+        "equipment",
+        "path"
+      ],
+      "rereview_note": "커튼 뒤 사람은 식별되지만 운반 프레임 여부와 후속 공간은 불명확. 왼쪽 고정 기계는 운반장비에서 제외.",
+      "suggested_states": {},
+      "review_status": "pending_user_rereview",
+      "approved": false,
+      "confirmed_object_types": [
+        "person"
+      ]
+    },
+    {
+      "number": 42,
+      "file": "../evaluation50/images/42_loco_task05_000182_loco_004851_004851_2644523_4134.jpg",
+      "image_sha256": "3c29363abdbccb2215465150dc999bada2115be54450645c46fcd33ccdebd651",
+      "expected_states": {
+        "people": "present",
+        "equipment": "present",
+        "visibility": "clear",
+        "path": "blocked_suspected"
+      },
+      "previous_states": {
+        "people": "present",
+        "equipment": "present",
+        "visibility": "clear",
+        "path": "blocked_suspected"
+      },
+      "previous_evidence": {
+        "people": "오른쪽 전경과 왼쪽 선반 아래 작업자가 식별됨.",
+        "equipment": "중앙 왼쪽 적재 카트의 바퀴가 보임.",
+        "visibility": "얼굴 블러와 별개로 사람·카트·팔레트 식별 가능.",
+        "path": "카트·사람·팔레트가 진행 공간을 크게 차지하고 그 사이 바닥만 일부 보여, 그 너머 열린 경로의 연속이 명확하지 않음."
+      },
+      "previous_review_questions": [
+        "카트와 팔레트 사이의 얇게 보이는 바닥을 열린 경로로 인정할지 검토. 실제 통과 폭은 판단하지 않음."
+      ],
+      "attention_fields": [
+        "path"
+      ],
+      "rereview_note": "카트 왼쪽/오른쪽 좁은 바닥이 뒤로 이어지는지 확인. 식별 가능한 차단 대상과 실제 보이는 연속 공간을 모두 비교.",
+      "suggested_states": {},
+      "review_status": "pending_user_rereview",
+      "approved": false,
+      "confirmed_object_types": [
+        "cart",
+        "person"
+      ]
+    },
+    {
+      "number": 43,
+      "file": "../evaluation50/images/43_loco_task05_000010_loco_001464_001464_515040422_5261.jpg",
+      "image_sha256": "f41fada444374266e3fb0be9bcd8fd33c6d41186eca5e941ab1b3bf8a416b435",
+      "expected_states": {
+        "people": "present",
+        "equipment": "not_observed",
+        "visibility": "clear",
+        "path": "clear"
+      },
+      "previous_states": {
+        "people": "present",
+        "equipment": "not_observed",
+        "visibility": "clear",
+        "path": "clear"
+      },
+      "previous_evidence": {
+        "people": "가까운 다리와 옷 형태가 사람으로 식별됨.",
+        "equipment": "선반·팔레트·드럼 이외 운반장비는 식별되지 않음.",
+        "visibility": "다리와 선반·바닥 식별 가능.",
+        "path": "사람 오른쪽으로 앞으로 이어지는 바닥이 보임."
+      },
+      "previous_review_questions": [
+        "바로 앞 사람 다리를 차단으로 볼지, 옆에 이어지는 바닥을 clear로 볼지 검토."
+      ],
+      "attention_fields": [],
+      "rereview_note": "전체 원본 재검토에서 기존 사람·장비·경로 값과 다른 명확한 근거는 찾지 못함. 사용자 확인 필요.",
+      "suggested_states": {},
+      "review_status": "pending_user_rereview",
+      "approved": false,
+      "confirmed_object_types": [
+        "person"
+      ]
+    },
+    {
+      "number": 44,
+      "file": "../evaluation50/images/44_loco_task05_000069_loco_001948_001948_1574675876.8521795.jpg",
+      "image_sha256": "5e5c9966b9e7411c14cd47c49b3108c4bc3addadc9fb917038a62da54b167bfc",
+      "expected_states": {
+        "people": "present",
+        "equipment": "not_observed",
+        "visibility": "clear",
+        "path": "clear"
+      },
+      "previous_states": {
+        "people": "present",
+        "equipment": "not_observed",
+        "visibility": "clear",
+        "path": "clear"
+      },
+      "previous_evidence": {
+        "people": "적재물 뒤에서 조끼·몸통·팔 형태의 작업자가 보임.",
+        "equipment": "플라스틱 탱크·자재·팔레트만으로 장비를 판정하지 않음.",
+        "visibility": "얼굴 블러와 별개로 주요 객체 식별 가능.",
+        "path": "적재물 오른쪽에 넓게 이어지는 바닥이 보임."
+      },
+      "previous_review_questions": [],
+      "attention_fields": [],
+      "rereview_note": "전체 원본 재검토에서 기존 사람·장비·경로 값과 다른 명확한 근거는 찾지 못함. 사용자 확인 필요.",
+      "suggested_states": {},
+      "review_status": "pending_user_rereview",
+      "approved": false,
+      "confirmed_object_types": [
+        "person"
+      ]
+    },
+    {
+      "number": 45,
+      "file": "../evaluation50/images/45_loco_task05_000174_loco_004840_004840_2587723_785.jpg",
+      "image_sha256": "07bd44436f94284fd024340a6cb7e6dcdaf14f03dca21b3181b472ed2c3d0999",
+      "expected_states": {
+        "people": "present",
+        "equipment": "present",
+        "visibility": "clear",
+        "path": "blocked_suspected"
+      },
+      "previous_states": {
+        "people": "present",
+        "equipment": "present",
+        "visibility": "clear",
+        "path": "blocked_suspected"
+      },
+      "previous_evidence": {
+        "people": "전경 작업자와 왼쪽 부분 작업자가 식별됨.",
+        "equipment": "큰 적재 카트들에서 바퀴·프레임이 명확히 보임.",
+        "visibility": "사람·카트·선반 식별 가능.",
+        "path": "카트와 사람이 좁은 진행 공간을 크게 차지해 그 너머 열린 연속 경로를 확인하기 어려움."
+      },
+      "previous_review_questions": [],
+      "attention_fields": [
+        "path"
+      ],
+      "rereview_note": "카트와 작업자 옆 바닥이 뒤까지 이어지는지 확인. 42번 및 열린 옆 공간을 인정한 1·2번과 같은 기준을 적용.",
+      "suggested_states": {},
+      "review_status": "pending_user_rereview",
+      "approved": false,
+      "confirmed_object_types": [
+        "cart",
+        "person"
+      ]
+    },
+    {
+      "number": 46,
+      "file": "../evaluation50/images/46_loco_task05_000042_loco_001788_001788_1574674997.6873972.jpg",
+      "image_sha256": "9400adf9f69daf7c3b376ed4a92a92b26933d89beb6057496d4c3fee7b285fcc",
+      "expected_states": {
+        "people": "present",
+        "equipment": "not_observed",
+        "visibility": "clear",
+        "path": "blocked_suspected"
+      },
+      "previous_states": {
+        "people": "present",
+        "equipment": "not_observed",
+        "visibility": "clear",
+        "path": "blocked_suspected"
+      },
+      "previous_evidence": {
+        "people": "조끼·몸통·팔이 사람으로 명확히 식별됨.",
+        "equipment": "보이는 배경은 적재물·팔레트이며 운반장비는 관찰되지 않음.",
+        "visibility": "주요 사람·적재물 식별 가능.",
+        "path": "가까운 사람의 몸이 전방을 크게 가려 열린 후속 이동 공간을 확인하기 어려움."
+      },
+      "previous_review_questions": [
+        "근접 인물로 화면이 가려진 장면을 차단 의심으로 볼지, 경로 자체가 불명확한 사진으로 볼지 검토."
+      ],
+      "attention_fields": [
+        "path"
+      ],
+      "rereview_note": "가까운 사람이 화면을 크게 가림. 사람 옆 공간이 뒤로 이어지는지 확인해 막힘 의심과 미판정을 구분.",
+      "suggested_states": {},
+      "review_status": "pending_user_rereview",
+      "approved": false,
+      "confirmed_object_types": [
+        "person"
+      ]
+    },
+    {
+      "number": 47,
+      "file": "../evaluation50/images/47_loco_task05_000075_loco_001975_001975_1574676048.1215417.jpg",
+      "image_sha256": "c7af815744be5d3419cdef3203ba3c934aff5d6df4bac76d7f8952bb74ef49da",
+      "expected_states": {
+        "people": "present",
+        "equipment": "present",
+        "visibility": "clear",
+        "path": "clear"
+      },
+      "previous_states": {
+        "people": "present",
+        "equipment": "present",
+        "visibility": "clear",
+        "path": "clear"
+      },
+      "previous_evidence": {
+        "people": "오른쪽 조끼·몸통·다리가 사람으로 식별됨.",
+        "equipment": "왼쪽 포크리프트와 붉은 바퀴 달린 손수레가 식별됨.",
+        "visibility": "사람·장비·바닥 식별 가능.",
+        "path": "가운데 열린 바닥이 출입 공간으로 이어짐."
+      },
+      "previous_review_questions": [],
+      "attention_fields": [],
+      "rereview_note": "전체 원본 재검토에서 기존 사람·장비·경로 값과 다른 명확한 근거는 찾지 못함. 사용자 확인 필요.",
+      "suggested_states": {},
+      "review_status": "pending_user_rereview",
+      "approved": false,
+      "confirmed_object_types": [
+        "cart",
+        "forklift",
+        "palletjack",
+        "person"
+      ]
+    },
+    {
+      "number": 48,
+      "file": "../evaluation50/images/48_loco_task05_000058_loco_001896_001896_1574675607.1531765.jpg",
+      "image_sha256": "0f837361aeb3ac20c55cf8f18a10128fddcdd1d2e67b6925101164ceab961c85",
+      "expected_states": {
+        "people": "present",
+        "equipment": "present",
+        "visibility": "clear",
+        "path": "clear"
+      },
+      "previous_states": {
+        "people": "present",
+        "equipment": "present",
+        "visibility": "clear",
+        "path": "clear"
+      },
+      "previous_evidence": {
+        "people": "출입구 근처의 사람 몸통·다리가 식별됨.",
+        "equipment": "붉은 차체·마스트와 오른쪽 손잡이형 운반장비가 보임.",
+        "visibility": "주요 사람·장비·적재물 식별 가능.",
+        "path": "전경 적재물 오른쪽으로 출입구 앞까지 열린 바닥이 이어짐."
+      },
+      "previous_review_questions": [],
+      "attention_fields": [],
+      "rereview_note": "전체 원본 재검토에서 기존 사람·장비·경로 값과 다른 명확한 근거는 찾지 못함. 사용자 확인 필요.",
+      "suggested_states": {},
+      "review_status": "pending_user_rereview",
+      "approved": false,
+      "confirmed_object_types": [
+        "palletjack",
+        "person"
+      ]
+    },
+    {
+      "number": 49,
+      "file": "../evaluation50/images/49_loco_task05_000203_loco_004872_004872_2750622_676.jpg",
+      "image_sha256": "ce1a94fbd5c197721e38a643886091e22b635644b40fd1c51e64eac33629198e",
+      "expected_states": {
+        "people": "present",
+        "equipment": "present",
+        "visibility": "clear",
+        "path": "clear"
+      },
+      "previous_states": {
+        "people": "present",
+        "equipment": "present",
+        "visibility": "clear",
+        "path": "clear"
+      },
+      "previous_evidence": {
+        "people": "가까운 장비 위 작업자와 배경 작업자가 식별됨.",
+        "equipment": "큰 바퀴 달린 운반장비와 주변 적재 카트가 보임.",
+        "visibility": "주요 객체 식별 가능.",
+        "path": "장비 왼쪽으로 열린 바닥이 이어짐."
+      },
+      "previous_review_questions": [
+        "중앙의 가까운 장비를 차단 의심으로 볼지, 왼쪽 열린 공간을 이어지는 경로로 볼지 검토."
+      ],
+      "attention_fields": [],
+      "rereview_note": "전체 원본 재검토에서 기존 사람·장비·경로 값과 다른 명확한 근거는 찾지 못함. 사용자 확인 필요.",
+      "suggested_states": {},
+      "review_status": "pending_user_rereview",
+      "approved": false,
+      "confirmed_object_types": [
+        "cart",
+        "palletjack",
+        "person"
+      ]
+    },
+    {
+      "number": 50,
+      "file": "../evaluation50/images/50_loco_task05_000160_loco_003746_003746_3622331_6569.jpg",
+      "image_sha256": "d8fcb71644c77827acbe2f5aea461bfd53a5b49c36082049949ab691683421bc",
+      "expected_states": {
+        "people": "present",
+        "equipment": "present",
+        "visibility": "clear",
+        "path": "unknown"
+      },
+      "previous_states": {
+        "people": "present",
+        "equipment": "present",
+        "visibility": "clear",
+        "path": "unknown"
+      },
+      "previous_evidence": {
+        "people": "중앙 두 작업자의 몸·팔·다리가 식별됨.",
+        "equipment": "적재물 뒤의 검은 손잡이와 하부 운반 구조물이 보임.",
+        "visibility": "빛 번짐에도 주요 사람·적재물·장비 형태는 식별 가능함.",
+        "path": "중앙 사람·적재물이 있고 왼쪽 바닥은 강한 빛 번짐 때문에 후속 경로 연속이 명확하지 않음."
+      },
+      "previous_review_questions": [
+        "빛 번짐의 시야 제한 정도와 중앙 대상 옆 바닥이 이어지는 경로로 충분히 보이는지 검토."
+      ],
+      "attention_fields": [
+        "path"
+      ],
+      "rereview_note": "중앙 사람·적재물 왼쪽의 역광 바닥이 출입구까지 이어지는지 확인. 종류 식별과 경로 판독은 별도로 선택.",
+      "suggested_states": {},
+      "review_status": "pending_user_rereview",
+      "approved": false,
+      "confirmed_object_types": [
+        "palletjack",
+        "person"
+      ]
+    }
+  ],
+  "browser_storage_key": "state-rereview-f2f92d07225239f2295244d6d922ba922f7fd9a054823f62cddf82725ea30bfc",
+  "confirmed_object_types_annotations": "../evaluation50_object_types_confirmed_20261014/annotations.json",
+  "confirmed_object_types_sha256": "5f2054199d8746ccaaa8bd3744f5ffe4420bbbd27654f9514f405737cb0d1fe2"
+}

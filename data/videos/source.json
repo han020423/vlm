@@ -1,0 +1,14 @@
+{
+  "source": "C:\\Users\\RND-001\\Downloads\\121.로봇 관점 주행 영상 데이터\\01.데이터\\2.Validation\\1.원천데이터_230202_add\\S(특수상황)\\I(산업시설)\\2.동영상\\VS_S_I_049~054\\S_I_051\\video\\S_I_051_Video.mp4",
+  "copy": "S_I_051_Video.mp4",
+  "sequence": "S_I_051",
+  "dataset": "AIHub 121.로봇 관점 주행 영상 데이터",
+  "used_in_object_detection": "aihub_S_I_051_conf020_v1",
+  "bytes": 3063115256,
+  "sha256": "49ff7d90a39f0986e0c4e5c5b3f57bb7929bb264219bf1852b8cd27859ad1235",
+  "source_fps": 10,
+  "source_width": 3840,
+  "source_height": 2160,
+  "source_frames": 17969,
+  "copy_verified": true
+}

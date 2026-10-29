@@ -1,0 +1,122 @@
+{
+  "created_at": "2026-10-16T07:18:12.344510+00:00",
+  "confirmed_only": true,
+  "datasets": {
+    "old50": {
+      "annotations": "data/evaluation50_states_confirmed_20261014/annotations_user_review_20261016.json",
+      "sha256": "59e9dc6bb06487e4f4ae6afa406099d7db05eb479d95f8259ba01288418b8a08",
+      "count": 50
+    },
+    "dev60": {
+      "annotations": "data/video_binary_holdout_20261015/annotations_user_review_20261016.json",
+      "sha256": "236e7cb2cb764884be1837de209e95370a2825fab9020166a3707f23e3fb931e",
+      "count": 60
+    }
+  },
+  "image_edge": 512,
+  "model": "models/qwen3vl2b_int4_awq_128",
+  "state_mode": "path512_v2",
+  "state_queries": [
+    [
+      "people",
+      "Is a person visible anywhere in this warehouse image?\nA recognizable partial person counts. Use only visible evidence.\nReturn ONLY one word: yes if a person is identifiable, no if no person is observed in assessable regions, unknown if image quality or ambiguous evidence prevents assessment.\nDo not describe the image.",
+      {
+        "yes": "present",
+        "no": "not_observed",
+        "unknown": "unknown"
+      }
+    ],
+    [
+      "equipment",
+      "Is transport equipment visible anywhere in this warehouse image?\nLook for forklifts, pallet jacks, hand pallet trucks, wheeled transport carts, AMRs or transport vehicles. Recognizable partially occluded transport equipment counts.\nFixed machines, racks, boxes and pallets alone are not transport equipment.\nWheels or casters alone do not establish transport equipment.\nDistinguish a cart for carrying goods from a workstation or a frame for holding parts.\nReturn ONLY one word: yes if transport equipment is identifiable, no if none is observed in assessable regions, unknown if a possible carrier cannot be identified reliably.\nUse only visible evidence. Do not describe the image.",
+      {
+        "yes": "present",
+        "no": "not_observed",
+        "unknown": "unknown"
+      }
+    ],
+    [
+      "path",
+      "Look at the floor and the space ahead in this warehouse image.\nReturn ONLY clear or blocked.\nclear: a connected open floor passage visibly continues from the foreground ahead, sideways, or around a visible corner beside objects.\nblocked: people, transport equipment, cargo, racks, workbenches or a wall interrupt or end the onward space, and no connected open passage is visible beside them.\nA view ending at the face of stored goods, a rack, a workbench or a wall is blocked when no onward or side passage is visible.\nPeople or equipment beside an open passage do not block it. A distant vehicle alone does not establish blockage if an open passage continues beside it.\nAn isolated patch of empty foreground is insufficient for clear. Inspect the visible floor connection.\nUse visible evidence only. Do not infer hidden routes, movement, distance, physical clearance or safety. No explanation.",
+      {
+        "clear": "clear",
+        "blocked": "blocked_suspected"
+      }
+    ]
+  ],
+  "state_policy": {
+    "version": "path512_v2",
+    "fusion": "direct_mapping",
+    "word_biases": {
+      "path": {
+        "clear": 0.2
+      }
+    }
+  },
+  "queries": {
+    "people_position": {
+      "prompt": "Where are identifiable people in this image? Return ONLY left, center, right, multiple, none, or unclear. Use left/center/right for the main visible person; multiple for people spread across different horizontal regions. A recognizable partial person counts. Use none if no person is identifiable, unclear if the location cannot be determined. Do not infer hidden people or movement.",
+      "labels": [
+        "left",
+        "center",
+        "right",
+        "multiple",
+        "none",
+        "unclear"
+      ]
+    },
+    "equipment_kind": {
+      "prompt": "Which type best describes the main visible transport equipment? Return ONLY forklift, pallet_truck, cart, vehicle, none, or unclear. forklift means a forklift truck; pallet_truck means a manual or electric pallet jack; cart means a wheeled carrier for transporting goods; vehicle means another identifiable transport vehicle. Fixed machines, workbenches, storage racks and frames holding parts are not transport equipment. Wheels alone do not prove transport equipment. Use none if no equipment is identifiable, unclear if its type is ambiguous.",
+      "labels": [
+        "forklift",
+        "pallet_truck",
+        "cart",
+        "vehicle",
+        "none",
+        "unclear"
+      ]
+    },
+    "equipment_position": {
+      "prompt": "Where is the main identifiable transport equipment in this image? Return ONLY left, center, right, multiple, none, or unclear. Use horizontal image position. multiple means distinct transport equipment spread across different regions. Workbenches, storage racks and fixed machines do not count. Use none if no transport equipment is identifiable and unclear if its location cannot be determined. Do not infer movement.",
+      "labels": [
+        "left",
+        "center",
+        "right",
+        "multiple",
+        "none",
+        "unclear"
+      ]
+    },
+    "passage_evidence": {
+      "prompt": "Identify the main visible floor-passage evidence. Return ONLY one code: open_forward, open_left, open_right, blocked_person, blocked_equipment, blocked_goods, blocked_rack, blocked_wall, or unclear. Use an open code only for a connected floor passage continuing from the foreground, including a visible side turn. Use a blocked code for the object interrupting or ending the passage when no connected side passage is visible. blocked_rack includes racks and workbenches. blocked_wall includes walls and closed doors. Empty foreground alone is not an open continuation. Objects beside a connected open passage are not blockers. If the continuation or blocking cause is not identifiable, return unclear. Do not infer hidden routes, motion, physical clearance, or safety.",
+      "labels": [
+        "open_forward",
+        "open_left",
+        "open_right",
+        "blocked_person",
+        "blocked_equipment",
+        "blocked_goods",
+        "blocked_rack",
+        "blocked_wall",
+        "unclear"
+      ]
+    }
+  },
+  "sampling": {
+    "max_tokens": 12,
+    "temperature": 0,
+    "top_k": -1,
+    "seed": 1,
+    "reuse_context": false
+  },
+  "source_sha256": {
+    "evaluation/run_scene_facts.py": "0e6a7ec559b9b7664b271b5e83258d56cc55cd57895364380e3715dc2779a22e",
+    "src/fast_queries.py": "8dae3a8484fcf72d086eb471db959dab9b85195557dd0ece5eff97a2820211aa",
+    "src/fast_state.py": "9c46dc8c8786bc0b1641564f3ab7457f917aa7592bd7d7b97bca23356451ca5d",
+    "src/path_selected.py": "8effdf520117d3f1b7245995090b6d0f17ae9e8f331f0215bf642a41399b6b4d",
+    "src/prompt512.py": "c980e8a03e01f0c89a8876edf651c1a6bf6aee1f3e60c80313c1e3e1d432a045",
+    "src/path_queries.py": "1e1332e3420f01eb2dcf1504de2aa8c40d23c19b981f8c032e0acaf640c96766",
+    "src/refined_state.py": "268c1aa1916128a694c811aeff76efcbb41ffeef42d26d53d05feb3d7df981a0"
+  },
+  "note": "확정110장. 기존3상태 질의 유지. 사람/장비 있음일 때만 위치/종류 질의. 통로 근거는 상태를 입력하지 않고 독립 질문. 불일치는 표시만 하고 상태를 바꾸지 않음. 자연어 설명은 생성하지 않으며 선택 코드와 번역을 표시."
+}

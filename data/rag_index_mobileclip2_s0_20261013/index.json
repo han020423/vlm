@@ -1,0 +1,861 @@
+{
+  "schema_version": 1,
+  "reference_set_version": "1.1",
+  "manifest_sha256": "46ac60623a1ad11093e1be8b5637c6180a3fc635dd4a74b539a036d1889c5dd1",
+  "encoder_identity": {
+    "model_name": "MobileCLIP2-S0",
+    "repository": "apple/MobileCLIP2-S0",
+    "revision": "3136ea51c8ed56b9f9abfab04cb816735aaad6cb",
+    "checkpoint_sha256": "bc3bc861baa680df2f9e3dc1aa0acbe5a21af21032df385026dda70c33505aa6",
+    "open_clip_torch": "3.3.0",
+    "timm": "1.0.22",
+    "preprocess": "Compose(\n    Resize(size=256, interpolation=bilinear, max_size=None, antialias=True)\n    CenterCrop(size=(256, 256))\n    MaybeConvertMode()\n    MaybeToTensor()\n    Normalize(mean=(0, 0, 0), std=(1, 1, 1))\n)",
+    "precision": "fp32",
+    "reparameterized": true,
+    "embedding_normalization": "L2",
+    "dimension": 512
+  },
+  "environment": {
+    "python": "3.10.12",
+    "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.35",
+    "torch": "2.13.0+cu130",
+    "numpy": "2.2.6",
+    "torchvision": "0.28.0+cu130",
+    "pillow": "12.3.0",
+    "device": "cuda",
+    "cuda_runtime": "13.0",
+    "gpu": "NVIDIA GeForce RTX 5070 Ti",
+    "batch_size": 1,
+    "tf32": false,
+    "autocast": false,
+    "reparameterization_check": {
+      "max_absolute_difference": 3.5762786865234375e-07,
+      "cosine": 1.0,
+      "passed": true,
+      "probe": "deterministic 256x256 RGB ramp"
+    },
+    "image_encoder_parameters_before_reparameterization": 11406976,
+    "image_encoder_parameters_after_reparameterization": 11357504
+  },
+  "reference_count": 25,
+  "class_counts": {
+    "forklift": 5,
+    "palletjack": 5,
+    "cart": 5,
+    "AMR": 5,
+    "person": 5
+  },
+  "dimension": 512,
+  "dtype": "float32",
+  "embedding_file": "embeddings.npy",
+  "embedding_sha256": "1396cc3e56bdebf7a573c2b9a8f483ffecc51c171b3af0589121abfbee015af3",
+  "embedding_array_bytes": 51200,
+  "search": "NumPy cosine similarity of L2-normalized image embeddings; stable descending order",
+  "scope": "object category references, not unique equipment identities",
+  "model_load_ms": 4230.805277999998,
+  "build_encode_copy_save_ms": 1599.739249999999,
+  "build_timings": [
+    {
+      "reference_id": "R01",
+      "image_read_ms": 46.38481700000341,
+      "preprocess_ms": 39.71391599999663,
+      "host_to_device_ms": 1.0056440000028033,
+      "encoder_normalize_to_cpu_ms": 7.316850000002262,
+      "encode_total_ms": 94.4212270000051,
+      "input_image_size": [
+        752,
+        764
+      ],
+      "tensor_shape": [
+        1,
+        3,
+        256,
+        256
+      ]
+    },
+    {
+      "reference_id": "R02",
+      "image_read_ms": 38.47173200000498,
+      "preprocess_ms": 6.236574999995526,
+      "host_to_device_ms": 3.354385000001514,
+      "encoder_normalize_to_cpu_ms": 4.9000340000020515,
+      "encode_total_ms": 52.96272600000407,
+      "input_image_size": [
+        1330,
+        1312
+      ],
+      "tensor_shape": [
+        1,
+        3,
+        256,
+        256
+      ]
+    },
+    {
+      "reference_id": "R03",
+      "image_read_ms": 4.764285999996787,
+      "preprocess_ms": 1.0898320000052308,
+      "host_to_device_ms": 3.168697999996084,
+      "encoder_normalize_to_cpu_ms": 4.368822000003547,
+      "encode_total_ms": 13.391638000001649,
+      "input_image_size": [
+        365,
+        333
+      ],
+      "tensor_shape": [
+        1,
+        3,
+        256,
+        256
+      ]
+    },
+    {
+      "reference_id": "R04",
+      "image_read_ms": 13.635419999999954,
+      "preprocess_ms": 3.901878999997166,
+      "host_to_device_ms": 2.7487190000030637,
+      "encoder_normalize_to_cpu_ms": 5.442485999999747,
+      "encode_total_ms": 25.72850399999993,
+      "input_image_size": [
+        632,
+        962
+      ],
+      "tensor_shape": [
+        1,
+        3,
+        256,
+        256
+      ]
+    },
+    {
+      "reference_id": "R05",
+      "image_read_ms": 12.733371000003046,
+      "preprocess_ms": 2.601538000000403,
+      "host_to_device_ms": 0.3699600000004466,
+      "encoder_normalize_to_cpu_ms": 6.239788999998552,
+      "encode_total_ms": 21.94465800000245,
+      "input_image_size": [
+        650,
+        923
+      ],
+      "tensor_shape": [
+        1,
+        3,
+        256,
+        256
+      ]
+    },
+    {
+      "reference_id": "R06",
+      "image_read_ms": 3.801774000002922,
+      "preprocess_ms": 4.494823999998232,
+      "host_to_device_ms": 3.0890330000019617,
+      "encoder_normalize_to_cpu_ms": 4.813884999997242,
+      "encode_total_ms": 16.199516000000358,
+      "input_image_size": [
+        354,
+        308
+      ],
+      "tensor_shape": [
+        1,
+        3,
+        256,
+        256
+      ]
+    },
+    {
+      "reference_id": "R07",
+      "image_read_ms": 3.1376459999989947,
+      "preprocess_ms": 1.373719000000051,
+      "host_to_device_ms": 3.2068239999958337,
+      "encoder_normalize_to_cpu_ms": 4.350575000003687,
+      "encode_total_ms": 12.068763999998566,
+      "input_image_size": [
+        218,
+        372
+      ],
+      "tensor_shape": [
+        1,
+        3,
+        256,
+        256
+      ]
+    },
+    {
+      "reference_id": "R08",
+      "image_read_ms": 28.599227000000838,
+      "preprocess_ms": 8.091247999999496,
+      "host_to_device_ms": 2.3227419999969356,
+      "encoder_normalize_to_cpu_ms": 4.716074000000958,
+      "encode_total_ms": 43.72929099999823,
+      "input_image_size": [
+        947,
+        1566
+      ],
+      "tensor_shape": [
+        1,
+        3,
+        256,
+        256
+      ]
+    },
+    {
+      "reference_id": "R09",
+      "image_read_ms": 3.4726350000013895,
+      "preprocess_ms": 1.2603910000024143,
+      "host_to_device_ms": 3.191479999998137,
+      "encoder_normalize_to_cpu_ms": 4.690519000000393,
+      "encode_total_ms": 12.615025000002333,
+      "input_image_size": [
+        202,
+        357
+      ],
+      "tensor_shape": [
+        1,
+        3,
+        256,
+        256
+      ]
+    },
+    {
+      "reference_id": "R10",
+      "image_read_ms": 2.551048000000833,
+      "preprocess_ms": 1.1984200000014766,
+      "host_to_device_ms": 3.1816979999987893,
+      "encoder_normalize_to_cpu_ms": 4.659123999999792,
+      "encode_total_ms": 11.590290000000891,
+      "input_image_size": [
+        240,
+        125
+      ],
+      "tensor_shape": [
+        1,
+        3,
+        256,
+        256
+      ]
+    },
+    {
+      "reference_id": "R11",
+      "image_read_ms": 2.351902999997435,
+      "preprocess_ms": 4.1940150000030485,
+      "host_to_device_ms": 3.175825999996107,
+      "encoder_normalize_to_cpu_ms": 5.122927000002164,
+      "encode_total_ms": 14.844670999998755,
+      "input_image_size": [
+        229,
+        157
+      ],
+      "tensor_shape": [
+        1,
+        3,
+        256,
+        256
+      ]
+    },
+    {
+      "reference_id": "R12",
+      "image_read_ms": 2.7704140000039956,
+      "preprocess_ms": 1.183914999998592,
+      "host_to_device_ms": 3.2051660000007587,
+      "encoder_normalize_to_cpu_ms": 4.674807999997199,
+      "encode_total_ms": 11.834303000000546,
+      "input_image_size": [
+        289,
+        150
+      ],
+      "tensor_shape": [
+        1,
+        3,
+        256,
+        256
+      ]
+    },
+    {
+      "reference_id": "R13",
+      "image_read_ms": 3.261387999998533,
+      "preprocess_ms": 1.5542209999992451,
+      "host_to_device_ms": 3.274693999998135,
+      "encoder_normalize_to_cpu_ms": 4.241057000001547,
+      "encode_total_ms": 12.33135999999746,
+      "input_image_size": [
+        125,
+        357
+      ],
+      "tensor_shape": [
+        1,
+        3,
+        256,
+        256
+      ]
+    },
+    {
+      "reference_id": "R14",
+      "image_read_ms": 15.928422000001774,
+      "preprocess_ms": 12.110569999997267,
+      "host_to_device_ms": 0.31958000000287257,
+      "encoder_normalize_to_cpu_ms": 16.65821799999634,
+      "encode_total_ms": 45.01678999999825,
+      "input_image_size": [
+        513,
+        1732
+      ],
+      "tensor_shape": [
+        1,
+        3,
+        256,
+        256
+      ]
+    },
+    {
+      "reference_id": "R15",
+      "image_read_ms": 5.869011000001478,
+      "preprocess_ms": 1.4708389999995575,
+      "host_to_device_ms": 3.1757349999992357,
+      "encoder_normalize_to_cpu_ms": 4.7201790000031,
+      "encode_total_ms": 15.235764000003371,
+      "input_image_size": [
+        266,
+        615
+      ],
+      "tensor_shape": [
+        1,
+        3,
+        256,
+        256
+      ]
+    },
+    {
+      "reference_id": "R16",
+      "image_read_ms": 28.591822000002765,
+      "preprocess_ms": 39.81003699999519,
+      "host_to_device_ms": 0.32624100000333556,
+      "encoder_normalize_to_cpu_ms": 7.472989000000041,
+      "encode_total_ms": 76.20108900000133,
+      "input_image_size": [
+        1069,
+        1308
+      ],
+      "tensor_shape": [
+        1,
+        3,
+        256,
+        256
+      ]
+    },
+    {
+      "reference_id": "R17",
+      "image_read_ms": 9.668538999996201,
+      "preprocess_ms": 4.465690000003519,
+      "host_to_device_ms": 3.2209899999955383,
+      "encoder_normalize_to_cpu_ms": 4.845944999999574,
+      "encode_total_ms": 22.201163999994833,
+      "input_image_size": [
+        603,
+        713
+      ],
+      "tensor_shape": [
+        1,
+        3,
+        256,
+        256
+      ]
+    },
+    {
+      "reference_id": "R18",
+      "image_read_ms": 9.022612999999069,
+      "preprocess_ms": 1.7752050000012787,
+      "host_to_device_ms": 3.201196999995659,
+      "encoder_normalize_to_cpu_ms": 4.4086330000041585,
+      "encode_total_ms": 18.407648000000165,
+      "input_image_size": [
+        456,
+        798
+      ],
+      "tensor_shape": [
+        1,
+        3,
+        256,
+        256
+      ]
+    },
+    {
+      "reference_id": "R19",
+      "image_read_ms": 7.154251999999417,
+      "preprocess_ms": 3.937923000002286,
+      "host_to_device_ms": 3.23061999999652,
+      "encoder_normalize_to_cpu_ms": 4.568435999999565,
+      "encode_total_ms": 18.891230999997788,
+      "input_image_size": [
+        478,
+        602
+      ],
+      "tensor_shape": [
+        1,
+        3,
+        256,
+        256
+      ]
+    },
+    {
+      "reference_id": "R20",
+      "image_read_ms": 22.122438000003797,
+      "preprocess_ms": 21.813097999995534,
+      "host_to_device_ms": 0.28273099999864826,
+      "encoder_normalize_to_cpu_ms": 5.993521000000612,
+      "encode_total_ms": 50.21178799999859,
+      "input_image_size": [
+        1379,
+        904
+      ],
+      "tensor_shape": [
+        1,
+        3,
+        256,
+        256
+      ]
+    },
+    {
+      "reference_id": "R21",
+      "image_read_ms": 12.174393999998756,
+      "preprocess_ms": 4.506822000003297,
+      "host_to_device_ms": 3.2521669999994174,
+      "encoder_normalize_to_cpu_ms": 16.874096999998756,
+      "encode_total_ms": 36.807480000000226,
+      "input_image_size": [
+        514,
+        892
+      ],
+      "tensor_shape": [
+        1,
+        3,
+        256,
+        256
+      ]
+    },
+    {
+      "reference_id": "R22",
+      "image_read_ms": 2.548470999997221,
+      "preprocess_ms": 3.565896000004898,
+      "host_to_device_ms": 3.4687730000015904,
+      "encoder_normalize_to_cpu_ms": 4.288711999997474,
+      "encode_total_ms": 13.871852000001184,
+      "input_image_size": [
+        270,
+        113
+      ],
+      "tensor_shape": [
+        1,
+        3,
+        256,
+        256
+      ]
+    },
+    {
+      "reference_id": "R23",
+      "image_read_ms": 2.0799899999985882,
+      "preprocess_ms": 1.2771499999999492,
+      "host_to_device_ms": 3.1958069999973304,
+      "encoder_normalize_to_cpu_ms": 4.115593000001638,
+      "encode_total_ms": 10.668539999997506,
+      "input_image_size": [
+        255,
+        97
+      ],
+      "tensor_shape": [
+        1,
+        3,
+        256,
+        256
+      ]
+    },
+    {
+      "reference_id": "R24",
+      "image_read_ms": 10.393921000002138,
+      "preprocess_ms": 3.8565859999977192,
+      "host_to_device_ms": 3.343028999999831,
+      "encoder_normalize_to_cpu_ms": 4.725724000003595,
+      "encode_total_ms": 22.319260000003283,
+      "input_image_size": [
+        492,
+        904
+      ],
+      "tensor_shape": [
+        1,
+        3,
+        256,
+        256
+      ]
+    },
+    {
+      "reference_id": "R25",
+      "image_read_ms": 6.703907999998648,
+      "preprocess_ms": 1.7487160000015933,
+      "host_to_device_ms": 3.2908909999989078,
+      "encoder_normalize_to_cpu_ms": 4.398401000003105,
+      "encode_total_ms": 16.141916000002254,
+      "input_image_size": [
+        450,
+        759
+      ],
+      "tensor_shape": [
+        1,
+        3,
+        256,
+        256
+      ]
+    }
+  ],
+  "references": [
+    {
+      "reference_id": "R01",
+      "object_id": "OBJ-FORKLIFT",
+      "class_name": "forklift",
+      "description": "리치형 지게차. 높은 리프트 마스트, 운전 공간, 바퀴가 달린 차체와 앞쪽 포크가 보인다.",
+      "image_file": "images/R01_forklift.png",
+      "image_sha256": "af818f9a1b58c676cdabbe861bed9873c1f795e2771438ef0b3ee92a45af2f57",
+      "original_file": "originals/R01_forklift.jpg",
+      "original_sha256": "2573c70c9435be82faabadfc83d239d8d1a173dec31d9a902936d58aee1cfcb0",
+      "source": "loco",
+      "source_split": "train",
+      "group_key": "loco:task06:window11",
+      "row": 0
+    },
+    {
+      "reference_id": "R02",
+      "object_id": "OBJ-FORKLIFT",
+      "class_name": "forklift",
+      "description": "좌석형 지게차. 운전석과 상부 보호 프레임, 큰 바퀴와 뒤쪽 차체가 사선으로 보인다.",
+      "image_file": "images/R02_forklift.png",
+      "image_sha256": "f2471a1c9ed3113f579488b84701d38fced7bb54aa3e19c0f1cffd3d261ab7c3",
+      "original_file": "originals/R02_forklift.jpg",
+      "original_sha256": "58c9babad2a7427760712b1cdd81387757b2907c34843344c10a8da0cf814f3d",
+      "source": "aihub",
+      "source_split": "train",
+      "group_key": "aihub:S_I_021",
+      "row": 1
+    },
+    {
+      "reference_id": "R03",
+      "object_id": "OBJ-FORKLIFT",
+      "class_name": "forklift",
+      "description": "붉은 리치형 지게차. 높은 검은 마스트와 차체 바퀴, 낮은 포크 구조가 함께 보인다.",
+      "image_file": "images/R03_forklift.png",
+      "image_sha256": "32f8197222e94179310fa79864b94f77b8d7c9a6b6321b1ee733b037e9925964",
+      "original_file": "originals/R03_forklift.jpg",
+      "original_sha256": "4d0b95e0a54a6ad8ebbc44a5ef9c8f22436b5ad80607031e43ee6fc91e0312cd",
+      "source": "addverb",
+      "source_split": "train",
+      "group_key": "addverb:camera2:window338806504",
+      "row": 2
+    },
+    {
+      "reference_id": "R04",
+      "object_id": "OBJ-PALLETJACK",
+      "class_name": "palletjack",
+      "description": "수동 팔레트잭. 긴 조작 손잡이, 낮은 두 갈래 포크와 손잡이 아래 바퀴가 보인다.",
+      "image_file": "images/R04_palletjack.png",
+      "image_sha256": "e72ea488155c45ee061b7066cf73288be6d320c718ba9a60de949ea08cc40dfa",
+      "original_file": "originals/R04_palletjack.jpg",
+      "original_sha256": "e34d02c8383e383190419e61ac50397b53177669c9edc63514712b0eb2813690",
+      "source": "aihub",
+      "source_split": "train",
+      "group_key": "aihub:S_I_026",
+      "row": 3
+    },
+    {
+      "reference_id": "R05",
+      "object_id": "OBJ-PALLETJACK",
+      "class_name": "palletjack",
+      "description": "수동 팔레트잭. 붉은 손잡이와 두 갈래의 낮고 긴 포크가 사선으로 보인다.",
+      "image_file": "images/R05_palletjack.png",
+      "image_sha256": "14137b51c9e9c8729ce0f83d1e52616a709532cdff7b1e23aba49981ca8614e9",
+      "original_file": "originals/R05_palletjack.jpg",
+      "original_sha256": "b5136bdef91a2f7049467eedbbf03ec7f9acc5ce5ac9adc2b36f47b0dab419bd",
+      "source": "aihub",
+      "source_split": "train",
+      "group_key": "aihub:S_I_021",
+      "row": 4
+    },
+    {
+      "reference_id": "R06",
+      "object_id": "OBJ-PALLETJACK",
+      "class_name": "palletjack",
+      "description": "전동 팔레트잭. 조작 손잡이와 구동 차체, 바닥 가까이 뻗은 긴 포크와 작은 바퀴가 보인다. 기존 데이터셋의 palletjack 분류를 사용자 확인 후 채택했다.",
+      "image_file": "images/R06_palletjack.png",
+      "image_sha256": "03c31c4170c00e90f7847dcae8aa9906655d93cf805d37ba5d0ddfa12b047792",
+      "original_file": "originals/R06_palletjack.jpg",
+      "original_sha256": "ba6a2ed0c995f6a6eb0aae54a25d17e4a840051adc82daa3fb7de4f859488151",
+      "source": "addverb",
+      "source_split": "train",
+      "group_key": "addverb:camera1:window338806504",
+      "row": 5
+    },
+    {
+      "reference_id": "R07",
+      "object_id": "OBJ-CART",
+      "class_name": "cart",
+      "description": "운반 카트. 높고 열린 금속 프레임과 적재 받침, 하단 캐스터 바퀴가 보인다.",
+      "image_file": "images/R07_cart.png",
+      "image_sha256": "490b3156d6663cad315b0a273303c875af544aab2180f65f4ac49e40a931d9b4",
+      "original_file": "originals/R07_cart.jpg",
+      "original_sha256": "d2d5efb1a7017bc34177ad64e0bfeec0b090f1e12dde223ccc220d2a1b4ae959",
+      "source": "loco",
+      "source_split": "train",
+      "group_key": "loco:task05:window1",
+      "row": 6
+    },
+    {
+      "reference_id": "R08",
+      "object_id": "OBJ-CART",
+      "class_name": "cart",
+      "description": "운반 카트. 파란 적재함과 높은 지지 프레임, 아래쪽 캐스터 바퀴가 보이며 도구가 실려 있다.",
+      "image_file": "images/R08_cart.png",
+      "image_sha256": "ed9c09d69d2a7f4bb387a3b9946cf971e13dfb4002d3be5c3bbc6afc8c421a21",
+      "original_file": "originals/R08_cart.jpg",
+      "original_sha256": "e2e9ea64a3b157fe7ab6070f251a7611b39bc9b1f9574695576cb68bbadd9473",
+      "source": "aihub",
+      "source_split": "train",
+      "group_key": "aihub:S_I_024",
+      "row": 7
+    },
+    {
+      "reference_id": "R09",
+      "object_id": "OBJ-CART",
+      "class_name": "cart",
+      "description": "운반 카트. 상자를 실은 붉은 다단 프레임과 바닥의 여러 캐스터 바퀴가 보인다.",
+      "image_file": "images/R09_cart.png",
+      "image_sha256": "6a413130e952923204f214be295f3cedb33f6089d7828ec9b00298b66a0de804",
+      "original_file": "originals/R09_cart.jpg",
+      "original_sha256": "ceb0e4da20437efecf058baa0be706c0d56c15830350538efb659b7e620bb5a3",
+      "source": "addverb",
+      "source_split": "train",
+      "group_key": "addverb:camera2:window338806525",
+      "row": 8
+    },
+    {
+      "reference_id": "R10",
+      "object_id": "OBJ-AMR",
+      "class_name": "AMR",
+      "description": "AMR 후보. 회색 운반 프레임 아래 낮은 붉은 로봇 본체와 녹색 표시등이 보인다. 종류는 Addverb 라벨에 근거하며 사진만으로 자율주행 여부를 확정하지 않는다.",
+      "image_file": "images/R10_AMR.png",
+      "image_sha256": "e707859706b467470aedcfe0ae5a03b4ece9d862e02d9c8d52232c1f6f1d0746",
+      "original_file": "originals/R10_AMR.jpg",
+      "original_sha256": "e61f53e1d75492e59dbd4c0c7800d82151b229981eb348537fd2f20f945b3838",
+      "source": "addverb",
+      "source_split": "train",
+      "group_key": "addverb:camera4:window338806502",
+      "row": 9
+    },
+    {
+      "reference_id": "R11",
+      "object_id": "OBJ-AMR",
+      "class_name": "AMR",
+      "description": "AMR 후보. 검은 상부와 낮은 붉은 본체, 하단 녹색 표시등이 보인다. 종류는 Addverb 라벨에 근거한다.",
+      "image_file": "images/R11_AMR.png",
+      "image_sha256": "ce558c19103e6b21a8d4a1b383ea953e9b60cb883171fb2adf1682a51c5443b6",
+      "original_file": "originals/R11_AMR.jpg",
+      "original_sha256": "054badbfd0fc72b3069c4d0065efe199a7f8823ccbb20c86e48ea89a7ff45085",
+      "source": "addverb",
+      "source_split": "train",
+      "group_key": "addverb:camera4:window338806504",
+      "row": 10
+    },
+    {
+      "reference_id": "R12",
+      "object_id": "OBJ-AMR",
+      "class_name": "AMR",
+      "description": "AMR 후보. 저조도에서 낮은 붉은 본체와 검은 상부, 녹색 표시등이 보인다. 종류는 Addverb 라벨에 근거한다.",
+      "image_file": "images/R12_AMR.png",
+      "image_sha256": "d8e54740647530f9595e71b449b21fd0cb6bcbaf57ec3745a2d9d565a8d4915d",
+      "original_file": "originals/R12_AMR.jpg",
+      "original_sha256": "a25d5731ad2f8949a9fb5f40a03321211bf9c08746bfdf2b4bd95bda82a81076",
+      "source": "addverb",
+      "source_split": "train",
+      "group_key": "addverb:camera4:window338806503",
+      "row": 11
+    },
+    {
+      "reference_id": "R13",
+      "object_id": "OBJ-PERSON",
+      "class_name": "person",
+      "description": "사람. 머리·몸통·두 팔·두 다리로 이어지는 전신 형태가 보인다. 옷 색상과 물건 보유 여부는 사람 판정의 필수 조건이 아니다.",
+      "image_file": "images/R13_person.png",
+      "image_sha256": "10f29b67a96f4907f06b1ff0204a31221ef186ce46c8e7ace09f08f8988b9d80",
+      "original_file": "originals/R13_person.jpg",
+      "original_sha256": "f656d84355a028a191995979c76977b54e964b1bc8370b933afbcf7d6158ee52",
+      "source": "addverb",
+      "source_split": "train",
+      "group_key": "addverb:camera2:window338806559",
+      "row": 12
+    },
+    {
+      "reference_id": "R14",
+      "object_id": "OBJ-PERSON",
+      "class_name": "person",
+      "description": "사람. 실외 장면에서 머리·몸통·팔·다리와 신발이 보인다. 얼굴 블러는 원본에 있는 상태를 유지했다.",
+      "image_file": "images/R14_person.png",
+      "image_sha256": "9a963286daea1a4fd0feabeea73a2370fe75337da888c97539f4a5484ee1ca18",
+      "original_file": "originals/R14_person.jpg",
+      "original_sha256": "8407f89803bbfe738599a2acb78f8b98d4c8103cc6a1ff018df602f86ce1d746",
+      "source": "aihub",
+      "source_split": "train",
+      "group_key": "aihub:S_I_007",
+      "row": 13
+    },
+    {
+      "reference_id": "R15",
+      "object_id": "OBJ-PERSON",
+      "class_name": "person",
+      "description": "사람. 선반 옆 작업자의 몸통과 팔·다리가 보인다. 뒤쪽 시점의 인체 형태를 참고한다.",
+      "image_file": "images/R15_person.png",
+      "image_sha256": "0cf353da3b0970f3c74d440d6b0d42f8c78a410a1cdef751d00d095b75588d2a",
+      "original_file": "originals/R15_person.jpg",
+      "original_sha256": "5675e853081fa0d8eb72d31a1662fdd4eedb99837d388b30f81606d2b8078357",
+      "source": "loco",
+      "source_split": "train",
+      "group_key": "loco:task06:window25",
+      "row": 14
+    },
+    {
+      "reference_id": "R16",
+      "object_id": "OBJ-FORKLIFT",
+      "class_name": "forklift",
+      "description": "좌석형 지게차의 앞쪽 사선. 검은 리프트 마스트와 포크·적재 받침, 운전석 보호 프레임, 바퀴가 보인다.",
+      "image_file": "images/R16_forklift.png",
+      "image_sha256": "33da76eaa814f70df46ebd2d6a51bb16ee1ca657b551f5b1d6cefac4f6d76f1f",
+      "original_file": "originals/R16_forklift.jpg",
+      "original_sha256": "f32208cbdf76833398900b7bd7bd96b9fa193e49b2c5a6ebe851292f69b4a5a6",
+      "source": "aihub",
+      "source_split": "train",
+      "group_key": "aihub:S_I_010",
+      "row": 15
+    },
+    {
+      "reference_id": "R17",
+      "object_id": "OBJ-FORKLIFT",
+      "class_name": "forklift",
+      "description": "노란 좌석형 지게차의 실외 후방 사선. 운전석과 보호 프레임, 차체와 바퀴가 보인다.",
+      "image_file": "images/R17_forklift.png",
+      "image_sha256": "2e2333ffab59305f006653cba3318e474e87709ba2856d2a60c269ba2be9ec20",
+      "original_file": "originals/R17_forklift.jpg",
+      "original_sha256": "570972427e66c28377fffa68a4136427b13f23f1d1600020424f777b48b4d4a3",
+      "source": "aihub",
+      "source_split": "train",
+      "group_key": "aihub:S_I_014",
+      "row": 16
+    },
+    {
+      "reference_id": "R18",
+      "object_id": "OBJ-PALLETJACK",
+      "class_name": "palletjack",
+      "description": "주황색 수동 팔레트잭. 검은 조작 손잡이, 낮은 두 갈래 포크와 손잡이 아래 차륜이 보인다.",
+      "image_file": "images/R18_palletjack.png",
+      "image_sha256": "6e387e5fc5fca5265fd6d1a0be92f3cda7cf0595fe26e6ba1a86c7a612671963",
+      "original_file": "originals/R18_palletjack.jpg",
+      "original_sha256": "61fc032a5847ff20858a7902e7f17ec4fe52eba00f99924588e5ba87a2ccbfff",
+      "source": "aihub",
+      "source_split": "train",
+      "group_key": "aihub:S_I_010",
+      "row": 17
+    },
+    {
+      "reference_id": "R19",
+      "object_id": "OBJ-PALLETJACK",
+      "class_name": "palletjack",
+      "description": "노란 수동 팔레트잭. 세워진 조작 손잡이와 낮은 두 갈래 포크가 보이며 주변 적재 용기와 일부 겹친다.",
+      "image_file": "images/R19_palletjack.png",
+      "image_sha256": "94acdc0efebbf54e24d780ae43f82459e165aed9f6df8583ae76d6be702c2b82",
+      "original_file": "originals/R19_palletjack.jpg",
+      "original_sha256": "d7d54729ef2abf09ad76b92db704ff003b6aae670da8d1d1eb8078a8bb0e3a19",
+      "source": "aihub",
+      "source_split": "train",
+      "group_key": "aihub:S_I_011",
+      "row": 18
+    },
+    {
+      "reference_id": "R20",
+      "object_id": "OBJ-CART",
+      "class_name": "cart",
+      "description": "낮은 붉은 운반 카트. 수평 적재 받침과 금속 프레임, 아래쪽 캐스터 바퀴가 보인다.",
+      "image_file": "images/R20_cart.png",
+      "image_sha256": "02efb484296089de936be4e3ba99a78f435b63fb309f2a8023270622f9ad58da",
+      "original_file": "originals/R20_cart.jpg",
+      "original_sha256": "967685ecbbbeabf49c649b23ffaa8d5b50a93bcf97001f399b4bac3773a37a5d",
+      "source": "aihub",
+      "source_split": "train",
+      "group_key": "aihub:S_I_022",
+      "row": 19
+    },
+    {
+      "reference_id": "R21",
+      "object_id": "OBJ-CART",
+      "class_name": "cart",
+      "description": "빈 롤테이너형 운반 카트. 높은 열린 금속 프레임, 낮은 적재 받침과 여러 캐스터 바퀴가 보인다.",
+      "image_file": "images/R21_cart.png",
+      "image_sha256": "1b3239aec7a007e0d17dfeb448772a3fe0861e9ff9f89a627dfcf27f71d0a922",
+      "original_file": "originals/R21_cart.jpg",
+      "original_sha256": "3cad38dc8580129658403af17ab6e2d944edb9b2ec6623e432b0fa95f31804d6",
+      "source": "loco",
+      "source_split": "train",
+      "group_key": "loco:task06:window17",
+      "row": 20
+    },
+    {
+      "reference_id": "R22",
+      "object_id": "OBJ-AMR",
+      "class_name": "AMR",
+      "description": "AMR 참고 사진. 다른 카메라에서 운반 프레임 아래 낮은 붉은 로봇 본체 일부가 보이며 프레임에 가려져 있다. 종류는 Addverb 라벨에 근거한다.",
+      "image_file": "images/R22_AMR.png",
+      "image_sha256": "a70417afea9caddb691a296356e833cde7c7dcf4767acb8bf94e7953e8390353",
+      "original_file": "originals/R22_AMR.jpg",
+      "original_sha256": "08141e0e0da8661700d1c2e049cb24212a6f900e76bf44c5e8bf212266988cf3",
+      "source": "addverb",
+      "source_split": "valid",
+      "group_key": "addverb:camera2:window338806574",
+      "row": 21
+    },
+    {
+      "reference_id": "R23",
+      "object_id": "OBJ-AMR",
+      "class_name": "AMR",
+      "description": "AMR 참고 사진. 다른 카메라·촬영 구간에서 낮은 붉은 차체와 검은 상부, 녹색 표시등이 사선으로 보인다. 종류는 Addverb 라벨에 근거한다.",
+      "image_file": "images/R23_AMR.png",
+      "image_sha256": "49a6ae15d87d52d16fd79a0bc1c1c38f3b1be21871cd3bb0450e6263bdbb6adf",
+      "original_file": "originals/R23_AMR.jpg",
+      "original_sha256": "0e6c09f3bcf46507d4400401b519cf06a1d879541878a9754bed75fb1e672579",
+      "source": "addverb",
+      "source_split": "train",
+      "group_key": "addverb:camera1:window338806698",
+      "row": 22
+    },
+    {
+      "reference_id": "R24",
+      "object_id": "OBJ-PERSON",
+      "class_name": "person",
+      "description": "몸을 앞으로 숙인 작업자. 머리·몸통·팔·다리의 연결과 신발이 보인다. 자세가 달라져도 인체 형태를 참고한다.",
+      "image_file": "images/R24_person.png",
+      "image_sha256": "05184f4bd0be1595b388379b8194c25a8b86a0e99796e65a7993153f113d1ebf",
+      "original_file": "originals/R24_person.jpg",
+      "original_sha256": "db9f9edc15297746299e39e4286a79892e6450be886712cddb4a4655e1982e88",
+      "source": "aihub",
+      "source_split": "train",
+      "group_key": "aihub:S_I_015",
+      "row": 23
+    },
+    {
+      "reference_id": "R25",
+      "object_id": "OBJ-PERSON",
+      "class_name": "person",
+      "description": "낮은 곳에 앉은 작업자. 안전모를 쓴 머리와 몸통, 굽힌 팔·다리, 신발이 보인다. 얼굴과 일부 신체가 가려진 자세다.",
+      "image_file": "images/R25_person.png",
+      "image_sha256": "1bc647fd3fad216df324f0ea08994577c160b00b2634b12bca1635eae2a96386",
+      "original_file": "originals/R25_person.jpg",
+      "original_sha256": "3d959cac3e254bffb64dfdf2fafdbd9085a2797e80d195ddc5b67936fffa6698",
+      "source": "aihub",
+      "source_split": "train",
+      "group_key": "aihub:S_I_047",
+      "row": 24
+    }
+  ]
+}

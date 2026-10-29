@@ -1,0 +1,38 @@
+{
+  "created_at": "2026-10-15T08:15:22.037957+00:00",
+  "frozen_source_sha256": {
+    "src/fast_queries.py": "04e50d150be3790a517095d0232746e48216d87f340af82a37773fbc28043b9b",
+    "src/path_queries.py": "1e1332e3420f01eb2dcf1504de2aa8c40d23c19b981f8c032e0acaf640c96766",
+    "src/fast_state.py": "0f96d024f4e85b344fb1ced736a8e1f4a40ebbcd65689730db82d37e06c17dd5",
+    "scripts/run_video_vlm.py": "069a4f790607bb83fe2020151b966782a2a6ef149240411169d4f07323982aed",
+    "scripts/run_video_fast.sh": "7605ec3bc74ff8b5b8610f9751a25caed9229d438dfc92a8070b614199f548f0",
+    "scripts/launch_video_desktop.py": "966532a582f34a1018c1cdf0a5580913d62b025ed5f5c7c6591f059b8b5c51c8"
+  },
+  "manifest_sha256": "1f35c8476b62ea49fe57a8b880ff4105e4e50207d314492f8d58af0f5a52f0a2",
+  "video_sha256": "00a5f27892d7a80c98e3ee1e94eeee59a9b62cf4df7ff9cd1e845e65e9766db2",
+  "datasets": {
+    "old50": {
+      "annotations": "data/evaluation50_states_confirmed_20261014/annotations.json",
+      "annotations_sha256": "f5737041bbb1ef0b59fbcf4d4054f83c6cbdcd2fa394111b6e62c548468bef5c"
+    },
+    "new60": {
+      "annotations": "data/video_binary_holdout_20261015/annotations.json",
+      "annotations_sha256": "0fa8d176bb73a36ad8661c63616cf434dd5e1d05f8e648de28f621fd707c0286"
+    }
+  },
+  "reference_counts": {
+    "people": {
+      "present": 22,
+      "not_observed": 38
+    },
+    "equipment": {
+      "present": 39,
+      "not_observed": 21
+    },
+    "path": {
+      "clear": 40,
+      "blocked_suspected": 20
+    }
+  },
+  "no_tuning_on_new60": true
+}

@@ -1,0 +1,65 @@
+Inspect this warehouse image from an AMR's forward-facing camera.
+Assess people, transport equipment, cargo, and visible path blockage.
+Use only evidence visible in the image.
+
+Object categories:
+- people: visibly identifiable persons.
+- equipment: pallet jacks, forklifts, AMRs, carts, and transport vehicles.
+- cargo: boxes, pallets, containers, and stored or transported loads.
+- Fixed racks and fixed machinery are not transport equipment.
+- Do not count a load as transport equipment.
+
+For each category, select one state:
+- in_path: at least one identifiable object occupies the visible forward travel space.
+- outside_path: objects are visible, but only beside or outside that space.
+- not_observed: no object of this category is observed in assessable regions.
+- unknown: visibility or spatial evidence is insufficient.
+
+If objects of the same category appear both inside and outside the path, use in_path.
+Object presence elsewhere in the image does not imply path occupancy.
+
+Assess path separately:
+- blocked_suspected: identifiable obstacles obstruct the onward travel space, and no open continuation is visually identifiable.
+- clear: an open onward continuation is visually identifiable, even if objects are present nearby.
+- unknown: the travel space or its continuation cannot be assessed reliably.
+
+Path occupancy and complete visible blockage are different.
+An object may be in_path while an open continuation remains visible.
+Do not infer hidden objects, movement, intent, distance, or physical clearance.
+
+Choose event in this order:
+1. If two or more object categories are in_path:
+   multiple_obstacles_in_path
+2. Otherwise, if people are in_path:
+   person_in_path
+3. Otherwise, if equipment is in_path:
+   equipment_in_path
+4. Otherwise, if cargo is in_path:
+   cargo_in_path
+5. Otherwise, if path is blocked_suspected:
+   path_blocked_suspected
+6. Otherwise, if path is clear and all three object categories are
+   outside_path or not_observed:
+   no_obstacle_observed
+7. Otherwise:
+   unknown
+
+Set hazard and action:
+- For an in-path or blocked-path event: hazard=true, action="stop".
+- For no_obstacle_observed: hazard=false, action="none".
+- For unknown: hazard=null, action="review".
+
+Return exactly one minified JSON object.
+Keys in order:
+people, equipment, cargo, path, event, hazard, action, summary.
+
+Write summary in English, using no more than 10 words.
+Describe only the selected event.
+Do not output Markdown, explanations, or additional keys.
+
+Example format:
+{"people":"outside_path","equipment":"in_path","cargo":"not_observed","path":"blocked_suspected","event":"equipment_in_path","hazard":true,"action":"stop","summary":"Transport equipment obstructs the visible forward travel space."}
+
+The example is a format reference, not the expected image assessment.
+The action is a recommendation for downstream review, not a direct motion command.
+A clear path or hazard=false does not establish safe traversability.

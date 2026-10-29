@@ -1,0 +1,110 @@
+{
+  "created_at": "2026-10-16T04:21:31.760964+00:00",
+  "confirmed_only": true,
+  "image_edge": 512,
+  "datasets": {
+    "old50": {
+      "annotations": "data/evaluation50_states_confirmed_20261014/annotations_user_review_20261016.json",
+      "sha256": "59e9dc6bb06487e4f4ae6afa406099d7db05eb479d95f8259ba01288418b8a08",
+      "count": 50
+    },
+    "dev60": {
+      "annotations": "data/video_binary_holdout_20261015/annotations_user_review_20261016.json",
+      "sha256": "236e7cb2cb764884be1837de209e95370a2825fab9020166a3707f23e3fb931e",
+      "count": 60
+    }
+  },
+  "candidates": [
+    [
+      "baseline",
+      "Look at the floor and the space ahead in this warehouse image.\nReturn ONLY clear or blocked.\nclear: a connected open floor passage visibly continues from the foreground ahead or beside objects.\nblocked: people, transport equipment, cargo, racks, workbenches or a wall interrupt or end the onward space, and no connected open passage is visible beside them.\nA view ending at the face of stored goods, a rack, a workbench or a wall is blocked when no onward or side passage is visible.\nPeople or equipment beside an open passage do not block it. A distant vehicle alone does not establish blockage if an open passage continues beside it.\nAn isolated patch of empty foreground is insufficient for clear. Inspect the visible floor connection.\nUse visible evidence only. Do not infer hidden routes, movement, distance, physical clearance or safety. No explanation.",
+      {
+        "clear": "clear",
+        "blocked": "blocked_suspected"
+      }
+    ],
+    [
+      "open_word",
+      "Look at the floor and the space ahead in this warehouse image.\nReturn ONLY open or blocked.\nopen: a connected open floor passage visibly continues from the foreground ahead or beside objects.\nblocked: people, transport equipment, cargo, racks, workbenches or a wall interrupt or end the onward space, and no connected open passage is visible beside them.\nA view ending at the face of stored goods, a rack, a workbench or a wall is blocked when no onward or side passage is visible.\nPeople or equipment beside an open passage do not block it. A distant vehicle alone does not establish blockage if an open passage continues beside it.\nAn isolated patch of empty foreground is insufficient for open. Inspect the visible floor connection.\nUse visible evidence only. Do not infer hidden routes, movement, distance, physical openance or safety. No explanation.",
+      {
+        "open": "clear",
+        "blocked": "blocked_suspected"
+      }
+    ],
+    [
+      "yes_no",
+      "Look at the floor and the space ahead in this warehouse image.\nIs the visible onward passage blocked? Return ONLY no or yes.\nno: a connected open floor passage visibly continues from the foreground ahead or beside objects.\nyes: people, transport equipment, cargo, racks, workbenches or a wall interrupt or end the onward space, and no connected open passage is visible beside them.\nA view ending at the face of stored goods, a rack, a workbench or a wall is blocked when no onward or side passage is visible.\nPeople or equipment beside an open passage do not block it. A distant vehicle alone does not establish blockage if an open passage continues beside it.\nAn isolated patch of empty foreground is insufficient for no. Inspect the visible floor connection.\nUse visible evidence only. Do not infer hidden routes, movement, distance, physical clearance or safety. No explanation.",
+      {
+        "no": "clear",
+        "yes": "blocked_suspected"
+      }
+    ],
+    [
+      "free_word",
+      "Look at the floor and the space ahead in this warehouse image.\nReturn ONLY free or blocked.\nfree: a connected open floor passage visibly continues from the foreground ahead or beside objects.\nblocked: people, transport equipment, cargo, racks, workbenches or a wall interrupt or end the onward space, and no connected open passage is visible beside them.\nA view ending at the face of stored goods, a rack, a workbench or a wall is blocked when no onward or side passage is visible.\nPeople or equipment beside an open passage do not block it. A distant vehicle alone does not establish blockage if an open passage continues beside it.\nAn isolated patch of empty foreground is insufficient for free. Inspect the visible floor connection.\nUse visible evidence only. Do not infer hidden routes, movement, distance, physical freeance or safety. No explanation.",
+      {
+        "free": "clear",
+        "blocked": "blocked_suspected"
+      }
+    ],
+    [
+      "turn_min",
+      "Look at the floor and the space ahead in this warehouse image.\nReturn ONLY clear or blocked.\nclear: a connected open floor passage visibly continues from the foreground ahead, sideways, or around a visible corner beside objects.\nblocked: people, transport equipment, cargo, racks, workbenches or a wall interrupt or end the onward space, and no connected open passage is visible beside them.\nA view ending at the face of stored goods, a rack, a workbench or a wall is blocked when no onward or side passage is visible.\nPeople or equipment beside an open passage do not block it. A distant vehicle alone does not establish blockage if an open passage continues beside it.\nAn isolated patch of empty foreground is insufficient for clear. Inspect the visible floor connection.\nUse visible evidence only. Do not infer hidden routes, movement, distance, physical clearance or safety. No explanation.",
+      {
+        "clear": "clear",
+        "blocked": "blocked_suspected"
+      }
+    ],
+    [
+      "far_min",
+      "Look at the floor and the space ahead in this warehouse image.\nReturn ONLY clear or blocked.\nclear: a connected open floor passage visibly continues from the foreground ahead or beside objects.\nblocked: people, transport equipment, cargo, racks, workbenches or a wall interrupt or end the onward space, and no connected open passage is visible beside them.\nA view ending at the face of stored goods, a rack, a workbench or a wall is blocked when no onward or side passage is visible.\nPeople or equipment beside an open passage do not block it. A distant vehicle, rack or wall alone does not establish blockage if an open passage continues beside it.\nAn isolated patch of empty foreground is insufficient for clear. Inspect the visible floor connection.\nUse visible evidence only. Do not infer hidden routes, movement, distance, physical clearance or safety. No explanation.",
+      {
+        "clear": "clear",
+        "blocked": "blocked_suspected"
+      }
+    ],
+    [
+      "cross_min",
+      "Look at the floor and the space ahead in this warehouse image.\nReturn ONLY clear or blocked.\nclear: a connected open floor passage visibly continues from the foreground ahead or beside objects.\nblocked: people, transport equipment, cargo, racks, workbenches or a wall interrupt or end the onward space, and no connected open passage is visible beside them.\nA view ending at the face of stored goods, a rack, a workbench or a wall is blocked when no onward or side passage is visible.\nPeople or equipment beside an open passage do not block it. A distant vehicle alone does not establish blockage if an open passage continues beside it.\nAn isolated patch of empty foreground is insufficient for clear. Inspect the visible floor connection, including a cross-aisle running left to right.\nUse visible evidence only. Do not infer hidden routes, movement, distance, physical clearance or safety. No explanation.",
+      {
+        "clear": "clear",
+        "blocked": "blocked_suspected"
+      }
+    ],
+    [
+      "near_block_rule",
+      "Look at the floor and the space ahead in this warehouse image.\nReturn ONLY clear or blocked.\nclear: a connected open floor passage visibly continues from the foreground ahead or beside objects.\nblocked: people, transport equipment, cargo, racks, workbenches or a wall interrupt or end the onward space, and no connected open passage is visible beside them.\nA nearby obstacle filling the onward passage is blocked. A distant wall or storage face beyond a continuing open aisle does not by itself make the aisle blocked.\nPeople or equipment beside an open passage do not block it. A distant vehicle alone does not establish blockage if an open passage continues beside it.\nChoose blocked if the foreground passage ends at nearby cargo, a rack, a closed door or a wall, even if some empty floor remains before it. Inspect the visible floor connection.\nUse visible evidence only. Do not infer hidden routes, movement, distance, physical clearance or safety. No explanation.",
+      {
+        "clear": "clear",
+        "blocked": "blocked_suspected"
+      }
+    ],
+    [
+      "boundary_min",
+      "Look at the floor and the space ahead in this warehouse image.\nReturn ONLY clear or blocked.\nclear: a connected open floor passage visibly continues from the foreground ahead or beside objects.\nblocked: people, transport equipment, cargo, racks, workbenches or a wall interrupt or end the onward space, and no connected open passage is visible beside them.\nA view ending at the face of stored goods, a rack, a workbench or a wall is blocked when no onward or side passage is visible.\nPeople, equipment, racks or walls beside an open passage do not block it. A distant vehicle alone does not establish blockage if an open passage continues beside it.\nAn isolated patch of empty foreground is insufficient for clear. Inspect the visible floor connection.\nUse visible evidence only. Do not infer hidden routes, movement, distance, physical clearance or safety. No explanation.",
+      {
+        "clear": "clear",
+        "blocked": "blocked_suspected"
+      }
+    ],
+    [
+      "sequence_min",
+      "Look at the floor and the space ahead in this warehouse image.\nFollow the visible aisle from the foreground before judging objects in the background. Return ONLY clear or blocked.\nclear: a connected open floor passage visibly continues from the foreground ahead or beside objects.\nblocked: people, transport equipment, cargo, racks, workbenches or a wall interrupt or end the onward space, and no connected open passage is visible beside them.\nA view ending at the face of stored goods, a rack, a workbench or a wall is blocked when no onward or side passage is visible.\nPeople or equipment beside an open passage do not block it. A distant vehicle alone does not establish blockage if an open passage continues beside it.\nAn isolated patch of empty foreground is insufficient for clear. Inspect the visible floor connection.\nUse visible evidence only. Do not infer hidden routes, movement, distance, physical clearance or safety. No explanation.",
+      {
+        "clear": "clear",
+        "blocked": "blocked_suspected"
+      }
+    ]
+  ],
+  "source_sha256": {
+    "evaluation/pathonly_candidates.py": "63a80245d1c57aec1991c8360309d7a609ea1788e7dfa1fda97e74fed635f25b",
+    "evaluation/explore_pathonly.py": "b25c6e17528650c39d2d67b7b50154f550e9990c5dfd7387cefb12e7a7254f81",
+    "src/fast_queries.py": "b7ceb4542127ed25dfdd46de7768c57ffa6c9c0ce607b0cf45ce22a6de2b5971",
+    "src/prompt512.py": "c980e8a03e01f0c89a8876edf651c1a6bf6aee1f3e60c80313c1e3e1d432a045",
+    "src/fast_state.py": "9c46dc8c8786bc0b1641564f3ab7457f917aa7592bd7d7b97bca23356451ca5d",
+    "evaluation/pathonly_candidates2.py": "20fd040c87bf81a9517b8b216af8125518502e58c55d2cbe460fb9b7abfa2de9",
+    "evaluation/explore_pathonly2.py": "b5df25161d8467b6aed85cc33b698c1460aa234aba4347d45132213760d2cf08"
+  },
+  "selection_rule": "각 집합에서 기존 대비 오차단과차단누락을 모두 늘리지 않는 경로 질문을 우선한다.110장 개발용 선택이며 독립 검증 아님.",
+  "round": 2
+}

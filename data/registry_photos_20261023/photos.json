@@ -1,0 +1,302 @@
+[
+ {
+  "index": 0,
+  "source": "/mnt/c/Users/RND-001/prj/vlm/img/KakaoTalk_20261023_145509844.jpg",
+  "name": "KakaoTalk_20261023_145509844.jpg",
+  "width": 3000,
+  "height": 4000,
+  "scale": 0.225,
+  "view": "view/000.jpg",
+  "suggest": "kiosk"
+ },
+ {
+  "index": 1,
+  "source": "/mnt/c/Users/RND-001/prj/vlm/img/KakaoTalk_20261023_145509844_01.jpg",
+  "name": "KakaoTalk_20261023_145509844_01.jpg",
+  "width": 3000,
+  "height": 4000,
+  "scale": 0.225,
+  "view": "view/001.jpg",
+  "suggest": "kiosk"
+ },
+ {
+  "index": 2,
+  "source": "/mnt/c/Users/RND-001/prj/vlm/img/KakaoTalk_20261023_145509844_02.jpg",
+  "name": "KakaoTalk_20261023_145509844_02.jpg",
+  "width": 3000,
+  "height": 4000,
+  "scale": 0.225,
+  "view": "view/002.jpg",
+  "suggest": "kiosk"
+ },
+ {
+  "index": 3,
+  "source": "/mnt/c/Users/RND-001/prj/vlm/img/KakaoTalk_20261023_145509844_03.jpg",
+  "name": "KakaoTalk_20261023_145509844_03.jpg",
+  "width": 3000,
+  "height": 4000,
+  "scale": 0.225,
+  "view": "view/003.jpg",
+  "suggest": "kiosk"
+ },
+ {
+  "index": 4,
+  "source": "/mnt/c/Users/RND-001/prj/vlm/img/KakaoTalk_20261023_145509844_04.jpg",
+  "name": "KakaoTalk_20261023_145509844_04.jpg",
+  "width": 3000,
+  "height": 4000,
+  "scale": 0.225,
+  "view": "view/004.jpg",
+  "suggest": "kiosk"
+ },
+ {
+  "index": 5,
+  "source": "/mnt/c/Users/RND-001/prj/vlm/img/KakaoTalk_20261023_145509844_05.jpg",
+  "name": "KakaoTalk_20261023_145509844_05.jpg",
+  "width": 3000,
+  "height": 4000,
+  "scale": 0.225,
+  "view": "view/005.jpg",
+  "suggest": "kiosk"
+ },
+ {
+  "index": 6,
+  "source": "/mnt/c/Users/RND-001/prj/vlm/img/KakaoTalk_20261023_145509844_06.jpg",
+  "name": "KakaoTalk_20261023_145509844_06.jpg",
+  "width": 3000,
+  "height": 4000,
+  "scale": 0.225,
+  "view": "view/006.jpg",
+  "suggest": "kiosk"
+ },
+ {
+  "index": 7,
+  "source": "/mnt/c/Users/RND-001/prj/vlm/img/KakaoTalk_20261023_145509844_07.jpg",
+  "name": "KakaoTalk_20261023_145509844_07.jpg",
+  "width": 3000,
+  "height": 4000,
+  "scale": 0.225,
+  "view": "view/007.jpg",
+  "suggest": "kiosk"
+ },
+ {
+  "index": 8,
+  "source": "/mnt/c/Users/RND-001/prj/vlm/img/KakaoTalk_20261023_145509844_08.jpg",
+  "name": "KakaoTalk_20261023_145509844_08.jpg",
+  "width": 3000,
+  "height": 4000,
+  "scale": 0.225,
+  "view": "view/008.jpg",
+  "suggest": "kiosk"
+ },
+ {
+  "index": 9,
+  "source": "/mnt/c/Users/RND-001/prj/vlm/img/KakaoTalk_20261023_145509844_09.jpg",
+  "name": "KakaoTalk_20261023_145509844_09.jpg",
+  "width": 3000,
+  "height": 4000,
+  "scale": 0.225,
+  "view": "view/009.jpg",
+  "suggest": ""
+ },
+ {
+  "index": 10,
+  "source": "/mnt/c/Users/RND-001/prj/vlm/img/KakaoTalk_20261023_145509844_10.jpg",
+  "name": "KakaoTalk_20261023_145509844_10.jpg",
+  "width": 3000,
+  "height": 4000,
+  "scale": 0.225,
+  "view": "view/010.jpg",
+  "suggest": ""
+ },
+ {
+  "index": 11,
+  "source": "/mnt/c/Users/RND-001/prj/vlm/img/KakaoTalk_20261023_145509844_11.jpg",
+  "name": "KakaoTalk_20261023_145509844_11.jpg",
+  "width": 3000,
+  "height": 4000,
+  "scale": 0.225,
+  "view": "view/011.jpg",
+  "suggest": ""
+ },
+ {
+  "index": 12,
+  "source": "/mnt/c/Users/RND-001/prj/vlm/img/KakaoTalk_20261023_145509844_12.jpg",
+  "name": "KakaoTalk_20261023_145509844_12.jpg",
+  "width": 3000,
+  "height": 4000,
+  "scale": 0.225,
+  "view": "view/012.jpg",
+  "suggest": "black_chair"
+ },
+ {
+  "index": 13,
+  "source": "/mnt/c/Users/RND-001/prj/vlm/img/KakaoTalk_20261023_145509844_13.jpg",
+  "name": "KakaoTalk_20261023_145509844_13.jpg",
+  "width": 3000,
+  "height": 4000,
+  "scale": 0.225,
+  "view": "view/013.jpg",
+  "suggest": "black_chair"
+ },
+ {
+  "index": 14,
+  "source": "/mnt/c/Users/RND-001/prj/vlm/img/KakaoTalk_20261023_145509844_14.jpg",
+  "name": "KakaoTalk_20261023_145509844_14.jpg",
+  "width": 3000,
+  "height": 4000,
+  "scale": 0.225,
+  "view": "view/014.jpg",
+  "suggest": "black_chair"
+ },
+ {
+  "index": 15,
+  "source": "/mnt/c/Users/RND-001/prj/vlm/img/KakaoTalk_20261023_145509844_15.jpg",
+  "name": "KakaoTalk_20261023_145509844_15.jpg",
+  "width": 3000,
+  "height": 4000,
+  "scale": 0.225,
+  "view": "view/015.jpg",
+  "suggest": "black_chair"
+ },
+ {
+  "index": 16,
+  "source": "/mnt/c/Users/RND-001/prj/vlm/img/KakaoTalk_20261023_145509844_16.jpg",
+  "name": "KakaoTalk_20261023_145509844_16.jpg",
+  "width": 3000,
+  "height": 4000,
+  "scale": 0.225,
+  "view": "view/016.jpg",
+  "suggest": "black_chair"
+ },
+ {
+  "index": 17,
+  "source": "/mnt/c/Users/RND-001/prj/vlm/img/KakaoTalk_20261023_145509844_17.jpg",
+  "name": "KakaoTalk_20261023_145509844_17.jpg",
+  "width": 3000,
+  "height": 4000,
+  "scale": 0.225,
+  "view": "view/017.jpg",
+  "suggest": "black_chair"
+ },
+ {
+  "index": 18,
+  "source": "/mnt/c/Users/RND-001/prj/vlm/img/KakaoTalk_20261023_145509844_18.jpg",
+  "name": "KakaoTalk_20261023_145509844_18.jpg",
+  "width": 3000,
+  "height": 4000,
+  "scale": 0.225,
+  "view": "view/018.jpg",
+  "suggest": "black_chair"
+ },
+ {
+  "index": 19,
+  "source": "/mnt/c/Users/RND-001/prj/vlm/img/KakaoTalk_20261023_145509844_19.jpg",
+  "name": "KakaoTalk_20261023_145509844_19.jpg",
+  "width": 3000,
+  "height": 4000,
+  "scale": 0.225,
+  "view": "view/019.jpg",
+  "suggest": "our_amr"
+ },
+ {
+  "index": 20,
+  "source": "/mnt/c/Users/RND-001/prj/vlm/img/KakaoTalk_20261023_145509844_20.jpg",
+  "name": "KakaoTalk_20261023_145509844_20.jpg",
+  "width": 3000,
+  "height": 4000,
+  "scale": 0.225,
+  "view": "view/020.jpg",
+  "suggest": "our_amr"
+ },
+ {
+  "index": 21,
+  "source": "/mnt/c/Users/RND-001/prj/vlm/img/KakaoTalk_20261023_145509844_21.jpg",
+  "name": "KakaoTalk_20261023_145509844_21.jpg",
+  "width": 3000,
+  "height": 4000,
+  "scale": 0.225,
+  "view": "view/021.jpg",
+  "suggest": "our_amr"
+ },
+ {
+  "index": 22,
+  "source": "/mnt/c/Users/RND-001/prj/vlm/img/KakaoTalk_20261023_145509844_22.jpg",
+  "name": "KakaoTalk_20261023_145509844_22.jpg",
+  "width": 3000,
+  "height": 4000,
+  "scale": 0.225,
+  "view": "view/022.jpg",
+  "suggest": "our_amr"
+ },
+ {
+  "index": 23,
+  "source": "/mnt/c/Users/RND-001/prj/vlm/img/KakaoTalk_20261023_145509844_23.jpg",
+  "name": "KakaoTalk_20261023_145509844_23.jpg",
+  "width": 3000,
+  "height": 4000,
+  "scale": 0.225,
+  "view": "view/023.jpg",
+  "suggest": "our_amr"
+ },
+ {
+  "index": 24,
+  "source": "/mnt/c/Users/RND-001/prj/vlm/img/KakaoTalk_20261023_145509844_24.jpg",
+  "name": "KakaoTalk_20261023_145509844_24.jpg",
+  "width": 3000,
+  "height": 4000,
+  "scale": 0.225,
+  "view": "view/024.jpg",
+  "suggest": "our_amr"
+ },
+ {
+  "index": 25,
+  "source": "/mnt/c/Users/RND-001/prj/vlm/img/KakaoTalk_20261023_145509844_25.jpg",
+  "name": "KakaoTalk_20261023_145509844_25.jpg",
+  "width": 3000,
+  "height": 4000,
+  "scale": 0.225,
+  "view": "view/025.jpg",
+  "suggest": "our_amr"
+ },
+ {
+  "index": 26,
+  "source": "/mnt/c/Users/RND-001/prj/vlm/img/KakaoTalk_20261023_145509844_26.jpg",
+  "name": "KakaoTalk_20261023_145509844_26.jpg",
+  "width": 3000,
+  "height": 4000,
+  "scale": 0.225,
+  "view": "view/026.jpg",
+  "suggest": "our_amr"
+ },
+ {
+  "index": 27,
+  "source": "/mnt/c/Users/RND-001/prj/vlm/img/KakaoTalk_20261023_145509844_27.jpg",
+  "name": "KakaoTalk_20261023_145509844_27.jpg",
+  "width": 3000,
+  "height": 4000,
+  "scale": 0.225,
+  "view": "view/027.jpg",
+  "suggest": "our_amr"
+ },
+ {
+  "index": 28,
+  "source": "/mnt/c/Users/RND-001/prj/vlm/img/KakaoTalk_20261023_145509844_28.jpg",
+  "name": "KakaoTalk_20261023_145509844_28.jpg",
+  "width": 4000,
+  "height": 3000,
+  "scale": 0.225,
+  "view": "view/028.jpg",
+  "suggest": "our_amr"
+ },
+ {
+  "index": 29,
+  "source": "/mnt/c/Users/RND-001/prj/vlm/img/KakaoTalk_20261023_145509844_29.jpg",
+  "name": "KakaoTalk_20261023_145509844_29.jpg",
+  "width": 3000,
+  "height": 4000,
+  "scale": 0.225,
+  "view": "view/029.jpg",
+  "suggest": "kiosk"
+ }
+]

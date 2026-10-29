@@ -1,0 +1,63 @@
+{
+  "mode": "path512_v2",
+  "image_edge": 512,
+  "queries": [
+    [
+      "people",
+      "Is a person visible anywhere in this warehouse image?\nA recognizable partial person counts. Use only visible evidence.\nReturn ONLY one word: yes if a person is identifiable, no if no person is observed in assessable regions, unknown if image quality or ambiguous evidence prevents assessment.\nDo not describe the image.",
+      {
+        "yes": "present",
+        "no": "not_observed",
+        "unknown": "unknown"
+      }
+    ],
+    [
+      "equipment",
+      "Is transport equipment visible anywhere in this warehouse image?\nLook for forklifts, pallet jacks, hand pallet trucks, wheeled transport carts, AMRs or transport vehicles. Recognizable partially occluded transport equipment counts.\nFixed machines, racks, boxes and pallets alone are not transport equipment.\nWheels or casters alone do not establish transport equipment.\nDistinguish a cart for carrying goods from a workstation or a frame for holding parts.\nReturn ONLY one word: yes if transport equipment is identifiable, no if none is observed in assessable regions, unknown if a possible carrier cannot be identified reliably.\nUse only visible evidence. Do not describe the image.",
+      {
+        "yes": "present",
+        "no": "not_observed",
+        "unknown": "unknown"
+      }
+    ],
+    [
+      "path",
+      "Look at the floor and the space ahead in this warehouse image.\nReturn ONLY clear or blocked.\nclear: a connected open floor passage visibly continues from the foreground ahead, sideways, or around a visible corner beside objects.\nblocked: people, transport equipment, cargo, racks, workbenches or a wall interrupt or end the onward space, and no connected open passage is visible beside them.\nA view ending at the face of stored goods, a rack, a workbench or a wall is blocked when no onward or side passage is visible.\nPeople or equipment beside an open passage do not block it. A distant vehicle alone does not establish blockage if an open passage continues beside it.\nAn isolated patch of empty foreground is insufficient for clear. Inspect the visible floor connection.\nUse visible evidence only. Do not infer hidden routes, movement, distance, physical clearance or safety. No explanation.",
+      {
+        "clear": "clear",
+        "blocked": "blocked_suspected"
+      }
+    ]
+  ],
+  "policy": {
+    "version": "path512_v2",
+    "fusion": "direct_mapping",
+    "word_biases": {
+      "path": {
+        "clear": 0.2
+      }
+    }
+  },
+  "source_sha256": {
+    "src/fast_queries.py": "8dae3a8484fcf72d086eb471db959dab9b85195557dd0ece5eff97a2820211aa",
+    "src/path_selected.py": "8effdf520117d3f1b7245995090b6d0f17ae9e8f331f0215bf642a41399b6b4d",
+    "src/prompt512.py": "c980e8a03e01f0c89a8876edf651c1a6bf6aee1f3e60c80313c1e3e1d432a045",
+    "src/fast_state.py": "9c46dc8c8786bc0b1641564f3ab7457f917aa7592bd7d7b97bca23356451ca5d",
+    "src/path_queries.py": "1e1332e3420f01eb2dcf1504de2aa8c40d23c19b981f8c032e0acaf640c96766",
+    "src/refined_state.py": "268c1aa1916128a694c811aeff76efcbb41ffeef42d26d53d05feb3d7df981a0",
+    "scripts/run_video_fast.sh": "a3807f7342cbf8cc7b3fbe872d4dd1b2da3ea2392bb3b0a80a8f0f7a10556a98",
+    "scripts/run_video_vlm.sh": "17784c0e7f06c6d8fe6a8e4ed6ba8b64d42192abbe68d19f249bcd34581617f8",
+    "scripts/run_video_vlm.py": "6b99695c3122be681fc37179a8f3c45209ecaeabdad62dc55c61bfb4eb0b2257",
+    "data/pathonly_20261016/selection.json": "dabd87e69ead5a2743582bcbc7d7b46860890b5ab581740f0fc91d9d550d5ef9",
+    "results/pathonly_20261016/summary.json": "9232f9d9519f3a31ac456b92fc7c19cdd0e291a8b766821a48b71795e6ef2382"
+  },
+  "model": "models/qwen3vl2b_int4_awq_128",
+  "sampling": {
+    "max_tokens": 8,
+    "temperature": 0,
+    "top_k": -1,
+    "seed": 1,
+    "reuse_context": false
+  },
+  "results": "results/pathonly_20261016/summary.json"
+}

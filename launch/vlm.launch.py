@@ -1,0 +1,187 @@
+"""장비별 설정을 읽어 ROS 노드를 직접 실행하고 종료까지 관리한다."""
+import ipaddress
+import json
+import os
+from pathlib import Path
+import subprocess
+import xml.etree.ElementTree as E
+
+from ament_index_python.packages import get_package_share_directory
+from launch import LaunchDescription
+from launch.actions import (DeclareLaunchArgument, EmitEvent, GroupAction, IncludeLaunchDescription,
+                            OpaqueFunction, SetEnvironmentVariable, UnsetEnvironmentVariable)
+from launch.events import Shutdown
+from launch.launch_description_sources import PythonLaunchDescriptionSource
+from launch.substitutions import LaunchConfiguration
+from launch_ros.actions import Node
+
+# amr_detection의 start_camera:=true와 같은 드라이버 설정이다. 두 프로그램이 이 한 곳의
+# 카메라 토픽을 함께 구독하므로 해상도·정렬 값은 여기서만 바꾼다.
+CAMERA_ARGS = {'depth_registration': 'true', 'align_mode': 'SW', 'align_target_stream': 'COLOR',
+               'enable_color': 'true', 'enable_depth': 'true', 'enable_frame_sync': 'true',
+               'depth_colorizer_mode': 'none', 'enable_point_cloud': 'false',
+               'enable_color_undistortion': 'true',
+               'color_width': '640', 'color_height': '480', 'color_fps': '30',
+               'depth_width': '640', 'depth_height': '480', 'depth_fps': '30',
+               # AMR에 뒤집어 단 카메라를 드라이버에서 정방향으로 돌린다(컬러·깊이·camera_info K 함께).
+               # 컬러가 MJPG면 드라이버가 회전을 조용히 무시하므로 RGB여야 한다(USB 3 직결, 약 46MB/s).
+               # 2026-10-23 시험: 30Hz 유지, K cx 321.42→317.58·cy 239.09→239.91, amr image_rotation_deg 0과 짝.
+               'color_format': 'RGB', 'color_rotation': '180', 'depth_rotation': '180',
+               # 2026-10-26 amr 시험(사용자 지시로 추가): 깊이 시간 필터(드라이버 기본 weight 0.4, diff 0.1).
+               # 고정 장면에서 깊이 떨림 3~4m 2.5→1.4cm, 4~5m 4.5→2.3cm, 카메라 속도 영향 없음.
+               # 잔상: 사람이 지나간 기록(1초 1장)에서 1초 이상 남는 잔상 없음(0.1~0.3초 수준은 미확인).
+               # 사용자 확인 후 유지 결정. 문제 있으면 이 줄을 빼면 원래대로.
+               'enable_temporal_filter': 'true'}
+
+
+def start(context):
+    """환경 설정을 자식 노드에만 적용해 다른 ROS/VLM 실행에 섞이지 않게 한다."""
+    def value(name):
+        return LaunchConfiguration(name).perform(context)
+    role = value('role')
+    if role not in ('ipc', 'jetson', 'camera'):
+        raise ValueError('role은 ipc / jetson / camera 중 하나여야 합니다.')
+    root = Path(value('project_root')).expanduser().resolve()
+    if not root.is_dir():
+        raise ValueError(f'프로젝트 경로를 확인하세요: {root}')
+    config = Path(value('config')).expanduser() if value('config') else root/'config/ipc_vlm.json'
+    if not config.is_absolute():
+        config = root/config
+    settings = json.loads(config.read_text(encoding='utf-8'))
+    # 카메라 드라이버는 IPC에서 실행되므로 IPC와 같은 상대 주소·인터페이스를 쓴다.
+    peer = str(ipaddress.IPv4Address(value('peer') or settings['network'][('ipc' if role=='camera' else role)+'_peer']))
+    domain = int(value('domain_id') or settings['network']['domain_id'])
+    if not 0 <= domain <= 232:
+        raise ValueError('ROS domain_id는 0~232 범위여야 합니다.')
+    route = subprocess.check_output(['ip','-4','route','get',peer],text=True).split()
+    address = str(ipaddress.IPv4Address(value('local_ip') or route[route.index('src')+1]))
+    ns = 'http://www.eprosima.com/XMLSchemas/fastRTPS_Profiles'
+    E.register_namespace('',ns)
+    xml = E.Element('{'+ns+'}profiles')
+    def child(parent,name,text=None,**attrs):
+        entry=E.SubElement(parent,'{'+ns+'}'+name,attrs)
+        entry.text=text
+        return entry
+    descriptors=child(xml,'transport_descriptors')
+    transport=child(descriptors,'transport_descriptor')
+    child(transport,'transport_id','vlm_ethernet_udp')
+    child(transport,'type','UDPv4')
+    white=child(transport,'interfaceWhiteList')
+    child(white,'address',address)
+    # 같은 장비의 카메라·인식 노드는 localhost 탐색과 공유 메모리로 영상을 받는다.
+    child(white,'address','127.0.0.1')
+    shm=child(descriptors,'transport_descriptor')
+    child(shm,'transport_id','vlm_local_shm')
+    child(shm,'type','SHM')
+    # 기본 512KB 세그먼트로는 640×480 RGB 한 장(약 0.9MB)도 공유 메모리로 보낼 수 없다.
+    child(shm,'segment_size','16777216')
+    rtps=child(child(xml,'participant',profile_name='vlm_ethernet',is_default_profile='true'),'rtps')
+    users=child(rtps,'userTransports')
+    child(users,'transport_id','vlm_local_shm')
+    child(users,'transport_id','vlm_ethernet_udp')
+    child(rtps,'useBuiltinTransports','false')
+    network_dir=root/'.cache/ros2_link'
+    network_dir.mkdir(parents=True,exist_ok=True)
+    profile=network_dir/f'fastdds_launch_{role}.xml'
+    temporary=profile.with_suffix(f'.{os.getpid()}.tmp')
+    E.indent(xml)
+    E.ElementTree(xml).write(temporary,encoding='utf-8',xml_declaration=True)
+    temporary.replace(profile)
+    env={'VLM_PROJECT_ROOT':str(root),'PYTHONUNBUFFERED':'1','ROS_DOMAIN_ID':str(domain),
+         'RMW_IMPLEMENTATION':'rmw_fastrtps_cpp','ROS_AUTOMATIC_DISCOVERY_RANGE':'LOCALHOST',
+         'ROS_STATIC_PEERS':peer,
+         'FASTRTPS_DEFAULT_PROFILES_FILE':str(profile),'FASTDDS_DEFAULT_PROFILES_FILE':str(profile)}
+    output_mode=value('output_mode')
+    if output_mode not in ('states','sentence','append_summary'):
+        raise ValueError('output_mode는 states / sentence / append_summary 중 하나여야 합니다.')
+    query_set=value('query_set')
+    if query_set not in ('path512_v2','vlm_amr_v1','vlm_amr_v2'):
+        raise ValueError('query_set는 path512_v2 / vlm_amr_v1 / vlm_amr_v2 중 하나여야 합니다.')
+    if role=='camera':
+        if output_mode!='states' or value('camera_source') or value('object_context')!='off' \
+                or value('detections_enable').lower()!='false' or query_set!='path512_v2':
+            raise ValueError('output_mode는 Jetson, camera_source는 IPC launch에서 지정합니다.')
+        print(f'VLM launch: role=camera domain={domain} interface={address} peer={peer} '
+              f"color={CAMERA_ARGS['color_width']}x{CAMERA_ARGS['color_height']}",flush=True)
+        driver=Path(get_package_share_directory('orbbec_camera'))/'launch/gemini_330_series.launch.py'
+        # 환경은 이 그룹의 드라이버 프로세스에만 적용한다.
+        return [GroupAction([*[SetEnvironmentVariable(k,v) for k,v in env.items()],
+                             UnsetEnvironmentVariable('ROS_LOCALHOST_ONLY'),
+                             IncludeLaunchDescription(PythonLaunchDescriptionSource(str(driver)),
+                                                      launch_arguments=CAMERA_ARGS.items())],scoped=True)]
+    args=['--config',str(config),'--duration',value('duration')]
+    if value('output_dir'):
+        args += ['--output-dir',value('output_dir')]
+    if value('topic_prefix'):
+        args += ['--topic-prefix',value('topic_prefix')]
+    object_context=value('object_context')
+    if object_context not in ('off','text'):
+        raise ValueError('object_context는 off 또는 text여야 합니다.')
+    detections=value('detections_enable').lower()
+    if detections not in ('true','false'):
+        raise ValueError('detections_enable는 true 또는 false여야 합니다.')
+    if role=='jetson':
+        args += ['--output-mode',output_mode,'--object-context',object_context,
+                 '--object-context-queries',value('object_context_queries'),'--query-set',query_set]
+        if value('camera_source') or detections=='true':
+            raise ValueError('camera_source·detections_enable는 IPC launch에서 지정합니다.')
+        if query_set!='path512_v2' and (output_mode!='states' or object_context!='off'):
+            raise ValueError(f'query_set {query_set}은 output_mode states, object_context off에서만 씁니다.')
+    elif output_mode!='states' or object_context!='off' or query_set!='path512_v2':
+        raise ValueError('output_mode·object_context·query_set는 Jetson launch에서 지정합니다.')
+    if role=='ipc' and detections=='true':
+        args.append('--detections')
+    if role=='ipc':
+        if value('device'):
+            args += ['--device',value('device')]
+        if value('camera_source'):
+            if value('camera_source') not in ('v4l2','ros'):
+                raise ValueError('camera_source는 v4l2 또는 ros여야 합니다.')
+            args += ['--camera-source',value('camera_source')]
+        for name in ('headless','snapshot'):
+            flag=value(name).lower()
+            if flag not in ('true','false'):
+                raise ValueError(f'{name}는 true 또는 false여야 합니다.')
+            if flag=='true':
+                args.append('--'+name)
+    print(f'VLM launch: role={role} domain={domain} interface={address} peer={peer}'
+          +(f' output_mode={output_mode} query_set={query_set}' if role=='jetson' else ''),flush=True)
+    node_env=dict(os.environ)
+    node_env.pop('ROS_LOCALHOST_ONLY',None)
+    node_env.update(env)
+    def exited(event, context):
+        if event.returncode != 0:
+            raise RuntimeError(f'{role} 프로그램 비정상 종료: {event.returncode}')
+        return [EmitEvent(event=Shutdown(reason=f'{role} 프로그램 종료'))]
+    return [Node(package='vlm_bridge',executable=role+'_vlm.py',arguments=args,
+                 env=node_env,cwd=str(root),output='screen',
+                 sigterm_timeout='15',sigkill_timeout='5',
+                 on_exit=exited)]
+
+
+def generate_launch_description():
+    share=Path(get_package_share_directory('vlm_bridge'))
+    root=os.environ.get('VLM_PROJECT_ROOT') or (share/'project_root.txt').read_text().strip()
+    defaults={
+        'role':('ipc','실행 장비: ipc / jetson / camera'),
+        'project_root':(root,'기존 설정·로그·모델·가상환경이 있는 프로젝트 경로'),
+        'config':('','설정 JSON 경로. 기본: project_root/config/ipc_vlm.json'),
+        'peer':('','상대 장비 IPv4. 비우면 설정 파일 사용'),
+        'domain_id':('','ROS domain. 비우면 설정 파일 사용'),
+        'local_ip':('','Ethernet 로컬 IPv4. 비우면 상대 주소의 경로에서 선택'),
+        'topic_prefix':('','토픽 접두사. 비우면 설정 파일 사용'),
+        'device':('','IPC RGB 장치. 비우면 설정 파일 사용'),
+        'headless':('false','IPC GUI 없이 실행'),
+        'snapshot':('false','첫 유효 결과의 IPC 창 캡처'),
+        'duration':('0','최대 실행 초. 0은 사용자가 종료할 때까지'),
+        'output_dir':('','새 결과 폴더. 비우면 자동 생성'),
+        'output_mode':('states','Jetson 출력: states / sentence / append_summary'),
+        'camera_source':('','IPC 영상 입력: v4l2 / ros. 비우면 설정 파일 사용'),
+        'detections_enable':('false','IPC: amr /amr/vision/detections를 영상과 묶어 Jetson으로 전송(camera_source ros 필요)'),
+        'object_context':('off','Jetson: off / text (박스 정보를 문장으로 질의 앞에 넣음)'),
+        'object_context_queries':('equipment','Jetson: text일 때 문장을 넣을 질의. people,equipment,path 중 쉼표 구분'),
+        'query_set':('path512_v2','Jetson: path512_v2(기존 세 상태) / vlm_amr_v1(경로·바닥 위험·가까운 사람 위치) / '
+                     'vlm_amr_v2(경로·경로 안 사람, amr 바닥 평면 사용). v1·v2는 IPC detections_enable:=true 필요'),
+    }
+    return LaunchDescription([DeclareLaunchArgument(name,default_value=default,description=desc)
+                              for name,(default,desc) in defaults.items()]+[OpaqueFunction(function=start)])

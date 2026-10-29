@@ -1,0 +1,35 @@
+[people]
+Is a person visible anywhere in this warehouse image?
+A recognizable partial person counts. Use only visible evidence.
+Return ONLY one word: yes if a person is identifiable, no if no person is observed in assessable regions, unknown if image quality or ambiguous evidence prevents assessment.
+Do not describe the image.
+
+[equipment]
+Is transport equipment visible anywhere in this warehouse image?
+Look for forklifts, pallet jacks, hand pallet trucks, wheeled transport carts, AMRs or transport vehicles. Recognizable partially occluded transport equipment counts.
+Fixed machines, racks, boxes and pallets alone are not transport equipment.
+Wheels or casters alone do not establish transport equipment.
+Distinguish a cart for carrying goods from a workstation or a frame for holding parts.
+Return ONLY one word: yes if transport equipment is identifiable, no if none is observed in assessable regions, unknown if a possible carrier cannot be identified reliably.
+Use only visible evidence. Do not describe the image.
+
+[path]
+Look at the floor and the space ahead in this warehouse image.
+Return ONLY clear or blocked.
+clear: a connected open floor passage visibly continues from the foreground ahead, sideways, or around a visible corner beside objects.
+blocked: people, transport equipment, cargo, racks, workbenches or a wall interrupt or end the onward space, and no connected open passage is visible beside them.
+A view ending at the face of stored goods, a rack, a workbench or a wall is blocked when no onward or side passage is visible.
+People or equipment beside an open passage do not block it. A distant vehicle alone does not establish blockage if an open passage continues beside it.
+An isolated patch of empty foreground is insufficient for clear. Inspect the visible floor connection.
+Use visible evidence only. Do not infer hidden routes, movement, distance, physical clearance or safety. No explanation.
+
+[output policy]
+{
+  "version": "path512_v2",
+  "fusion": "direct_mapping",
+  "word_biases": {
+    "path": {
+      "clear": 0.2
+    }
+  }
+}

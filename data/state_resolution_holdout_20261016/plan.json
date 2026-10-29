@@ -1,0 +1,314 @@
+{
+  "created_at": "2026-10-16T01:54:06.476948+00:00",
+  "video": "../videos/S_I_054_Video.mp4",
+  "video_sha256": "8ce37dec2398e515d661d5b4cec1e70f3ac509001f2168d1db34072f6669407e",
+  "source": "C:\\Users\\RND-001\\Downloads\\121.로봇 관점 주행 영상 데이터\\01.데이터\\2.Validation\\1.원천데이터_230202_add\\S(특수상황)\\I(산업시설)\\2.동영상\\VS_S_I_049~054\\S_I_054\\video\\S_I_054_Video.mp4",
+  "sequence": "S_I_054",
+  "source_fps": 10,
+  "source_frames": 18020,
+  "modes": [
+    "path_binary_v1",
+    "state_refined_v1"
+  ],
+  "candidate_image_edges": [
+    512,
+    640,
+    768
+  ],
+  "temperature": 0,
+  "seed": 1,
+  "reuse_context": false,
+  "sampling": "별도 시퀀스 00:37부터 45초 간격 40장. 모델 응답을 보기 전에 고정.",
+  "independence": "기존 50장 AIHub 시퀀스(S_I_049/050/051/052), 앞선 45장(S_I_051)·확정60장(S_I_050)과 다른 S_I_054. 같은 산업시설 계열이며 새 현장 검증은 아님.",
+  "pre_selection_source_sha256": {
+    "src/fast_queries.py": "f7974894a30adda3721c8d86e11f840c1e8e82546f184f1492e22f30b0306c5c",
+    "src/path_queries.py": "1e1332e3420f01eb2dcf1504de2aa8c40d23c19b981f8c032e0acaf640c96766",
+    "src/fast_state.py": "0f96d024f4e85b344fb1ced736a8e1f4a40ebbcd65689730db82d37e06c17dd5",
+    "scripts/run_video_vlm.py": "b88ef5810ff5391fdc51e5f67f87c70589325d9b3c8092b9af2c72b26a3801fc",
+    "scripts/run_video_fast.sh": "7605ec3bc74ff8b5b8610f9751a25caed9229d438dfc92a8070b614199f548f0",
+    "scripts/launch_video_desktop.py": "966532a582f34a1018c1cdf0a5580913d62b025ed5f5c7c6591f059b8b5c51c8"
+  },
+  "prompt_selection_pending": true,
+  "images": [
+    {
+      "number": 1,
+      "seconds": 37,
+      "frame_index": 370,
+      "file": "images/01_t0037.png",
+      "preview": "previews/01_t0037.jpg"
+    },
+    {
+      "number": 2,
+      "seconds": 82,
+      "frame_index": 820,
+      "file": "images/02_t0082.png",
+      "preview": "previews/02_t0082.jpg"
+    },
+    {
+      "number": 3,
+      "seconds": 127,
+      "frame_index": 1270,
+      "file": "images/03_t0127.png",
+      "preview": "previews/03_t0127.jpg"
+    },
+    {
+      "number": 4,
+      "seconds": 172,
+      "frame_index": 1720,
+      "file": "images/04_t0172.png",
+      "preview": "previews/04_t0172.jpg"
+    },
+    {
+      "number": 5,
+      "seconds": 217,
+      "frame_index": 2170,
+      "file": "images/05_t0217.png",
+      "preview": "previews/05_t0217.jpg"
+    },
+    {
+      "number": 6,
+      "seconds": 262,
+      "frame_index": 2620,
+      "file": "images/06_t0262.png",
+      "preview": "previews/06_t0262.jpg"
+    },
+    {
+      "number": 7,
+      "seconds": 307,
+      "frame_index": 3070,
+      "file": "images/07_t0307.png",
+      "preview": "previews/07_t0307.jpg"
+    },
+    {
+      "number": 8,
+      "seconds": 352,
+      "frame_index": 3520,
+      "file": "images/08_t0352.png",
+      "preview": "previews/08_t0352.jpg"
+    },
+    {
+      "number": 9,
+      "seconds": 397,
+      "frame_index": 3970,
+      "file": "images/09_t0397.png",
+      "preview": "previews/09_t0397.jpg"
+    },
+    {
+      "number": 10,
+      "seconds": 442,
+      "frame_index": 4420,
+      "file": "images/10_t0442.png",
+      "preview": "previews/10_t0442.jpg"
+    },
+    {
+      "number": 11,
+      "seconds": 487,
+      "frame_index": 4870,
+      "file": "images/11_t0487.png",
+      "preview": "previews/11_t0487.jpg"
+    },
+    {
+      "number": 12,
+      "seconds": 532,
+      "frame_index": 5320,
+      "file": "images/12_t0532.png",
+      "preview": "previews/12_t0532.jpg"
+    },
+    {
+      "number": 13,
+      "seconds": 577,
+      "frame_index": 5770,
+      "file": "images/13_t0577.png",
+      "preview": "previews/13_t0577.jpg"
+    },
+    {
+      "number": 14,
+      "seconds": 622,
+      "frame_index": 6220,
+      "file": "images/14_t0622.png",
+      "preview": "previews/14_t0622.jpg"
+    },
+    {
+      "number": 15,
+      "seconds": 667,
+      "frame_index": 6670,
+      "file": "images/15_t0667.png",
+      "preview": "previews/15_t0667.jpg"
+    },
+    {
+      "number": 16,
+      "seconds": 712,
+      "frame_index": 7120,
+      "file": "images/16_t0712.png",
+      "preview": "previews/16_t0712.jpg"
+    },
+    {
+      "number": 17,
+      "seconds": 757,
+      "frame_index": 7570,
+      "file": "images/17_t0757.png",
+      "preview": "previews/17_t0757.jpg"
+    },
+    {
+      "number": 18,
+      "seconds": 802,
+      "frame_index": 8020,
+      "file": "images/18_t0802.png",
+      "preview": "previews/18_t0802.jpg"
+    },
+    {
+      "number": 19,
+      "seconds": 847,
+      "frame_index": 8470,
+      "file": "images/19_t0847.png",
+      "preview": "previews/19_t0847.jpg"
+    },
+    {
+      "number": 20,
+      "seconds": 892,
+      "frame_index": 8920,
+      "file": "images/20_t0892.png",
+      "preview": "previews/20_t0892.jpg"
+    },
+    {
+      "number": 21,
+      "seconds": 937,
+      "frame_index": 9370,
+      "file": "images/21_t0937.png",
+      "preview": "previews/21_t0937.jpg"
+    },
+    {
+      "number": 22,
+      "seconds": 982,
+      "frame_index": 9820,
+      "file": "images/22_t0982.png",
+      "preview": "previews/22_t0982.jpg"
+    },
+    {
+      "number": 23,
+      "seconds": 1027,
+      "frame_index": 10270,
+      "file": "images/23_t1027.png",
+      "preview": "previews/23_t1027.jpg"
+    },
+    {
+      "number": 24,
+      "seconds": 1072,
+      "frame_index": 10720,
+      "file": "images/24_t1072.png",
+      "preview": "previews/24_t1072.jpg"
+    },
+    {
+      "number": 25,
+      "seconds": 1117,
+      "frame_index": 11170,
+      "file": "images/25_t1117.png",
+      "preview": "previews/25_t1117.jpg"
+    },
+    {
+      "number": 26,
+      "seconds": 1162,
+      "frame_index": 11620,
+      "file": "images/26_t1162.png",
+      "preview": "previews/26_t1162.jpg"
+    },
+    {
+      "number": 27,
+      "seconds": 1207,
+      "frame_index": 12070,
+      "file": "images/27_t1207.png",
+      "preview": "previews/27_t1207.jpg"
+    },
+    {
+      "number": 28,
+      "seconds": 1252,
+      "frame_index": 12520,
+      "file": "images/28_t1252.png",
+      "preview": "previews/28_t1252.jpg"
+    },
+    {
+      "number": 29,
+      "seconds": 1297,
+      "frame_index": 12970,
+      "file": "images/29_t1297.png",
+      "preview": "previews/29_t1297.jpg"
+    },
+    {
+      "number": 30,
+      "seconds": 1342,
+      "frame_index": 13420,
+      "file": "images/30_t1342.png",
+      "preview": "previews/30_t1342.jpg"
+    },
+    {
+      "number": 31,
+      "seconds": 1387,
+      "frame_index": 13870,
+      "file": "images/31_t1387.png",
+      "preview": "previews/31_t1387.jpg"
+    },
+    {
+      "number": 32,
+      "seconds": 1432,
+      "frame_index": 14320,
+      "file": "images/32_t1432.png",
+      "preview": "previews/32_t1432.jpg"
+    },
+    {
+      "number": 33,
+      "seconds": 1477,
+      "frame_index": 14770,
+      "file": "images/33_t1477.png",
+      "preview": "previews/33_t1477.jpg"
+    },
+    {
+      "number": 34,
+      "seconds": 1522,
+      "frame_index": 15220,
+      "file": "images/34_t1522.png",
+      "preview": "previews/34_t1522.jpg"
+    },
+    {
+      "number": 35,
+      "seconds": 1567,
+      "frame_index": 15670,
+      "file": "images/35_t1567.png",
+      "preview": "previews/35_t1567.jpg"
+    },
+    {
+      "number": 36,
+      "seconds": 1612,
+      "frame_index": 16120,
+      "file": "images/36_t1612.png",
+      "preview": "previews/36_t1612.jpg"
+    },
+    {
+      "number": 37,
+      "seconds": 1657,
+      "frame_index": 16570,
+      "file": "images/37_t1657.png",
+      "preview": "previews/37_t1657.jpg"
+    },
+    {
+      "number": 38,
+      "seconds": 1702,
+      "frame_index": 17020,
+      "file": "images/38_t1702.png",
+      "preview": "previews/38_t1702.jpg"
+    },
+    {
+      "number": 39,
+      "seconds": 1747,
+      "frame_index": 17470,
+      "file": "images/39_t1747.png",
+      "preview": "previews/39_t1747.jpg"
+    },
+    {
+      "number": 40,
+      "seconds": 1792,
+      "frame_index": 17920,
+      "file": "images/40_t1792.png",
+      "preview": "previews/40_t1792.jpg"
+    }
+  ]
+}

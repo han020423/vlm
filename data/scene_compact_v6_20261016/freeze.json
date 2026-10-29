@@ -1,0 +1,42 @@
+{
+  "created_at": "2026-10-16T07:15:08.062506+00:00",
+  "confirmed_only": true,
+  "datasets": {
+    "old50": {
+      "annotations": "data/evaluation50_states_confirmed_20261014/annotations_user_review_20261016.json",
+      "sha256": "59e9dc6bb06487e4f4ae6afa406099d7db05eb479d95f8259ba01288418b8a08",
+      "count": 50
+    },
+    "dev60": {
+      "annotations": "data/video_binary_holdout_20261015/annotations_user_review_20261016.json",
+      "sha256": "236e7cb2cb764884be1837de209e95370a2825fab9020166a3707f23e3fb931e",
+      "count": 60
+    }
+  },
+  "image_edge": 512,
+  "preprocessing": "opencv_area",
+  "prompt": "Describe only what matters for the visible floor passage in this image.\nGive two brief English lines, no more than 30 words in total:\nScene: <main visible people or transport equipment and their positions>\nPassage: <open floor connection or visible blocker and its location>\nUse only visible evidence. Do not infer motion, hidden routes, or safety.\nIgnore lighting, ceiling, signs and unrelated background. Do not repeat details.",
+  "output_language": "English",
+  "prompt_language": "English",
+  "model": "models/qwen3vl2b_int4_awq_128",
+  "sampling": {
+    "max_tokens": 128,
+    "temperature": 0,
+    "top_k": -1,
+    "seed": 1,
+    "reuse_context": false
+  },
+  "logit_bias": {},
+  "prior_states_provided_to_model": false,
+  "speed_threshold": null,
+  "repetitions": 1,
+  "source_sha256": {
+    "evaluation/run_scene_compact_v6.py": "59c5a24405d0faa7ed94b470ed7ac524b92fd29bf5ed181d90c415daf93e41fd",
+    "src/fast_state.py": "9c46dc8c8786bc0b1641564f3ab7457f917aa7592bd7d7b97bca23356451ca5d"
+  },
+  "baseline": "results/scene_analysis_en_20261016/results.json",
+  "max_words_per_field": null,
+  "note": "핵심 관찰 두 줄·전체30단어 이내 요청. 강제문법/stop문자열/보정/생성후요약 없음.128토큰 상한 도달 시 명시. 출력 전체가 모델 실제 원문.",
+  "rejected_predecessor": "data/scene_compact_v5_20261016/freeze.json",
+  "pilot": "각 세트 처음6장씩 형식·복사 실패 점검 후 전체 실행"
+}

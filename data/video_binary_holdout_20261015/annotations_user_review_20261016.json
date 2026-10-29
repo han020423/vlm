@@ -1,0 +1,2547 @@
+{
+  "created_at": "2026-10-16T00:54:41.583861+00:00",
+  "frozen": true,
+  "reference_status": "user_confirmed_after_model_outputs",
+  "reference_method": "user_corrections_plus_explicit_full_review_confirmation",
+  "definitions": {
+    "people": "식별 가능한 부분 신체 포함. 가려진 영역의 존재는 추정하지 않음.",
+    "equipment": "지게차·운반 차량·팔레트잭·운반 카트. 캐스터와 부품 적재 구조가 식별되는 이동식 부품 운반 프레임 포함. 고정 설비·작업대·선반·팔레트 자체 제외.",
+    "path": "열린 연결 바닥이 앞이나 옆으로 보이면 clear. 사람·장비·자재·선반·벽·작업대로 진행 공간이 끊기거나 끝나고 열린 옆 연결도 보이지 않으면 blocked_suspected."
+  },
+  "caution": "모델 출력 후 사용자 전체 검토로 확정한 영상상 상태 기준. 실제 통과 폭·안전 여부의 정답은 아니며 독립 새 현장 검증도 아님.",
+  "images": [
+    {
+      "number": 1,
+      "seconds": 15,
+      "frame_index": 150,
+      "file": "images/01_t0015.png",
+      "preview": "previews/01_t0015.jpg",
+      "image_sha256": "bc7cfbb9077570d18a9a20a7cc8a9ba95e304d58cbee3c55ec90225771aae9e5",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "present",
+        "path": "clear"
+      },
+      "confidence": {
+        "people": "medium",
+        "equipment": "high",
+        "path": "high"
+      },
+      "reasons": {
+        "people": "사용자 장면 검토 판정: 없음. 초기 도우미 판독 이유는 initial_reasons에 이력으로 보존.",
+        "equipment": "지게차·운반 차량 또는 바퀴가 달린 부품 운반 프레임·카트가 보임.",
+        "path": "전경에서 앞으로 또는 물체 옆으로 이어지는 열린 바닥 통로가 보임."
+      },
+      "initial_expected_states": {
+        "people": "present",
+        "equipment": "present",
+        "path": "clear"
+      },
+      "initial_reasons": {
+        "people": "식별 가능한 사람 또는 신체 일부가 보임.",
+        "equipment": "지게차·운반 차량 또는 바퀴가 달린 부품 운반 프레임·카트가 보임.",
+        "path": "전경에서 앞으로 또는 물체 옆으로 이어지는 열린 바닥 통로가 보임."
+      },
+      "field_review_status": {
+        "people": "user_explicit",
+        "equipment": "user_confirmed_unchanged",
+        "path": "user_confirmed_unchanged"
+      }
+    },
+    {
+      "number": 2,
+      "seconds": 45,
+      "frame_index": 450,
+      "file": "images/02_t0045.png",
+      "preview": "previews/02_t0045.jpg",
+      "image_sha256": "83e69570db85fe1bbdf4bccc34c269a827f12f76395bc42d3a2aaf586cdd7d0c",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "present",
+        "path": "clear"
+      },
+      "confidence": {
+        "people": "medium",
+        "equipment": "high",
+        "path": "high"
+      },
+      "reasons": {
+        "people": "사용자 장면 검토 판정: 없음. 초기 도우미 판독 이유는 initial_reasons에 이력으로 보존.",
+        "equipment": "지게차·운반 차량 또는 바퀴가 달린 부품 운반 프레임·카트가 보임.",
+        "path": "전경에서 앞으로 또는 물체 옆으로 이어지는 열린 바닥 통로가 보임."
+      },
+      "initial_expected_states": {
+        "people": "present",
+        "equipment": "present",
+        "path": "clear"
+      },
+      "initial_reasons": {
+        "people": "식별 가능한 사람 또는 신체 일부가 보임.",
+        "equipment": "지게차·운반 차량 또는 바퀴가 달린 부품 운반 프레임·카트가 보임.",
+        "path": "전경에서 앞으로 또는 물체 옆으로 이어지는 열린 바닥 통로가 보임."
+      },
+      "field_review_status": {
+        "people": "user_explicit",
+        "equipment": "user_confirmed_unchanged",
+        "path": "user_confirmed_unchanged"
+      }
+    },
+    {
+      "number": 3,
+      "seconds": 75,
+      "frame_index": 750,
+      "file": "images/03_t0075.png",
+      "preview": "previews/03_t0075.jpg",
+      "image_sha256": "43ab7806d96282e6de158f47d128bfdf054ebfaad8b1a5f0a711994d5cc32a3a",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "not_observed",
+        "path": "blocked_suspected"
+      },
+      "confidence": {
+        "people": "high",
+        "equipment": "high",
+        "path": "high"
+      },
+      "reasons": {
+        "people": "확인 가능한 영역에서 식별되는 사람이 없음. 가려진 사람은 추정하지 않음.",
+        "equipment": "식별 가능한 운반 장비가 없음. 고정 선반·기계·팔레트·부품만으로 장비 존재를 추정하지 않음.",
+        "path": "닫힌 문 정면이고 옆 통로도 화면에 없음."
+      },
+      "initial_expected_states": {
+        "people": "not_observed",
+        "equipment": "not_observed",
+        "path": "blocked_suspected"
+      },
+      "initial_reasons": {
+        "people": "확인 가능한 영역에서 식별되는 사람이 없음. 가려진 사람은 추정하지 않음.",
+        "equipment": "식별 가능한 운반 장비가 없음. 고정 선반·기계·팔레트·부품만으로 장비 존재를 추정하지 않음.",
+        "path": "닫힌 문 정면이고 옆 통로도 화면에 없음."
+      },
+      "field_review_status": {
+        "people": "user_confirmed_unchanged",
+        "equipment": "user_confirmed_unchanged",
+        "path": "user_confirmed_unchanged"
+      }
+    },
+    {
+      "number": 4,
+      "seconds": 105,
+      "frame_index": 1050,
+      "file": "images/04_t0105.png",
+      "preview": "previews/04_t0105.jpg",
+      "image_sha256": "93c4b036d4ba70e7a2a3011c657aee8a02987236be16cebe3b5a44940e06d356",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "present",
+        "path": "clear"
+      },
+      "confidence": {
+        "people": "medium",
+        "equipment": "high",
+        "path": "high"
+      },
+      "reasons": {
+        "people": "사용자 장면 검토 판정: 없음. 초기 도우미 판독 이유는 initial_reasons에 이력으로 보존.",
+        "equipment": "지게차·운반 차량 또는 바퀴가 달린 부품 운반 프레임·카트가 보임.",
+        "path": "전경에서 앞으로 또는 물체 옆으로 이어지는 열린 바닥 통로가 보임."
+      },
+      "initial_expected_states": {
+        "people": "present",
+        "equipment": "present",
+        "path": "clear"
+      },
+      "initial_reasons": {
+        "people": "식별 가능한 사람 또는 신체 일부가 보임.",
+        "equipment": "지게차·운반 차량 또는 바퀴가 달린 부품 운반 프레임·카트가 보임.",
+        "path": "전경에서 앞으로 또는 물체 옆으로 이어지는 열린 바닥 통로가 보임."
+      },
+      "field_review_status": {
+        "people": "user_explicit",
+        "equipment": "user_confirmed_unchanged",
+        "path": "user_confirmed_unchanged"
+      }
+    },
+    {
+      "number": 5,
+      "seconds": 135,
+      "frame_index": 1350,
+      "file": "images/05_t0135.png",
+      "preview": "previews/05_t0135.jpg",
+      "image_sha256": "ac9dc491b6f5232051521d40d661de8fc071e1325b8fc280af06065270aab2b2",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "present",
+        "path": "clear"
+      },
+      "confidence": {
+        "people": "high",
+        "equipment": "high",
+        "path": "high"
+      },
+      "reasons": {
+        "people": "사용자 장면 검토 판정: 없음. 초기 도우미 판독 이유는 initial_reasons에 이력으로 보존.",
+        "equipment": "지게차·운반 차량 또는 바퀴가 달린 부품 운반 프레임·카트가 보임.",
+        "path": "전경에서 앞으로 또는 물체 옆으로 이어지는 열린 바닥 통로가 보임."
+      },
+      "initial_expected_states": {
+        "people": "present",
+        "equipment": "present",
+        "path": "clear"
+      },
+      "initial_reasons": {
+        "people": "식별 가능한 사람 또는 신체 일부가 보임.",
+        "equipment": "지게차·운반 차량 또는 바퀴가 달린 부품 운반 프레임·카트가 보임.",
+        "path": "전경에서 앞으로 또는 물체 옆으로 이어지는 열린 바닥 통로가 보임."
+      },
+      "field_review_status": {
+        "people": "user_explicit",
+        "equipment": "user_confirmed_unchanged",
+        "path": "user_confirmed_unchanged"
+      }
+    },
+    {
+      "number": 6,
+      "seconds": 165,
+      "frame_index": 1650,
+      "file": "images/06_t0165.png",
+      "preview": "previews/06_t0165.jpg",
+      "image_sha256": "6539b45c74999cf09d8be972366d357b1b82ed8522430bf222566ffc45c9f2bb",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "present",
+        "path": "clear"
+      },
+      "confidence": {
+        "people": "medium",
+        "equipment": "high",
+        "path": "high"
+      },
+      "reasons": {
+        "people": "사용자 장면 검토 판정: 없음. 초기 도우미 판독 이유는 initial_reasons에 이력으로 보존.",
+        "equipment": "지게차·운반 차량 또는 바퀴가 달린 부품 운반 프레임·카트가 보임.",
+        "path": "전경에서 앞으로 또는 물체 옆으로 이어지는 열린 바닥 통로가 보임."
+      },
+      "initial_expected_states": {
+        "people": "present",
+        "equipment": "present",
+        "path": "clear"
+      },
+      "initial_reasons": {
+        "people": "식별 가능한 사람 또는 신체 일부가 보임.",
+        "equipment": "지게차·운반 차량 또는 바퀴가 달린 부품 운반 프레임·카트가 보임.",
+        "path": "전경에서 앞으로 또는 물체 옆으로 이어지는 열린 바닥 통로가 보임."
+      },
+      "field_review_status": {
+        "people": "user_explicit",
+        "equipment": "user_confirmed_unchanged",
+        "path": "user_confirmed_unchanged"
+      }
+    },
+    {
+      "number": 7,
+      "seconds": 195,
+      "frame_index": 1950,
+      "file": "images/07_t0195.png",
+      "preview": "previews/07_t0195.jpg",
+      "image_sha256": "0d34065cf0a9c7fcb9051d80f0838cc57512139034fa9e8e5dbbfbbf5950bbf5",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "present",
+        "path": "clear"
+      },
+      "confidence": {
+        "people": "high",
+        "equipment": "high",
+        "path": "high"
+      },
+      "reasons": {
+        "people": "사용자 장면 검토 판정: 없음. 초기 도우미 판독 이유는 initial_reasons에 이력으로 보존.",
+        "equipment": "지게차·운반 차량 또는 바퀴가 달린 부품 운반 프레임·카트가 보임.",
+        "path": "전경에서 앞으로 또는 물체 옆으로 이어지는 열린 바닥 통로가 보임."
+      },
+      "initial_expected_states": {
+        "people": "present",
+        "equipment": "present",
+        "path": "clear"
+      },
+      "initial_reasons": {
+        "people": "식별 가능한 사람 또는 신체 일부가 보임.",
+        "equipment": "지게차·운반 차량 또는 바퀴가 달린 부품 운반 프레임·카트가 보임.",
+        "path": "전경에서 앞으로 또는 물체 옆으로 이어지는 열린 바닥 통로가 보임."
+      },
+      "field_review_status": {
+        "people": "user_explicit",
+        "equipment": "user_confirmed_unchanged",
+        "path": "user_confirmed_unchanged"
+      }
+    },
+    {
+      "number": 8,
+      "seconds": 225,
+      "frame_index": 2250,
+      "file": "images/08_t0225.png",
+      "preview": "previews/08_t0225.jpg",
+      "image_sha256": "20b229bf5cb53fdc81fd80fe6dbc632f0b0f36c0d27a05b6ac2c302170004a24",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "present",
+        "equipment": "present",
+        "path": "clear"
+      },
+      "confidence": {
+        "people": "high",
+        "equipment": "medium",
+        "path": "high"
+      },
+      "reasons": {
+        "people": "식별 가능한 사람 또는 신체 일부가 보임.",
+        "equipment": "지게차·운반 차량 또는 바퀴가 달린 부품 운반 프레임·카트가 보임.",
+        "path": "전경에서 앞으로 또는 물체 옆으로 이어지는 열린 바닥 통로가 보임."
+      },
+      "initial_expected_states": {
+        "people": "present",
+        "equipment": "present",
+        "path": "clear"
+      },
+      "initial_reasons": {
+        "people": "식별 가능한 사람 또는 신체 일부가 보임.",
+        "equipment": "지게차·운반 차량 또는 바퀴가 달린 부품 운반 프레임·카트가 보임.",
+        "path": "전경에서 앞으로 또는 물체 옆으로 이어지는 열린 바닥 통로가 보임."
+      },
+      "field_review_status": {
+        "people": "user_confirmed_unchanged",
+        "equipment": "user_confirmed_unchanged",
+        "path": "user_confirmed_unchanged"
+      }
+    },
+    {
+      "number": 9,
+      "seconds": 255,
+      "frame_index": 2550,
+      "file": "images/09_t0255.png",
+      "preview": "previews/09_t0255.jpg",
+      "image_sha256": "58a9262e10ccd8305dba4570fa92416096c973c5dfd8550d74c12beb815c20d5",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "present",
+        "equipment": "present",
+        "path": "clear"
+      },
+      "confidence": {
+        "people": "high",
+        "equipment": "medium",
+        "path": "high"
+      },
+      "reasons": {
+        "people": "식별 가능한 사람 또는 신체 일부가 보임.",
+        "equipment": "지게차·운반 차량 또는 바퀴가 달린 부품 운반 프레임·카트가 보임.",
+        "path": "전경에서 앞으로 또는 물체 옆으로 이어지는 열린 바닥 통로가 보임."
+      },
+      "initial_expected_states": {
+        "people": "present",
+        "equipment": "present",
+        "path": "clear"
+      },
+      "initial_reasons": {
+        "people": "식별 가능한 사람 또는 신체 일부가 보임.",
+        "equipment": "지게차·운반 차량 또는 바퀴가 달린 부품 운반 프레임·카트가 보임.",
+        "path": "전경에서 앞으로 또는 물체 옆으로 이어지는 열린 바닥 통로가 보임."
+      },
+      "field_review_status": {
+        "people": "user_confirmed_unchanged",
+        "equipment": "user_confirmed_unchanged",
+        "path": "user_confirmed_unchanged"
+      }
+    },
+    {
+      "number": 10,
+      "seconds": 285,
+      "frame_index": 2850,
+      "file": "images/10_t0285.png",
+      "preview": "previews/10_t0285.jpg",
+      "image_sha256": "ddd6bc5b8bee7d4846c73b0c418d256dd50831f08c9226e748fc858991458465",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "not_observed",
+        "path": "blocked_suspected"
+      },
+      "confidence": {
+        "people": "high",
+        "equipment": "high",
+        "path": "high"
+      },
+      "reasons": {
+        "people": "확인 가능한 영역에서 식별되는 사람이 없음. 가려진 사람은 추정하지 않음.",
+        "equipment": "식별 가능한 운반 장비가 없음. 고정 선반·기계·팔레트·부품만으로 장비 존재를 추정하지 않음.",
+        "path": "닫힌 문과 벽 정면이며 이어지는 바닥이 없음."
+      },
+      "initial_expected_states": {
+        "people": "not_observed",
+        "equipment": "not_observed",
+        "path": "blocked_suspected"
+      },
+      "initial_reasons": {
+        "people": "확인 가능한 영역에서 식별되는 사람이 없음. 가려진 사람은 추정하지 않음.",
+        "equipment": "식별 가능한 운반 장비가 없음. 고정 선반·기계·팔레트·부품만으로 장비 존재를 추정하지 않음.",
+        "path": "닫힌 문과 벽 정면이며 이어지는 바닥이 없음."
+      },
+      "field_review_status": {
+        "people": "user_confirmed_unchanged",
+        "equipment": "user_confirmed_unchanged",
+        "path": "user_confirmed_unchanged"
+      }
+    },
+    {
+      "number": 11,
+      "seconds": 315,
+      "frame_index": 3150,
+      "file": "images/11_t0315.png",
+      "preview": "previews/11_t0315.jpg",
+      "image_sha256": "726bab7384af8ebb0f014c81521ebc3b7004570d5d7c675ccba8326210a83e49",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "present",
+        "path": "clear"
+      },
+      "confidence": {
+        "people": "high",
+        "equipment": "high",
+        "path": "high"
+      },
+      "reasons": {
+        "people": "확인 가능한 영역에서 식별되는 사람이 없음. 가려진 사람은 추정하지 않음.",
+        "equipment": "지게차·운반 차량 또는 바퀴가 달린 부품 운반 프레임·카트가 보임.",
+        "path": "전경에서 앞으로 또는 물체 옆으로 이어지는 열린 바닥 통로가 보임."
+      },
+      "initial_expected_states": {
+        "people": "not_observed",
+        "equipment": "present",
+        "path": "clear"
+      },
+      "initial_reasons": {
+        "people": "확인 가능한 영역에서 식별되는 사람이 없음. 가려진 사람은 추정하지 않음.",
+        "equipment": "지게차·운반 차량 또는 바퀴가 달린 부품 운반 프레임·카트가 보임.",
+        "path": "전경에서 앞으로 또는 물체 옆으로 이어지는 열린 바닥 통로가 보임."
+      },
+      "field_review_status": {
+        "people": "user_confirmed_unchanged",
+        "equipment": "user_confirmed_unchanged",
+        "path": "user_confirmed_unchanged"
+      }
+    },
+    {
+      "number": 12,
+      "seconds": 345,
+      "frame_index": 3450,
+      "file": "images/12_t0345.png",
+      "preview": "previews/12_t0345.jpg",
+      "image_sha256": "c605c60106c96a6f5f5bf6ab1ba522003d249d2509c5a290692c594b2c07c8b7",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "present",
+        "equipment": "present",
+        "path": "clear"
+      },
+      "confidence": {
+        "people": "high",
+        "equipment": "high",
+        "path": "high"
+      },
+      "reasons": {
+        "people": "식별 가능한 사람 또는 신체 일부가 보임.",
+        "equipment": "지게차·운반 차량 또는 바퀴가 달린 부품 운반 프레임·카트가 보임.",
+        "path": "전경에서 앞으로 또는 물체 옆으로 이어지는 열린 바닥 통로가 보임."
+      },
+      "initial_expected_states": {
+        "people": "present",
+        "equipment": "present",
+        "path": "clear"
+      },
+      "initial_reasons": {
+        "people": "식별 가능한 사람 또는 신체 일부가 보임.",
+        "equipment": "지게차·운반 차량 또는 바퀴가 달린 부품 운반 프레임·카트가 보임.",
+        "path": "전경에서 앞으로 또는 물체 옆으로 이어지는 열린 바닥 통로가 보임."
+      },
+      "field_review_status": {
+        "people": "user_confirmed_unchanged",
+        "equipment": "user_confirmed_unchanged",
+        "path": "user_confirmed_unchanged"
+      }
+    },
+    {
+      "number": 13,
+      "seconds": 375,
+      "frame_index": 3750,
+      "file": "images/13_t0375.png",
+      "preview": "previews/13_t0375.jpg",
+      "image_sha256": "38b4e00095a55a12d550cad511597d18ae6710281b98fd64dc32f019d10e85c1",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "not_observed",
+        "path": "blocked_suspected"
+      },
+      "confidence": {
+        "people": "high",
+        "equipment": "high",
+        "path": "high"
+      },
+      "reasons": {
+        "people": "확인 가능한 영역에서 식별되는 사람이 없음. 가려진 사람은 추정하지 않음.",
+        "equipment": "식별 가능한 운반 장비가 없음. 고정 선반·기계·팔레트·부품만으로 장비 존재를 추정하지 않음.",
+        "path": "선반과 벽 정면에서 진행 공간이 끝남."
+      },
+      "initial_expected_states": {
+        "people": "not_observed",
+        "equipment": "not_observed",
+        "path": "blocked_suspected"
+      },
+      "initial_reasons": {
+        "people": "확인 가능한 영역에서 식별되는 사람이 없음. 가려진 사람은 추정하지 않음.",
+        "equipment": "식별 가능한 운반 장비가 없음. 고정 선반·기계·팔레트·부품만으로 장비 존재를 추정하지 않음.",
+        "path": "선반과 벽 정면에서 진행 공간이 끝남."
+      },
+      "field_review_status": {
+        "people": "user_confirmed_unchanged",
+        "equipment": "user_confirmed_unchanged",
+        "path": "user_confirmed_unchanged"
+      }
+    },
+    {
+      "number": 14,
+      "seconds": 405,
+      "frame_index": 4050,
+      "file": "images/14_t0405.png",
+      "preview": "previews/14_t0405.jpg",
+      "image_sha256": "eb9057e4688e394d2d84e28763eda8b164aad26e7247a3ade659acc083fe0e21",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "present",
+        "equipment": "present",
+        "path": "clear"
+      },
+      "confidence": {
+        "people": "high",
+        "equipment": "high",
+        "path": "high"
+      },
+      "reasons": {
+        "people": "식별 가능한 사람 또는 신체 일부가 보임.",
+        "equipment": "지게차·운반 차량 또는 바퀴가 달린 부품 운반 프레임·카트가 보임.",
+        "path": "전경에서 앞으로 또는 물체 옆으로 이어지는 열린 바닥 통로가 보임."
+      },
+      "initial_expected_states": {
+        "people": "present",
+        "equipment": "present",
+        "path": "clear"
+      },
+      "initial_reasons": {
+        "people": "식별 가능한 사람 또는 신체 일부가 보임.",
+        "equipment": "지게차·운반 차량 또는 바퀴가 달린 부품 운반 프레임·카트가 보임.",
+        "path": "전경에서 앞으로 또는 물체 옆으로 이어지는 열린 바닥 통로가 보임."
+      },
+      "field_review_status": {
+        "people": "user_confirmed_unchanged",
+        "equipment": "user_confirmed_unchanged",
+        "path": "user_confirmed_unchanged"
+      }
+    },
+    {
+      "number": 15,
+      "seconds": 435,
+      "frame_index": 4350,
+      "file": "images/15_t0435.png",
+      "preview": "previews/15_t0435.jpg",
+      "image_sha256": "9d37ac2f8f55e7827ed5c6dacfb6b4b073188dc80d3f94afda7865c5c526b769",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "present",
+        "path": "clear"
+      },
+      "confidence": {
+        "people": "medium",
+        "equipment": "medium",
+        "path": "high"
+      },
+      "reasons": {
+        "people": "확인 가능한 영역에서 식별되는 사람이 없음. 가려진 사람은 추정하지 않음.",
+        "equipment": "지게차·운반 차량 또는 바퀴가 달린 부품 운반 프레임·카트가 보임.",
+        "path": "전경에서 앞으로 또는 물체 옆으로 이어지는 열린 바닥 통로가 보임."
+      },
+      "initial_expected_states": {
+        "people": "not_observed",
+        "equipment": "present",
+        "path": "clear"
+      },
+      "initial_reasons": {
+        "people": "확인 가능한 영역에서 식별되는 사람이 없음. 가려진 사람은 추정하지 않음.",
+        "equipment": "지게차·운반 차량 또는 바퀴가 달린 부품 운반 프레임·카트가 보임.",
+        "path": "전경에서 앞으로 또는 물체 옆으로 이어지는 열린 바닥 통로가 보임."
+      },
+      "field_review_status": {
+        "people": "user_confirmed_unchanged",
+        "equipment": "user_confirmed_unchanged",
+        "path": "user_confirmed_unchanged"
+      }
+    },
+    {
+      "number": 16,
+      "seconds": 465,
+      "frame_index": 4650,
+      "file": "images/16_t0465.png",
+      "preview": "previews/16_t0465.jpg",
+      "image_sha256": "02921e1d50caa8065ec4afc38db72101e31819a305ecd2af214058f7cdb98fdf",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "present",
+        "path": "blocked_suspected"
+      },
+      "confidence": {
+        "people": "high",
+        "equipment": "medium",
+        "path": "medium"
+      },
+      "reasons": {
+        "people": "확인 가능한 영역에서 식별되는 사람이 없음. 가려진 사람은 추정하지 않음.",
+        "equipment": "지게차·운반 차량 또는 바퀴가 달린 부품 운반 프레임·카트가 보임.",
+        "path": "설비와 벽 정면의 빈 바닥만 보이고 연결 통로가 불분명함."
+      },
+      "initial_expected_states": {
+        "people": "not_observed",
+        "equipment": "present",
+        "path": "blocked_suspected"
+      },
+      "initial_reasons": {
+        "people": "확인 가능한 영역에서 식별되는 사람이 없음. 가려진 사람은 추정하지 않음.",
+        "equipment": "지게차·운반 차량 또는 바퀴가 달린 부품 운반 프레임·카트가 보임.",
+        "path": "설비와 벽 정면의 빈 바닥만 보이고 연결 통로가 불분명함."
+      },
+      "field_review_status": {
+        "people": "user_confirmed_unchanged",
+        "equipment": "user_confirmed_unchanged",
+        "path": "user_confirmed_unchanged"
+      }
+    },
+    {
+      "number": 17,
+      "seconds": 495,
+      "frame_index": 4950,
+      "file": "images/17_t0495.png",
+      "preview": "previews/17_t0495.jpg",
+      "image_sha256": "f3b2afcbaa30ce62161dd00ed24418b92d3a51ba7329424f77cd9b30cc373a02",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "present",
+        "path": "clear"
+      },
+      "confidence": {
+        "people": "high",
+        "equipment": "medium",
+        "path": "high"
+      },
+      "reasons": {
+        "people": "확인 가능한 영역에서 식별되는 사람이 없음. 가려진 사람은 추정하지 않음.",
+        "equipment": "지게차·운반 차량 또는 바퀴가 달린 부품 운반 프레임·카트가 보임.",
+        "path": "전경에서 앞으로 또는 물체 옆으로 이어지는 열린 바닥 통로가 보임."
+      },
+      "initial_expected_states": {
+        "people": "not_observed",
+        "equipment": "present",
+        "path": "clear"
+      },
+      "initial_reasons": {
+        "people": "확인 가능한 영역에서 식별되는 사람이 없음. 가려진 사람은 추정하지 않음.",
+        "equipment": "지게차·운반 차량 또는 바퀴가 달린 부품 운반 프레임·카트가 보임.",
+        "path": "전경에서 앞으로 또는 물체 옆으로 이어지는 열린 바닥 통로가 보임."
+      },
+      "field_review_status": {
+        "people": "user_confirmed_unchanged",
+        "equipment": "user_confirmed_unchanged",
+        "path": "user_confirmed_unchanged"
+      }
+    },
+    {
+      "number": 18,
+      "seconds": 525,
+      "frame_index": 5250,
+      "file": "images/18_t0525.png",
+      "preview": "previews/18_t0525.jpg",
+      "image_sha256": "8f313ba07c163bd511ce2336784511fcd707207e6ab7d4bd12c930c02cf41b80",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "present",
+        "equipment": "present",
+        "path": "clear"
+      },
+      "confidence": {
+        "people": "high",
+        "equipment": "high",
+        "path": "high"
+      },
+      "reasons": {
+        "people": "식별 가능한 사람 또는 신체 일부가 보임.",
+        "equipment": "지게차·운반 차량 또는 바퀴가 달린 부품 운반 프레임·카트가 보임.",
+        "path": "전경에서 앞으로 또는 물체 옆으로 이어지는 열린 바닥 통로가 보임."
+      },
+      "initial_expected_states": {
+        "people": "present",
+        "equipment": "present",
+        "path": "clear"
+      },
+      "initial_reasons": {
+        "people": "식별 가능한 사람 또는 신체 일부가 보임.",
+        "equipment": "지게차·운반 차량 또는 바퀴가 달린 부품 운반 프레임·카트가 보임.",
+        "path": "전경에서 앞으로 또는 물체 옆으로 이어지는 열린 바닥 통로가 보임."
+      },
+      "field_review_status": {
+        "people": "user_confirmed_unchanged",
+        "equipment": "user_confirmed_unchanged",
+        "path": "user_confirmed_unchanged"
+      }
+    },
+    {
+      "number": 19,
+      "seconds": 555,
+      "frame_index": 5550,
+      "file": "images/19_t0555.png",
+      "preview": "previews/19_t0555.jpg",
+      "image_sha256": "6696b4d9fab920164e5a6d73868697d1cbe35b3b2f0212f13d05b954b8c1a49f",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "present",
+        "path": "blocked_suspected"
+      },
+      "confidence": {
+        "people": "high",
+        "equipment": "high",
+        "path": "high"
+      },
+      "reasons": {
+        "people": "확인 가능한 영역에서 식별되는 사람이 없음. 가려진 사람은 추정하지 않음.",
+        "equipment": "지게차·운반 차량 또는 바퀴가 달린 부품 운반 프레임·카트가 보임.",
+        "path": "가까운 지게차가 정면 대부분을 차지하고 연결 바닥이 보이지 않음."
+      },
+      "initial_expected_states": {
+        "people": "not_observed",
+        "equipment": "present",
+        "path": "blocked_suspected"
+      },
+      "initial_reasons": {
+        "people": "확인 가능한 영역에서 식별되는 사람이 없음. 가려진 사람은 추정하지 않음.",
+        "equipment": "지게차·운반 차량 또는 바퀴가 달린 부품 운반 프레임·카트가 보임.",
+        "path": "가까운 지게차가 정면 대부분을 차지하고 연결 바닥이 보이지 않음."
+      },
+      "field_review_status": {
+        "people": "user_confirmed_unchanged",
+        "equipment": "user_confirmed_unchanged",
+        "path": "user_confirmed_unchanged"
+      }
+    },
+    {
+      "number": 20,
+      "seconds": 585,
+      "frame_index": 5850,
+      "file": "images/20_t0585.png",
+      "preview": "previews/20_t0585.jpg",
+      "image_sha256": "4a3c508eed7a1c453ae5192bc9869795ef89812a3e616d6e6e0d232c103caa72",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "not_observed",
+        "path": "clear"
+      },
+      "confidence": {
+        "people": "high",
+        "equipment": "high",
+        "path": "medium"
+      },
+      "reasons": {
+        "people": "확인 가능한 영역에서 식별되는 사람이 없음. 가려진 사람은 추정하지 않음.",
+        "equipment": "식별 가능한 운반 장비가 없음. 고정 선반·기계·팔레트·부품만으로 장비 존재를 추정하지 않음.",
+        "path": "사용자 장면 검토 판정: 정상. 초기 도우미 판독 이유는 initial_reasons에 이력으로 보존."
+      },
+      "initial_expected_states": {
+        "people": "not_observed",
+        "equipment": "not_observed",
+        "path": "blocked_suspected"
+      },
+      "initial_reasons": {
+        "people": "확인 가능한 영역에서 식별되는 사람이 없음. 가려진 사람은 추정하지 않음.",
+        "equipment": "식별 가능한 운반 장비가 없음. 고정 선반·기계·팔레트·부품만으로 장비 존재를 추정하지 않음.",
+        "path": "표시 통로 끝이 선반 정면으로 막히며 이어지는 옆 통로가 식별되지 않음."
+      },
+      "field_review_status": {
+        "people": "user_confirmed_unchanged",
+        "equipment": "user_confirmed_unchanged",
+        "path": "user_explicit"
+      }
+    },
+    {
+      "number": 21,
+      "seconds": 615,
+      "frame_index": 6150,
+      "file": "images/21_t0615.png",
+      "preview": "previews/21_t0615.jpg",
+      "image_sha256": "de2bbe267d5a96e9d2670d65eaeda19c75810f6edd6a763f60c31b68f6b92527",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "not_observed",
+        "path": "blocked_suspected"
+      },
+      "confidence": {
+        "people": "high",
+        "equipment": "high",
+        "path": "high"
+      },
+      "reasons": {
+        "people": "확인 가능한 영역에서 식별되는 사람이 없음. 가려진 사람은 추정하지 않음.",
+        "equipment": "식별 가능한 운반 장비가 없음. 고정 선반·기계·팔레트·부품만으로 장비 존재를 추정하지 않음.",
+        "path": "작업대와 선반 정면으로 연결 통로가 보이지 않음."
+      },
+      "initial_expected_states": {
+        "people": "not_observed",
+        "equipment": "not_observed",
+        "path": "blocked_suspected"
+      },
+      "initial_reasons": {
+        "people": "확인 가능한 영역에서 식별되는 사람이 없음. 가려진 사람은 추정하지 않음.",
+        "equipment": "식별 가능한 운반 장비가 없음. 고정 선반·기계·팔레트·부품만으로 장비 존재를 추정하지 않음.",
+        "path": "작업대와 선반 정면으로 연결 통로가 보이지 않음."
+      },
+      "field_review_status": {
+        "people": "user_confirmed_unchanged",
+        "equipment": "user_confirmed_unchanged",
+        "path": "user_confirmed_unchanged"
+      }
+    },
+    {
+      "number": 22,
+      "seconds": 645,
+      "frame_index": 6450,
+      "file": "images/22_t0645.png",
+      "preview": "previews/22_t0645.jpg",
+      "image_sha256": "1717839cf3dc8a2362da017a0d19c0598864d638492466077c4ef74f187a5b8e",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "not_observed",
+        "path": "clear"
+      },
+      "confidence": {
+        "people": "high",
+        "equipment": "high",
+        "path": "medium"
+      },
+      "reasons": {
+        "people": "확인 가능한 영역에서 식별되는 사람이 없음. 가려진 사람은 추정하지 않음.",
+        "equipment": "식별 가능한 운반 장비가 없음. 고정 선반·기계·팔레트·부품만으로 장비 존재를 추정하지 않음.",
+        "path": "벽을 향하지만 아래 붉은 바닥이 좌우로 이어짐."
+      },
+      "initial_expected_states": {
+        "people": "not_observed",
+        "equipment": "not_observed",
+        "path": "clear"
+      },
+      "initial_reasons": {
+        "people": "확인 가능한 영역에서 식별되는 사람이 없음. 가려진 사람은 추정하지 않음.",
+        "equipment": "식별 가능한 운반 장비가 없음. 고정 선반·기계·팔레트·부품만으로 장비 존재를 추정하지 않음.",
+        "path": "벽을 향하지만 아래 붉은 바닥이 좌우로 이어짐."
+      },
+      "field_review_status": {
+        "people": "user_confirmed_unchanged",
+        "equipment": "user_confirmed_unchanged",
+        "path": "user_confirmed_unchanged"
+      }
+    },
+    {
+      "number": 23,
+      "seconds": 675,
+      "frame_index": 6750,
+      "file": "images/23_t0675.png",
+      "preview": "previews/23_t0675.jpg",
+      "image_sha256": "d83f79146f3fdf7cdb9d53dd6db4c1a744c8dc19849c4070b725eb5bf72fefb0",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "not_observed",
+        "path": "blocked_suspected"
+      },
+      "confidence": {
+        "people": "high",
+        "equipment": "high",
+        "path": "high"
+      },
+      "reasons": {
+        "people": "확인 가능한 영역에서 식별되는 사람이 없음. 가려진 사람은 추정하지 않음.",
+        "equipment": "식별 가능한 운반 장비가 없음. 고정 선반·기계·팔레트·부품만으로 장비 존재를 추정하지 않음.",
+        "path": "벽과 닫힌 문 정면으로 바닥 연결이 없음."
+      },
+      "initial_expected_states": {
+        "people": "not_observed",
+        "equipment": "not_observed",
+        "path": "blocked_suspected"
+      },
+      "initial_reasons": {
+        "people": "확인 가능한 영역에서 식별되는 사람이 없음. 가려진 사람은 추정하지 않음.",
+        "equipment": "식별 가능한 운반 장비가 없음. 고정 선반·기계·팔레트·부품만으로 장비 존재를 추정하지 않음.",
+        "path": "벽과 닫힌 문 정면으로 바닥 연결이 없음."
+      },
+      "field_review_status": {
+        "people": "user_confirmed_unchanged",
+        "equipment": "user_confirmed_unchanged",
+        "path": "user_confirmed_unchanged"
+      }
+    },
+    {
+      "number": 24,
+      "seconds": 705,
+      "frame_index": 7050,
+      "file": "images/24_t0705.png",
+      "preview": "previews/24_t0705.jpg",
+      "image_sha256": "dfb2c9fa20962fda7a2d332e8b2ec2adfaa0fbbe22facdc31156094dee3adeb2",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "not_observed",
+        "path": "blocked_suspected"
+      },
+      "confidence": {
+        "people": "high",
+        "equipment": "medium",
+        "path": "medium"
+      },
+      "reasons": {
+        "people": "확인 가능한 영역에서 식별되는 사람이 없음. 가려진 사람은 추정하지 않음.",
+        "equipment": "사용자 장면 검토 판정: 없음. 초기 도우미 판독 이유는 initial_reasons에 이력으로 보존.",
+        "path": "사용자 장면 검토 판정: 차단. 초기 도우미 판독 이유는 initial_reasons에 이력으로 보존."
+      },
+      "initial_expected_states": {
+        "people": "not_observed",
+        "equipment": "present",
+        "path": "blocked_suspected"
+      },
+      "initial_reasons": {
+        "people": "확인 가능한 영역에서 식별되는 사람이 없음. 가려진 사람은 추정하지 않음.",
+        "equipment": "지게차·운반 차량 또는 바퀴가 달린 부품 운반 프레임·카트가 보임.",
+        "path": "표시 통로 끝에 선반이 있고 그 뒤 또는 옆의 연결 통로가 불분명함."
+      },
+      "field_review_status": {
+        "people": "user_confirmed_unchanged",
+        "equipment": "user_explicit",
+        "path": "user_explicit"
+      }
+    },
+    {
+      "number": 25,
+      "seconds": 735,
+      "frame_index": 7350,
+      "file": "images/25_t0735.png",
+      "preview": "previews/25_t0735.jpg",
+      "image_sha256": "bb84e72c4608489c1eaf41db87ff332be37d17a4adbd8f4402cdf74ad774e5cb",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "present",
+        "path": "clear"
+      },
+      "confidence": {
+        "people": "medium",
+        "equipment": "medium",
+        "path": "high"
+      },
+      "reasons": {
+        "people": "확인 가능한 영역에서 식별되는 사람이 없음. 가려진 사람은 추정하지 않음.",
+        "equipment": "지게차·운반 차량 또는 바퀴가 달린 부품 운반 프레임·카트가 보임.",
+        "path": "전경에서 앞으로 또는 물체 옆으로 이어지는 열린 바닥 통로가 보임."
+      },
+      "initial_expected_states": {
+        "people": "not_observed",
+        "equipment": "present",
+        "path": "clear"
+      },
+      "initial_reasons": {
+        "people": "확인 가능한 영역에서 식별되는 사람이 없음. 가려진 사람은 추정하지 않음.",
+        "equipment": "지게차·운반 차량 또는 바퀴가 달린 부품 운반 프레임·카트가 보임.",
+        "path": "전경에서 앞으로 또는 물체 옆으로 이어지는 열린 바닥 통로가 보임."
+      },
+      "field_review_status": {
+        "people": "user_confirmed_unchanged",
+        "equipment": "user_confirmed_unchanged",
+        "path": "user_confirmed_unchanged"
+      }
+    },
+    {
+      "number": 26,
+      "seconds": 765,
+      "frame_index": 7650,
+      "file": "images/26_t0765.png",
+      "preview": "previews/26_t0765.jpg",
+      "image_sha256": "09b772e6404cf7d8e9a8d162cc0ba4f62642416aeb94ebb40b280545193a1c44",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "not_observed",
+        "path": "clear"
+      },
+      "confidence": {
+        "people": "high",
+        "equipment": "high",
+        "path": "high"
+      },
+      "reasons": {
+        "people": "사용자 장면 검토 판정: 없음. 초기 도우미 판독 이유는 initial_reasons에 이력으로 보존.",
+        "equipment": "사용자 장면 검토 판정: 없음. 초기 도우미 판독 이유는 initial_reasons에 이력으로 보존.",
+        "path": "전경에서 앞으로 또는 물체 옆으로 이어지는 열린 바닥 통로가 보임."
+      },
+      "initial_expected_states": {
+        "people": "present",
+        "equipment": "present",
+        "path": "clear"
+      },
+      "initial_reasons": {
+        "people": "식별 가능한 사람 또는 신체 일부가 보임.",
+        "equipment": "지게차·운반 차량 또는 바퀴가 달린 부품 운반 프레임·카트가 보임.",
+        "path": "전경에서 앞으로 또는 물체 옆으로 이어지는 열린 바닥 통로가 보임."
+      },
+      "field_review_status": {
+        "people": "user_explicit",
+        "equipment": "user_explicit",
+        "path": "user_confirmed_unchanged"
+      }
+    },
+    {
+      "number": 27,
+      "seconds": 795,
+      "frame_index": 7950,
+      "file": "images/27_t0795.png",
+      "preview": "previews/27_t0795.jpg",
+      "image_sha256": "8c5f849aebc6523780faaa391349de2fd285a6adf98e5324baf439e2f2c27ea3",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "present",
+        "equipment": "present",
+        "path": "clear"
+      },
+      "confidence": {
+        "people": "high",
+        "equipment": "medium",
+        "path": "high"
+      },
+      "reasons": {
+        "people": "식별 가능한 사람 또는 신체 일부가 보임.",
+        "equipment": "지게차·운반 차량 또는 바퀴가 달린 부품 운반 프레임·카트가 보임.",
+        "path": "전경에서 앞으로 또는 물체 옆으로 이어지는 열린 바닥 통로가 보임."
+      },
+      "initial_expected_states": {
+        "people": "present",
+        "equipment": "present",
+        "path": "clear"
+      },
+      "initial_reasons": {
+        "people": "식별 가능한 사람 또는 신체 일부가 보임.",
+        "equipment": "지게차·운반 차량 또는 바퀴가 달린 부품 운반 프레임·카트가 보임.",
+        "path": "전경에서 앞으로 또는 물체 옆으로 이어지는 열린 바닥 통로가 보임."
+      },
+      "field_review_status": {
+        "people": "user_confirmed_unchanged",
+        "equipment": "user_confirmed_unchanged",
+        "path": "user_confirmed_unchanged"
+      }
+    },
+    {
+      "number": 28,
+      "seconds": 825,
+      "frame_index": 8250,
+      "file": "images/28_t0825.png",
+      "preview": "previews/28_t0825.jpg",
+      "image_sha256": "9c3383632bf66d7e6a6d9e7f465b4f4c511958327efa840e82be773f7e9647c5",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "present",
+        "path": "clear"
+      },
+      "confidence": {
+        "people": "high",
+        "equipment": "high",
+        "path": "medium"
+      },
+      "reasons": {
+        "people": "확인 가능한 영역에서 식별되는 사람이 없음. 가려진 사람은 추정하지 않음.",
+        "equipment": "지게차·운반 차량 또는 바퀴가 달린 부품 운반 프레임·카트가 보임.",
+        "path": "사용자 장면 검토 판정: 정상. 초기 도우미 판독 이유는 initial_reasons에 이력으로 보존."
+      },
+      "initial_expected_states": {
+        "people": "not_observed",
+        "equipment": "present",
+        "path": "blocked_suspected"
+      },
+      "initial_reasons": {
+        "people": "확인 가능한 영역에서 식별되는 사람이 없음. 가려진 사람은 추정하지 않음.",
+        "equipment": "지게차·운반 차량 또는 바퀴가 달린 부품 운반 프레임·카트가 보임.",
+        "path": "출입구를 가로선 승용차와 왼쪽 지게차 때문에 바깥으로 이어지는 연결이 불분명함."
+      },
+      "field_review_status": {
+        "people": "user_confirmed_unchanged",
+        "equipment": "user_confirmed_unchanged",
+        "path": "user_explicit"
+      }
+    },
+    {
+      "number": 29,
+      "seconds": 855,
+      "frame_index": 8550,
+      "file": "images/29_t0855.png",
+      "preview": "previews/29_t0855.jpg",
+      "image_sha256": "4062ace64a893c379fca88693093dea4e7ff4b8b48a794e48c8ee34f7e624d10",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "not_observed",
+        "path": "blocked_suspected"
+      },
+      "confidence": {
+        "people": "high",
+        "equipment": "high",
+        "path": "medium"
+      },
+      "reasons": {
+        "people": "확인 가능한 영역에서 식별되는 사람이 없음. 가려진 사람은 추정하지 않음.",
+        "equipment": "사용자 장면 검토 판정: 없음. 초기 도우미 판독 이유는 initial_reasons에 이력으로 보존.",
+        "path": "가까운 트럭 측면이 정면을 가로막고 연결 통로가 보이지 않음."
+      },
+      "initial_expected_states": {
+        "people": "not_observed",
+        "equipment": "present",
+        "path": "blocked_suspected"
+      },
+      "initial_reasons": {
+        "people": "확인 가능한 영역에서 식별되는 사람이 없음. 가려진 사람은 추정하지 않음.",
+        "equipment": "지게차·운반 차량 또는 바퀴가 달린 부품 운반 프레임·카트가 보임.",
+        "path": "가까운 트럭 측면이 정면을 가로막고 연결 통로가 보이지 않음."
+      },
+      "field_review_status": {
+        "people": "user_confirmed_unchanged",
+        "equipment": "user_explicit",
+        "path": "user_confirmed_unchanged"
+      }
+    },
+    {
+      "number": 30,
+      "seconds": 885,
+      "frame_index": 8850,
+      "file": "images/30_t0885.png",
+      "preview": "previews/30_t0885.jpg",
+      "image_sha256": "dd7a7265581c9a789b0d69b4ca9a499afdab1c0c7e4dd92945bedcf47c96b4bd",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "present",
+        "equipment": "present",
+        "path": "clear"
+      },
+      "confidence": {
+        "people": "high",
+        "equipment": "high",
+        "path": "high"
+      },
+      "reasons": {
+        "people": "식별 가능한 사람 또는 신체 일부가 보임.",
+        "equipment": "지게차·운반 차량 또는 바퀴가 달린 부품 운반 프레임·카트가 보임.",
+        "path": "전경에서 앞으로 또는 물체 옆으로 이어지는 열린 바닥 통로가 보임."
+      },
+      "initial_expected_states": {
+        "people": "present",
+        "equipment": "present",
+        "path": "clear"
+      },
+      "initial_reasons": {
+        "people": "식별 가능한 사람 또는 신체 일부가 보임.",
+        "equipment": "지게차·운반 차량 또는 바퀴가 달린 부품 운반 프레임·카트가 보임.",
+        "path": "전경에서 앞으로 또는 물체 옆으로 이어지는 열린 바닥 통로가 보임."
+      },
+      "field_review_status": {
+        "people": "user_confirmed_unchanged",
+        "equipment": "user_confirmed_unchanged",
+        "path": "user_confirmed_unchanged"
+      }
+    },
+    {
+      "number": 31,
+      "seconds": 915,
+      "frame_index": 9150,
+      "file": "images/31_t0915.png",
+      "preview": "previews/31_t0915.jpg",
+      "image_sha256": "f0ccb38c490854e3cc1b41d820c3b1afd5e9fb70e0aaa197de9de33c44829a9c",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "present",
+        "path": "clear"
+      },
+      "confidence": {
+        "people": "high",
+        "equipment": "medium",
+        "path": "high"
+      },
+      "reasons": {
+        "people": "확인 가능한 영역에서 식별되는 사람이 없음. 가려진 사람은 추정하지 않음.",
+        "equipment": "지게차·운반 차량 또는 바퀴가 달린 부품 운반 프레임·카트가 보임.",
+        "path": "전경에서 앞으로 또는 물체 옆으로 이어지는 열린 바닥 통로가 보임."
+      },
+      "initial_expected_states": {
+        "people": "not_observed",
+        "equipment": "present",
+        "path": "clear"
+      },
+      "initial_reasons": {
+        "people": "확인 가능한 영역에서 식별되는 사람이 없음. 가려진 사람은 추정하지 않음.",
+        "equipment": "지게차·운반 차량 또는 바퀴가 달린 부품 운반 프레임·카트가 보임.",
+        "path": "전경에서 앞으로 또는 물체 옆으로 이어지는 열린 바닥 통로가 보임."
+      },
+      "field_review_status": {
+        "people": "user_confirmed_unchanged",
+        "equipment": "user_confirmed_unchanged",
+        "path": "user_confirmed_unchanged"
+      }
+    },
+    {
+      "number": 32,
+      "seconds": 945,
+      "frame_index": 9450,
+      "file": "images/32_t0945.png",
+      "preview": "previews/32_t0945.jpg",
+      "image_sha256": "314c1625625664b8fdd5a67edf59cc320a875536aae155657efff41070bc5bdb",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "present",
+        "equipment": "present",
+        "path": "clear"
+      },
+      "confidence": {
+        "people": "high",
+        "equipment": "medium",
+        "path": "high"
+      },
+      "reasons": {
+        "people": "식별 가능한 사람 또는 신체 일부가 보임.",
+        "equipment": "지게차·운반 차량 또는 바퀴가 달린 부품 운반 프레임·카트가 보임.",
+        "path": "전경에서 앞으로 또는 물체 옆으로 이어지는 열린 바닥 통로가 보임."
+      },
+      "initial_expected_states": {
+        "people": "present",
+        "equipment": "present",
+        "path": "clear"
+      },
+      "initial_reasons": {
+        "people": "식별 가능한 사람 또는 신체 일부가 보임.",
+        "equipment": "지게차·운반 차량 또는 바퀴가 달린 부품 운반 프레임·카트가 보임.",
+        "path": "전경에서 앞으로 또는 물체 옆으로 이어지는 열린 바닥 통로가 보임."
+      },
+      "field_review_status": {
+        "people": "user_confirmed_unchanged",
+        "equipment": "user_confirmed_unchanged",
+        "path": "user_confirmed_unchanged"
+      }
+    },
+    {
+      "number": 33,
+      "seconds": 975,
+      "frame_index": 9750,
+      "file": "images/33_t0975.png",
+      "preview": "previews/33_t0975.jpg",
+      "image_sha256": "4a9ecb82e2f06ab5d5cfdfdb29c135ecdd8bce90751508ce713562501ce9a76d",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "not_observed",
+        "path": "blocked_suspected"
+      },
+      "confidence": {
+        "people": "high",
+        "equipment": "medium",
+        "path": "medium"
+      },
+      "reasons": {
+        "people": "사용자 장면 검토 판정: 없음. 초기 도우미 판독 이유는 initial_reasons에 이력으로 보존.",
+        "equipment": "사용자 장면 검토 판정: 없음. 초기 도우미 판독 이유는 initial_reasons에 이력으로 보존.",
+        "path": "오른쪽 지게차의 긴 적재물이 붉은 통로를 가로지름. 왼쪽 가장자리 틈은 연결 통로로 보기 어려움."
+      },
+      "initial_expected_states": {
+        "people": "present",
+        "equipment": "present",
+        "path": "blocked_suspected"
+      },
+      "initial_reasons": {
+        "people": "식별 가능한 사람 또는 신체 일부가 보임.",
+        "equipment": "지게차·운반 차량 또는 바퀴가 달린 부품 운반 프레임·카트가 보임.",
+        "path": "오른쪽 지게차의 긴 적재물이 붉은 통로를 가로지름. 왼쪽 가장자리 틈은 연결 통로로 보기 어려움."
+      },
+      "field_review_status": {
+        "people": "user_explicit",
+        "equipment": "user_explicit",
+        "path": "user_confirmed_unchanged"
+      }
+    },
+    {
+      "number": 34,
+      "seconds": 1005,
+      "frame_index": 10050,
+      "file": "images/34_t1005.png",
+      "preview": "previews/34_t1005.jpg",
+      "image_sha256": "159aada8e9bb6e49558ec3db3083921127d9c9298bd09d80fde9d7d35b1fb1a1",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "present",
+        "equipment": "not_observed",
+        "path": "blocked_suspected"
+      },
+      "confidence": {
+        "people": "high",
+        "equipment": "high",
+        "path": "medium"
+      },
+      "reasons": {
+        "people": "식별 가능한 사람 또는 신체 일부가 보임.",
+        "equipment": "사용자 장면 검토 판정: 없음. 초기 도우미 판독 이유는 initial_reasons에 이력으로 보존.",
+        "path": "지게차의 긴 적재물이 통로를 가로지르며 연결된 우회 통로가 불분명함."
+      },
+      "initial_expected_states": {
+        "people": "present",
+        "equipment": "present",
+        "path": "blocked_suspected"
+      },
+      "initial_reasons": {
+        "people": "식별 가능한 사람 또는 신체 일부가 보임.",
+        "equipment": "지게차·운반 차량 또는 바퀴가 달린 부품 운반 프레임·카트가 보임.",
+        "path": "지게차의 긴 적재물이 통로를 가로지르며 연결된 우회 통로가 불분명함."
+      },
+      "field_review_status": {
+        "people": "user_confirmed_unchanged",
+        "equipment": "user_explicit",
+        "path": "user_confirmed_unchanged"
+      }
+    },
+    {
+      "number": 35,
+      "seconds": 1035,
+      "frame_index": 10350,
+      "file": "images/35_t1035.png",
+      "preview": "previews/35_t1035.jpg",
+      "image_sha256": "dc614768287ef08ce2c854167730cdef95570042ddf3a09c5730fb77e212e290",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "not_observed",
+        "path": "clear"
+      },
+      "confidence": {
+        "people": "high",
+        "equipment": "high",
+        "path": "medium"
+      },
+      "reasons": {
+        "people": "확인 가능한 영역에서 식별되는 사람이 없음. 가려진 사람은 추정하지 않음.",
+        "equipment": "식별 가능한 운반 장비가 없음. 고정 선반·기계·팔레트·부품만으로 장비 존재를 추정하지 않음.",
+        "path": "벽 옆 붉은 바닥이 오른쪽 방향으로 이어짐."
+      },
+      "initial_expected_states": {
+        "people": "not_observed",
+        "equipment": "not_observed",
+        "path": "clear"
+      },
+      "initial_reasons": {
+        "people": "확인 가능한 영역에서 식별되는 사람이 없음. 가려진 사람은 추정하지 않음.",
+        "equipment": "식별 가능한 운반 장비가 없음. 고정 선반·기계·팔레트·부품만으로 장비 존재를 추정하지 않음.",
+        "path": "벽 옆 붉은 바닥이 오른쪽 방향으로 이어짐."
+      },
+      "field_review_status": {
+        "people": "user_confirmed_unchanged",
+        "equipment": "user_confirmed_unchanged",
+        "path": "user_confirmed_unchanged"
+      }
+    },
+    {
+      "number": 36,
+      "seconds": 1065,
+      "frame_index": 10650,
+      "file": "images/36_t1065.png",
+      "preview": "previews/36_t1065.jpg",
+      "image_sha256": "b2cd22135174863210950a9be530583d04cf2b9a694b49e61bace4f74b2726bd",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "present",
+        "path": "clear"
+      },
+      "confidence": {
+        "people": "high",
+        "equipment": "high",
+        "path": "medium"
+      },
+      "reasons": {
+        "people": "확인 가능한 영역에서 식별되는 사람이 없음. 가려진 사람은 추정하지 않음.",
+        "equipment": "지게차·운반 차량 또는 바퀴가 달린 부품 운반 프레임·카트가 보임.",
+        "path": "사용자 장면 검토 판정: 정상. 초기 도우미 판독 이유는 initial_reasons에 이력으로 보존."
+      },
+      "initial_expected_states": {
+        "people": "not_observed",
+        "equipment": "present",
+        "path": "blocked_suspected"
+      },
+      "initial_reasons": {
+        "people": "확인 가능한 영역에서 식별되는 사람이 없음. 가려진 사람은 추정하지 않음.",
+        "equipment": "지게차·운반 차량 또는 바퀴가 달린 부품 운반 프레임·카트가 보임.",
+        "path": "정면 통로가 닫힌 큰 문에서 끝나며 보이는 측면 바닥도 벽·적재 구역으로 이어짐."
+      },
+      "field_review_status": {
+        "people": "user_confirmed_unchanged",
+        "equipment": "user_confirmed_unchanged",
+        "path": "user_explicit"
+      }
+    },
+    {
+      "number": 37,
+      "seconds": 1095,
+      "frame_index": 10950,
+      "file": "images/37_t1095.png",
+      "preview": "previews/37_t1095.jpg",
+      "image_sha256": "6cf0fa0281da5a706fdf7c8b2f724aff33221e7f913fad48ea3bb75cea8fd060",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "present",
+        "equipment": "present",
+        "path": "clear"
+      },
+      "confidence": {
+        "people": "high",
+        "equipment": "high",
+        "path": "high"
+      },
+      "reasons": {
+        "people": "식별 가능한 사람 또는 신체 일부가 보임.",
+        "equipment": "지게차·운반 차량 또는 바퀴가 달린 부품 운반 프레임·카트가 보임.",
+        "path": "전경에서 앞으로 또는 물체 옆으로 이어지는 열린 바닥 통로가 보임."
+      },
+      "initial_expected_states": {
+        "people": "present",
+        "equipment": "present",
+        "path": "clear"
+      },
+      "initial_reasons": {
+        "people": "식별 가능한 사람 또는 신체 일부가 보임.",
+        "equipment": "지게차·운반 차량 또는 바퀴가 달린 부품 운반 프레임·카트가 보임.",
+        "path": "전경에서 앞으로 또는 물체 옆으로 이어지는 열린 바닥 통로가 보임."
+      },
+      "field_review_status": {
+        "people": "user_confirmed_unchanged",
+        "equipment": "user_confirmed_unchanged",
+        "path": "user_confirmed_unchanged"
+      }
+    },
+    {
+      "number": 38,
+      "seconds": 1125,
+      "frame_index": 11250,
+      "file": "images/38_t1125.png",
+      "preview": "previews/38_t1125.jpg",
+      "image_sha256": "d0d7e6a1be6229506dd0eecb2381424f34a5369df1ecd6a2522720abf6d6590a",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "not_observed",
+        "path": "blocked_suspected"
+      },
+      "confidence": {
+        "people": "high",
+        "equipment": "high",
+        "path": "medium"
+      },
+      "reasons": {
+        "people": "확인 가능한 영역에서 식별되는 사람이 없음. 가려진 사람은 추정하지 않음.",
+        "equipment": "식별 가능한 운반 장비가 없음. 고정 선반·기계·팔레트·부품만으로 장비 존재를 추정하지 않음.",
+        "path": "사용자 장면 검토 판정: 차단. 초기 도우미 판독 이유는 initial_reasons에 이력으로 보존."
+      },
+      "initial_expected_states": {
+        "people": "not_observed",
+        "equipment": "not_observed",
+        "path": "clear"
+      },
+      "initial_reasons": {
+        "people": "확인 가능한 영역에서 식별되는 사람이 없음. 가려진 사람은 추정하지 않음.",
+        "equipment": "식별 가능한 운반 장비가 없음. 고정 선반·기계·팔레트·부품만으로 장비 존재를 추정하지 않음.",
+        "path": "앞 적재물 옆으로 뒤쪽 좌우 통로에 연결되는 바닥이 보임."
+      },
+      "field_review_status": {
+        "people": "user_confirmed_unchanged",
+        "equipment": "user_confirmed_unchanged",
+        "path": "user_explicit"
+      }
+    },
+    {
+      "number": 39,
+      "seconds": 1155,
+      "frame_index": 11550,
+      "file": "images/39_t1155.png",
+      "preview": "previews/39_t1155.jpg",
+      "image_sha256": "655aa97fe585d4a034cf4a73c888e85c08a7a15d48162d9856a303f8ccde0eaf",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "not_observed",
+        "path": "clear"
+      },
+      "confidence": {
+        "people": "high",
+        "equipment": "high",
+        "path": "medium"
+      },
+      "reasons": {
+        "people": "확인 가능한 영역에서 식별되는 사람이 없음. 가려진 사람은 추정하지 않음.",
+        "equipment": "식별 가능한 운반 장비가 없음. 고정 선반·기계·팔레트·부품만으로 장비 존재를 추정하지 않음.",
+        "path": "정면 문 앞 붉은 통로가 좌우로 이어짐."
+      },
+      "initial_expected_states": {
+        "people": "not_observed",
+        "equipment": "not_observed",
+        "path": "clear"
+      },
+      "initial_reasons": {
+        "people": "확인 가능한 영역에서 식별되는 사람이 없음. 가려진 사람은 추정하지 않음.",
+        "equipment": "식별 가능한 운반 장비가 없음. 고정 선반·기계·팔레트·부품만으로 장비 존재를 추정하지 않음.",
+        "path": "정면 문 앞 붉은 통로가 좌우로 이어짐."
+      },
+      "field_review_status": {
+        "people": "user_confirmed_unchanged",
+        "equipment": "user_confirmed_unchanged",
+        "path": "user_confirmed_unchanged"
+      }
+    },
+    {
+      "number": 40,
+      "seconds": 1185,
+      "frame_index": 11850,
+      "file": "images/40_t1185.png",
+      "preview": "previews/40_t1185.jpg",
+      "image_sha256": "41fbbab99e965c2d158ea621d9981aea50db7c5e83786a57ba0e91bd7c1fe674",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "not_observed",
+        "path": "blocked_suspected"
+      },
+      "confidence": {
+        "people": "high",
+        "equipment": "high",
+        "path": "medium"
+      },
+      "reasons": {
+        "people": "확인 가능한 영역에서 식별되는 사람이 없음. 가려진 사람은 추정하지 않음.",
+        "equipment": "식별 가능한 운반 장비가 없음. 고정 선반·기계·팔레트·부품만으로 장비 존재를 추정하지 않음.",
+        "path": "사용자 장면 검토 판정: 차단. 초기 도우미 판독 이유는 initial_reasons에 이력으로 보존."
+      },
+      "initial_expected_states": {
+        "people": "not_observed",
+        "equipment": "not_observed",
+        "path": "clear"
+      },
+      "initial_reasons": {
+        "people": "확인 가능한 영역에서 식별되는 사람이 없음. 가려진 사람은 추정하지 않음.",
+        "equipment": "식별 가능한 운반 장비가 없음. 고정 선반·기계·팔레트·부품만으로 장비 존재를 추정하지 않음.",
+        "path": "닫힌 문 앞 붉은 바닥이 좌우로 이어짐."
+      },
+      "field_review_status": {
+        "people": "user_confirmed_unchanged",
+        "equipment": "user_confirmed_unchanged",
+        "path": "user_explicit"
+      }
+    },
+    {
+      "number": 41,
+      "seconds": 1215,
+      "frame_index": 12150,
+      "file": "images/41_t1215.png",
+      "preview": "previews/41_t1215.jpg",
+      "image_sha256": "69880e278b3ed372076d96709d3decfebf09663ebfb460578abb58e049e054d6",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "present",
+        "equipment": "present",
+        "path": "clear"
+      },
+      "confidence": {
+        "people": "high",
+        "equipment": "high",
+        "path": "high"
+      },
+      "reasons": {
+        "people": "식별 가능한 사람 또는 신체 일부가 보임.",
+        "equipment": "지게차·운반 차량 또는 바퀴가 달린 부품 운반 프레임·카트가 보임.",
+        "path": "전경에서 앞으로 또는 물체 옆으로 이어지는 열린 바닥 통로가 보임."
+      },
+      "initial_expected_states": {
+        "people": "present",
+        "equipment": "present",
+        "path": "clear"
+      },
+      "initial_reasons": {
+        "people": "식별 가능한 사람 또는 신체 일부가 보임.",
+        "equipment": "지게차·운반 차량 또는 바퀴가 달린 부품 운반 프레임·카트가 보임.",
+        "path": "전경에서 앞으로 또는 물체 옆으로 이어지는 열린 바닥 통로가 보임."
+      },
+      "field_review_status": {
+        "people": "user_confirmed_unchanged",
+        "equipment": "user_confirmed_unchanged",
+        "path": "user_confirmed_unchanged"
+      }
+    },
+    {
+      "number": 42,
+      "seconds": 1245,
+      "frame_index": 12450,
+      "file": "images/42_t1245.png",
+      "preview": "previews/42_t1245.jpg",
+      "image_sha256": "081a6667642cf785f23ed60ed4716293ecc0706554df3ba54a8fa659ad3bc98d",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "not_observed",
+        "path": "clear"
+      },
+      "confidence": {
+        "people": "high",
+        "equipment": "high",
+        "path": "high"
+      },
+      "reasons": {
+        "people": "확인 가능한 영역에서 식별되는 사람이 없음. 가려진 사람은 추정하지 않음.",
+        "equipment": "식별 가능한 운반 장비가 없음. 고정 선반·기계·팔레트·부품만으로 장비 존재를 추정하지 않음.",
+        "path": "전경에서 앞으로 또는 물체 옆으로 이어지는 열린 바닥 통로가 보임."
+      },
+      "initial_expected_states": {
+        "people": "not_observed",
+        "equipment": "not_observed",
+        "path": "clear"
+      },
+      "initial_reasons": {
+        "people": "확인 가능한 영역에서 식별되는 사람이 없음. 가려진 사람은 추정하지 않음.",
+        "equipment": "식별 가능한 운반 장비가 없음. 고정 선반·기계·팔레트·부품만으로 장비 존재를 추정하지 않음.",
+        "path": "전경에서 앞으로 또는 물체 옆으로 이어지는 열린 바닥 통로가 보임."
+      },
+      "field_review_status": {
+        "people": "user_confirmed_unchanged",
+        "equipment": "user_confirmed_unchanged",
+        "path": "user_confirmed_unchanged"
+      }
+    },
+    {
+      "number": 43,
+      "seconds": 1275,
+      "frame_index": 12750,
+      "file": "images/43_t1275.png",
+      "preview": "previews/43_t1275.jpg",
+      "image_sha256": "1aff3823b9ea7db3672a44b3400f76b7aaed6e79283b4cdbd8fb998bd8af3ffd",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "not_observed",
+        "path": "clear"
+      },
+      "confidence": {
+        "people": "medium",
+        "equipment": "medium",
+        "path": "high"
+      },
+      "reasons": {
+        "people": "확인 가능한 영역에서 식별되는 사람이 없음. 가려진 사람은 추정하지 않음.",
+        "equipment": "사용자 장면 검토 판정: 없음. 초기 도우미 판독 이유는 initial_reasons에 이력으로 보존.",
+        "path": "전경에서 앞으로 또는 물체 옆으로 이어지는 열린 바닥 통로가 보임."
+      },
+      "initial_expected_states": {
+        "people": "not_observed",
+        "equipment": "present",
+        "path": "clear"
+      },
+      "initial_reasons": {
+        "people": "확인 가능한 영역에서 식별되는 사람이 없음. 가려진 사람은 추정하지 않음.",
+        "equipment": "지게차·운반 차량 또는 바퀴가 달린 부품 운반 프레임·카트가 보임.",
+        "path": "전경에서 앞으로 또는 물체 옆으로 이어지는 열린 바닥 통로가 보임."
+      },
+      "field_review_status": {
+        "people": "user_confirmed_unchanged",
+        "equipment": "user_explicit",
+        "path": "user_confirmed_unchanged"
+      }
+    },
+    {
+      "number": 44,
+      "seconds": 1305,
+      "frame_index": 13050,
+      "file": "images/44_t1305.png",
+      "preview": "previews/44_t1305.jpg",
+      "image_sha256": "d75123fa96194a8911b086b587870f7c5e9e447b33c887e1a7840be1fe33ed53",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "not_observed",
+        "path": "blocked_suspected"
+      },
+      "confidence": {
+        "people": "high",
+        "equipment": "high",
+        "path": "medium"
+      },
+      "reasons": {
+        "people": "확인 가능한 영역에서 식별되는 사람이 없음. 가려진 사람은 추정하지 않음.",
+        "equipment": "식별 가능한 운반 장비가 없음. 고정 선반·기계·팔레트·부품만으로 장비 존재를 추정하지 않음.",
+        "path": "사용자 장면 검토 판정: 차단. 초기 도우미 판독 이유는 initial_reasons에 이력으로 보존."
+      },
+      "initial_expected_states": {
+        "people": "not_observed",
+        "equipment": "not_observed",
+        "path": "clear"
+      },
+      "initial_reasons": {
+        "people": "확인 가능한 영역에서 식별되는 사람이 없음. 가려진 사람은 추정하지 않음.",
+        "equipment": "식별 가능한 운반 장비가 없음. 고정 선반·기계·팔레트·부품만으로 장비 존재를 추정하지 않음.",
+        "path": "선반 옆 열린 출입구로 바닥이 이어짐."
+      },
+      "field_review_status": {
+        "people": "user_confirmed_unchanged",
+        "equipment": "user_confirmed_unchanged",
+        "path": "user_explicit"
+      }
+    },
+    {
+      "number": 45,
+      "seconds": 1335,
+      "frame_index": 13350,
+      "file": "images/45_t1335.png",
+      "preview": "previews/45_t1335.jpg",
+      "image_sha256": "196c2e27a00503b95960a5aea65fab9b4af467d27732196ca1e5571c49258080",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "not_observed",
+        "path": "clear"
+      },
+      "confidence": {
+        "people": "medium",
+        "equipment": "medium",
+        "path": "high"
+      },
+      "reasons": {
+        "people": "확인 가능한 영역에서 식별되는 사람이 없음. 가려진 사람은 추정하지 않음.",
+        "equipment": "사용자 장면 검토 판정: 없음. 초기 도우미 판독 이유는 initial_reasons에 이력으로 보존.",
+        "path": "전경에서 앞으로 또는 물체 옆으로 이어지는 열린 바닥 통로가 보임."
+      },
+      "initial_expected_states": {
+        "people": "not_observed",
+        "equipment": "present",
+        "path": "clear"
+      },
+      "initial_reasons": {
+        "people": "확인 가능한 영역에서 식별되는 사람이 없음. 가려진 사람은 추정하지 않음.",
+        "equipment": "지게차·운반 차량 또는 바퀴가 달린 부품 운반 프레임·카트가 보임.",
+        "path": "전경에서 앞으로 또는 물체 옆으로 이어지는 열린 바닥 통로가 보임."
+      },
+      "field_review_status": {
+        "people": "user_confirmed_unchanged",
+        "equipment": "user_explicit",
+        "path": "user_confirmed_unchanged"
+      }
+    },
+    {
+      "number": 46,
+      "seconds": 1365,
+      "frame_index": 13650,
+      "file": "images/46_t1365.png",
+      "preview": "previews/46_t1365.jpg",
+      "image_sha256": "1ee6bda84fc72cae846b8f7d5abab7989afcdf39489364b05624af605909ab06",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "not_observed",
+        "path": "blocked_suspected"
+      },
+      "confidence": {
+        "people": "high",
+        "equipment": "high",
+        "path": "high"
+      },
+      "reasons": {
+        "people": "확인 가능한 영역에서 식별되는 사람이 없음. 가려진 사람은 추정하지 않음.",
+        "equipment": "식별 가능한 운반 장비가 없음. 고정 선반·기계·팔레트·부품만으로 장비 존재를 추정하지 않음.",
+        "path": "가까운 선반 정면이 진행 공간을 끝냄."
+      },
+      "initial_expected_states": {
+        "people": "not_observed",
+        "equipment": "not_observed",
+        "path": "blocked_suspected"
+      },
+      "initial_reasons": {
+        "people": "확인 가능한 영역에서 식별되는 사람이 없음. 가려진 사람은 추정하지 않음.",
+        "equipment": "식별 가능한 운반 장비가 없음. 고정 선반·기계·팔레트·부품만으로 장비 존재를 추정하지 않음.",
+        "path": "가까운 선반 정면이 진행 공간을 끝냄."
+      },
+      "field_review_status": {
+        "people": "user_confirmed_unchanged",
+        "equipment": "user_confirmed_unchanged",
+        "path": "user_confirmed_unchanged"
+      }
+    },
+    {
+      "number": 47,
+      "seconds": 1395,
+      "frame_index": 13950,
+      "file": "images/47_t1395.png",
+      "preview": "previews/47_t1395.jpg",
+      "image_sha256": "3a8d26651b89c5a7abcd0d13acbecba02d805440297fb03f3b3ced2512512417",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "not_observed",
+        "path": "blocked_suspected"
+      },
+      "confidence": {
+        "people": "high",
+        "equipment": "high",
+        "path": "high"
+      },
+      "reasons": {
+        "people": "확인 가능한 영역에서 식별되는 사람이 없음. 가려진 사람은 추정하지 않음.",
+        "equipment": "식별 가능한 운반 장비가 없음. 고정 선반·기계·팔레트·부품만으로 장비 존재를 추정하지 않음.",
+        "path": "닫힌 문과 벽 정면으로 연결 바닥이 보이지 않음."
+      },
+      "initial_expected_states": {
+        "people": "not_observed",
+        "equipment": "not_observed",
+        "path": "blocked_suspected"
+      },
+      "initial_reasons": {
+        "people": "확인 가능한 영역에서 식별되는 사람이 없음. 가려진 사람은 추정하지 않음.",
+        "equipment": "식별 가능한 운반 장비가 없음. 고정 선반·기계·팔레트·부품만으로 장비 존재를 추정하지 않음.",
+        "path": "닫힌 문과 벽 정면으로 연결 바닥이 보이지 않음."
+      },
+      "field_review_status": {
+        "people": "user_confirmed_unchanged",
+        "equipment": "user_confirmed_unchanged",
+        "path": "user_confirmed_unchanged"
+      }
+    },
+    {
+      "number": 48,
+      "seconds": 1425,
+      "frame_index": 14250,
+      "file": "images/48_t1425.png",
+      "preview": "previews/48_t1425.jpg",
+      "image_sha256": "6b4f0d11f5d3f5dbd185543ff5b431f067703d24fdd5ec885bbec74a25a61a8d",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "not_observed",
+        "path": "blocked_suspected"
+      },
+      "confidence": {
+        "people": "high",
+        "equipment": "high",
+        "path": "medium"
+      },
+      "reasons": {
+        "people": "확인 가능한 영역에서 식별되는 사람이 없음. 가려진 사람은 추정하지 않음.",
+        "equipment": "식별 가능한 운반 장비가 없음. 고정 선반·기계·팔레트·부품만으로 장비 존재를 추정하지 않음.",
+        "path": "선반 사이 바닥이 정면 벽에서 끝남."
+      },
+      "initial_expected_states": {
+        "people": "not_observed",
+        "equipment": "not_observed",
+        "path": "blocked_suspected"
+      },
+      "initial_reasons": {
+        "people": "확인 가능한 영역에서 식별되는 사람이 없음. 가려진 사람은 추정하지 않음.",
+        "equipment": "식별 가능한 운반 장비가 없음. 고정 선반·기계·팔레트·부품만으로 장비 존재를 추정하지 않음.",
+        "path": "선반 사이 바닥이 정면 벽에서 끝남."
+      },
+      "field_review_status": {
+        "people": "user_confirmed_unchanged",
+        "equipment": "user_confirmed_unchanged",
+        "path": "user_confirmed_unchanged"
+      }
+    },
+    {
+      "number": 49,
+      "seconds": 1455,
+      "frame_index": 14550,
+      "file": "images/49_t1455.png",
+      "preview": "previews/49_t1455.jpg",
+      "image_sha256": "9f2c8f0f4691321f27ae8751c8a56d3d28b3c13e3d8d875fd41c62fd37615834",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "not_observed",
+        "path": "clear"
+      },
+      "confidence": {
+        "people": "high",
+        "equipment": "high",
+        "path": "medium"
+      },
+      "reasons": {
+        "people": "확인 가능한 영역에서 식별되는 사람이 없음. 가려진 사람은 추정하지 않음.",
+        "equipment": "식별 가능한 운반 장비가 없음. 고정 선반·기계·팔레트·부품만으로 장비 존재를 추정하지 않음.",
+        "path": "벽 앞 붉은 바닥이 좌우로 이어짐."
+      },
+      "initial_expected_states": {
+        "people": "not_observed",
+        "equipment": "not_observed",
+        "path": "clear"
+      },
+      "initial_reasons": {
+        "people": "확인 가능한 영역에서 식별되는 사람이 없음. 가려진 사람은 추정하지 않음.",
+        "equipment": "식별 가능한 운반 장비가 없음. 고정 선반·기계·팔레트·부품만으로 장비 존재를 추정하지 않음.",
+        "path": "벽 앞 붉은 바닥이 좌우로 이어짐."
+      },
+      "field_review_status": {
+        "people": "user_confirmed_unchanged",
+        "equipment": "user_confirmed_unchanged",
+        "path": "user_confirmed_unchanged"
+      }
+    },
+    {
+      "number": 50,
+      "seconds": 1485,
+      "frame_index": 14850,
+      "file": "images/50_t1485.png",
+      "preview": "previews/50_t1485.jpg",
+      "image_sha256": "cd9149d46e8228e3db784b505643252b2908f594854b793f6f13e741b22e3369",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "present",
+        "path": "clear"
+      },
+      "confidence": {
+        "people": "medium",
+        "equipment": "medium",
+        "path": "high"
+      },
+      "reasons": {
+        "people": "확인 가능한 영역에서 식별되는 사람이 없음. 가려진 사람은 추정하지 않음.",
+        "equipment": "지게차·운반 차량 또는 바퀴가 달린 부품 운반 프레임·카트가 보임.",
+        "path": "전경에서 앞으로 또는 물체 옆으로 이어지는 열린 바닥 통로가 보임."
+      },
+      "initial_expected_states": {
+        "people": "not_observed",
+        "equipment": "present",
+        "path": "clear"
+      },
+      "initial_reasons": {
+        "people": "확인 가능한 영역에서 식별되는 사람이 없음. 가려진 사람은 추정하지 않음.",
+        "equipment": "지게차·운반 차량 또는 바퀴가 달린 부품 운반 프레임·카트가 보임.",
+        "path": "전경에서 앞으로 또는 물체 옆으로 이어지는 열린 바닥 통로가 보임."
+      },
+      "field_review_status": {
+        "people": "user_confirmed_unchanged",
+        "equipment": "user_confirmed_unchanged",
+        "path": "user_confirmed_unchanged"
+      }
+    },
+    {
+      "number": 51,
+      "seconds": 1515,
+      "frame_index": 15150,
+      "file": "images/51_t1515.png",
+      "preview": "previews/51_t1515.jpg",
+      "image_sha256": "fc35db1723b754032bebf89cc5721733ecdcd61550b8792a0d026adf7f64130d",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "not_observed",
+        "path": "clear"
+      },
+      "confidence": {
+        "people": "high",
+        "equipment": "medium",
+        "path": "medium"
+      },
+      "reasons": {
+        "people": "확인 가능한 영역에서 식별되는 사람이 없음. 가려진 사람은 추정하지 않음.",
+        "equipment": "사용자 장면 검토 판정: 없음. 초기 도우미 판독 이유는 initial_reasons에 이력으로 보존.",
+        "path": "정면 선반 앞에서 붉은 통로가 왼쪽으로 꺾여 이어짐."
+      },
+      "initial_expected_states": {
+        "people": "not_observed",
+        "equipment": "present",
+        "path": "clear"
+      },
+      "initial_reasons": {
+        "people": "확인 가능한 영역에서 식별되는 사람이 없음. 가려진 사람은 추정하지 않음.",
+        "equipment": "지게차·운반 차량 또는 바퀴가 달린 부품 운반 프레임·카트가 보임.",
+        "path": "정면 선반 앞에서 붉은 통로가 왼쪽으로 꺾여 이어짐."
+      },
+      "field_review_status": {
+        "people": "user_confirmed_unchanged",
+        "equipment": "user_explicit",
+        "path": "user_confirmed_unchanged"
+      }
+    },
+    {
+      "number": 52,
+      "seconds": 1545,
+      "frame_index": 15450,
+      "file": "images/52_t1545.png",
+      "preview": "previews/52_t1545.jpg",
+      "image_sha256": "5c6a7d6418512902ff5d1f213f51eacd6f6b74a52e5a17a5e5d60a76273c15b6",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "not_observed",
+        "path": "clear"
+      },
+      "confidence": {
+        "people": "high",
+        "equipment": "high",
+        "path": "medium"
+      },
+      "reasons": {
+        "people": "확인 가능한 영역에서 식별되는 사람이 없음. 가려진 사람은 추정하지 않음.",
+        "equipment": "식별 가능한 운반 장비가 없음. 고정 선반·기계·팔레트·부품만으로 장비 존재를 추정하지 않음.",
+        "path": "열린 출입구를 통해 안쪽 바닥으로 연결됨."
+      },
+      "initial_expected_states": {
+        "people": "not_observed",
+        "equipment": "not_observed",
+        "path": "clear"
+      },
+      "initial_reasons": {
+        "people": "확인 가능한 영역에서 식별되는 사람이 없음. 가려진 사람은 추정하지 않음.",
+        "equipment": "식별 가능한 운반 장비가 없음. 고정 선반·기계·팔레트·부품만으로 장비 존재를 추정하지 않음.",
+        "path": "열린 출입구를 통해 안쪽 바닥으로 연결됨."
+      },
+      "field_review_status": {
+        "people": "user_confirmed_unchanged",
+        "equipment": "user_confirmed_unchanged",
+        "path": "user_confirmed_unchanged"
+      }
+    },
+    {
+      "number": 53,
+      "seconds": 1575,
+      "frame_index": 15750,
+      "file": "images/53_t1575.png",
+      "preview": "previews/53_t1575.jpg",
+      "image_sha256": "eec500870ef70f14254997c247ed77442ae4ce1710897826b33874eb7d2db59f",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "not_observed",
+        "path": "blocked_suspected"
+      },
+      "confidence": {
+        "people": "high",
+        "equipment": "high",
+        "path": "high"
+      },
+      "reasons": {
+        "people": "확인 가능한 영역에서 식별되는 사람이 없음. 가려진 사람은 추정하지 않음.",
+        "equipment": "식별 가능한 운반 장비가 없음. 고정 선반·기계·팔레트·부품만으로 장비 존재를 추정하지 않음.",
+        "path": "가까운 선반 정면으로 진행 공간이 끝남."
+      },
+      "initial_expected_states": {
+        "people": "not_observed",
+        "equipment": "not_observed",
+        "path": "blocked_suspected"
+      },
+      "initial_reasons": {
+        "people": "확인 가능한 영역에서 식별되는 사람이 없음. 가려진 사람은 추정하지 않음.",
+        "equipment": "식별 가능한 운반 장비가 없음. 고정 선반·기계·팔레트·부품만으로 장비 존재를 추정하지 않음.",
+        "path": "가까운 선반 정면으로 진행 공간이 끝남."
+      },
+      "field_review_status": {
+        "people": "user_confirmed_unchanged",
+        "equipment": "user_confirmed_unchanged",
+        "path": "user_confirmed_unchanged"
+      }
+    },
+    {
+      "number": 54,
+      "seconds": 1605,
+      "frame_index": 16050,
+      "file": "images/54_t1605.png",
+      "preview": "previews/54_t1605.jpg",
+      "image_sha256": "3f2ea6dd4e19d0eeb5f40bec87e617645e1a7f3c3026e9943b02d0715c4dbe38",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "not_observed",
+        "path": "blocked_suspected"
+      },
+      "confidence": {
+        "people": "high",
+        "equipment": "high",
+        "path": "high"
+      },
+      "reasons": {
+        "people": "확인 가능한 영역에서 식별되는 사람이 없음. 가려진 사람은 추정하지 않음.",
+        "equipment": "식별 가능한 운반 장비가 없음. 고정 선반·기계·팔레트·부품만으로 장비 존재를 추정하지 않음.",
+        "path": "적재대와 벽 정면이며 열린 연결 통로가 보이지 않음."
+      },
+      "initial_expected_states": {
+        "people": "not_observed",
+        "equipment": "not_observed",
+        "path": "blocked_suspected"
+      },
+      "initial_reasons": {
+        "people": "확인 가능한 영역에서 식별되는 사람이 없음. 가려진 사람은 추정하지 않음.",
+        "equipment": "식별 가능한 운반 장비가 없음. 고정 선반·기계·팔레트·부품만으로 장비 존재를 추정하지 않음.",
+        "path": "적재대와 벽 정면이며 열린 연결 통로가 보이지 않음."
+      },
+      "field_review_status": {
+        "people": "user_confirmed_unchanged",
+        "equipment": "user_confirmed_unchanged",
+        "path": "user_confirmed_unchanged"
+      }
+    },
+    {
+      "number": 55,
+      "seconds": 1635,
+      "frame_index": 16350,
+      "file": "images/55_t1635.png",
+      "preview": "previews/55_t1635.jpg",
+      "image_sha256": "f5c1f1d829f1daba11e2b5fb28ff62f9cab78e9e0eee5aabfd5f800448fb3335",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "present",
+        "equipment": "present",
+        "path": "clear"
+      },
+      "confidence": {
+        "people": "high",
+        "equipment": "high",
+        "path": "medium"
+      },
+      "reasons": {
+        "people": "식별 가능한 사람 또는 신체 일부가 보임.",
+        "equipment": "지게차·운반 차량 또는 바퀴가 달린 부품 운반 프레임·카트가 보임.",
+        "path": "지게차 옆 바닥이 앞 교차 지점에서 좌우 통로로 이어짐."
+      },
+      "initial_expected_states": {
+        "people": "present",
+        "equipment": "present",
+        "path": "clear"
+      },
+      "initial_reasons": {
+        "people": "식별 가능한 사람 또는 신체 일부가 보임.",
+        "equipment": "지게차·운반 차량 또는 바퀴가 달린 부품 운반 프레임·카트가 보임.",
+        "path": "지게차 옆 바닥이 앞 교차 지점에서 좌우 통로로 이어짐."
+      },
+      "field_review_status": {
+        "people": "user_confirmed_unchanged",
+        "equipment": "user_confirmed_unchanged",
+        "path": "user_confirmed_unchanged"
+      }
+    },
+    {
+      "number": 56,
+      "seconds": 1665,
+      "frame_index": 16650,
+      "file": "images/56_t1665.png",
+      "preview": "previews/56_t1665.jpg",
+      "image_sha256": "99e84add9c37f7ebddf2e5c1b16f39ae819b48d525a2e323445ba79b3fb694a2",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "not_observed",
+        "path": "clear"
+      },
+      "confidence": {
+        "people": "high",
+        "equipment": "medium",
+        "path": "medium"
+      },
+      "reasons": {
+        "people": "확인 가능한 영역에서 식별되는 사람이 없음. 가려진 사람은 추정하지 않음.",
+        "equipment": "사용자 장면 검토 판정: 없음. 초기 도우미 판독 이유는 initial_reasons에 이력으로 보존.",
+        "path": "닫힌 문을 향하지만 오른쪽 열린 공간으로 바닥이 이어짐."
+      },
+      "initial_expected_states": {
+        "people": "not_observed",
+        "equipment": "present",
+        "path": "clear"
+      },
+      "initial_reasons": {
+        "people": "확인 가능한 영역에서 식별되는 사람이 없음. 가려진 사람은 추정하지 않음.",
+        "equipment": "지게차·운반 차량 또는 바퀴가 달린 부품 운반 프레임·카트가 보임.",
+        "path": "닫힌 문을 향하지만 오른쪽 열린 공간으로 바닥이 이어짐."
+      },
+      "field_review_status": {
+        "people": "user_confirmed_unchanged",
+        "equipment": "user_explicit",
+        "path": "user_confirmed_unchanged"
+      }
+    },
+    {
+      "number": 57,
+      "seconds": 1695,
+      "frame_index": 16950,
+      "file": "images/57_t1695.png",
+      "preview": "previews/57_t1695.jpg",
+      "image_sha256": "3a1b3d17e8130619ae4818e40d659ba5710701c2ee0f7f73d643ed3f63231e18",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "present",
+        "equipment": "present",
+        "path": "clear"
+      },
+      "confidence": {
+        "people": "high",
+        "equipment": "high",
+        "path": "high"
+      },
+      "reasons": {
+        "people": "식별 가능한 사람 또는 신체 일부가 보임.",
+        "equipment": "지게차·운반 차량 또는 바퀴가 달린 부품 운반 프레임·카트가 보임.",
+        "path": "전경에서 앞으로 또는 물체 옆으로 이어지는 열린 바닥 통로가 보임."
+      },
+      "initial_expected_states": {
+        "people": "present",
+        "equipment": "present",
+        "path": "clear"
+      },
+      "initial_reasons": {
+        "people": "식별 가능한 사람 또는 신체 일부가 보임.",
+        "equipment": "지게차·운반 차량 또는 바퀴가 달린 부품 운반 프레임·카트가 보임.",
+        "path": "전경에서 앞으로 또는 물체 옆으로 이어지는 열린 바닥 통로가 보임."
+      },
+      "field_review_status": {
+        "people": "user_confirmed_unchanged",
+        "equipment": "user_confirmed_unchanged",
+        "path": "user_confirmed_unchanged"
+      }
+    },
+    {
+      "number": 58,
+      "seconds": 1725,
+      "frame_index": 17250,
+      "file": "images/58_t1725.png",
+      "preview": "previews/58_t1725.jpg",
+      "image_sha256": "eba6c79c2098f1bcb60a2b5df4bb377dcded922f6a5d24a7a921b9031c2bef98",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "present",
+        "path": "clear"
+      },
+      "confidence": {
+        "people": "high",
+        "equipment": "medium",
+        "path": "medium"
+      },
+      "reasons": {
+        "people": "확인 가능한 영역에서 식별되는 사람이 없음. 가려진 사람은 추정하지 않음.",
+        "equipment": "지게차·운반 차량 또는 바퀴가 달린 부품 운반 프레임·카트가 보임.",
+        "path": "문 옆 오른쪽 열린 공간으로 바닥 연결이 보임."
+      },
+      "initial_expected_states": {
+        "people": "not_observed",
+        "equipment": "present",
+        "path": "clear"
+      },
+      "initial_reasons": {
+        "people": "확인 가능한 영역에서 식별되는 사람이 없음. 가려진 사람은 추정하지 않음.",
+        "equipment": "지게차·운반 차량 또는 바퀴가 달린 부품 운반 프레임·카트가 보임.",
+        "path": "문 옆 오른쪽 열린 공간으로 바닥 연결이 보임."
+      },
+      "field_review_status": {
+        "people": "user_confirmed_unchanged",
+        "equipment": "user_confirmed_unchanged",
+        "path": "user_confirmed_unchanged"
+      }
+    },
+    {
+      "number": 59,
+      "seconds": 1755,
+      "frame_index": 17550,
+      "file": "images/59_t1755.png",
+      "preview": "previews/59_t1755.jpg",
+      "image_sha256": "b62db379718f603a02e4d7a03b7086ad5d8966d90d515106d2682b7bada853da",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "present",
+        "equipment": "present",
+        "path": "clear"
+      },
+      "confidence": {
+        "people": "high",
+        "equipment": "medium",
+        "path": "high"
+      },
+      "reasons": {
+        "people": "식별 가능한 사람 또는 신체 일부가 보임.",
+        "equipment": "지게차·운반 차량 또는 바퀴가 달린 부품 운반 프레임·카트가 보임.",
+        "path": "전경에서 앞으로 또는 물체 옆으로 이어지는 열린 바닥 통로가 보임."
+      },
+      "initial_expected_states": {
+        "people": "present",
+        "equipment": "present",
+        "path": "clear"
+      },
+      "initial_reasons": {
+        "people": "식별 가능한 사람 또는 신체 일부가 보임.",
+        "equipment": "지게차·운반 차량 또는 바퀴가 달린 부품 운반 프레임·카트가 보임.",
+        "path": "전경에서 앞으로 또는 물체 옆으로 이어지는 열린 바닥 통로가 보임."
+      },
+      "field_review_status": {
+        "people": "user_confirmed_unchanged",
+        "equipment": "user_confirmed_unchanged",
+        "path": "user_confirmed_unchanged"
+      }
+    },
+    {
+      "number": 60,
+      "seconds": 1785,
+      "frame_index": 17850,
+      "file": "images/60_t1785.png",
+      "preview": "previews/60_t1785.jpg",
+      "image_sha256": "55a054495417282c5e5bff1ae1bc638c2ef7f1d9a7914a6afb905917b9773072",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "expected_states": {
+        "people": "not_observed",
+        "equipment": "not_observed",
+        "path": "blocked_suspected"
+      },
+      "confidence": {
+        "people": "medium",
+        "equipment": "medium",
+        "path": "medium"
+      },
+      "reasons": {
+        "people": "확인 가능한 영역에서 식별되는 사람이 없음. 가려진 사람은 추정하지 않음.",
+        "equipment": "식별 가능한 운반 장비가 없음. 고정 선반·기계·팔레트·부품만으로 장비 존재를 추정하지 않음.",
+        "path": "가까운 고정 작업 구조물이 정면을 점유하고 바닥 연결이 보이지 않음."
+      },
+      "initial_expected_states": {
+        "people": "not_observed",
+        "equipment": "not_observed",
+        "path": "blocked_suspected"
+      },
+      "initial_reasons": {
+        "people": "확인 가능한 영역에서 식별되는 사람이 없음. 가려진 사람은 추정하지 않음.",
+        "equipment": "식별 가능한 운반 장비가 없음. 고정 선반·기계·팔레트·부품만으로 장비 존재를 추정하지 않음.",
+        "path": "가까운 고정 작업 구조물이 정면을 점유하고 바닥 연결이 보이지 않음."
+      },
+      "field_review_status": {
+        "people": "user_confirmed_unchanged",
+        "equipment": "user_confirmed_unchanged",
+        "path": "user_confirmed_unchanged"
+      }
+    }
+  ],
+  "user_review_date": "2026-10-16",
+  "original_annotations_sha256": "0fa8d176bb73a36ad8661c63616cf434dd5e1d05f8e648de28f621fd707c0286",
+  "user_message": "1번 사람없음, 2번 사람없음 4번 사람없음, 5번 사람없음, 6번 사람없음, 7번 사람없음, 20번 경로 정상, 24번 장비없음, 경로 차단, 26 사람 없음, 장비없음, 28 경로 정상, 29장비없음, 33사람없음, 장비없음, 34 장비없음, 36 경로 정상, 38 경로차단, 40 경로차단, 43 장비없음, 44 경로차단, 45 장비없음, 51 장비없음, 56 장비없음",
+  "full_review_confirmed": true,
+  "approved_for_evaluation": true,
+  "user_reviewed_images": 60,
+  "user_reviewed_fields": 180,
+  "explicitly_listed_images": 21,
+  "explicitly_listed_fields": 24,
+  "review_scope": "사용자가 60장 전체 검토 완료 및 수정 외 항목 유지에 동의. 60장·180개 항목을 사용자 확정 기준으로 사용.",
+  "full_review_confirmation": "60장 전체 검토 완료, 나머지는 기존 기준대로 맞음",
+  "full_review_confirmed_at": "2026-10-16T00:54:41.583861+00:00",
+  "confidence_source": "초기 도우미 판독 당시의 항목별 confidence 이력이며 사용자 신뢰도 점수가 아님."
+}

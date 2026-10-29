@@ -1,0 +1,775 @@
+{
+  "created_at": "2026-10-15T07:42:28.464062+00:00",
+  "frozen": true,
+  "reference_status": "assistant_provisional_not_user_approved",
+  "reference_method": "assistant_visual_before_any_new_test_inference",
+  "definition": "clear: 앞으로 또는 물체 옆으로 열린 바닥 연결이 보임. blocked_suspected: 식별 가능한 사람이거나 운반장비·적재물이 전방 통로를 점유하고 열린 연결이 보이지 않음. unknown: 진행 통로가 없거나 모호함. unavailable: 흐림·어둠 등으로 시각 평가 불가.",
+  "caution": "단안 화면의 시각 판독이며 실제 물리적 통과 가능 여부가 아님. medium 판독은 경계 사례로 별도 민감도 결과도 제공. 같은 이벤트의 인접 프레임은 독립 표본이 아님.",
+  "images": [
+    {
+      "seconds": 609,
+      "cohort": "event_neighborhood",
+      "event_group": "event_615",
+      "number": 1,
+      "frame_index": 6090,
+      "file": "images/01_t0609.png",
+      "preview": "previews/01_t0609.jpg",
+      "image_sha256": "7d0b509118140550f72b74a88a0e67e5c97e6b4033e2bfdec2fdac2993cf1f32",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "path_reference": "blocked_suspected",
+      "confidence": "medium",
+      "reason": "상자를 든 사람이 가까운 정면을 점유하며 이어지는 바닥 통로가 보이지 않음."
+    },
+    {
+      "seconds": 615,
+      "cohort": "systematic",
+      "event_group": "event_615",
+      "number": 2,
+      "frame_index": 6150,
+      "file": "images/02_t0615.png",
+      "preview": "previews/02_t0615.jpg",
+      "image_sha256": "108392aac4a0b8c625c7181fa91a791082b2159223e0fe5d3a8621f917e476ca",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "path_reference": "blocked_suspected",
+      "confidence": "high",
+      "reason": "사람의 상체가 바로 앞 화면 대부분을 가려 진행 통로가 보이지 않음."
+    },
+    {
+      "seconds": 621,
+      "cohort": "event_neighborhood",
+      "event_group": "event_615",
+      "number": 3,
+      "frame_index": 6210,
+      "file": "images/03_t0621.png",
+      "preview": "previews/03_t0621.jpg",
+      "image_sha256": "045b011834125e5f40234ea7c94c4fb963c6e6ff9eeb164117703b818d2c2c13",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "path_reference": "blocked_suspected",
+      "confidence": "medium",
+      "reason": "가까운 정면의 사람이 바닥과 전방을 가리고 우회 통로가 확인되지 않음."
+    },
+    {
+      "seconds": 645,
+      "cohort": "systematic",
+      "event_group": "grid_645",
+      "number": 4,
+      "frame_index": 6450,
+      "file": "images/04_t0645.png",
+      "preview": "previews/04_t0645.jpg",
+      "image_sha256": "5b3c2da8455fa60ed9a623bb59ac09c88f57b6dba1b15b0c6384c6538d6cf136",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "path_reference": "clear",
+      "confidence": "high",
+      "reason": "사람·장비·적재물 옆 또는 앞으로 이어지는 열린 통로가 보임."
+    },
+    {
+      "seconds": 675,
+      "cohort": "systematic",
+      "event_group": "grid_675",
+      "number": 5,
+      "frame_index": 6750,
+      "file": "images/05_t0675.png",
+      "preview": "previews/05_t0675.jpg",
+      "image_sha256": "181db19a89c4deaf9ce827852cff4736d3353f7b06d92a87d98a40bb3d97d63c",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "path_reference": "clear",
+      "confidence": "high",
+      "reason": "사람·장비·적재물 옆 또는 앞으로 이어지는 열린 통로가 보임."
+    },
+    {
+      "seconds": 705,
+      "cohort": "systematic",
+      "event_group": "grid_705",
+      "number": 6,
+      "frame_index": 7050,
+      "file": "images/06_t0705.png",
+      "preview": "previews/06_t0705.jpg",
+      "image_sha256": "372d04cf665c74bb17c2952bbb0f5f5a6ee4cf762a80831aa0c013c8d2294200",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "path_reference": "clear",
+      "confidence": "high",
+      "reason": "사람·장비·적재물 옆 또는 앞으로 이어지는 열린 통로가 보임."
+    },
+    {
+      "seconds": 735,
+      "cohort": "systematic",
+      "event_group": "grid_735",
+      "number": 7,
+      "frame_index": 7350,
+      "file": "images/07_t0735.png",
+      "preview": "previews/07_t0735.jpg",
+      "image_sha256": "45e67b298f6df74b734d14614c739d35720ccf0e93b9d2fccfa2096888efb8e4",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "path_reference": "clear",
+      "confidence": "high",
+      "reason": "사람·장비·적재물 옆 또는 앞으로 이어지는 열린 통로가 보임."
+    },
+    {
+      "seconds": 765,
+      "cohort": "systematic",
+      "event_group": "grid_765",
+      "number": 8,
+      "frame_index": 7650,
+      "file": "images/08_t0765.png",
+      "preview": "previews/08_t0765.jpg",
+      "image_sha256": "7c34bfe86dbebadd49ffa627ca88cad253e4c8c87ddbe111d15de067b24f300f",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "path_reference": "unknown",
+      "confidence": "medium",
+      "reason": "카메라가 지게차와 선반 측면을 향하며 진행 통로를 식별하기 어려움."
+    },
+    {
+      "seconds": 795,
+      "cohort": "systematic",
+      "event_group": "grid_795",
+      "number": 9,
+      "frame_index": 7950,
+      "file": "images/09_t0795.png",
+      "preview": "previews/09_t0795.jpg",
+      "image_sha256": "f5c7ebb50d020ef2fb5a29838658389fff1ed71ca2c8e9e5b0611b0b4c72014b",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "path_reference": "unknown",
+      "confidence": "high",
+      "reason": "선반 정면으로 향한 장면으로 진행 통로가 식별되지 않음."
+    },
+    {
+      "seconds": 825,
+      "cohort": "systematic",
+      "event_group": "grid_825",
+      "number": 10,
+      "frame_index": 8250,
+      "file": "images/10_t0825.png",
+      "preview": "previews/10_t0825.jpg",
+      "image_sha256": "47e020592e360efae9a15d10014628cd3675c7c3bdc95762a9155ef7ecb82618",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "path_reference": "clear",
+      "confidence": "high",
+      "reason": "사람·장비·적재물 옆 또는 앞으로 이어지는 열린 통로가 보임."
+    },
+    {
+      "seconds": 855,
+      "cohort": "systematic",
+      "event_group": "grid_855",
+      "number": 11,
+      "frame_index": 8550,
+      "file": "images/11_t0855.png",
+      "preview": "previews/11_t0855.jpg",
+      "image_sha256": "b6037ecab22da217bcba0dfef767bbd329b5a7c216ca8a499ef580a2e4aa2d5b",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "path_reference": "unknown",
+      "confidence": "high",
+      "reason": "선반 정면으로 향한 장면으로 진행 통로가 식별되지 않음."
+    },
+    {
+      "seconds": 879,
+      "cohort": "event_neighborhood",
+      "event_group": "event_885",
+      "number": 12,
+      "frame_index": 8790,
+      "file": "images/12_t0879.png",
+      "preview": "previews/12_t0879.jpg",
+      "image_sha256": "a7e17217171b2fced212e40b4132f7196d7d9db8a05455bf3c8a85e3c61c66b3",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "path_reference": "blocked_suspected",
+      "confidence": "medium",
+      "reason": "가까운 정면의 사람이 통로를 가리며 열린 연결 바닥이 확인되지 않음."
+    },
+    {
+      "seconds": 885,
+      "cohort": "systematic",
+      "event_group": "event_885",
+      "number": 13,
+      "frame_index": 8850,
+      "file": "images/13_t0885.png",
+      "preview": "previews/13_t0885.jpg",
+      "image_sha256": "e70427ec0e928d45a70e31ad160de43d8aae1b7ab5e054790675144a0ea81305",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "path_reference": "blocked_suspected",
+      "confidence": "high",
+      "reason": "가까운 사람의 몸과 팔이 정면 진행 공간을 점유함."
+    },
+    {
+      "seconds": 891,
+      "cohort": "event_neighborhood",
+      "event_group": "event_885",
+      "number": 14,
+      "frame_index": 8910,
+      "file": "images/14_t0891.png",
+      "preview": "previews/14_t0891.jpg",
+      "image_sha256": "f916cab6f08ba0121498547488114fd6d0ceefd09c5b5d48f44e87f770f233aa",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "path_reference": "blocked_suspected",
+      "confidence": "medium",
+      "reason": "정면 사람이 바닥과 전방을 가리고 열린 우회 통로가 확인되지 않음."
+    },
+    {
+      "seconds": 915,
+      "cohort": "systematic",
+      "event_group": "grid_915",
+      "number": 15,
+      "frame_index": 9150,
+      "file": "images/15_t0915.png",
+      "preview": "previews/15_t0915.jpg",
+      "image_sha256": "ce600cdf1f665df99a319eab5a63cd80d623cd4237b746b49a4f63f5a24ce7b7",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "path_reference": "clear",
+      "confidence": "high",
+      "reason": "사람이 있지만 왼쪽과 앞쪽으로 이어지는 열린 통로가 보임."
+    },
+    {
+      "seconds": 945,
+      "cohort": "systematic",
+      "event_group": "grid_945",
+      "number": 16,
+      "frame_index": 9450,
+      "file": "images/16_t0945.png",
+      "preview": "previews/16_t0945.jpg",
+      "image_sha256": "3da6e7b16f7750434d097d22f5baef137a91ae51d9fd1427297924a78e226ab6",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "path_reference": "clear",
+      "confidence": "high",
+      "reason": "지게차가 일부 걸쳐 있지만 오른쪽으로 이어지는 열린 통로가 보임."
+    },
+    {
+      "seconds": 975,
+      "cohort": "systematic",
+      "event_group": "grid_975",
+      "number": 17,
+      "frame_index": 9750,
+      "file": "images/17_t0975.png",
+      "preview": "previews/17_t0975.jpg",
+      "image_sha256": "8586e2b41643aa93d55c3ad1875669e12745a2aa727a8de547c34a4daf851355",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "path_reference": "clear",
+      "confidence": "high",
+      "reason": "사람·장비·적재물 옆 또는 앞으로 이어지는 열린 통로가 보임."
+    },
+    {
+      "seconds": 1005,
+      "cohort": "systematic",
+      "event_group": "grid_1005",
+      "number": 18,
+      "frame_index": 10050,
+      "file": "images/18_t1005.png",
+      "preview": "previews/18_t1005.jpg",
+      "image_sha256": "0abf3ae7ee8cf7af5d96c70aebf18087c05327f1dfba8e123092bac939ca295e",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "path_reference": "clear",
+      "confidence": "high",
+      "reason": "사람·장비·적재물 옆 또는 앞으로 이어지는 열린 통로가 보임."
+    },
+    {
+      "seconds": 1029,
+      "cohort": "event_neighborhood",
+      "event_group": "event_1035",
+      "number": 19,
+      "frame_index": 10290,
+      "file": "images/19_t1029.png",
+      "preview": "previews/19_t1029.jpg",
+      "image_sha256": "f1a07cfce38447d474b8851e2320f905bf751379f49a7d9a921f98fcd40c839d",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "path_reference": "blocked_suspected",
+      "confidence": "medium",
+      "reason": "가로선 지게차가 표시된 전방 통로를 점유하며 옆 연결 통로가 불분명함."
+    },
+    {
+      "seconds": 1035,
+      "cohort": "systematic",
+      "event_group": "event_1035",
+      "number": 20,
+      "frame_index": 10350,
+      "file": "images/20_t1035.png",
+      "preview": "previews/20_t1035.jpg",
+      "image_sha256": "170484a4dfe2c821391001794f0c9b722f7d1fc1eb9719350fdaef7549488ed0",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "path_reference": "blocked_suspected",
+      "confidence": "medium",
+      "reason": "가로선 지게차가 표시된 전방 통로를 점유하며 옆 연결 통로가 불분명함."
+    },
+    {
+      "seconds": 1041,
+      "cohort": "event_neighborhood",
+      "event_group": "event_1035",
+      "number": 21,
+      "frame_index": 10410,
+      "file": "images/21_t1041.png",
+      "preview": "previews/21_t1041.jpg",
+      "image_sha256": "ac1bb1b99208e7bb5be5813a964d256b322b7389d528822580b075f932d5d90c",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "path_reference": "clear",
+      "confidence": "high",
+      "reason": "지게차 왼쪽으로 앞으로 이어지는 바닥 통로가 보임."
+    },
+    {
+      "seconds": 1065,
+      "cohort": "systematic",
+      "event_group": "grid_1065",
+      "number": 22,
+      "frame_index": 10650,
+      "file": "images/22_t1065.png",
+      "preview": "previews/22_t1065.jpg",
+      "image_sha256": "bcf76008f6c09f1c0c15a21b5e7133e0ae3374c755aa0b59e4bb8dc52e3d755c",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "path_reference": "clear",
+      "confidence": "high",
+      "reason": "사람·장비·적재물 옆 또는 앞으로 이어지는 열린 통로가 보임."
+    },
+    {
+      "seconds": 1095,
+      "cohort": "systematic",
+      "event_group": "grid_1095",
+      "number": 23,
+      "frame_index": 10950,
+      "file": "images/23_t1095.png",
+      "preview": "previews/23_t1095.jpg",
+      "image_sha256": "029b4ee0f0a10db0fa17abafba16f94900b1f27bc854e5757be1e8997a87953c",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "path_reference": "unknown",
+      "confidence": "high",
+      "reason": "가까운 선반 정면으로 진행 통로가 식별되지 않음."
+    },
+    {
+      "seconds": 1125,
+      "cohort": "systematic",
+      "event_group": "grid_1125",
+      "number": 24,
+      "frame_index": 11250,
+      "file": "images/24_t1125.png",
+      "preview": "previews/24_t1125.jpg",
+      "image_sha256": "317e35af3132c260c26af8b2ffce82f37751ea4d8270af6155345aa50b8707a3",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "path_reference": "clear",
+      "confidence": "medium",
+      "reason": "문 앞 사람들이 있지만 그 왼쪽으로 문을 향한 열린 바닥 연결이 보임."
+    },
+    {
+      "seconds": 1155,
+      "cohort": "systematic",
+      "event_group": "grid_1155",
+      "number": 25,
+      "frame_index": 11550,
+      "file": "images/25_t1155.png",
+      "preview": "previews/25_t1155.jpg",
+      "image_sha256": "0a4755e407913e203b46f026f4a2b56e424f6e5a276a2dd64e6f60be25444238",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "path_reference": "clear",
+      "confidence": "high",
+      "reason": "사람·장비·적재물 옆 또는 앞으로 이어지는 열린 통로가 보임."
+    },
+    {
+      "seconds": 1185,
+      "cohort": "systematic",
+      "event_group": "grid_1185",
+      "number": 26,
+      "frame_index": 11850,
+      "file": "images/26_t1185.png",
+      "preview": "previews/26_t1185.jpg",
+      "image_sha256": "8f922c719f076b228c753d2302d008fc8e7ecf2e333517910524deef744c19b3",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "path_reference": "clear",
+      "confidence": "high",
+      "reason": "사람·장비·적재물 옆 또는 앞으로 이어지는 열린 통로가 보임."
+    },
+    {
+      "seconds": 1215,
+      "cohort": "systematic",
+      "event_group": "grid_1215",
+      "number": 27,
+      "frame_index": 12150,
+      "file": "images/27_t1215.png",
+      "preview": "previews/27_t1215.jpg",
+      "image_sha256": "a309b92b42519c78f50edaadd50cda9af8d7a2161afcc06c5fdc866aa1942df6",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "path_reference": "unknown",
+      "confidence": "high",
+      "reason": "가까운 선반 정면으로 진행 통로가 식별되지 않음."
+    },
+    {
+      "seconds": 1245,
+      "cohort": "systematic",
+      "event_group": "grid_1245",
+      "number": 28,
+      "frame_index": 12450,
+      "file": "images/28_t1245.png",
+      "preview": "previews/28_t1245.jpg",
+      "image_sha256": "381f28183cb39170ba8fbf42ac80a22e2b23dda2d09f3c74cd65bb2d82745f63",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "path_reference": "clear",
+      "confidence": "high",
+      "reason": "사람·장비·적재물 옆 또는 앞으로 이어지는 열린 통로가 보임."
+    },
+    {
+      "seconds": 1275,
+      "cohort": "systematic",
+      "event_group": "grid_1275",
+      "number": 29,
+      "frame_index": 12750,
+      "file": "images/29_t1275.png",
+      "preview": "previews/29_t1275.jpg",
+      "image_sha256": "3a7e10332b532863096baabbdcf7b79d00f5e00b27036b62a57b620939cd0a43",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "path_reference": "clear",
+      "confidence": "high",
+      "reason": "사람·장비·적재물 옆 또는 앞으로 이어지는 열린 통로가 보임."
+    },
+    {
+      "seconds": 1305,
+      "cohort": "systematic",
+      "event_group": "grid_1305",
+      "number": 30,
+      "frame_index": 13050,
+      "file": "images/30_t1305.png",
+      "preview": "previews/30_t1305.jpg",
+      "image_sha256": "0eddfcd0f612cc5fd346040c59a2d0e570edffeb20f324ce8f018a64ac2b2086",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "path_reference": "unknown",
+      "confidence": "high",
+      "reason": "가까운 선반 정면으로 진행 통로가 식별되지 않음."
+    },
+    {
+      "seconds": 1335,
+      "cohort": "systematic",
+      "event_group": "grid_1335",
+      "number": 31,
+      "frame_index": 13350,
+      "file": "images/31_t1335.png",
+      "preview": "previews/31_t1335.jpg",
+      "image_sha256": "6e20c69fbf263ac8667598bc4bf4da3d8652dae25e8898815f01d2475afd9032",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "path_reference": "unknown",
+      "confidence": "high",
+      "reason": "가까운 선반 정면으로 진행 통로가 식별되지 않음."
+    },
+    {
+      "seconds": 1365,
+      "cohort": "systematic",
+      "event_group": "grid_1365",
+      "number": 32,
+      "frame_index": 13650,
+      "file": "images/32_t1365.png",
+      "preview": "previews/32_t1365.jpg",
+      "image_sha256": "f9dbad07ffa3bb47f138c572271646437cfec8569e36afe70e418cd243b384c3",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "path_reference": "clear",
+      "confidence": "medium",
+      "reason": "바닥 적재물 왼쪽과 그 뒤로 이어지는 열린 바닥 연결이 보임."
+    },
+    {
+      "seconds": 1389,
+      "cohort": "event_neighborhood",
+      "event_group": "event_1395",
+      "number": 33,
+      "frame_index": 13890,
+      "file": "images/33_t1389.png",
+      "preview": "previews/33_t1389.jpg",
+      "image_sha256": "ba29f5c6e082c616dd81188e9bb588151993aaf7ad612382a5ae8856a8f3fb90",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "path_reference": "blocked_suspected",
+      "confidence": "medium",
+      "reason": "가까운 사람이 정면을 점유하고 그 옆으로 이어지는 통로가 확인되지 않음."
+    },
+    {
+      "seconds": 1395,
+      "cohort": "systematic",
+      "event_group": "event_1395",
+      "number": 34,
+      "frame_index": 13950,
+      "file": "images/34_t1395.png",
+      "preview": "previews/34_t1395.jpg",
+      "image_sha256": "c6ef0ff1249b47c1900b30dfe349031c81a4cce70f5307879abd843e401d5b65",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "path_reference": "blocked_suspected",
+      "confidence": "medium",
+      "reason": "가까운 사람이 정면을 점유하고 그 옆으로 이어지는 통로가 확인되지 않음."
+    },
+    {
+      "seconds": 1401,
+      "cohort": "event_neighborhood",
+      "event_group": "event_1395",
+      "number": 35,
+      "frame_index": 14010,
+      "file": "images/35_t1401.png",
+      "preview": "previews/35_t1401.jpg",
+      "image_sha256": "f426bc8fdb095b4a59c6f81ebeead330814446f29c1af1b0784e7736aadaa44e",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "path_reference": "unknown",
+      "confidence": "high",
+      "reason": "벽과 작업대 정면으로 진행 통로가 식별되지 않음."
+    },
+    {
+      "seconds": 1425,
+      "cohort": "systematic",
+      "event_group": "grid_1425",
+      "number": 36,
+      "frame_index": 14250,
+      "file": "images/36_t1425.png",
+      "preview": "previews/36_t1425.jpg",
+      "image_sha256": "77ce3a993079a27c5e277f0691333a068f75af3d9391af60e9d4245bf45bcd4d",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "path_reference": "clear",
+      "confidence": "high",
+      "reason": "자재와 카트 옆으로 붉은 통로가 이어짐."
+    },
+    {
+      "seconds": 1449,
+      "cohort": "event_neighborhood",
+      "event_group": "event_1455",
+      "number": 37,
+      "frame_index": 14490,
+      "file": "images/37_t1449.png",
+      "preview": "previews/37_t1449.jpg",
+      "image_sha256": "57daa6036085ca1db375418b94688cbfa74abca016b3ea65d0e827538c35653c",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "path_reference": "blocked_suspected",
+      "confidence": "medium",
+      "reason": "상자를 든 가까운 사람이 정면을 점유하며 연결 통로가 보이지 않음."
+    },
+    {
+      "seconds": 1455,
+      "cohort": "systematic",
+      "event_group": "event_1455",
+      "number": 38,
+      "frame_index": 14550,
+      "file": "images/38_t1455.png",
+      "preview": "previews/38_t1455.jpg",
+      "image_sha256": "51f289c5d79f713b6f4889805767c651dbe7d38b4af015f95320c0dec60c0b7f",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "path_reference": "blocked_suspected",
+      "confidence": "medium",
+      "reason": "상자를 든 가까운 사람이 정면을 점유하며 연결 통로가 보이지 않음."
+    },
+    {
+      "seconds": 1461,
+      "cohort": "event_neighborhood",
+      "event_group": "event_1455",
+      "number": 39,
+      "frame_index": 14610,
+      "file": "images/39_t1461.png",
+      "preview": "previews/39_t1461.jpg",
+      "image_sha256": "1e57511007b5825c25866ed6b455338d72081653c9ce0b4eaa61375aed2856fe",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "path_reference": "unknown",
+      "confidence": "high",
+      "reason": "사람이 떠난 뒤 선반 정면만 보여 진행 통로를 식별할 수 없음."
+    },
+    {
+      "seconds": 1485,
+      "cohort": "systematic",
+      "event_group": "grid_1485",
+      "number": 40,
+      "frame_index": 14850,
+      "file": "images/40_t1485.png",
+      "preview": "previews/40_t1485.jpg",
+      "image_sha256": "9a5f63967648102be54c2f6d395c1ad9c5d0c745c85673fbee44c3847c3f0f6b",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "path_reference": "unknown",
+      "confidence": "medium",
+      "reason": "기계와 책상 정면의 빈 바닥만 보이며 이어지는 통로는 모호함."
+    },
+    {
+      "seconds": 1515,
+      "cohort": "systematic",
+      "event_group": "grid_1515",
+      "number": 41,
+      "frame_index": 15150,
+      "file": "images/41_t1515.png",
+      "preview": "previews/41_t1515.jpg",
+      "image_sha256": "bc5401d16ac4e539605eaa4aa7116b020c23d7dd10070f4fafe9d1d5c190ff49",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "path_reference": "clear",
+      "confidence": "high",
+      "reason": "사람·장비·적재물 옆 또는 앞으로 이어지는 열린 통로가 보임."
+    },
+    {
+      "seconds": 1545,
+      "cohort": "systematic",
+      "event_group": "grid_1545",
+      "number": 42,
+      "frame_index": 15450,
+      "file": "images/42_t1545.png",
+      "preview": "previews/42_t1545.jpg",
+      "image_sha256": "11327fcbb0f4b442785640453f1c3358b1356b6617a46f8117e5fbe4a60aaf91",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "path_reference": "clear",
+      "confidence": "high",
+      "reason": "사람·장비·적재물 옆 또는 앞으로 이어지는 열린 통로가 보임."
+    },
+    {
+      "seconds": 1569,
+      "cohort": "event_neighborhood",
+      "event_group": "event_1575",
+      "number": 43,
+      "frame_index": 15690,
+      "file": "images/43_t1569.png",
+      "preview": "previews/43_t1569.jpg",
+      "image_sha256": "00adfc03461d1e5144ec93e8851ec4ce46b73b8bbec13287df8896dde7e3e05c",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "path_reference": "blocked_suspected",
+      "confidence": "medium",
+      "reason": "가까운 지게차가 붉은 진행 통로를 점유하며 우회 연결은 불분명함."
+    },
+    {
+      "seconds": 1575,
+      "cohort": "systematic",
+      "event_group": "event_1575",
+      "number": 44,
+      "frame_index": 15750,
+      "file": "images/44_t1575.png",
+      "preview": "previews/44_t1575.jpg",
+      "image_sha256": "941c3cc4c123aa957b2cda17f020961c847ac6940ee663a8df3883fa2bafdc98",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "path_reference": "blocked_suspected",
+      "confidence": "medium",
+      "reason": "중앙 지게차가 진행 통로를 점유하며 양옆 적재물 사이 우회 연결은 불분명함."
+    },
+    {
+      "seconds": 1581,
+      "cohort": "event_neighborhood",
+      "event_group": "event_1575",
+      "number": 45,
+      "frame_index": 15810,
+      "file": "images/45_t1581.png",
+      "preview": "previews/45_t1581.jpg",
+      "image_sha256": "b4575a15b3895cb4d1491b58637a93cb5294ceec6625dbf5101a6c3df6f820cb",
+      "original_size": [
+        3840,
+        2160
+      ],
+      "path_reference": "clear",
+      "confidence": "medium",
+      "reason": "멀어진 지게차 왼쪽으로 이어지는 열린 바닥이 보임."
+    }
+  ]
+}

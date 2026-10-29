@@ -1,0 +1,5 @@
+numpy==1.24.4
+transformers==4.46.3
+accelerate==0.34.2
+Pillow==10.4.0
+

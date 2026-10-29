@@ -1,0 +1,18 @@
+{
+  "network": {
+    "ipc_peer": "192.168.0.26",
+    "jetson_peer": "192.168.0.10",
+    "domain_id": 61,
+    "topic_prefix": "/vlm_live"
+  },
+  "camera": {"source": "v4l2", "topic": "/camera/color/image_raw",
+             "device": "auto", "width": 1280, "height": 800, "fps": 30},
+  "ipc": {"send_fps": 5, "display_width": 960, "stale_seconds": 3},
+  "jetson": {
+    "checkpoint": "models/qwen3vl2b_int4_awq_128",
+    "engine_cache": "models/edgellm",
+    "python": ".venv-edgellm/bin/python",
+    "load_timeout": 600,
+    "inference_timeout": 120
+  }
+}

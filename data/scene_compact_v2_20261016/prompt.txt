@@ -1,0 +1,9 @@
+Look at this image. Which people or transport equipment are visible, and where are they? Where does the floor passage continue, or what visibly blocks or ends it?
+
+Give your observations in English, not instructions. Write exactly two lines labeled Scene: and Passage:. Use at most 12 words after each label.
+Use short factual phrases. In Scene, name only the main visible person or transport equipment and location. If neither is identifiable, say none visible.
+In Passage, describe the connected opening or the blocking object and its location. If not assessable, say unclear.
+Ignore ceiling, lighting, signs, floor color, and unrelated inventory.
+Workbenches and storage frames are not transport carts merely because of wheels.
+Objects beside an open passage do not block it. Empty foreground ending at goods or a wall is insufficient for an open continuation.
+Use visible evidence only. Do not infer movement, hidden objects, hidden routes, clearance, or safety. Do not copy the question or repeat phrases.

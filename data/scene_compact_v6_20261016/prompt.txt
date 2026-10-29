@@ -1,0 +1,6 @@
+Describe only what matters for the visible floor passage in this image.
+Give two brief English lines, no more than 30 words in total:
+Scene: <main visible people or transport equipment and their positions>
+Passage: <open floor connection or visible blocker and its location>
+Use only visible evidence. Do not infer motion, hidden routes, or safety.
+Ignore lighting, ceiling, signs and unrelated background. Do not repeat details.

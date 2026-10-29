@@ -1,0 +1,148 @@
+{
+  "created_at": "2026-10-16T02:31:09.653064+00:00",
+  "confirmed_only": true,
+  "independent_holdout": false,
+  "image_edge": 512,
+  "output_biases": {},
+  "repeats": 2,
+  "datasets": {
+    "old50": {
+      "annotations": "data/evaluation50_states_confirmed_20261014/annotations.json",
+      "sha256": "f5737041bbb1ef0b59fbcf4d4054f83c6cbdcd2fa394111b6e62c548468bef5c",
+      "count": 50
+    },
+    "dev60": {
+      "annotations": "data/video_binary_holdout_20261015/annotations_user_review_20261016.json",
+      "sha256": "236e7cb2cb764884be1837de209e95370a2825fab9020166a3707f23e3fb931e",
+      "count": 60
+    }
+  },
+  "profiles": {
+    "baseline": "path_binary_v1",
+    "equipment": "prompt512_equipment_v1",
+    "path": "prompt512_path_v1",
+    "both": "prompt512_both_v1"
+  },
+  "queries": {
+    "baseline": [
+      [
+        "people",
+        "Is a person visible anywhere in this warehouse image?\nA recognizable partial person counts. Use only visible evidence.\nReturn ONLY one word: yes if a person is identifiable, no if no person is observed in assessable regions, unknown if image quality or ambiguous evidence prevents assessment.\nDo not describe the image.",
+        {
+          "yes": "present",
+          "no": "not_observed",
+          "unknown": "unknown"
+        }
+      ],
+      [
+        "equipment",
+        "Is transport equipment visible anywhere in this warehouse image?\nLook for forklifts, pallet jacks, hand pallet trucks, wheeled transport carts, AMRs or transport vehicles. Recognizable partially occluded transport equipment counts.\nFixed machines, racks, boxes and pallets alone are not transport equipment.\nReturn ONLY one word: yes if transport equipment is identifiable, no if none is observed in assessable regions, unknown if a possible carrier cannot be identified reliably.\nUse only visible evidence. Do not describe the image.",
+        {
+          "yes": "present",
+          "no": "not_observed",
+          "unknown": "unknown"
+        }
+      ],
+      [
+        "path",
+        "Look at the floor and the space ahead in this warehouse image.\nReturn ONLY clear or blocked.\nclear: a connected open floor passage visibly continues from the foreground ahead or beside objects.\nblocked: people, transport equipment, cargo, racks, workbenches or a wall interrupt or end the onward space, and no connected open passage is visible beside them.\nA view ending at the face of stored goods, a rack, a workbench or a wall is blocked when no onward or side passage is visible.\nPeople or equipment beside an open passage do not block it. A distant vehicle alone does not establish blockage if an open passage continues beside it.\nAn isolated patch of empty foreground is insufficient for clear. Inspect the visible floor connection.\nUse visible evidence only. Do not infer hidden routes, movement, distance, physical clearance or safety. No explanation.",
+        {
+          "clear": "clear",
+          "blocked": "blocked_suspected"
+        }
+      ]
+    ],
+    "equipment": [
+      [
+        "people",
+        "Is a person visible anywhere in this warehouse image?\nA recognizable partial person counts. Use only visible evidence.\nReturn ONLY one word: yes if a person is identifiable, no if no person is observed in assessable regions, unknown if image quality or ambiguous evidence prevents assessment.\nDo not describe the image.",
+        {
+          "yes": "present",
+          "no": "not_observed",
+          "unknown": "unknown"
+        }
+      ],
+      [
+        "equipment",
+        "Is transport equipment visible anywhere in this warehouse image?\nLook for forklifts, pallet jacks, hand pallet trucks, wheeled transport carts, AMRs or transport vehicles. Recognizable partially occluded transport equipment counts.\nFixed machines, racks, boxes and pallets alone are not transport equipment.\nWheels or casters alone do not establish transport equipment.\nDistinguish a cart for carrying goods from a workstation or a frame for holding parts.\nReturn ONLY one word: yes if transport equipment is identifiable, no if none is observed in assessable regions, unknown if a possible carrier cannot be identified reliably.\nUse only visible evidence. Do not describe the image.",
+        {
+          "yes": "present",
+          "no": "not_observed",
+          "unknown": "unknown"
+        }
+      ],
+      [
+        "path",
+        "Look at the floor and the space ahead in this warehouse image.\nReturn ONLY clear or blocked.\nclear: a connected open floor passage visibly continues from the foreground ahead or beside objects.\nblocked: people, transport equipment, cargo, racks, workbenches or a wall interrupt or end the onward space, and no connected open passage is visible beside them.\nA view ending at the face of stored goods, a rack, a workbench or a wall is blocked when no onward or side passage is visible.\nPeople or equipment beside an open passage do not block it. A distant vehicle alone does not establish blockage if an open passage continues beside it.\nAn isolated patch of empty foreground is insufficient for clear. Inspect the visible floor connection.\nUse visible evidence only. Do not infer hidden routes, movement, distance, physical clearance or safety. No explanation.",
+        {
+          "clear": "clear",
+          "blocked": "blocked_suspected"
+        }
+      ]
+    ],
+    "path": [
+      [
+        "people",
+        "Is a person visible anywhere in this warehouse image?\nA recognizable partial person counts. Use only visible evidence.\nReturn ONLY one word: yes if a person is identifiable, no if no person is observed in assessable regions, unknown if image quality or ambiguous evidence prevents assessment.\nDo not describe the image.",
+        {
+          "yes": "present",
+          "no": "not_observed",
+          "unknown": "unknown"
+        }
+      ],
+      [
+        "equipment",
+        "Is transport equipment visible anywhere in this warehouse image?\nLook for forklifts, pallet jacks, hand pallet trucks, wheeled transport carts, AMRs or transport vehicles. Recognizable partially occluded transport equipment counts.\nFixed machines, racks, boxes and pallets alone are not transport equipment.\nReturn ONLY one word: yes if transport equipment is identifiable, no if none is observed in assessable regions, unknown if a possible carrier cannot be identified reliably.\nUse only visible evidence. Do not describe the image.",
+        {
+          "yes": "present",
+          "no": "not_observed",
+          "unknown": "unknown"
+        }
+      ],
+      [
+        "path",
+        "Assess the visible floor passage from the foreground.\nReturn ONLY clear or blocked.\n\nclear: an open floor passage visibly connects from the foreground\nand continues ahead or turns beside an obstacle.\nblocked: an obstacle ends or interrupts that passage,\nwith no visible connected continuation ahead or to either side.\n\nEmpty floor beyond an obstacle counts only if its connection\nto the foreground is visible.\nObjects beside a connected passage do not block it.\nDo not infer a hidden route. No explanation.",
+        {
+          "clear": "clear",
+          "blocked": "blocked_suspected"
+        }
+      ]
+    ],
+    "both": [
+      [
+        "people",
+        "Is a person visible anywhere in this warehouse image?\nA recognizable partial person counts. Use only visible evidence.\nReturn ONLY one word: yes if a person is identifiable, no if no person is observed in assessable regions, unknown if image quality or ambiguous evidence prevents assessment.\nDo not describe the image.",
+        {
+          "yes": "present",
+          "no": "not_observed",
+          "unknown": "unknown"
+        }
+      ],
+      [
+        "equipment",
+        "Is transport equipment visible anywhere in this warehouse image?\nLook for forklifts, pallet jacks, hand pallet trucks, wheeled transport carts, AMRs or transport vehicles. Recognizable partially occluded transport equipment counts.\nFixed machines, racks, boxes and pallets alone are not transport equipment.\nWheels or casters alone do not establish transport equipment.\nDistinguish a cart for carrying goods from a workstation or a frame for holding parts.\nReturn ONLY one word: yes if transport equipment is identifiable, no if none is observed in assessable regions, unknown if a possible carrier cannot be identified reliably.\nUse only visible evidence. Do not describe the image.",
+        {
+          "yes": "present",
+          "no": "not_observed",
+          "unknown": "unknown"
+        }
+      ],
+      [
+        "path",
+        "Assess the visible floor passage from the foreground.\nReturn ONLY clear or blocked.\n\nclear: an open floor passage visibly connects from the foreground\nand continues ahead or turns beside an obstacle.\nblocked: an obstacle ends or interrupts that passage,\nwith no visible connected continuation ahead or to either side.\n\nEmpty floor beyond an obstacle counts only if its connection\nto the foreground is visible.\nObjects beside a connected passage do not block it.\nDo not infer a hidden route. No explanation.",
+        {
+          "clear": "clear",
+          "blocked": "blocked_suspected"
+        }
+      ]
+    ]
+  },
+  "source_sha256": {
+    "src/fast_queries.py": "b7ceb4542127ed25dfdd46de7768c57ffa6c9c0ce607b0cf45ce22a6de2b5971",
+    "src/prompt512.py": "c980e8a03e01f0c89a8876edf651c1a6bf6aee1f3e60c80313c1e3e1d432a045",
+    "src/fast_state.py": "9c46dc8c8786bc0b1641564f3ab7457f917aa7592bd7d7b97bca23356451ca5d",
+    "src/refined_state.py": "268c1aa1916128a694c811aeff76efcbb41ffeef42d26d53d05feb3d7df981a0",
+    "src/path_queries.py": "1e1332e3420f01eb2dcf1504de2aa8c40d23c19b981f8c032e0acaf640c96766",
+    "evaluation/run_prompt512.py": "2a7a1f6914752203bf1a2a8cc67939995a21cc0b941ecfe52dcbb0b446704f98"
+  }
+}

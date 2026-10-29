@@ -1,0 +1,2062 @@
+{
+  "detector_weight": "C:\\Users\\RND-001\\prj\\amr_detection\\runs\\coco_synthetic_mixed_v1\\yolo11s_coco_real_synthetic30\\weights\\epoch22.pt",
+  "detector_weight_sha256": "096c462d4309c5ad122b8c77121dacdd9d2be7d0a314ed8bb1b92b859bbd56ec",
+  "taxonomy": {
+    "0": "AMR",
+    "1": "cart",
+    "2": "forklift",
+    "3": "palletjack",
+    "4": "person"
+  },
+  "ultralytics": "8.4.146",
+  "torch": "2.12.0+cu130",
+  "gpu": "NVIDIA GeForce RTX 5070 Ti",
+  "imgsz": 640,
+  "confidence": 0.25,
+  "nms_iou": 0.7,
+  "selection_policy": "highest detector confidence; 8% context padding; no detections -> full scene",
+  "manifest_sha256": "85f6db131a6e3a47681316b0c651cc5220d7398d27160bd247df2013d44a6ee1",
+  "detector_timing_scope": "PC GPU only; offline ROI preprocessing, not Jetson live detection",
+  "images": [
+    {
+      "number": 1,
+      "source_file": "images/01_loco_01_loco_person_vehicle_task05_000201_loco_004870_004870_2744456_6488.jpg",
+      "image_sha256": "e9a8ee8081f12418b0f063f98427eb91d0cafcb05db64615954ade94bd94640e",
+      "crop_file": "crops/1.png",
+      "crop_sha256": "d3c36be2f7a39b64a6ffe78986146a299b9b1993f07b7e50e39de262c0891faa",
+      "crop_bbox_xyxy": [
+        869,
+        330,
+        1143,
+        726
+      ],
+      "roi_method": "yolo_highest_confidence_roi_with_8pct_padding",
+      "selected_detection": {
+        "bbox_xyxy": [
+          888.4052124023438,
+          357.8361511230469,
+          1123.42431640625,
+          698.149658203125
+        ],
+        "confidence": 0.8479840755462646,
+        "class_name": "cart"
+      },
+      "detections": [
+        {
+          "bbox_xyxy": [
+            888.4052124023438,
+            357.8361511230469,
+            1123.42431640625,
+            698.149658203125
+          ],
+          "confidence": 0.8479840755462646,
+          "class_name": "cart"
+        },
+        {
+          "bbox_xyxy": [
+            1095.7408447265625,
+            313.468017578125,
+            1151.1456298828125,
+            391.1529541015625
+          ],
+          "confidence": 0.7808285355567932,
+          "class_name": "person"
+        },
+        {
+          "bbox_xyxy": [
+            1262.4173583984375,
+            288.34124755859375,
+            1693.4696044921875,
+            696.6552124023438
+          ],
+          "confidence": 0.7678566575050354,
+          "class_name": "palletjack"
+        },
+        {
+          "bbox_xyxy": [
+            259.6799011230469,
+            471.4368896484375,
+            365.08502197265625,
+            619.6506958007812
+          ],
+          "confidence": 0.7600385546684265,
+          "class_name": "cart"
+        },
+        {
+          "bbox_xyxy": [
+            1308.935791015625,
+            202.0543670654297,
+            1431.060546875,
+            352.82525634765625
+          ],
+          "confidence": 0.7585548162460327,
+          "class_name": "person"
+        },
+        {
+          "bbox_xyxy": [
+            102.66813659667969,
+            489.4093017578125,
+            189.04420471191406,
+            615.2738647460938
+          ],
+          "confidence": 0.7212587594985962,
+          "class_name": "cart"
+        },
+        {
+          "bbox_xyxy": [
+            882.5499267578125,
+            362.2835998535156,
+            1202.45556640625,
+            709.9166259765625
+          ],
+          "confidence": 0.41764649748802185,
+          "class_name": "palletjack"
+        }
+      ],
+      "detector_read_preprocess_infer_ms_pc": 15.23309999902267,
+      "roi_prepare_save_ms_pc": 34.69780000159517
+    },
+    {
+      "number": 2,
+      "source_file": "images/02_loco_02_loco_near_person_task05_000193_loco_004862_004862_2714822_9329.jpg",
+      "image_sha256": "94689a4e96f0ff74c77fa1a0c3209d378c604a685a1880a326e748c9f3362957",
+      "crop_file": "crops/2.png",
+      "crop_sha256": "392b3649739bb4e04da2a06b104097caf90d7d731b67c9356892e03e115c518f",
+      "crop_bbox_xyxy": [
+        659,
+        0,
+        1388,
+        975
+      ],
+      "roi_method": "yolo_highest_confidence_roi_with_8pct_padding",
+      "selected_detection": {
+        "bbox_xyxy": [
+          710.0989379882812,
+          0.47186279296875,
+          1337.2412109375,
+          902.6180419921875
+        ],
+        "confidence": 0.8881124258041382,
+        "class_name": "person"
+      },
+      "detections": [
+        {
+          "bbox_xyxy": [
+            710.0989379882812,
+            0.47186279296875,
+            1337.2412109375,
+            902.6180419921875
+          ],
+          "confidence": 0.8881124258041382,
+          "class_name": "person"
+        },
+        {
+          "bbox_xyxy": [
+            92.79634857177734,
+            487.4114990234375,
+            199.5739288330078,
+            624.162841796875
+          ],
+          "confidence": 0.7768290042877197,
+          "class_name": "cart"
+        },
+        {
+          "bbox_xyxy": [
+            679.8492431640625,
+            512.6640625,
+            720.5953369140625,
+            607.856201171875
+          ],
+          "confidence": 0.5451179146766663,
+          "class_name": "person"
+        },
+        {
+          "bbox_xyxy": [
+            0.03479576110839844,
+            511.1890869140625,
+            51.98088836669922,
+            619.6514282226562
+          ],
+          "confidence": 0.4645998179912567,
+          "class_name": "cart"
+        },
+        {
+          "bbox_xyxy": [
+            194.2305908203125,
+            447.44073486328125,
+            840.1363525390625,
+            706.7200927734375
+          ],
+          "confidence": 0.3946426510810852,
+          "class_name": "palletjack"
+        },
+        {
+          "bbox_xyxy": [
+            1238.789306640625,
+            368.5630187988281,
+            1341.279541015625,
+            647.4486083984375
+          ],
+          "confidence": 0.3405539393424988,
+          "class_name": "palletjack"
+        }
+      ],
+      "detector_read_preprocess_infer_ms_pc": 15.737200010335073,
+      "roi_prepare_save_ms_pc": 64.53939998755231
+    },
+    {
+      "number": 3,
+      "source_file": "images/03_aihub_03_aihub_person_box_frame_025470.jpg",
+      "image_sha256": "8708f340dd251590fb4dbae1a23d5f5bd78150d462a1e1507f9ac7694ad64258",
+      "crop_file": "crops/3.png",
+      "crop_sha256": "6155fbe359e7db99365fec40a330f4f76441c2764cbf7cf1253fe970bbf34938",
+      "crop_bbox_xyxy": [
+        1420,
+        576,
+        2437,
+        2160
+      ],
+      "roi_method": "yolo_highest_confidence_roi_with_8pct_padding",
+      "selected_detection": {
+        "bbox_xyxy": [
+          1490.38818359375,
+          693.6881103515625,
+          2366.528564453125,
+          2160.0
+        ],
+        "confidence": 0.7444142699241638,
+        "class_name": "person"
+      },
+      "detections": [
+        {
+          "bbox_xyxy": [
+            1490.38818359375,
+            693.6881103515625,
+            2366.528564453125,
+            2160.0
+          ],
+          "confidence": 0.7444142699241638,
+          "class_name": "person"
+        },
+        {
+          "bbox_xyxy": [
+            0.0,
+            670.6415405273438,
+            2346.85009765625,
+            2160.0
+          ],
+          "confidence": 0.39446279406547546,
+          "class_name": "person"
+        }
+      ],
+      "detector_read_preprocess_infer_ms_pc": 35.75359999376815,
+      "roi_prepare_save_ms_pc": 105.0532000081148
+    },
+    {
+      "number": 4,
+      "source_file": "images/04_addverb_04_addverb_forklifts_1694032922271646261_camera1_png_jpg.rf.f82c526e7d3e2ec1c3526ebe713511e0.jpg",
+      "image_sha256": "b2190b65429227dabb19095f7c101a301fb4e464a267b8d6a8b92961cab27c5e",
+      "crop_file": "crops/4.png",
+      "crop_sha256": "e89b2847a3bafa06b877821bdf099ea378abbb0cd9fafec362573a408e3718cf",
+      "crop_bbox_xyxy": [
+        503,
+        0,
+        640,
+        397
+      ],
+      "roi_method": "yolo_highest_confidence_roi_with_8pct_padding",
+      "selected_detection": {
+        "bbox_xyxy": [
+          513.21923828125,
+          0.0,
+          640.0,
+          367.5794677734375
+        ],
+        "confidence": 0.9605994820594788,
+        "class_name": "forklift"
+      },
+      "detections": [
+        {
+          "bbox_xyxy": [
+            513.21923828125,
+            0.0,
+            640.0,
+            367.5794677734375
+          ],
+          "confidence": 0.9605994820594788,
+          "class_name": "forklift"
+        },
+        {
+          "bbox_xyxy": [
+            0.0,
+            115.88408660888672,
+            132.5087432861328,
+            342.0078125
+          ],
+          "confidence": 0.9341466426849365,
+          "class_name": "forklift"
+        },
+        {
+          "bbox_xyxy": [
+            189.82064819335938,
+            149.53671264648438,
+            274.1001892089844,
+            347.0564880371094
+          ],
+          "confidence": 0.8744077682495117,
+          "class_name": "forklift"
+        },
+        {
+          "bbox_xyxy": [
+            295.2025146484375,
+            181.59280395507812,
+            444.896728515625,
+            357.0737609863281
+          ],
+          "confidence": 0.43866607546806335,
+          "class_name": "forklift"
+        }
+      ],
+      "detector_read_preprocess_infer_ms_pc": 43.438399996375665,
+      "roi_prepare_save_ms_pc": 15.6591999984812
+    },
+    {
+      "number": 5,
+      "source_file": "images/05_addverb_05_addverb_palletjack_pframe_0526_jpg.rf.81822ccd620e3068c9d5bd4b0109b078.jpg",
+      "image_sha256": "70775d04f2629e87bfecec806d5f7c26e933f11cb7c4bad88b97bf75b838f21b",
+      "crop_file": "crops/5.png",
+      "crop_sha256": "6944521aad0715a4325fc6db2092cbbaf22eebefafc7391009ced50571475152",
+      "crop_bbox_xyxy": [
+        0,
+        0,
+        93,
+        344
+      ],
+      "roi_method": "yolo_highest_confidence_roi_with_8pct_padding",
+      "selected_detection": {
+        "bbox_xyxy": [
+          0.0,
+          0.165496826171875,
+          85.32566833496094,
+          317.66729736328125
+        ],
+        "confidence": 0.8947362899780273,
+        "class_name": "forklift"
+      },
+      "detections": [
+        {
+          "bbox_xyxy": [
+            0.0,
+            0.165496826171875,
+            85.32566833496094,
+            317.66729736328125
+          ],
+          "confidence": 0.8947362899780273,
+          "class_name": "forklift"
+        },
+        {
+          "bbox_xyxy": [
+            83.0751953125,
+            49.510040283203125,
+            326.03436279296875,
+            316.4599304199219
+          ],
+          "confidence": 0.8844508528709412,
+          "class_name": "palletjack"
+        }
+      ],
+      "detector_read_preprocess_infer_ms_pc": 12.751100002788007,
+      "roi_prepare_save_ms_pc": 12.871200000518002
+    },
+    {
+      "number": 6,
+      "source_file": "images/06_addverb_06_addverb_distant_amr_1694032918852841616_camera3_png_jpg.rf.acf1fc583fb6f0219f0ec90d3ab41b3e.jpg",
+      "image_sha256": "3621f329d8be77980322fc6e8a40f1535c6875649b3937587a6ba1e141a38c01",
+      "crop_file": "crops/6.png",
+      "crop_sha256": "5a6913551ce39649b584928381a243fa4453dd17997e45b135f5f82abfff9e79",
+      "crop_bbox_xyxy": [
+        23,
+        285,
+        148,
+        379
+      ],
+      "roi_method": "yolo_highest_confidence_roi_with_8pct_padding",
+      "selected_detection": {
+        "bbox_xyxy": [
+          32.25274658203125,
+          291.51922607421875,
+          138.70578002929688,
+          372.41925048828125
+        ],
+        "confidence": 0.8054854869842529,
+        "class_name": "AMR"
+      },
+      "detections": [
+        {
+          "bbox_xyxy": [
+            32.25274658203125,
+            291.51922607421875,
+            138.70578002929688,
+            372.41925048828125
+          ],
+          "confidence": 0.8054854869842529,
+          "class_name": "AMR"
+        },
+        {
+          "bbox_xyxy": [
+            358.7203369140625,
+            335.0124816894531,
+            415.3887939453125,
+            352.6045837402344
+          ],
+          "confidence": 0.6483511328697205,
+          "class_name": "AMR"
+        },
+        {
+          "bbox_xyxy": [
+            527.788818359375,
+            327.8753662109375,
+            562.110595703125,
+            348.211181640625
+          ],
+          "confidence": 0.5619680285453796,
+          "class_name": "AMR"
+        }
+      ],
+      "detector_read_preprocess_infer_ms_pc": 14.686199996504001,
+      "roi_prepare_save_ms_pc": 8.564800009480678
+    },
+    {
+      "number": 7,
+      "source_file": "images/07_addverb_07_addverb_dim_amr_cart_1694032913282173872_camera3_png_jpg.rf.fd68b22651dc848426c9aefde5d1332c.jpg",
+      "image_sha256": "cc9a5f8a48350542f2b413ac2ccf3a313af7cfef7bb78b97c92b20f696cb200b",
+      "crop_file": "crops/7.png",
+      "crop_sha256": "d807d4e69efb6cbef725d0a858b2b3e6c8010b26e52b58d7d7590b0b78cd1f6c",
+      "crop_bbox_xyxy": [
+        0,
+        312,
+        85,
+        351
+      ],
+      "roi_method": "yolo_highest_confidence_roi_with_8pct_padding",
+      "selected_detection": {
+        "bbox_xyxy": [
+          0.0846099853515625,
+          315.1946716308594,
+          78.69123840332031,
+          347.8518981933594
+        ],
+        "confidence": 0.6083934307098389,
+        "class_name": "AMR"
+      },
+      "detections": [
+        {
+          "bbox_xyxy": [
+            0.0846099853515625,
+            315.1946716308594,
+            78.69123840332031,
+            347.8518981933594
+          ],
+          "confidence": 0.6083934307098389,
+          "class_name": "AMR"
+        },
+        {
+          "bbox_xyxy": [
+            0.0,
+            315.2305908203125,
+            40.662322998046875,
+            347.010498046875
+          ],
+          "confidence": 0.5669061541557312,
+          "class_name": "AMR"
+        }
+      ],
+      "detector_read_preprocess_infer_ms_pc": 18.205699991085567,
+      "roi_prepare_save_ms_pc": 8.715500007383525
+    },
+    {
+      "number": 8,
+      "source_file": "images/08_loco_08_loco_loaded_aisle_task05_000008_loco_001459_001459_514791644_4237.jpg",
+      "image_sha256": "3370096d5d823f9bdfd77f3428aa9f9fb6b4ca1c93910ca300adebd149217e1e",
+      "crop_file": "crops/8.png",
+      "crop_sha256": "30ace694863e6678d3b866479a5bb87dce06087cbbed821da2bc71c208774a8d",
+      "crop_bbox_xyxy": [
+        0,
+        0,
+        1920,
+        1080
+      ],
+      "roi_method": "whole_scene_fallback_no_detections",
+      "selected_detection": null,
+      "detections": [],
+      "detector_read_preprocess_infer_ms_pc": 17.39030001044739,
+      "roi_prepare_save_ms_pc": 183.29679999442305
+    },
+    {
+      "number": 9,
+      "source_file": "images/09_loco_09_loco_backlit_storage_task05_000081_loco_001988_001988_1574676137.5289807.jpg",
+      "image_sha256": "4263904582dfc2123317461aa4010c7f19dd2d66454d82b0847fd3628ede39e5",
+      "crop_file": "crops/9.png",
+      "crop_sha256": "d8182f7f02a005a0ba32cd7f706bae83946f6f26a6491dbcbaa268276a543ea0",
+      "crop_bbox_xyxy": [
+        0,
+        0,
+        1280,
+        720
+      ],
+      "roi_method": "whole_scene_fallback_no_detections",
+      "selected_detection": null,
+      "detections": [],
+      "detector_read_preprocess_infer_ms_pc": 21.94769999186974,
+      "roi_prepare_save_ms_pc": 88.3211000036681
+    },
+    {
+      "number": 10,
+      "source_file": "images/10_aihub_10_aihub_shelf_area_frame_028935.jpg",
+      "image_sha256": "5764c68fc87cd76c4f24fdb0f32a75a00d7386b775c2c4d56537b6d1b5498303",
+      "crop_file": "crops/10.png",
+      "crop_sha256": "c232a251fcb432137cccbd525b99f22940302ee316b79ae07c2785120a359b39",
+      "crop_bbox_xyxy": [
+        0,
+        0,
+        3840,
+        2160
+      ],
+      "roi_method": "whole_scene_fallback_no_detections",
+      "selected_detection": null,
+      "detections": [],
+      "detector_read_preprocess_infer_ms_pc": 63.8866999943275,
+      "roi_prepare_save_ms_pc": 511.5304000064498
+    },
+    {
+      "number": 11,
+      "source_file": "images/11_aihub_11_aihub_dark_door_frame_014175.jpg",
+      "image_sha256": "4ce5798f034a4eddffe565d573518e4235615e73ff40bba606e1e790902a7de2",
+      "crop_file": "crops/11.png",
+      "crop_sha256": "1488b75296a0582a8814ae4488eb59c21d246ea64359a1f8860ed1b15fd8e52e",
+      "crop_bbox_xyxy": [
+        0,
+        0,
+        3840,
+        2160
+      ],
+      "roi_method": "whole_scene_fallback_no_detections",
+      "selected_detection": null,
+      "detections": [],
+      "detector_read_preprocess_infer_ms_pc": 36.42330000002403,
+      "roi_prepare_save_ms_pc": 240.87299998791423
+    },
+    {
+      "number": 12,
+      "source_file": "images/12_addverb_1694032896005114555_camera2_png_jpg.rf.dcd3e46a4e3af96e9cbb771ea41598b0.jpg",
+      "image_sha256": "a723050cafe34f67250ce1ca1c381fb0f6f3228b216209cce83c9ac5f9791916",
+      "crop_file": "crops/12.png",
+      "crop_sha256": "a8bd8e67c2cbca01a4951e35121eb4d4c9182ab47ff0e0c011b10db414013fa1",
+      "crop_bbox_xyxy": [
+        41,
+        260,
+        247,
+        336
+      ],
+      "roi_method": "yolo_highest_confidence_roi_with_8pct_padding",
+      "selected_detection": {
+        "bbox_xyxy": [
+          55.392364501953125,
+          265.27655029296875,
+          232.31646728515625,
+          330.39556884765625
+        ],
+        "confidence": 0.7323094010353088,
+        "class_name": "AMR"
+      },
+      "detections": [
+        {
+          "bbox_xyxy": [
+            55.392364501953125,
+            265.27655029296875,
+            232.31646728515625,
+            330.39556884765625
+          ],
+          "confidence": 0.7323094010353088,
+          "class_name": "AMR"
+        }
+      ],
+      "detector_read_preprocess_infer_ms_pc": 16.436899997643195,
+      "roi_prepare_save_ms_pc": 10.928599993349053
+    },
+    {
+      "number": 13,
+      "source_file": "images/13_addverb_1694032911897353411_camera4_png_jpg.rf.7da46bdb751a83cfaec73385d821531c.jpg",
+      "image_sha256": "676693b628bb634c770af38048909ca4beb3e4152606e79e4aa4b99b82ba2a34",
+      "crop_file": "crops/13.png",
+      "crop_sha256": "546dbfdac3d19ad440e9d93246bc64071daa35529ba2e718c272e0bc1a937bc3",
+      "crop_bbox_xyxy": [
+        7,
+        279,
+        111,
+        321
+      ],
+      "roi_method": "yolo_highest_confidence_roi_with_8pct_padding",
+      "selected_detection": {
+        "bbox_xyxy": [
+          14.240524291992188,
+          281.9146728515625,
+          103.24602508544922,
+          317.8958740234375
+        ],
+        "confidence": 0.8440612554550171,
+        "class_name": "AMR"
+      },
+      "detections": [
+        {
+          "bbox_xyxy": [
+            14.240524291992188,
+            281.9146728515625,
+            103.24602508544922,
+            317.8958740234375
+          ],
+          "confidence": 0.8440612554550171,
+          "class_name": "AMR"
+        },
+        {
+          "bbox_xyxy": [
+            241.2362518310547,
+            281.6699523925781,
+            280.86151123046875,
+            317.9395446777344
+          ],
+          "confidence": 0.49370941519737244,
+          "class_name": "AMR"
+        }
+      ],
+      "detector_read_preprocess_infer_ms_pc": 10.02009998774156,
+      "roi_prepare_save_ms_pc": 7.111700004315935
+    },
+    {
+      "number": 14,
+      "source_file": "images/14_addverb_1694032895438587904_camera4_png_jpg.rf.5d114f043f571d0aba578b4692f222a2.jpg",
+      "image_sha256": "b0b8609fdd45af63f9a47d65018b84c8db5cc27fe54fcf901bc64936e0c0ec74",
+      "crop_file": "crops/14.png",
+      "crop_sha256": "b7fa97992dfc22a8634f5a8b28c45479474f671e13bdb75f3603c0aac094f54c",
+      "crop_bbox_xyxy": [
+        0,
+        0,
+        640,
+        640
+      ],
+      "roi_method": "whole_scene_fallback_no_detections",
+      "selected_detection": null,
+      "detections": [],
+      "detector_read_preprocess_infer_ms_pc": 14.952600002288818,
+      "roi_prepare_save_ms_pc": 36.23520000837743
+    },
+    {
+      "number": 15,
+      "source_file": "images/15_addverb_1694032893717511177_camera4_png_jpg.rf.b927244eacd73b7204574b8d0ee606af.jpg",
+      "image_sha256": "5434043ee22d7147d8db4ae7355e86e47d10e6efaa9e666209d1ff2553118804",
+      "crop_file": "crops/15.png",
+      "crop_sha256": "5ba0e5b878fd6daaeeac1710524b1c73cdb76d13eff9cc095ce4ff9531c6b2a3",
+      "crop_bbox_xyxy": [
+        0,
+        0,
+        640,
+        640
+      ],
+      "roi_method": "whole_scene_fallback_no_detections",
+      "selected_detection": null,
+      "detections": [],
+      "detector_read_preprocess_infer_ms_pc": 9.184899987303652,
+      "roi_prepare_save_ms_pc": 28.400300012435764
+    },
+    {
+      "number": 16,
+      "source_file": "images/16_addverb_pframe_0612_jpg.rf.21e277de9f88b30aa34a176d87c5416c.jpg",
+      "image_sha256": "7bb230e6c6a51b4db3b005bc41661ec308b9780e0a7642dc948a149b3c41fb37",
+      "crop_file": "crops/16.png",
+      "crop_sha256": "821dde6bd75f5ce31be33342106d3888fa996c0b57153273dee16b4c67cd0d88",
+      "crop_bbox_xyxy": [
+        10,
+        0,
+        433,
+        416
+      ],
+      "roi_method": "yolo_highest_confidence_roi_with_8pct_padding",
+      "selected_detection": {
+        "bbox_xyxy": [
+          39.929656982421875,
+          0.199432373046875,
+          402.99847412109375,
+          384.6082458496094
+        ],
+        "confidence": 0.8901277184486389,
+        "class_name": "person"
+      },
+      "detections": [
+        {
+          "bbox_xyxy": [
+            39.929656982421875,
+            0.199432373046875,
+            402.99847412109375,
+            384.6082458496094
+          ],
+          "confidence": 0.8901277184486389,
+          "class_name": "person"
+        },
+        {
+          "bbox_xyxy": [
+            0.0,
+            0.5234375,
+            85.00517272949219,
+            350.9307861328125
+          ],
+          "confidence": 0.8769495487213135,
+          "class_name": "forklift"
+        },
+        {
+          "bbox_xyxy": [
+            45.22967529296875,
+            0.70599365234375,
+            403.1868896484375,
+            372.94171142578125
+          ],
+          "confidence": 0.7358872890472412,
+          "class_name": "palletjack"
+        }
+      ],
+      "detector_read_preprocess_infer_ms_pc": 10.160499994526617,
+      "roi_prepare_save_ms_pc": 18.977300002006814
+    },
+    {
+      "number": 17,
+      "source_file": "images/17_addverb_1694033354981300592_camera1_png_jpg.rf.a818d0d971c144bb0d14700f1da7da79.jpg",
+      "image_sha256": "29299c96e030806315abbba67945d31a8f0d0fe1ef4320bcad4c87febd45e46e",
+      "crop_file": "crops/17.png",
+      "crop_sha256": "8e922acf47c7738dbd08b63e4815583ddda035fc59caf31000ec47735855e332",
+      "crop_bbox_xyxy": [
+        0,
+        0,
+        640,
+        640
+      ],
+      "roi_method": "whole_scene_fallback_no_detections",
+      "selected_detection": null,
+      "detections": [],
+      "detector_read_preprocess_infer_ms_pc": 8.580100009567104,
+      "roi_prepare_save_ms_pc": 32.413099994300865
+    },
+    {
+      "number": 18,
+      "source_file": "images/18_addverb_1694032789074720144_camera2_png_jpg.rf.bfedc30726ace9b0d6282101757565bd.jpg",
+      "image_sha256": "1ec74b7a27cb6e5d67f3adb71d772e56a8e9c9b3716cae59dcf1d788fbada643",
+      "crop_file": "crops/18.png",
+      "crop_sha256": "928d6807657ee34b099faed0f0d5bf09ef54b913367cf0fa78c10a7378523571",
+      "crop_bbox_xyxy": [
+        20,
+        28,
+        251,
+        355
+      ],
+      "roi_method": "yolo_highest_confidence_roi_with_8pct_padding",
+      "selected_detection": {
+        "bbox_xyxy": [
+          36.664642333984375,
+          50.549163818359375,
+          234.9412841796875,
+          331.6819152832031
+        ],
+        "confidence": 0.9642499089241028,
+        "class_name": "palletjack"
+      },
+      "detections": [
+        {
+          "bbox_xyxy": [
+            36.664642333984375,
+            50.549163818359375,
+            234.9412841796875,
+            331.6819152832031
+          ],
+          "confidence": 0.9642499089241028,
+          "class_name": "palletjack"
+        },
+        {
+          "bbox_xyxy": [
+            0.0,
+            118.99596405029297,
+            20.042457580566406,
+            317.16204833984375
+          ],
+          "confidence": 0.7157813906669617,
+          "class_name": "person"
+        }
+      ],
+      "detector_read_preprocess_infer_ms_pc": 9.978700007195584,
+      "roi_prepare_save_ms_pc": 11.699199996655807
+    },
+    {
+      "number": 19,
+      "source_file": "images/19_addverb_1694033345756510019_camera4_png_jpg.rf.859c647c4f72d4b1ea41b69acde67b78.jpg",
+      "image_sha256": "347a3ef760ab28e285c2ca009bb115ee3d4bf51e7ced6e9d6d39dba18cfa8ece",
+      "crop_file": "crops/19.png",
+      "crop_sha256": "7206495609244f52b8b2a62f4bdf222c8ea7b1500077191d825dd400d95ad17d",
+      "crop_bbox_xyxy": [
+        118,
+        0,
+        569,
+        374
+      ],
+      "roi_method": "yolo_highest_confidence_roi_with_8pct_padding",
+      "selected_detection": {
+        "bbox_xyxy": [
+          149.89459228515625,
+          0.10125732421875,
+          537.1162109375,
+          345.93511962890625
+        ],
+        "confidence": 0.9001179933547974,
+        "class_name": "palletjack"
+      },
+      "detections": [
+        {
+          "bbox_xyxy": [
+            149.89459228515625,
+            0.10125732421875,
+            537.1162109375,
+            345.93511962890625
+          ],
+          "confidence": 0.9001179933547974,
+          "class_name": "palletjack"
+        }
+      ],
+      "detector_read_preprocess_infer_ms_pc": 9.793599994736724,
+      "roi_prepare_save_ms_pc": 19.03840000159107
+    },
+    {
+      "number": 20,
+      "source_file": "images/20_addverb_1694032779851372004_camera1_png_jpg.rf.1ffb916ff1d88e66735a50d647a8059e.jpg",
+      "image_sha256": "a3d1da41d6cdbd17a3202da1a1b142eaa4433f39cdc328f8806edfcfc863ee8a",
+      "crop_file": "crops/20.png",
+      "crop_sha256": "a7092ffc1e06a6e5476d707a44a6baba663b30afdf0af7af884e175ff3a6082e",
+      "crop_bbox_xyxy": [
+        431,
+        170,
+        486,
+        329
+      ],
+      "roi_method": "yolo_highest_confidence_roi_with_8pct_padding",
+      "selected_detection": {
+        "bbox_xyxy": [
+          435.57794189453125,
+          181.45046997070312,
+          481.7890625,
+          317.2944030761719
+        ],
+        "confidence": 0.6867310404777527,
+        "class_name": "person"
+      },
+      "detections": [
+        {
+          "bbox_xyxy": [
+            435.57794189453125,
+            181.45046997070312,
+            481.7890625,
+            317.2944030761719
+          ],
+          "confidence": 0.6867310404777527,
+          "class_name": "person"
+        }
+      ],
+      "detector_read_preprocess_infer_ms_pc": 9.17489999847021,
+      "roi_prepare_save_ms_pc": 6.985500003793277
+    },
+    {
+      "number": 21,
+      "source_file": "images/21_addverb_1694032771912222385_camera3_png_jpg.rf.dc53226a3fcc0c8ba097f9d1893517f1.jpg",
+      "image_sha256": "a6cae7446a39a3989aedba4058798b26c77442650065b1eff769480eaab1888a",
+      "crop_file": "crops/21.png",
+      "crop_sha256": "d988265c76a3488fb05a06230c118d273aeba97faddafda6eaa02b5e6bad1f6e",
+      "crop_bbox_xyxy": [
+        108,
+        152,
+        168,
+        363
+      ],
+      "roi_method": "yolo_highest_confidence_roi_with_8pct_padding",
+      "selected_detection": {
+        "bbox_xyxy": [
+          112.1990966796875,
+          166.9197235107422,
+          163.041748046875,
+          347.64715576171875
+        ],
+        "confidence": 0.8525190353393555,
+        "class_name": "person"
+      },
+      "detections": [
+        {
+          "bbox_xyxy": [
+            112.1990966796875,
+            166.9197235107422,
+            163.041748046875,
+            347.64715576171875
+          ],
+          "confidence": 0.8525190353393555,
+          "class_name": "person"
+        },
+        {
+          "bbox_xyxy": [
+            474.03704833984375,
+            148.43350219726562,
+            515.8031616210938,
+            355.3382873535156
+          ],
+          "confidence": 0.7920750379562378,
+          "class_name": "person"
+        },
+        {
+          "bbox_xyxy": [
+            227.27484130859375,
+            0.510894775390625,
+            313.832763671875,
+            365.86541748046875
+          ],
+          "confidence": 0.7864497303962708,
+          "class_name": "person"
+        },
+        {
+          "bbox_xyxy": [
+            187.19102478027344,
+            203.47882080078125,
+            218.42796325683594,
+            348.1873779296875
+          ],
+          "confidence": 0.2579280436038971,
+          "class_name": "person"
+        }
+      ],
+      "detector_read_preprocess_infer_ms_pc": 9.439100002055056,
+      "roi_prepare_save_ms_pc": 8.138100005453452
+    },
+    {
+      "number": 22,
+      "source_file": "images/22_addverb_1694032920020353317_camera2_png_jpg.rf.75212bf41cfc17a7fb5a5f15c51d9386.jpg",
+      "image_sha256": "6565142e8167006afb83a547d1094594eb8af5cd11c4e1f469d132758625cd98",
+      "crop_file": "crops/22.png",
+      "crop_sha256": "9807add1b9d3e72a3504870732e4d13a5e2fe123638e4079e1a932bd7ecfa423",
+      "crop_bbox_xyxy": [
+        459,
+        82,
+        612,
+        326
+      ],
+      "roi_method": "yolo_highest_confidence_roi_with_8pct_padding",
+      "selected_detection": {
+        "bbox_xyxy": [
+          469.7532653808594,
+          99.1249771118164,
+          601.2408447265625,
+          308.9040222167969
+        ],
+        "confidence": 0.7791810631752014,
+        "class_name": "forklift"
+      },
+      "detections": [
+        {
+          "bbox_xyxy": [
+            469.7532653808594,
+            99.1249771118164,
+            601.2408447265625,
+            308.9040222167969
+          ],
+          "confidence": 0.7791810631752014,
+          "class_name": "forklift"
+        },
+        {
+          "bbox_xyxy": [
+            301.45709228515625,
+            191.396728515625,
+            368.98809814453125,
+            311.20440673828125
+          ],
+          "confidence": 0.5972617268562317,
+          "class_name": "palletjack"
+        }
+      ],
+      "detector_read_preprocess_infer_ms_pc": 9.632200002670288,
+      "roi_prepare_save_ms_pc": 15.090300003066659
+    },
+    {
+      "number": 23,
+      "source_file": "images/23_addverb_1694032781085593224_camera3_png_jpg.rf.317a71711be1fa49b473cdf734d6cdda.jpg",
+      "image_sha256": "56a52adcb8875a91f43f9e7f8de90d280307b9850f222f6c0cc806a9c803aca9",
+      "crop_file": "crops/23.png",
+      "crop_sha256": "53ed43fcc8c95626947a6a3696a4f32ed57c49d6b0c67f03f5b9890ac3c4528b",
+      "crop_bbox_xyxy": [
+        303,
+        157,
+        355,
+        383
+      ],
+      "roi_method": "yolo_highest_confidence_roi_with_8pct_padding",
+      "selected_detection": {
+        "bbox_xyxy": [
+          306.87384033203125,
+          172.95904541015625,
+          350.93499755859375,
+          366.780029296875
+        ],
+        "confidence": 0.7979953289031982,
+        "class_name": "person"
+      },
+      "detections": [
+        {
+          "bbox_xyxy": [
+            306.87384033203125,
+            172.95904541015625,
+            350.93499755859375,
+            366.780029296875
+          ],
+          "confidence": 0.7979953289031982,
+          "class_name": "person"
+        },
+        {
+          "bbox_xyxy": [
+            355.656005859375,
+            0.26904296875,
+            418.8162841796875,
+            371.08563232421875
+          ],
+          "confidence": 0.7130399346351624,
+          "class_name": "person"
+        }
+      ],
+      "detector_read_preprocess_infer_ms_pc": 9.58369999716524,
+      "roi_prepare_save_ms_pc": 11.162399998283945
+    },
+    {
+      "number": 24,
+      "source_file": "images/24_loco_task05_000111_loco_002102_002102_1574679188.6949215.jpg",
+      "image_sha256": "c6d0a4c028f0e37c0b5283e01a88328653405fd08a011cbd4b6ef2fddece21e2",
+      "crop_file": "crops/24.png",
+      "crop_sha256": "a7b96c487af2d619b00b9fd78d9ec23dfb0620556ce17e76628ae2f6ee77bb3a",
+      "crop_bbox_xyxy": [
+        565,
+        199,
+        776,
+        464
+      ],
+      "roi_method": "yolo_highest_confidence_roi_with_8pct_padding",
+      "selected_detection": {
+        "bbox_xyxy": [
+          580.2691650390625,
+          218.0478057861328,
+          760.7685546875,
+          445.76495361328125
+        ],
+        "confidence": 0.9253422617912292,
+        "class_name": "cart"
+      },
+      "detections": [
+        {
+          "bbox_xyxy": [
+            580.2691650390625,
+            218.0478057861328,
+            760.7685546875,
+            445.76495361328125
+          ],
+          "confidence": 0.9253422617912292,
+          "class_name": "cart"
+        },
+        {
+          "bbox_xyxy": [
+            1241.1761474609375,
+            72.40185546875,
+            1280.0,
+            538.43017578125
+          ],
+          "confidence": 0.2642829716205597,
+          "class_name": "person"
+        }
+      ],
+      "detector_read_preprocess_infer_ms_pc": 11.472599988337606,
+      "roi_prepare_save_ms_pc": 13.872100011212751
+    },
+    {
+      "number": 25,
+      "source_file": "images/25_loco_task05_000061_loco_001907_001907_1574675667.9312239.jpg",
+      "image_sha256": "a3f3aa1ff97fdae38d5522d56eab92f2b31fce817576da535fb189946a57a1d0",
+      "crop_file": "crops/25.png",
+      "crop_sha256": "1033926105082615dc0049c06b812eaceb3c7af235e98089989407068bf10477",
+      "crop_bbox_xyxy": [
+        0,
+        0,
+        1280,
+        720
+      ],
+      "roi_method": "whole_scene_fallback_no_detections",
+      "selected_detection": null,
+      "detections": [],
+      "detector_read_preprocess_infer_ms_pc": 11.428400001022965,
+      "roi_prepare_save_ms_pc": 80.27510000101756
+    },
+    {
+      "number": 26,
+      "source_file": "images/26_loco_task05_000046_loco_001833_001833_1574675266.229948.jpg",
+      "image_sha256": "27cea63c4d9180658ff0d62cc58d8de98369e67a6f5dd8ba045da89007645324",
+      "crop_file": "crops/26.png",
+      "crop_sha256": "4f56a463154b325d467a13f0e9337321d71debeefa9e8beba7943e0a812e1f08",
+      "crop_bbox_xyxy": [
+        435,
+        206,
+        689,
+        495
+      ],
+      "roi_method": "yolo_highest_confidence_roi_with_8pct_padding",
+      "selected_detection": {
+        "bbox_xyxy": [
+          452.8589782714844,
+          226.14056396484375,
+          670.9923095703125,
+          474.5205078125
+        ],
+        "confidence": 0.6766159534454346,
+        "class_name": "cart"
+      },
+      "detections": [
+        {
+          "bbox_xyxy": [
+            452.8589782714844,
+            226.14056396484375,
+            670.9923095703125,
+            474.5205078125
+          ],
+          "confidence": 0.6766159534454346,
+          "class_name": "cart"
+        },
+        {
+          "bbox_xyxy": [
+            196.78195190429688,
+            247.96514892578125,
+            262.1098937988281,
+            459.16693115234375
+          ],
+          "confidence": 0.5113500952720642,
+          "class_name": "palletjack"
+        }
+      ],
+      "detector_read_preprocess_infer_ms_pc": 10.870099999010563,
+      "roi_prepare_save_ms_pc": 16.216699994402006
+    },
+    {
+      "number": 27,
+      "source_file": "images/27_loco_task05_000031_loco_001753_001753_1574674577.0927765.jpg",
+      "image_sha256": "f102e27aaf7cfa4b76272073dba0ccb43be8e083e2d34475ffdfe97e833f6394",
+      "crop_file": "crops/27.png",
+      "crop_sha256": "48e25456b44b8bd06f7dbb320faf9ec94d6e82215642735fc48d2fbc332cea1a",
+      "crop_bbox_xyxy": [
+        556,
+        338,
+        646,
+        437
+      ],
+      "roi_method": "yolo_highest_confidence_roi_with_8pct_padding",
+      "selected_detection": {
+        "bbox_xyxy": [
+          562.43994140625,
+          345.083251953125,
+          639.562744140625,
+          430.1536865234375
+        ],
+        "confidence": 0.6385696530342102,
+        "class_name": "cart"
+      },
+      "detections": [
+        {
+          "bbox_xyxy": [
+            562.43994140625,
+            345.083251953125,
+            639.562744140625,
+            430.1536865234375
+          ],
+          "confidence": 0.6385696530342102,
+          "class_name": "cart"
+        }
+      ],
+      "detector_read_preprocess_infer_ms_pc": 18.57039998867549,
+      "roi_prepare_save_ms_pc": 10.836600005859509
+    },
+    {
+      "number": 28,
+      "source_file": "images/28_loco_task05_000044_loco_001793_001793_1574675028.6184518.jpg",
+      "image_sha256": "71930b94ab90fb91b63f552538c33683090fefd2c2fed4620aba868e908107e6",
+      "crop_file": "crops/28.png",
+      "crop_sha256": "619e20cec825f9d1280eb422f6436e065a52aab73e8773e9d07c7f337fcadf4d",
+      "crop_bbox_xyxy": [
+        572,
+        0,
+        1207,
+        720
+      ],
+      "roi_method": "yolo_highest_confidence_roi_with_8pct_padding",
+      "selected_detection": {
+        "bbox_xyxy": [
+          616.46337890625,
+          3.40313720703125,
+          1163.10205078125,
+          669.9728393554688
+        ],
+        "confidence": 0.93568354845047,
+        "class_name": "forklift"
+      },
+      "detections": [
+        {
+          "bbox_xyxy": [
+            616.46337890625,
+            3.40313720703125,
+            1163.10205078125,
+            669.9728393554688
+          ],
+          "confidence": 0.93568354845047,
+          "class_name": "forklift"
+        }
+      ],
+      "detector_read_preprocess_infer_ms_pc": 10.846700010006316,
+      "roi_prepare_save_ms_pc": 35.15999999945052
+    },
+    {
+      "number": 29,
+      "source_file": "images/29_loco_task05_000045_loco_001803_001803_1574675113.6869512.jpg",
+      "image_sha256": "3785314c6d5e893312d3406ac047a09c902ea8be04f28e83064360f4833369c5",
+      "crop_file": "crops/29.png",
+      "crop_sha256": "aaef7bf9d0f31b4cc6773af6fadb7b5f4dad305ac98c7c38c3ca2f483c6779d3",
+      "crop_bbox_xyxy": [
+        64,
+        286,
+        121,
+        419
+      ],
+      "roi_method": "yolo_highest_confidence_roi_with_8pct_padding",
+      "selected_detection": {
+        "bbox_xyxy": [
+          68.417724609375,
+          295.904052734375,
+          116.840576171875,
+          409.5638427734375
+        ],
+        "confidence": 0.6697026491165161,
+        "class_name": "forklift"
+      },
+      "detections": [
+        {
+          "bbox_xyxy": [
+            68.417724609375,
+            295.904052734375,
+            116.840576171875,
+            409.5638427734375
+          ],
+          "confidence": 0.6697026491165161,
+          "class_name": "forklift"
+        }
+      ],
+      "detector_read_preprocess_infer_ms_pc": 12.371099990559742,
+      "roi_prepare_save_ms_pc": 9.500300002400763
+    },
+    {
+      "number": 30,
+      "source_file": "images/30_loco_task05_000114_loco_002136_002136_1574680198.7205002.jpg",
+      "image_sha256": "a1eb1d46e298e4801a650fde24454108b0ee1493ff02d930e00cb0405e80be63",
+      "crop_file": "crops/30.png",
+      "crop_sha256": "b998fcc4d8df83635ecc8ef5bede149a8e2c23fee3683d6b97a8a22a1da351a8",
+      "crop_bbox_xyxy": [
+        0,
+        0,
+        1280,
+        720
+      ],
+      "roi_method": "whole_scene_fallback_no_detections",
+      "selected_detection": null,
+      "detections": [],
+      "detector_read_preprocess_infer_ms_pc": 10.522199998376891,
+      "roi_prepare_save_ms_pc": 82.66280000680126
+    },
+    {
+      "number": 31,
+      "source_file": "images/31_loco_task05_000026_loco_001723_001723_1574675810.1605868.jpg",
+      "image_sha256": "14f033b3f05dc0f1b39581b34133972e13490c235f293c71ada674c8555d1e88",
+      "crop_file": "crops/31.png",
+      "crop_sha256": "73cfa887342c2016639b2bcdcad55a25cacb58b370c76f4f74a2e7b42fa3723d",
+      "crop_bbox_xyxy": [
+        0,
+        0,
+        1280,
+        960
+      ],
+      "roi_method": "whole_scene_fallback_no_detections",
+      "selected_detection": null,
+      "detections": [],
+      "detector_read_preprocess_infer_ms_pc": 34.142799995606765,
+      "roi_prepare_save_ms_pc": 83.58750000479631
+    },
+    {
+      "number": 32,
+      "source_file": "images/32_loco_task05_000033_loco_001762_001762_1574674863.9510927.jpg",
+      "image_sha256": "1085018dfe5b0d95e6ec64eb185f9679310921399e0fbbaee4d939b43e87e51d",
+      "crop_file": "crops/32.png",
+      "crop_sha256": "443f72aca8a1c81744ddd45a05c219e59ffe815fb41add5b33c2bbe1530753f8",
+      "crop_bbox_xyxy": [
+        0,
+        0,
+        1280,
+        720
+      ],
+      "roi_method": "whole_scene_fallback_no_detections",
+      "selected_detection": null,
+      "detections": [],
+      "detector_read_preprocess_infer_ms_pc": 13.739000001805834,
+      "roi_prepare_save_ms_pc": 71.6544999886537
+    },
+    {
+      "number": 33,
+      "source_file": "images/33_loco_task05_000089_loco_002010_002010_1574676238.0701184.jpg",
+      "image_sha256": "6fc8f7348bd60e68fccbaa42524d5ca281e40890c0f2be46ba758cfaf23c031f",
+      "crop_file": "crops/33.png",
+      "crop_sha256": "23d4f40db8d85bd0fcd8ed705a43b954511ade0d3dd339933c26fcd6e2411c36",
+      "crop_bbox_xyxy": [
+        0,
+        0,
+        1280,
+        720
+      ],
+      "roi_method": "whole_scene_fallback_no_detections",
+      "selected_detection": null,
+      "detections": [],
+      "detector_read_preprocess_infer_ms_pc": 10.116699995705858,
+      "roi_prepare_save_ms_pc": 70.03729999996722
+    },
+    {
+      "number": 34,
+      "source_file": "images/34_loco_task05_000168_loco_004831_004831_2536024_4622.jpg",
+      "image_sha256": "9b13663da7c087feedc64b4769aa2fcc8c897f47e9193900e19f1a1abf6debd9",
+      "crop_file": "crops/34.png",
+      "crop_sha256": "0172165da9349f86254a827545886508fe21020b6b1e6fb539ec5b54d6b27032",
+      "crop_bbox_xyxy": [
+        0,
+        0,
+        1920,
+        1080
+      ],
+      "roi_method": "whole_scene_fallback_no_detections",
+      "selected_detection": null,
+      "detections": [],
+      "detector_read_preprocess_infer_ms_pc": 15.484600007766858,
+      "roi_prepare_save_ms_pc": 142.8864000044996
+    },
+    {
+      "number": 35,
+      "source_file": "images/35_loco_task05_000053_loco_001863_001863_1574675447.1703067.jpg",
+      "image_sha256": "991e33b13666c6a63afd6bedf0b1a43fc9fdba0d01c00ac3bf7b927d6c22d4b9",
+      "crop_file": "crops/35.png",
+      "crop_sha256": "9262065282e4645ce038b84fa6fef71da357863bcfa43b2937291c91429ab740",
+      "crop_bbox_xyxy": [
+        0,
+        0,
+        1280,
+        720
+      ],
+      "roi_method": "whole_scene_fallback_no_detections",
+      "selected_detection": null,
+      "detections": [],
+      "detector_read_preprocess_infer_ms_pc": 10.251400002744049,
+      "roi_prepare_save_ms_pc": 66.33839999267366
+    },
+    {
+      "number": 36,
+      "source_file": "images/36_loco_task05_000025_loco_001720_001720_1574675747.1029804.jpg",
+      "image_sha256": "13dedbeab2e049297512c213417cc4a31808d9c930d9ecc288e394d8f3d1cb5b",
+      "crop_file": "crops/36.png",
+      "crop_sha256": "0e09c0385b7b66bb07250dd86ece3018f0218c2dddfb9e85a9a5ac124b969085",
+      "crop_bbox_xyxy": [
+        0,
+        0,
+        1280,
+        960
+      ],
+      "roi_method": "whole_scene_fallback_no_detections",
+      "selected_detection": null,
+      "detections": [],
+      "detector_read_preprocess_infer_ms_pc": 11.954399989917874,
+      "roi_prepare_save_ms_pc": 125.32350000401493
+    },
+    {
+      "number": 37,
+      "source_file": "images/37_loco_task05_000136_loco_003668_003668_2621054_5282.jpg",
+      "image_sha256": "7a30d123eea10d892086c31b2fbde849412f3642b42df708085c5c474ac27f16",
+      "crop_file": "crops/37.png",
+      "crop_sha256": "b4777547dcbc9e5224959c77470da97cafc0bcb331a095cdf0790bb9cddb74f8",
+      "crop_bbox_xyxy": [
+        1084,
+        435,
+        1182,
+        564
+      ],
+      "roi_method": "yolo_highest_confidence_roi_with_8pct_padding",
+      "selected_detection": {
+        "bbox_xyxy": [
+          1091.13232421875,
+          444.8088684082031,
+          1174.98046875,
+          554.9549560546875
+        ],
+        "confidence": 0.6460616588592529,
+        "class_name": "palletjack"
+      },
+      "detections": [
+        {
+          "bbox_xyxy": [
+            1091.13232421875,
+            444.8088684082031,
+            1174.98046875,
+            554.9549560546875
+          ],
+          "confidence": 0.6460616588592529,
+          "class_name": "palletjack"
+        },
+        {
+          "bbox_xyxy": [
+            1101.3074951171875,
+            446.3949279785156,
+            1158.97802734375,
+            551.88525390625
+          ],
+          "confidence": 0.35008150339126587,
+          "class_name": "palletjack"
+        },
+        {
+          "bbox_xyxy": [
+            830.5753784179688,
+            401.6106262207031,
+            931.6814575195312,
+            557.22216796875
+          ],
+          "confidence": 0.3260643482208252,
+          "class_name": "palletjack"
+        },
+        {
+          "bbox_xyxy": [
+            945.7381591796875,
+            466.4035949707031,
+            965.929931640625,
+            526.548583984375
+          ],
+          "confidence": 0.3159430921077728,
+          "class_name": "person"
+        }
+      ],
+      "detector_read_preprocess_infer_ms_pc": 15.844800000195391,
+      "roi_prepare_save_ms_pc": 15.51820000167936
+    },
+    {
+      "number": 38,
+      "source_file": "images/38_loco_task05_000065_loco_001919_001919_1574675767.4095645.jpg",
+      "image_sha256": "3a22761464ec1f06ff77a23bfe68595ad2592c150b46d13fab15a5262d6679d0",
+      "crop_file": "crops/38.png",
+      "crop_sha256": "b83c3240052189a98dfe91de779e7c6455da7b9ef02421eb2bc319ee8334cc25",
+      "crop_bbox_xyxy": [
+        894,
+        347,
+        960,
+        455
+      ],
+      "roi_method": "yolo_highest_confidence_roi_with_8pct_padding",
+      "selected_detection": {
+        "bbox_xyxy": [
+          899.1103515625,
+          355.06170654296875,
+          954.70947265625,
+          446.8345947265625
+        ],
+        "confidence": 0.6100308895111084,
+        "class_name": "palletjack"
+      },
+      "detections": [
+        {
+          "bbox_xyxy": [
+            899.1103515625,
+            355.06170654296875,
+            954.70947265625,
+            446.8345947265625
+          ],
+          "confidence": 0.6100308895111084,
+          "class_name": "palletjack"
+        }
+      ],
+      "detector_read_preprocess_infer_ms_pc": 11.59949999419041,
+      "roi_prepare_save_ms_pc": 11.139900001580827
+    },
+    {
+      "number": 39,
+      "source_file": "images/39_loco_task05_000086_loco_001996_001996_1574676179.5214062.jpg",
+      "image_sha256": "574410a7eed7b5d9ac1748886366d70a36580dcbe4923409e0ad7223bdc950c4",
+      "crop_file": "crops/39.png",
+      "crop_sha256": "b37726435813cd9e4251e7e82dbb91fbfa0c4b6c9c56cf690e530f3542b1fd1e",
+      "crop_bbox_xyxy": [
+        738,
+        358,
+        788,
+        431
+      ],
+      "roi_method": "yolo_highest_confidence_roi_with_8pct_padding",
+      "selected_detection": {
+        "bbox_xyxy": [
+          741.681640625,
+          363.6631164550781,
+          784.1748046875,
+          425.5605163574219
+        ],
+        "confidence": 0.5060459971427917,
+        "class_name": "palletjack"
+      },
+      "detections": [
+        {
+          "bbox_xyxy": [
+            741.681640625,
+            363.6631164550781,
+            784.1748046875,
+            425.5605163574219
+          ],
+          "confidence": 0.5060459971427917,
+          "class_name": "palletjack"
+        },
+        {
+          "bbox_xyxy": [
+            785.5759887695312,
+            362.307861328125,
+            838.8593139648438,
+            435.9197998046875
+          ],
+          "confidence": 0.45749813318252563,
+          "class_name": "palletjack"
+        }
+      ],
+      "detector_read_preprocess_infer_ms_pc": 15.01309999730438,
+      "roi_prepare_save_ms_pc": 9.645800004363991
+    },
+    {
+      "number": 40,
+      "source_file": "images/40_loco_task05_000127_loco_002222_002222_1574681792.7728505.jpg",
+      "image_sha256": "782b79072cba3482dfd4f235d1cb87bd06af79357139684f7f6eeb5544bc88b2",
+      "crop_file": "crops/40.png",
+      "crop_sha256": "ab8a6caf0d5a29a4f7a349c5b8778f48fd727dc128427f16b432adc9e6cdb673",
+      "crop_bbox_xyxy": [
+        0,
+        0,
+        207,
+        720
+      ],
+      "roi_method": "yolo_highest_confidence_roi_with_8pct_padding",
+      "selected_detection": {
+        "bbox_xyxy": [
+          0.0201416015625,
+          2.343994140625,
+          191.58392333984375,
+          666.5928344726562
+        ],
+        "confidence": 0.8623039722442627,
+        "class_name": "person"
+      },
+      "detections": [
+        {
+          "bbox_xyxy": [
+            0.0201416015625,
+            2.343994140625,
+            191.58392333984375,
+            666.5928344726562
+          ],
+          "confidence": 0.8623039722442627,
+          "class_name": "person"
+        }
+      ],
+      "detector_read_preprocess_infer_ms_pc": 13.116300004185177,
+      "roi_prepare_save_ms_pc": 16.935699997702613
+    },
+    {
+      "number": 41,
+      "source_file": "images/41_loco_task05_000130_loco_002229_002229_1574681810.3573685.jpg",
+      "image_sha256": "54579147ec02a6f9fc26599d265316535eb8665f5a41bee968f3d2076c79743e",
+      "crop_file": "crops/41.png",
+      "crop_sha256": "07e89605eaf74ec91be1a75c2828a739d3c87253aae56349274d66ace647e9cb",
+      "crop_bbox_xyxy": [
+        976,
+        0,
+        1167,
+        635
+      ],
+      "roi_method": "yolo_highest_confidence_roi_with_8pct_padding",
+      "selected_detection": {
+        "bbox_xyxy": [
+          989.4371337890625,
+          1.04010009765625,
+          1153.6126708984375,
+          587.2562255859375
+        ],
+        "confidence": 0.8267277479171753,
+        "class_name": "person"
+      },
+      "detections": [
+        {
+          "bbox_xyxy": [
+            989.4371337890625,
+            1.04010009765625,
+            1153.6126708984375,
+            587.2562255859375
+          ],
+          "confidence": 0.8267277479171753,
+          "class_name": "person"
+        }
+      ],
+      "detector_read_preprocess_infer_ms_pc": 11.45120000001043,
+      "roi_prepare_save_ms_pc": 17.440600000554696
+    },
+    {
+      "number": 42,
+      "source_file": "images/42_loco_task05_000182_loco_004851_004851_2644523_4134.jpg",
+      "image_sha256": "3c29363abdbccb2215465150dc999bada2115be54450645c46fcd33ccdebd651",
+      "crop_file": "crops/42.png",
+      "crop_sha256": "0217327ecd3f6fc69894051baeaa83863c83f6781558e28ec4dc847f14832c6b",
+      "crop_bbox_xyxy": [
+        1290,
+        0,
+        1633,
+        865
+      ],
+      "roi_method": "yolo_highest_confidence_roi_with_8pct_padding",
+      "selected_detection": {
+        "bbox_xyxy": [
+          1314.079833984375,
+          2.788970947265625,
+          1608.5958251953125,
+          800.6673583984375
+        ],
+        "confidence": 0.6978657245635986,
+        "class_name": "person"
+      },
+      "detections": [
+        {
+          "bbox_xyxy": [
+            1314.079833984375,
+            2.788970947265625,
+            1608.5958251953125,
+            800.6673583984375
+          ],
+          "confidence": 0.6978657245635986,
+          "class_name": "person"
+        },
+        {
+          "bbox_xyxy": [
+            1316.5048828125,
+            2.832366943359375,
+            1733.538818359375,
+            800.6009521484375
+          ],
+          "confidence": 0.39400213956832886,
+          "class_name": "person"
+        }
+      ],
+      "detector_read_preprocess_infer_ms_pc": 15.121299991733395,
+      "roi_prepare_save_ms_pc": 49.63200000929646
+    },
+    {
+      "number": 43,
+      "source_file": "images/43_loco_task05_000010_loco_001464_001464_515040422_5261.jpg",
+      "image_sha256": "f41fada444374266e3fb0be9bcd8fd33c6d41186eca5e941ab1b3bf8a416b435",
+      "crop_file": "crops/43.png",
+      "crop_sha256": "7243a9fc9ea1023177d65ee543d9cbc89757ac998dc267a72fb8ce76d289a91a",
+      "crop_bbox_xyxy": [
+        1051,
+        0,
+        1583,
+        1080
+      ],
+      "roi_method": "yolo_highest_confidence_roi_with_8pct_padding",
+      "selected_detection": {
+        "bbox_xyxy": [
+          1088.2327880859375,
+          1.99658203125,
+          1546.166748046875,
+          1080.0
+        ],
+        "confidence": 0.8329204320907593,
+        "class_name": "person"
+      },
+      "detections": [
+        {
+          "bbox_xyxy": [
+            1088.2327880859375,
+            1.99658203125,
+            1546.166748046875,
+            1080.0
+          ],
+          "confidence": 0.8329204320907593,
+          "class_name": "person"
+        }
+      ],
+      "detector_read_preprocess_infer_ms_pc": 16.175500000827014,
+      "roi_prepare_save_ms_pc": 81.92300000519026
+    },
+    {
+      "number": 44,
+      "source_file": "images/44_loco_task05_000069_loco_001948_001948_1574675876.8521795.jpg",
+      "image_sha256": "5e5c9966b9e7411c14cd47c49b3108c4bc3addadc9fb917038a62da54b167bfc",
+      "crop_file": "crops/44.png",
+      "crop_sha256": "0258e9e6b2cdf69ecbfc2852587191d0ddaddaa5874ee516712bf55a67dff5dc",
+      "crop_bbox_xyxy": [
+        486,
+        256,
+        559,
+        424
+      ],
+      "roi_method": "yolo_highest_confidence_roi_with_8pct_padding",
+      "selected_detection": {
+        "bbox_xyxy": [
+          491.45751953125,
+          267.822021484375,
+          553.7281494140625,
+          411.8917236328125
+        ],
+        "confidence": 0.7477753162384033,
+        "class_name": "person"
+      },
+      "detections": [
+        {
+          "bbox_xyxy": [
+            491.45751953125,
+            267.822021484375,
+            553.7281494140625,
+            411.8917236328125
+          ],
+          "confidence": 0.7477753162384033,
+          "class_name": "person"
+        }
+      ],
+      "detector_read_preprocess_infer_ms_pc": 10.96539999707602,
+      "roi_prepare_save_ms_pc": 12.758500000927597
+    },
+    {
+      "number": 45,
+      "source_file": "images/45_loco_task05_000174_loco_004840_004840_2587723_785.jpg",
+      "image_sha256": "07bd44436f94284fd024340a6cb7e6dcdaf14f03dca21b3181b472ed2c3d0999",
+      "crop_file": "crops/45.png",
+      "crop_sha256": "8d44918d32d8410d39b6c512bd83bb392e29e8b733ea64cadc526c0c6bc49c65",
+      "crop_bbox_xyxy": [
+        904,
+        169,
+        1207,
+        800
+      ],
+      "roi_method": "yolo_highest_confidence_roi_with_8pct_padding",
+      "selected_detection": {
+        "bbox_xyxy": [
+          925.5060424804688,
+          212.719482421875,
+          1185.381103515625,
+          755.9222412109375
+        ],
+        "confidence": 0.8130622506141663,
+        "class_name": "person"
+      },
+      "detections": [
+        {
+          "bbox_xyxy": [
+            925.5060424804688,
+            212.719482421875,
+            1185.381103515625,
+            755.9222412109375
+          ],
+          "confidence": 0.8130622506141663,
+          "class_name": "person"
+        },
+        {
+          "bbox_xyxy": [
+            658.5181274414062,
+            462.99700927734375,
+            752.9419555664062,
+            662.592041015625
+          ],
+          "confidence": 0.4041501581668854,
+          "class_name": "person"
+        }
+      ],
+      "detector_read_preprocess_infer_ms_pc": 15.914300005533732,
+      "roi_prepare_save_ms_pc": 35.090200006379746
+    },
+    {
+      "number": 46,
+      "source_file": "images/46_loco_task05_000042_loco_001788_001788_1574674997.6873972.jpg",
+      "image_sha256": "9400adf9f69daf7c3b376ed4a92a92b26933d89beb6057496d4c3fee7b285fcc",
+      "crop_file": "crops/46.png",
+      "crop_sha256": "1294a03981121dd7e7f5cbc1200f5bca13c4e699c3e27432409df65b38d366a8",
+      "crop_bbox_xyxy": [
+        489,
+        0,
+        1280,
+        720
+      ],
+      "roi_method": "yolo_highest_confidence_roi_with_8pct_padding",
+      "selected_detection": {
+        "bbox_xyxy": [
+          547.772216796875,
+          1.67578125,
+          1280.0,
+          720.0
+        ],
+        "confidence": 0.9418938159942627,
+        "class_name": "person"
+      },
+      "detections": [
+        {
+          "bbox_xyxy": [
+            547.772216796875,
+            1.67578125,
+            1280.0,
+            720.0
+          ],
+          "confidence": 0.9418938159942627,
+          "class_name": "person"
+        }
+      ],
+      "detector_read_preprocess_infer_ms_pc": 11.210800003027543,
+      "roi_prepare_save_ms_pc": 60.26450000354089
+    },
+    {
+      "number": 47,
+      "source_file": "images/47_loco_task05_000075_loco_001975_001975_1574676048.1215417.jpg",
+      "image_sha256": "c7af815744be5d3419cdef3203ba3c934aff5d6df4bac76d7f8952bb74ef49da",
+      "crop_file": "crops/47.png",
+      "crop_sha256": "f09f30f005ad975367a0f59db7994d212b79cafc5fd421c4fdd7368516889e12",
+      "crop_bbox_xyxy": [
+        0,
+        17,
+        182,
+        587
+      ],
+      "roi_method": "yolo_highest_confidence_roi_with_8pct_padding",
+      "selected_detection": {
+        "bbox_xyxy": [
+          0.0,
+          56.73040771484375,
+          168.04562377929688,
+          547.367919921875
+        ],
+        "confidence": 0.884123682975769,
+        "class_name": "forklift"
+      },
+      "detections": [
+        {
+          "bbox_xyxy": [
+            0.0,
+            56.73040771484375,
+            168.04562377929688,
+            547.367919921875
+          ],
+          "confidence": 0.884123682975769,
+          "class_name": "forklift"
+        },
+        {
+          "bbox_xyxy": [
+            1039.08251953125,
+            226.03839111328125,
+            1128.02392578125,
+            497.5860595703125
+          ],
+          "confidence": 0.8840941786766052,
+          "class_name": "person"
+        },
+        {
+          "bbox_xyxy": [
+            251.4497833251953,
+            230.61085510253906,
+            453.62518310546875,
+            490.1705322265625
+          ],
+          "confidence": 0.5510976314544678,
+          "class_name": "forklift"
+        },
+        {
+          "bbox_xyxy": [
+            1114.2989501953125,
+            347.0406494140625,
+            1182.0098876953125,
+            481.580322265625
+          ],
+          "confidence": 0.3684474229812622,
+          "class_name": "palletjack"
+        }
+      ],
+      "detector_read_preprocess_infer_ms_pc": 13.745999996899627,
+      "roi_prepare_save_ms_pc": 17.07600000372622
+    },
+    {
+      "number": 48,
+      "source_file": "images/48_loco_task05_000058_loco_001896_001896_1574675607.1531765.jpg",
+      "image_sha256": "0f837361aeb3ac20c55cf8f18a10128fddcdd1d2e67b6925101164ceab961c85",
+      "crop_file": "crops/48.png",
+      "crop_sha256": "20e366c2a9e7bbb08523832dd961e76497c01143b317ac9c3776ff8f6b03f843",
+      "crop_bbox_xyxy": [
+        782,
+        314,
+        835,
+        443
+      ],
+      "roi_method": "yolo_highest_confidence_roi_with_8pct_padding",
+      "selected_detection": {
+        "bbox_xyxy": [
+          786.1348876953125,
+          323.2462158203125,
+          830.8680419921875,
+          433.9808349609375
+        ],
+        "confidence": 0.834389865398407,
+        "class_name": "person"
+      },
+      "detections": [
+        {
+          "bbox_xyxy": [
+            786.1348876953125,
+            323.2462158203125,
+            830.8680419921875,
+            433.9808349609375
+          ],
+          "confidence": 0.834389865398407,
+          "class_name": "person"
+        },
+        {
+          "bbox_xyxy": [
+            842.9517822265625,
+            369.66656494140625,
+            911.3306884765625,
+            434.68939208984375
+          ],
+          "confidence": 0.4338146448135376,
+          "class_name": "palletjack"
+        },
+        {
+          "bbox_xyxy": [
+            830.7175903320312,
+            341.56597900390625,
+            869.5808715820312,
+            434.16583251953125
+          ],
+          "confidence": 0.2668972313404083,
+          "class_name": "person"
+        }
+      ],
+      "detector_read_preprocess_infer_ms_pc": 15.641700010746717,
+      "roi_prepare_save_ms_pc": 9.912900000927038
+    },
+    {
+      "number": 49,
+      "source_file": "images/49_loco_task05_000203_loco_004872_004872_2750622_676.jpg",
+      "image_sha256": "ce1a94fbd5c197721e38a643886091e22b635644b40fd1c51e64eac33629198e",
+      "crop_file": "crops/49.png",
+      "crop_sha256": "bbbf21d528e9128d90b3f962cc86add4a010e298a5f362188b58609b3bf2aaef",
+      "crop_bbox_xyxy": [
+        469,
+        75,
+        1238,
+        828
+      ],
+      "roi_method": "yolo_highest_confidence_roi_with_8pct_padding",
+      "selected_detection": {
+        "bbox_xyxy": [
+          522.6813354492188,
+          127.57418060302734,
+          1184.135498046875,
+          775.8327026367188
+        ],
+        "confidence": 0.8495302796363831,
+        "class_name": "palletjack"
+      },
+      "detections": [
+        {
+          "bbox_xyxy": [
+            522.6813354492188,
+            127.57418060302734,
+            1184.135498046875,
+            775.8327026367188
+          ],
+          "confidence": 0.8495302796363831,
+          "class_name": "palletjack"
+        },
+        {
+          "bbox_xyxy": [
+            573.0118408203125,
+            1.45733642578125,
+            757.9580078125,
+            223.9035186767578
+          ],
+          "confidence": 0.7926962375640869,
+          "class_name": "person"
+        }
+      ],
+      "detector_read_preprocess_infer_ms_pc": 15.78059999155812,
+      "roi_prepare_save_ms_pc": 75.40800000424497
+    },
+    {
+      "number": 50,
+      "source_file": "images/50_loco_task05_000160_loco_003746_003746_3622331_6569.jpg",
+      "image_sha256": "d8fcb71644c77827acbe2f5aea461bfd53a5b49c36082049949ab691683421bc",
+      "crop_file": "crops/50.png",
+      "crop_sha256": "3256b0b714c7e458353a2c30866d3471679bd4d0616595e6206712b6a84176b3",
+      "crop_bbox_xyxy": [
+        810,
+        286,
+        951,
+        585
+      ],
+      "roi_method": "yolo_highest_confidence_roi_with_8pct_padding",
+      "selected_detection": {
+        "bbox_xyxy": [
+          820.56884765625,
+          307.0692443847656,
+          940.9412841796875,
+          563.814208984375
+        ],
+        "confidence": 0.8797343969345093,
+        "class_name": "person"
+      },
+      "detections": [
+        {
+          "bbox_xyxy": [
+            820.56884765625,
+            307.0692443847656,
+            940.9412841796875,
+            563.814208984375
+          ],
+          "confidence": 0.8797343969345093,
+          "class_name": "person"
+        },
+        {
+          "bbox_xyxy": [
+            1092.027099609375,
+            354.42919921875,
+            1178.384521484375,
+            576.6361083984375
+          ],
+          "confidence": 0.6990885138511658,
+          "class_name": "person"
+        },
+        {
+          "bbox_xyxy": [
+            408.30145263671875,
+            393.434814453125,
+            443.0166015625,
+            580.427734375
+          ],
+          "confidence": 0.4489595592021942,
+          "class_name": "person"
+        }
+      ],
+      "detector_read_preprocess_infer_ms_pc": 16.406500013545156,
+      "roi_prepare_save_ms_pc": 21.072599993203767
+    }
+  ]
+}
