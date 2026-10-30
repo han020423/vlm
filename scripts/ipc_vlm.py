@@ -281,6 +281,7 @@ class Link:
         self.error = None
         self.sent = self.received = self.failures = self.unmatched = self.invalid = 0
         self.floor_relayed = 0
+        self.floor = (0., None)
         self.last_sent_seq = 0
         self.last_result_seq = 0
         self.sent_frames = OrderedDict()
@@ -290,6 +291,11 @@ class Link:
     def snapshot(self):
         with self.lock:
             return self.last_result, dict(self.status), self.status_at, self.error
+
+    def floor_snapshot(self):
+        """(수신 시각 monotonic, 최신 바닥 평면 dict 또는 None)."""
+        with self.lock:
+            return self.floor
 
     def run(self):
         import cv2
@@ -377,6 +383,13 @@ class Link:
                     def on_floor(msg):
                         self.floor_relayed += 1
                         floor_pub.publish(msg)
+                        try:
+                            info = json.loads(msg.data)
+                        except ValueError:
+                            return
+                        if isinstance(info, dict):
+                            with self.lock:
+                                self.floor = (time.monotonic(), info)
                     self.floor_relayed = 0
                     node.create_subscription(String, self.config['network'].get('floor_plane_topic', '/amr/vision/floor_plane'),
                                              on_floor, latched)
@@ -479,6 +492,11 @@ def show_window(args, camera, link, stop, settings):
     started = time.monotonic()
     shown = -1
     captured_snapshot = False
+    show_corridor = settings['ipc'].get('show_corridor', True)
+    floor_stale_s = settings['ipc'].get('floor_plane_stale_s', 5.0)
+    if show_corridor:
+        sys.path.insert(0, str(ROOT))
+        from src.corridor import corridor_polygon, draw_corridor, valid_plane
     def tick():
         nonlocal shown, captured_snapshot
         now = time.monotonic()
@@ -494,6 +512,11 @@ def show_window(args, camera, link, stop, settings):
             width = display_width
             video_box.configure(height=round(h*width/w))
             picture = cv2.resize(packet[3],(width,round(h*width/w)),interpolation=cv2.INTER_AREA)
+            if show_corridor:
+                floor_at, floor = link.floor_snapshot()
+                if floor is not None and now-floor_at <= floor_stale_s and valid_plane(floor):
+                    # Jetson이 VLM에 보내는 것과 같은 통로(src/corridor.py)를 같은 바닥 평면으로 화면에 겹친다.
+                    picture = draw_corridor(picture, corridor_polygon(floor['camera_k'], floor), width/float(floor['image_width']))
             view.image = ImageTk.PhotoImage(Image.fromarray(cv2.cvtColor(picture,cv2.COLOR_BGR2RGB)))
             view.configure(image=view.image, width=0, height=0, text='')
         elif packet is None and shown == -1:
@@ -518,6 +541,9 @@ def show_window(args, camera, link, stop, settings):
                           '경로 안 사람: ' + ('—' if not entry else
                                          {'yes': '있음', 'no': '없음'}[p['in_path']] if p.get('status') == 'ok'
                                          else '판단 안 함 (amr 바닥 정보 미수신)')])
+            floor_at, floor = link.floor_snapshot()
+            lines.append('통로 표시: ' + (f"바닥 {floor.get('source', '?')} ({now-floor_at:.1f}초 전)"
+                                       if floor is not None and now-floor_at <= floor_stale_s else '바닥 정보 없음'))
         elif v1:
             entry = result.get('amr_queries') if has_states else None
             person = (entry or {}).get('person', {})

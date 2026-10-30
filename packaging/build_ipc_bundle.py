@@ -17,6 +17,7 @@ runtime_files = [
     'launch/ipc.launch.py', 'launch/jetson.launch.py', 'launch/vlm.launch.py', 'launch/camera.launch.py',
     'scripts/ipc_vlm.py', 'scripts/jetson_vlm.py', 'scripts/ros2_link_env.sh',
     'config/ipc_vlm.json',
+    'src/corridor.py',
 ]
 files = {name: runtime / name for name in runtime_files}
 files.update({name: assets / name for name in ['setup_ipc.sh', 'scripts/ipc_env.bash', 'README.txt']})

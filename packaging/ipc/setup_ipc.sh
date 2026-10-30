@@ -3,6 +3,11 @@
 # 프로그램 실행은 설치 후 ros2 launch로 한다.
 set -eo pipefail
 ipc_setup_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+ipc_env_script="$ipc_setup_root/scripts/ipc_env.bash"
+# Git 저장소에서 실행하면(packaging/ipc/setup_ipc.sh) 저장소 루트를 패키지 루트로 쓴다.
+if [[ ! -f "$ipc_setup_root/package.xml" && -f "$ipc_setup_root/../../package.xml" ]]; then
+    ipc_setup_root="$(cd -- "$ipc_setup_root/../.." && pwd)"
+fi
 ipc_peer="${1:-}"
 if [[ -z "$ipc_peer" || "$ipc_peer" == --help ]]; then
     echo "사용법: bash setup_ipc.sh JETSON_IP"
@@ -101,15 +106,16 @@ colcon --log-base .cache/ros2_build_log build \
     --cmake-args -DPython3_EXECUTABLE=/usr/bin/python3
 
 if "$ipc_register_shell"; then
-    /usr/bin/python3 - "$ipc_setup_root" <<'PY'
+    /usr/bin/python3 - "$ipc_setup_root" "$ipc_env_script" <<'PY'
 from datetime import datetime
 from pathlib import Path
 import shlex, shutil, sys
 root = Path(sys.argv[1])
+env_script = Path(sys.argv[2])
 rc = Path.home() / '.bashrc'
 text = rc.read_text() if rc.exists() else ''
 start, end = '# BEGIN VLM IPC ENV', '# END VLM IPC ENV'
-block = start + '\nsource ' + shlex.quote(str(root / 'scripts/ipc_env.bash')) + '\n' + end
+block = start + '\nsource ' + shlex.quote(str(env_script)) + '\n' + end
 if start in text:
     a, b = text.index(start), text.index(end) + len(end)
     updated = text[:a] + block + text[b:]

@@ -36,6 +36,21 @@ Gemini 335L → Ubuntu IPC → Jetson VLM
   정상 완료 후 새 터미널에서는 source/IP/domain 입력을 반복할 필요 없다.
   이 터미널의 ROS 기본 domain은 설정 파일에 맞춰 61이 된다.
 
+2-1. (압축 파일 대신) GitHub 저장소에서 설치·갱신
+  저장소가 비공개이므로 해당 PC에서 GitHub 로그인(gh auth login 또는 SSH 키)이 먼저 필요하다.
+
+    git clone https://github.com/han020423/vlm.git ~/vlm_git
+    cd ~/vlm_git
+    bash packaging/ipc/setup_ipc.sh 192.168.0.26
+
+  갱신(이미 설치한 PC, 패키지 설치 생략):
+
+    cd ~/vlm_git && git pull
+    bash packaging/ipc/setup_ipc.sh 192.168.0.26 --skip-packages
+
+  저장소 루트가 패키지 폴더가 되고 터미널 환경은 packaging/ipc/scripts/ipc_env.bash로 등록된다.
+  모델·데이터 이미지는 저장소에 없지만 IPC 실행에는 필요 없다.
+
 3. 카메라와 IP 맞추기
   카메라는 PC에서 분리하여 IPC의 USB 3.x 포트에 직접 꽂는다.
   실제 Ubuntu IPC에는 WSL/usbipd가 필요 없다.
@@ -133,6 +148,8 @@ Gemini 335L → Ubuntu IPC → Jetson VLM
     경로(A1): 기존 path512_v2 경로 질문 그대로 (열린 통로 / 차단 의심)
     경로 안 사람(P): 초록 통로 안에 서 있는 사람이 있나 (있음 / 없음)
       바닥 평면을 5초 넘게 못 받으면 "판단 안 함 (amr 바닥 정보 미수신)"으로 묻지 않는다.
+  IPC 화면에도 같은 바닥 평면으로 같은 초록 통로를 영상 위에 그린다("통로 표시" 줄에 바닥 출처·수신 경과).
+  끄려면 config/ipc_vlm.json의 ipc에 "show_corridor": false를 넣는다.
   추론은 질문 2개로 프레임당 약 0.35~0.45초다. 바닥 위험물은 보류라 이 모드에 없다.
 
 5. 수신 확인
