@@ -34,6 +34,90 @@ class TransportTests(unittest.TestCase):
                 png_dimensions(raw)
 
 
+class DepthTransportTests(unittest.TestCase):
+    """depth_enable: 정렬 깊이를 compressedDepth(12바이트 헤더 + 16비트 PNG)로 무손실 전송하고 컬러와 짝짓는다."""
+    def test_depth_is_nearest_scaled_and_lossless(self):
+        import cv2
+        import numpy as np
+        from scripts.ipc_vlm import encode_depth, send_ratio
+        rng = np.random.default_rng(7)
+        depth = rng.integers(0, 6000, size=(480, 640), dtype=np.uint16)
+        ratio = send_ratio(np.zeros((480, 640, 3), np.uint8))
+        raw = encode_depth(depth, ratio)
+        fmt, p0, p1 = struct.unpack('<iff', raw[:12])
+        self.assertEqual((fmt, p0, p1), (1, 0., 0.))
+        decoded = cv2.imdecode(np.frombuffer(raw[12:], np.uint8), cv2.IMREAD_UNCHANGED)
+        self.assertEqual(decoded.dtype, np.uint16)
+        self.assertEqual(decoded.shape, (384, 512))
+        expected = cv2.resize(depth, (512, 384), interpolation=cv2.INTER_NEAREST)
+        self.assertTrue(np.array_equal(decoded, expected))
+        # 축소 결과의 값은 원본 깊이 값 중 하나여야 한다(보간으로 새 거리가 생기지 않음).
+        self.assertTrue(np.isin(decoded, depth).all())
+
+    def test_depth_pairs_with_color_within_slop(self):
+        import threading
+        import numpy as np
+        from scripts.ipc_vlm import RosCamera
+        cam = RosCamera({'topic': '/camera/color/image_raw'}, threading.Event())
+        a, b = np.zeros((2, 2), np.uint16), np.ones((2, 2), np.uint16)
+        cam.depths.extend([(1_000_000_000, a), (1_033_000_000, b)])
+        cam.info = 'info'
+        depth, info = cam.depth_for(1_030_000_000, 15_000_000)
+        self.assertIs(depth, b)
+        self.assertEqual(info, 'info')
+        depth, _ = cam.depth_for(1_060_000_000, 15_000_000)
+        self.assertIsNone(depth)
+
+
+class RegistryPackageTests(unittest.TestCase):
+    """amr 갤러리 폴더 → Jetson으로 보낼 묶음: 박스 둘레만 잘라 줄이고 박스 좌표를 바꾼다. 버전은 meta.json으로 정한다."""
+    def make(self, root, description='white kiosk'):
+        import cv2
+        import numpy as np
+        folder = Path(root)/'objects'/'kiosk'
+        (folder/'images').mkdir(parents=True, exist_ok=True)
+        image = np.zeros((3000, 2000, 3), np.uint8)
+        image[1000:2000, 800:1200] = 255
+        cv2.imwrite(str(folder/'images'/'001.jpg'), image)
+        meta = dict(schema_version=1, name='kiosk', category='fixed_equipment', description=description,
+                    images=[dict(file='001.jpg', box=[800., 1000., 1200., 2000.])])
+        (folder/'meta.json').write_text(__import__('json').dumps(meta), encoding='utf-8')
+        (Path(root)/'objects'/'.kiosk.staging').mkdir(exist_ok=True)  # 등록 중 임시 폴더는 무시
+
+    def test_package_crops_box_and_versions(self):
+        import base64
+        import tempfile
+        import cv2
+        import numpy as np
+        from scripts.ipc_vlm import registry_package, registry_version
+        with tempfile.TemporaryDirectory() as root:
+            self.make(root)
+            package = registry_package(root)
+            self.assertEqual([o['name'] for o in package['objects']], ['kiosk'])
+            image = package['objects'][0]['images'][0]
+            crop = cv2.imdecode(np.frombuffer(base64.b64decode(image['jpeg_b64']), np.uint8), cv2.IMREAD_COLOR)
+            self.assertLessEqual(max(crop.shape[:2]), 640)
+            x1, y1, x2, y2 = (int(round(v)) for v in image['box'])
+            inside = crop[y1+5:y2-5, x1+5:x2-5].mean()
+            self.assertGreater(inside, 240)  # 바뀐 박스 안이 흰 물체
+            self.assertLess(crop[:max(1, y1-5)].mean(), 15)
+            before = registry_version(root)
+            self.assertEqual(before, package['gallery_version'])
+            self.make(root, 'white kiosk with a screen')
+            self.assertNotEqual(registry_version(root), before)
+
+    def test_jetson_reads_package(self):
+        import tempfile
+        from scripts.ipc_vlm import registry_package
+        from src.objects.core import photos_from_package
+        with tempfile.TemporaryDirectory() as root:
+            self.make(root)
+            photos, objects = photos_from_package(registry_package(root))
+        self.assertEqual(len(photos), 1)
+        self.assertEqual(photos[0]['name'], 'kiosk')
+        self.assertEqual(objects, [dict(name='kiosk', category='fixed_equipment', description='white kiosk', images=1)])
+
+
 class OutputModeTests(unittest.TestCase):
     SENT = {'stamp_ns': 7, 'input_sha256': 'abc'}
     STATES = {'people': 'present', 'equipment': 'not_observed', 'path': 'clear'}

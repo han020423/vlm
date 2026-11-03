@@ -1,0 +1,13 @@
+{
+ "dinov2_s": {
+  "source": "models/dinov2_small",
+  "onnx_sha256": "098ea066ae99311c734b3b10d1360ad260c091e26ff889581c47224050d0a4e7"
+ },
+ "torch_dino": "2.13.0+cu130",
+ "fastsam_s": {
+  "source": "amr_detection/experiments/fastsam/models/FastSAM-s.pt",
+  "weights_sha256": "c9f78716a81c7aff0d608ccc73e1b82ab3aaad86005049f6a92106a0be6d0844",
+  "onnx_sha256": "46074d34f1973147954d9070c3d2b880ae7581cf122147d50394b7d4532d2a76"
+ },
+ "torch_fastsam": "2.9.1+cu128"
+}

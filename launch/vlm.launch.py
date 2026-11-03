@@ -120,9 +120,17 @@ def start(context):
     detections=value('detections_enable').lower()
     if detections not in ('true','false'):
         raise ValueError('detections_enable는 true 또는 false여야 합니다.')
+    depth=value('depth_enable').lower()
+    if depth not in ('true','false'):
+        raise ValueError('depth_enable는 true 또는 false여야 합니다.')
+    if role!='ipc' and depth=='true':
+        raise ValueError('depth_enable는 IPC launch에서 지정합니다.')
     if role=='jetson':
         args += ['--output-mode',output_mode,'--object-context',object_context,
                  '--object-context-queries',value('object_context_queries'),'--query-set',query_set]
+        if value('detections_source') not in ('detections','objects'):
+            raise ValueError('detections_source는 detections 또는 objects여야 합니다.')
+        args += ['--detections-source',value('detections_source')]
         if value('camera_source') or detections=='true':
             raise ValueError('camera_source·detections_enable는 IPC launch에서 지정합니다.')
         if query_set!='path512_v2' and (output_mode!='states' or object_context!='off'):
@@ -131,6 +139,12 @@ def start(context):
         raise ValueError('output_mode·object_context·query_set는 Jetson launch에서 지정합니다.')
     if role=='ipc' and detections=='true':
         args.append('--detections')
+    if role=='ipc' and depth=='true':
+        args.append('--depth')
+    if value('registry_path'):
+        if role!='ipc':
+            raise ValueError('registry_path는 IPC launch에서 지정합니다.')
+        args += ['--registry',value('registry_path')]
     if role=='ipc':
         if value('device'):
             args += ['--device',value('device')]
@@ -153,10 +167,22 @@ def start(context):
         if event.returncode != 0:
             raise RuntimeError(f'{role} 프로그램 비정상 종료: {event.returncode}')
         return [EmitEvent(event=Shutdown(reason=f'{role} 프로그램 종료'))]
-    return [Node(package='vlm_bridge',executable=role+'_vlm.py',arguments=args,
-                 env=node_env,cwd=str(root),output='screen',
-                 sigterm_timeout='15',sigkill_timeout='5',
-                 on_exit=exited)]
+    nodes=[Node(package='vlm_bridge',executable=role+'_vlm.py',arguments=args,
+                env=node_env,cwd=str(root),output='screen',
+                sigterm_timeout='15',sigkill_timeout='5',
+                on_exit=exited)]
+    objects=value('objects_enable').lower()
+    if objects not in ('true','false'):
+        raise ValueError('objects_enable는 true 또는 false여야 합니다.')
+    if objects=='true':
+        if role!='jetson':
+            raise ValueError('objects_enable는 Jetson launch에서 지정합니다.')
+        params=Path(value('objects_config')).expanduser() if value('objects_config') else root/'config/jetson_objects.yaml'
+        # 물체 노드는 VLM과 별도 프로세스다. 멈춰도 VLM과 launch는 계속된다.
+        nodes.append(Node(package='vlm_bridge',executable='jetson_objects.py',name='jetson_objects',
+                          parameters=[str(params if params.is_absolute() else root/params)],
+                          env=node_env,cwd=str(root),output='screen',sigterm_timeout='5',sigkill_timeout='5'))
+    return nodes
 
 
 def generate_launch_description():
@@ -178,6 +204,11 @@ def generate_launch_description():
         'output_mode':('states','Jetson 출력: states / sentence / append_summary'),
         'camera_source':('','IPC 영상 입력: v4l2 / ros. 비우면 설정 파일 사용'),
         'detections_enable':('false','IPC: amr /amr/vision/detections를 영상과 묶어 Jetson으로 전송(camera_source ros 필요)'),
+        'depth_enable':('false','IPC: 정렬 깊이(compressedDepth)와 camera_info를 영상과 같은 stamp로 Jetson에 전송(camera_source ros 필요)'),
+        'registry_path':('','IPC: amr 등록 갤러리 폴더(예: ~/rag_test/gallery_dinov2_cam_clean). 바뀌면 사진 묶음을 Jetson 물체 노드로 전송'),
+        'detections_source':('detections','Jetson: VLM 박스 정보 detections(amr 박스) / objects(Jetson 물체 노드 결과·등록 이름, objects_enable 필요)'),
+        'objects_enable':('false','Jetson: 물체 노드(FastSAM+깊이 물체 나누기·등록 비교) 실행. IPC depth_enable·detections_enable 필요'),
+        'objects_config':('','Jetson 물체 노드 설정 YAML. 비우면 project_root/config/jetson_objects.yaml'),
         'object_context':('off','Jetson: off / text (박스 정보를 문장으로 질의 앞에 넣음)'),
         'object_context_queries':('equipment','Jetson: text일 때 문장을 넣을 질의. people,equipment,path 중 쉼표 구분'),
         'query_set':('path512_v2','Jetson: path512_v2(기존 세 상태) / vlm_amr_v1(경로·바닥 위험·가까운 사람 위치) / '

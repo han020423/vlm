@@ -224,10 +224,29 @@ def serve(args, settings):
     source_orders = {}
     session = {'role': 'jetson', 'worker_id': worker_id, 'path_mode': MODE, 'output_mode': args.output_mode,
                'object_context': args.object_context, 'object_context_queries': args.object_context_queries,
-               'query_set': args.query_set,
+               'query_set': args.query_set, 'detections_source': args.detections_source,
                'settings': settings, 'started': datetime.now().isoformat(),
                'policy': 'one inference in flight; latest pending image only'}
-    matcher = DetectionMatcher(wait_s=config.get('detections_wait_s', .15))
+    # detections_source objects: Jetson 물체 노드 결과(/vlm_live/objects)는 영상을 처리한 뒤(약 0.2초) 오므로 더 기다린다.
+    from_objects = args.detections_source == 'objects'
+    matcher = DetectionMatcher(wait_s=config.get('objects_wait_s', .35) if from_objects else config.get('detections_wait_s', .15))
+    # objects일 때는 최근 영상 몇 장을 들고, 물체 결과가 이미 도착한 영상 중 가장 새 것을 추론한다.
+    # 최신 영상만 기다리면 기다리는 동안 새 영상이 와서 대기가 계속 다시 시작된다(11/02 시험: 결과 160→92건).
+    from collections import deque
+    recent = deque(maxlen=8)
+    def pick_with_objects(latest, now):
+        """(status, objects, packet). 결과가 온 가장 새 영상(1초 이내) → ok, 없으면 최신 영상 기준 wait/unavailable."""
+        for packet in reversed(recent):
+            if now - packet['received_at'] > 1:
+                break
+            if packet['request_id'] in matcher.items:
+                while recent and recent[0]['stamp_ns'] <= packet['stamp_ns']:
+                    recent.popleft()
+                return 'ok', matcher.items.pop(packet['request_id']), packet
+        status, objects = matcher.take(latest['request_id'], latest['received_at'], now)
+        if status != 'wait':
+            recent.clear()
+        return status, objects, latest
     registry = {'objects': {}, 'gallery_version': None}
     context_counts = {'ok': 0, 'unavailable': 0}
     # 박스 문장(object_context text)과 v1 질의(B2 대상 선택)는 같은 /vlm_live/detections를 쓴다.
@@ -272,10 +291,13 @@ def serve(args, settings):
                                          for o in info.get('objects', [])})
             except (ValueError, KeyError, TypeError):
                 pass
-        node.create_subscription(Detection2DArray, prefix+'/detections', on_detections,
+        node.create_subscription(Detection2DArray, prefix+('/objects' if from_objects else '/detections'), on_detections,
                                  QoSProfile(depth=10, reliability=ReliabilityPolicy.RELIABLE))
         # 등록 비교가 꺼져 있으면 이 토픽은 없다. 늦게 켜져도 마지막 목록을 받는다.
-        node.create_subscription(String, settings['network'].get('registry_info_topic', '/amr/vision/registry_info'), on_registry,
+        # objects일 때는 Jetson 물체 노드가 내는 같은 형식의 등록 정보를 쓴다(amr 등록 비교를 꺼도 됨).
+        registry_topic = (prefix+'/registry_info' if from_objects
+                          else settings['network'].get('registry_info_topic', '/amr/vision/registry_info'))
+        node.create_subscription(String, registry_topic, on_registry,
                                  QoSProfile(depth=1, reliability=ReliabilityPolicy.RELIABLE,
                                             durability=DurabilityPolicy.TRANSIENT_LOCAL))
     def save_session():
@@ -300,6 +322,8 @@ def serve(args, settings):
             replaced += latest is not None
             latest = {'request_id': f'{source}:{stamp}', 'source_id': source, 'stamp_ns': stamp,
                       'png': base64.b64encode(raw).decode(), 'received_at': time.monotonic()}
+            if from_objects:
+                recent.append(latest)
         except (ValueError, struct.error):
             invalid += 1
     node.create_subscription(CompressedImage, prefix+'/image/compressed', on_image, image_qos)
@@ -374,7 +398,9 @@ def serve(args, settings):
                 if ready and active is None and latest is not None:
                     # 모델 로딩·연결 끊김 중 남은 과거 프레임을 새 판단으로 처리하지 않는다.
                     status, objects = ('off', None)
-                    if use_detections:
+                    if use_detections and from_objects:
+                        status, objects, latest = pick_with_objects(latest, time.monotonic())
+                    elif use_detections:
                         status, objects = matcher.take(latest['request_id'], latest['received_at'], time.monotonic())
                     if time.monotonic()-latest['received_at'] > 1:
                         latest = None
@@ -446,6 +472,8 @@ def main():
     parser.add_argument('--query-set', choices=QUERY_SETS, default='path512_v2',
                         help='path512_v2: 기존 세 상태, vlm_amr_v1: 경로·바닥 위험·가까운 사람 위치(amr 박스 필요), '
                              'vlm_amr_v2: 경로·경로 안 사람(amr 바닥 평면 필요)')
+    parser.add_argument('--detections-source', choices=('detections', 'objects'), default='detections',
+                        help='박스 정보: detections(IPC가 중계한 amr 박스) / objects(Jetson 물체 노드 결과·등록 이름)')
     parser.add_argument('--worker', action='store_true', help=argparse.SUPPRESS)
     # VLM 작업자는 rclpy를 import하지 않아 기존 가상환경을 유지한다.
     if '--worker' in sys.argv:

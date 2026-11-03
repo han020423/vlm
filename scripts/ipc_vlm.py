@@ -121,6 +121,93 @@ def encode_image(frame):
     return png.tobytes()
 
 
+def encode_depth(depth, ratio):
+    """정렬 깊이(16UC1)를 컬러와 같은 크기로 최근접 축소해 compressed_depth_image_transport 형식으로 만든다.
+
+    형식: ConfigHeader(int32 압축 형식 PNG=1, float32 depthParam[2]; 16UC1은 쓰지 않아 0) 12바이트 + 16비트 PNG.
+    format 문자열은 '16UC1; compressedDepth png'(표준 디코더가 읽는 형식).
+    """
+    import struct
+    import cv2
+    h, w = depth.shape[:2]
+    small = cv2.resize(depth, (max(1, round(w*ratio)), max(1, round(h*ratio))), interpolation=cv2.INTER_NEAREST) \
+        if ratio < 1 else depth
+    ok, png = cv2.imencode('.png', small, [cv2.IMWRITE_PNG_COMPRESSION, 1])
+    if not ok:
+        raise RuntimeError('깊이 PNG 인코딩 실패')
+    return struct.pack('<iff', 1, 0., 0.) + png.tobytes()
+
+
+def scale_camera_info(info, ratio, frame_id):
+    """컬러 camera_info를 전송 영상 크기 기준으로 바꾼 사본(K·P의 초점·중심, 크기)."""
+    from sensor_msgs.msg import CameraInfo
+    out = CameraInfo()
+    out.header.stamp = info.header.stamp
+    out.header.frame_id = frame_id
+    out.width, out.height = round(info.width*ratio), round(info.height*ratio)
+    out.distortion_model, out.d, out.r = info.distortion_model, info.d, info.r
+    k, p = list(info.k), list(info.p)
+    for i in (0, 2, 4, 5):
+        k[i] *= ratio
+    for i in (0, 2, 5, 6):
+        p[i] *= ratio
+    out.k, out.p = k, p
+    return out
+
+
+def registry_objects(root):
+    """amr 갤러리 폴더(objects/<이름>/meta.json, images/)를 이름 순으로 읽는다. '.'로 시작하는 폴더(등록 중 임시)는 건너뜀."""
+    base = Path(root).expanduser()/'objects'
+    if not base.is_dir():
+        raise FileNotFoundError(f'갤러리 폴더가 없습니다: {base}')
+    objects = []
+    for folder in sorted(p for p in base.iterdir() if p.is_dir() and not p.name.startswith('.')):
+        raw = (folder/'meta.json').read_bytes()
+        objects.append((folder, raw, json.loads(raw.decode('utf-8'))))
+    return objects
+
+
+def registry_version(root):
+    """meta.json 내용(사진 sha256 포함)으로 정한 갤러리 버전. amr 등록 비교가 꺼져도 IPC가 스스로 바뀜을 안다."""
+    digest = hashlib.sha256()
+    for folder, raw, _ in registry_objects(root):
+        digest.update(folder.name.encode()+b'\0'+raw+b'\0')
+    return digest.hexdigest()[:16]
+
+
+def registry_package(root, margin=.5, max_side=640, quality=90):
+    """Jetson으로 보낼 갤러리 묶음(JSON). 사진마다 박스 둘레 margin(박스 크기 비율)만 남기고 긴 변 max_side로 줄인 JPEG.
+
+    핸드폰 원본(수 MB)을 그대로 보내지 않기 위해서다. 박스는 자른 사진 좌표로 바꾼다. 박스가 없으면 사진 전체.
+    """
+    import base64
+    import cv2
+    out = []
+    for folder, _, meta in registry_objects(root):
+        images = []
+        for entry in meta['images']:
+            image = cv2.imread(str(folder/'images'/entry['file']), cv2.IMREAD_COLOR)
+            if image is None:
+                raise FileNotFoundError(f"등록 사진을 읽지 못했습니다: {folder/'images'/entry['file']}")
+            h, w = image.shape[:2]
+            x1, y1, x2, y2 = entry.get('box') or [0, 0, w, h]
+            mx, my = (x2-x1)*margin, (y2-y1)*margin
+            cx1, cy1 = max(0, int(x1-mx)), max(0, int(y1-my))
+            cx2, cy2 = min(w, int(round(x2+mx))), min(h, int(round(y2+my)))
+            crop = image[cy1:cy2, cx1:cx2]
+            s = min(1., max_side/max(crop.shape[:2]))
+            if s < 1:
+                crop = cv2.resize(crop, (max(1, round(crop.shape[1]*s)), max(1, round(crop.shape[0]*s))), interpolation=cv2.INTER_AREA)
+            ok, jpg = cv2.imencode('.jpg', crop, [cv2.IMWRITE_JPEG_QUALITY, quality])
+            if not ok:
+                raise RuntimeError('갤러리 JPEG 변환 실패')
+            images.append(dict(file=entry['file'], box=[(x1-cx1)*s, (y1-cy1)*s, (x2-cx1)*s, (y2-cy1)*s],
+                               jpeg_b64=base64.b64encode(jpg.tobytes()).decode()))
+        out.append(dict(name=meta['name'], category=meta.get('category'), description=meta.get('description'), images=images))
+    return dict(schema_version=1, gallery_version=registry_version(root), source=str(Path(root).expanduser()),
+                crop_margin=margin, max_side=max_side, objects=out)
+
+
 def find_camera(device):
     """번호가 바뀌어도 깊이/IR 대신 Gemini 335L의 RGB 캡처 노드만 선택한다."""
     if device != 'auto':
@@ -217,6 +304,9 @@ class RosCamera:
         self.last_stamp = 0
         # amr detections와 짝짓기 위해 원래 촬영 시각 그대로 최근 프레임을 보관한다(약 1초).
         self.frames = deque(maxlen=int(config.get('frame_buffer', 30)))
+        # depth_enable: 컬러에 정렬된 깊이(드라이버 depth_registration)와 컬러 camera_info를 함께 받는다.
+        self.depths = deque(maxlen=int(config.get('frame_buffer', 30)))
+        self.info = None
         self.thread = threading.Thread(target=self.run, daemon=True)
 
     snapshot = Camera.snapshot
@@ -225,11 +315,40 @@ class RosCamera:
         with self.lock:
             return list(self.frames)
 
+    def depth_for(self, stamp, slop_ns):
+        """컬러 stamp와 가장 가까운 깊이(차이 slop 이내). 없으면 None. amr과 같은 근사 시각 짝짓기."""
+        with self.lock:
+            best = min(self.depths, key=lambda d: abs(d[0]-stamp), default=None)
+            info = self.info
+        if best is None or abs(best[0]-stamp) > slop_ns:
+            return None, info
+        return best[1], info
+
     def attach(self, node):
         """Link의 ROS 노드에서 함께 구독해 별도 노드나 스레드를 만들지 않는다."""
         from rclpy.qos import qos_profile_sensor_data
-        from sensor_msgs.msg import Image
+        from sensor_msgs.msg import CameraInfo, Image
         node.create_subscription(Image, self.config['topic'], self.on_image, qos_profile_sensor_data)
+        if self.config.get('depth_enable'):
+            node.create_subscription(Image, self.config.get('depth_topic', '/camera/depth/image_raw'), self.on_depth,
+                                     qos_profile_sensor_data)
+            node.create_subscription(CameraInfo, self.config.get('info_topic', '/camera/color/camera_info'), self.on_info,
+                                     qos_profile_sensor_data)
+
+    def on_depth(self, msg):
+        import numpy as np
+        if msg.encoding not in ('16UC1', 'mono16') or msg.step < msg.width*2 or len(msg.data) < msg.step*msg.height:
+            return
+        dtype = np.dtype('>u2') if msg.is_bigendian else np.dtype('<u2')
+        rows = np.frombuffer(msg.data, dtype=np.uint8, count=msg.step*msg.height).reshape(msg.height, msg.step)
+        depth = rows[:, :msg.width*2].copy().view(dtype).reshape(msg.height, msg.width).astype(np.uint16)
+        stamp = msg.header.stamp.sec*1_000_000_000 + msg.header.stamp.nanosec
+        with self.lock:
+            self.depths.append((stamp, depth))
+
+    def on_info(self, msg):
+        with self.lock:
+            self.info = msg
 
     def on_image(self, msg):
         import numpy as np
@@ -282,6 +401,8 @@ class Link:
         self.sent = self.received = self.failures = self.unmatched = self.invalid = 0
         self.floor_relayed = 0
         self.floor = (0., None)
+        self.depth_sent = self.depth_missing = self.walls_relayed = 0
+        self.registry = dict(version=None, sent=0, bytes=0, error=None)
         self.last_sent_seq = 0
         self.last_result_seq = 0
         self.sent_frames = OrderedDict()
@@ -302,7 +423,7 @@ class Link:
         import rclpy
         from rclpy.node import Node
         from rclpy.qos import QoSProfile, ReliabilityPolicy
-        from sensor_msgs.msg import CompressedImage
+        from sensor_msgs.msg import CameraInfo, CompressedImage
         from std_msgs.msg import String
         node = None
         try:
@@ -374,6 +495,18 @@ class Link:
                             pending.popitem(last=False)
                     node.create_subscription(Detection2DArray, self.config['network'].get('detections_topic', '/amr/vision/detections'),
                                              on_detections, QoSProfile(depth=5, reliability=ReliabilityPolicy.RELIABLE))
+                    # amr 벽(Detection3DArray, 광학 좌표 3D 상자, detections 바로 다음 같은 stamp)을 박스와 함께 중계한다.
+                    # 3D 미터 단위라 좌표는 바꾸지 않고 header만 영상과 같게 한다. amr가 벽을 안 내면 아무것도 안 보낸다.
+                    from vision_msgs.msg import Detection3DArray
+                    pending_walls = OrderedDict()
+                    walls_pub = node.create_publisher(Detection3DArray, prefix+'/walls',
+                                                      QoSProfile(depth=5, reliability=ReliabilityPolicy.RELIABLE))
+                    def on_walls(msg):
+                        pending_walls[msg.header.stamp.sec*1_000_000_000 + msg.header.stamp.nanosec] = msg
+                        while len(pending_walls) > 20:
+                            pending_walls.popitem(last=False)
+                    node.create_subscription(Detection3DArray, self.config['network'].get('walls_topic', '/amr/vision/walls'),
+                                             on_walls, QoSProfile(depth=5, reliability=ReliabilityPolicy.RELIABLE))
                     self.last_sent_stamp = 0
                     # amr 바닥 평면(JSON)을 그대로 Jetson으로 중계한다(query_set vlm_amr_v2의 통로 그림용).
                     # 마지막 값이 늦게 켜진 Jetson에도 가도록 TRANSIENT_LOCAL로 다시 낸다.
@@ -393,6 +526,55 @@ class Link:
                     self.floor_relayed = 0
                     node.create_subscription(String, self.config['network'].get('floor_plane_topic', '/amr/vision/floor_plane'),
                                              on_floor, latched)
+                depth_on = self.config['ipc'].get('depth_enable', False)
+                if depth_on:
+                    from rclpy.qos import DurabilityPolicy as _Durability
+                    # 깊이는 영상보다 먼저, 같은 header로 보낸다. Jetson 물체 노드가 같은 source:stamp로 짝짓는다.
+                    depth_pub = node.create_publisher(CompressedImage, prefix+'/depth/compressed',
+                                                      QoSProfile(depth=5, reliability=ReliabilityPolicy.RELIABLE))
+                    info_pub = node.create_publisher(CameraInfo, prefix+'/camera_info',
+                                                     QoSProfile(depth=1, reliability=ReliabilityPolicy.RELIABLE,
+                                                                durability=_Durability.TRANSIENT_LOCAL))
+                    depth_slop_ns = int(self.config['ipc'].get('depth_slop_ms', 15)*1e6)
+                    info_sent = {'k': None}
+                registry_path = self.config['ipc'].get('registry_path')
+                if registry_path:
+                    from rclpy.qos import DurabilityPolicy as _Durability2
+                    # amr 갤러리 폴더를 직접 보고 바뀌면 묶음을 다시 보낸다(늦게 켜진 Jetson도 받게 latched).
+                    registry_pub = node.create_publisher(String, prefix+'/registry',
+                                                         QoSProfile(depth=1, reliability=ReliabilityPolicy.RELIABLE,
+                                                                    durability=_Durability2.TRANSIENT_LOCAL))
+                    def check_registry():
+                        try:
+                            version = registry_version(registry_path)
+                            if version == self.registry['version']:
+                                return
+                            data = json.dumps(registry_package(registry_path), ensure_ascii=False)
+                            registry_pub.publish(String(data=data))
+                            self.registry.update(version=version, sent=self.registry['sent']+1, bytes=len(data), error=None)
+                            print(f'REGISTRY gallery_version={version} bytes={len(data)}', flush=True)
+                        except Exception as exc:  # 등록 도중 등으로 읽기 실패 시 이전 묶음을 유지하고 다음에 다시 본다
+                            self.registry['error'] = f'{type(exc).__name__}: {exc}'
+                    check_registry()
+                    node.create_timer(float(self.config['ipc'].get('registry_check_s', 2.0)), check_registry)
+                def send_depth(stamp, frame, header):
+                    depth, info = self.camera.depth_for(stamp, depth_slop_ns)
+                    ratio = send_ratio(frame)
+                    if info is not None:
+                        scaled = scale_camera_info(info, ratio, self.source)
+                        if list(scaled.k) != info_sent['k']:
+                            info_pub.publish(scaled)
+                            info_sent['k'] = list(scaled.k)
+                    if depth is None:
+                        self.depth_missing += 1
+                        return False
+                    dmsg = CompressedImage()
+                    dmsg.header = header
+                    dmsg.format = '16UC1; compressedDepth png'
+                    dmsg.data = encode_depth(depth, ratio)
+                    depth_pub.publish(dmsg)
+                    self.depth_sent += 1
+                    return True
                 def send_frame(seq, captured, stamp, frame, det_msg=None):
                     raw = encode_image(frame)
                     msg = CompressedImage()
@@ -400,10 +582,11 @@ class Link:
                     msg.header.stamp.sec, msg.header.stamp.nanosec = divmod(stamp, 1_000_000_000)
                     msg.format = 'bgr8; png compressed bgr8'
                     msg.data = raw
+                    has_depth = send_depth(stamp, frame, msg.header) if depth_on else None
                     key = f'{self.source}:{stamp}'
                     self.sent_frames[key] = dict(frame_index=seq, stamp_ns=stamp,
                         captured_monotonic=captured, published_monotonic=time.monotonic(), input_sha256=hashlib.sha256(raw).hexdigest(),
-                        detections=len(det_msg.detections) if det_msg is not None else None)
+                        detections=len(det_msg.detections) if det_msg is not None else None, depth=has_depth)
                     # 사용하지 않은 프레임의 작은 메타데이터만 최대 60초/300개 보존한다.
                     while self.sent_frames and (len(self.sent_frames)>300 or time.monotonic()-next(iter(self.sent_frames.values()))['published_monotonic']>60):
                         self.sent_frames.popitem(last=False)
@@ -422,6 +605,13 @@ class Link:
                                                                              d.bbox.size_x, d.bbox.size_y, ratio)
                             out.detections.append(item)
                         det_pub.publish(out)
+                        walls = pending_walls.pop(stamp, None)
+                        if walls is not None:
+                            walls.header = msg.header
+                            for w in walls.detections:
+                                w.header = msg.header
+                            walls_pub.publish(walls)
+                            self.walls_relayed += 1
                     pub.publish(msg)
                     self.last_sent_seq = seq
                     self.sent += 1
@@ -628,6 +818,10 @@ def main():
                         help='v4l2: 카메라 직접 열기, ros: 카메라 드라이버 토픽 구독')
     parser.add_argument('--detections',action='store_true',
                         help='amr /amr/vision/detections를 같은 촬영 시각 영상과 묶어 Jetson으로 보냄(camera_source ros 필요)')
+    parser.add_argument('--depth',action='store_true',
+                        help='컬러에 정렬된 깊이와 camera_info를 같은 stamp로 Jetson에 보냄(camera_source ros 필요, Jetson 물체 노드용)')
+    parser.add_argument('--registry',type=Path,
+                        help='amr 등록 갤러리 폴더. 바뀌면 사진 묶음을 <prefix>/registry로 Jetson 물체 노드에 보냄')
     parser.add_argument('--headless',action='store_true')
     parser.add_argument('--duration',type=float,default=0)
     parser.add_argument('--snapshot',action='store_true',help='첫 성공 결과의 화면/원본을 로그 폴더에 한 번 저장')
@@ -647,6 +841,16 @@ def main():
         settings['ipc']['detections_enable'] = True
     if settings['ipc'].get('detections_enable') and settings['camera']['source'] != 'ros':
         parser.error('detections는 camera_source ros에서만 씁니다(amr과 같은 카메라 토픽·촬영 시각 필요).')
+    if args.registry:
+        settings['ipc']['registry_path'] = str(args.registry.expanduser())
+    if args.depth:
+        settings['ipc']['depth_enable'] = True
+    if settings['ipc'].get('depth_enable'):
+        if settings['camera']['source'] != 'ros':
+            parser.error('depth는 camera_source ros에서만 씁니다(드라이버의 정렬 깊이 토픽 필요).')
+        settings['camera']['depth_enable'] = True
+        settings['camera'].setdefault('depth_topic', '/camera/depth/image_raw')
+        settings['camera'].setdefault('info_topic', '/camera/color/camera_info')
     if args.topic_prefix:
         settings['network']['topic_prefix'] = args.topic_prefix
     if args.duration<0 or not 0<settings['ipc']['send_fps']<=30 or settings['ipc']['stale_seconds']<=0:
@@ -691,7 +895,9 @@ def main():
         session.update(ended=datetime.now().isoformat(),elapsed_seconds=time.monotonic()-started,
             camera_device=camera.device,camera_actual=camera.actual,captured=camera.count,
             camera_reconnects=camera.reconnects,camera_error=camera.error,sent=link.sent,received=link.received,failures=link.failures,
-            unmatched=link.unmatched,invalid=link.invalid,floor_plane_relayed=link.floor_relayed,error=error or link.error,
+            unmatched=link.unmatched,invalid=link.invalid,floor_plane_relayed=link.floor_relayed,
+            depth_sent=link.depth_sent,depth_missing=link.depth_missing,walls_relayed=link.walls_relayed,
+            registry=link.registry,error=error or link.error,
             mean_frame_to_output_ms=link.latency_sum/link.received if link.received else None,
             max_frame_to_output_ms=link.latency_max if link.received else None)
         (args.output_dir/'session.json').write_text(json.dumps(session,ensure_ascii=False,indent=2))

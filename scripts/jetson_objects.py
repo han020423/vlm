@@ -1,0 +1,292 @@
+#!/usr/bin/python3
+"""Jetson 물체 노드: IPC가 보낸 영상·깊이·amr 박스·바닥 평면·벽으로 물체를 나누고 등록 물체 이름을 붙인다.
+
+입력(모두 ipc_vlm 중계, 같은 header source:stamp):
+  <prefix>/image/compressed (PNG bgr8, 512), <prefix>/depth/compressed (16UC1 compressedDepth), <prefix>/camera_info,
+  <prefix>/detections (amr YOLO·깊이 장애물, 512 좌표), <prefix>/floor_plane (JSON, 광학 좌표), <prefix>/walls (Detection3DArray)
+출력:
+  <prefix>/objects (vision_msgs/Detection2DArray, 512 좌표): YOLO 항목 그대로 + SAM 물체(s<n>) + SAM이 못 덮은 amr 박스 부분(o<n>)
+    class_id: registered:<이름> / obstacle / (YOLO 이름). score: 등록 유사도 또는 1.0(YOLO는 원래 값). position: 가까운 점(m)
+  /diagnostics (diagnostic_msgs/DiagnosticArray, 1Hz)
+VLM과 별도 프로세스다. 시스템 python3(ROS·TensorRT·OpenCV)로 실행한다. 처리는 최신 프레임만, rate_hz 이하.
+"""
+import json
+import math
+import os
+from pathlib import Path
+import sys
+import threading
+import time
+
+ROOT = Path(os.environ.get('VLM_PROJECT_ROOT', Path(__file__).resolve().parents[1])).resolve()
+sys.path.insert(0, str(ROOT))
+
+import cv2
+import numpy as np
+import rclpy
+import rclpy.executors
+from rclpy.node import Node
+from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy
+from diagnostic_msgs.msg import DiagnosticArray, DiagnosticStatus, KeyValue
+from sensor_msgs.msg import CameraInfo, CompressedImage
+from std_msgs.msg import String
+from vision_msgs.msg import Detection2D, Detection2DArray, Detection3DArray, ObjectHypothesisWithPose
+
+from src.objects import core
+
+AMR_CLASSES = ('obstacle',)
+
+
+def stamp_ns(header):
+    return header.stamp.sec * 1_000_000_000 + header.stamp.nanosec
+
+
+def walls_from_msg(msg):
+    out = []
+    for d in msg.detections:
+        b, q = d.bbox, d.bbox.center.orientation
+        out.append(([b.center.position.x, b.center.position.y, b.center.position.z], core.quat_to_matrix(q.x, q.y, q.z, q.w),
+                    [b.size.x, b.size.y, b.size.z]))
+    return out
+
+
+class ObjectsNode(Node):
+    def __init__(self):
+        super().__init__('jetson_objects')
+        p = lambda name, default: self.declare_parameter(name, default).value
+        self.prefix = p('topic_prefix', '/vlm_live').rstrip('/')
+        self.rate_hz = float(p('rate_hz', 5.0))
+        self.detections_wait_s = float(p('detections_wait_s', 0.15))
+        self.cfg = {k: type(v)(p(k, v)) for k, v in core.DEFAULTS.items()}
+        models = Path(p('models_dir', '') or ROOT / 'models/jetson_sam_dino_20261102')
+        backend = p('backend', 'trt')
+        self.sam, self.dino = core.load_models(models, backend)
+        self.gallery, self.gallery_info = None, dict(objects=0, photos=0, source='')
+        photos_json, photos_dir = p('gallery_photos', ''), p('gallery_dir', '')
+        if photos_json:
+            data = json.loads(Path(photos_json).read_text(encoding='utf-8'))
+            photos = [dict(name=x['name'], box=x['box'], image=str(Path(photos_dir) / Path(x['source']).name) if photos_dir else x['source'])
+                      for x in data['photos']]
+            t = time.perf_counter()
+            self.gallery = core.Gallery(photos, self.sam, self.dino, self.cfg['padding'])
+            self.gallery_info = dict(objects=len(self.gallery.names), photos=len(photos), source=photos_json,
+                                     build_s=round(time.perf_counter() - t, 2))
+        self.get_logger().info(f'models={models} backend={backend} gallery={self.gallery_info}')
+        rel = lambda depth: QoSProfile(depth=depth, reliability=ReliabilityPolicy.RELIABLE)
+        latched = QoSProfile(depth=1, reliability=ReliabilityPolicy.RELIABLE, durability=DurabilityPolicy.TRANSIENT_LOCAL)
+        self.lock = threading.Lock()
+        self.depths, self.dets, self.walls = {}, {}, {}
+        self.info, self.floor = None, None
+        self.pending = None
+        self.stats = dict(images=0, processed=0, replaced=0, no_depth=0, no_info=0, no_floor=0, no_detections=0, errors=0)
+        self.times = []
+        self.create_subscription(CompressedImage, self.prefix + '/depth/compressed', self.on_depth, rel(5))
+        self.create_subscription(Detection2DArray, self.prefix + '/detections', self.on_dets, rel(10))
+        self.create_subscription(Detection3DArray, self.prefix + '/walls', self.on_walls, rel(5))
+        self.create_subscription(CameraInfo, self.prefix + '/camera_info', self.on_info, latched)
+        self.create_subscription(String, self.prefix + '/floor_plane', self.on_floor, latched)
+        self.create_subscription(CompressedImage, self.prefix + '/image/compressed', self.on_image,
+                                 QoSProfile(depth=1, reliability=ReliabilityPolicy.BEST_EFFORT))
+        self.pub = self.create_publisher(Detection2DArray, self.prefix + '/objects', rel(5))
+        self.diag = self.create_publisher(DiagnosticArray, '/diagnostics', 10)
+        # IPC가 amr 갤러리 폴더를 묶어 보내는 사진(latched). 오면 처리 사이에 갤러리 특징을 새로 만들어 교체한다.
+        self.pending_registry = None
+        self.create_subscription(String, self.prefix + '/registry', self.on_registry, latched)
+        # amr registry_info와 같은 형식. amr 등록 비교를 끈 뒤 VLM이 등록 물체 이름·설명을 여기서 읽는다.
+        self.info_pub = self.create_publisher(String, self.prefix + '/registry_info', latched)
+        self.create_timer(1.0, self.publish_diagnostics)
+        self.stop = threading.Event()
+        self.worker = threading.Thread(target=self.work, daemon=True)
+        self.worker.start()
+
+    # ----- 수신 -----
+    def keep(self, store, key, value, limit=20):
+        with self.lock:
+            store[key] = value
+            while len(store) > limit:
+                store.pop(next(iter(store)))
+
+    def on_depth(self, msg):
+        self.keep(self.depths, (msg.header.frame_id, stamp_ns(msg.header)), msg)
+
+    def on_dets(self, msg):
+        self.keep(self.dets, (msg.header.frame_id, stamp_ns(msg.header)), msg)
+
+    def on_walls(self, msg):
+        self.keep(self.walls, (msg.header.frame_id, stamp_ns(msg.header)), msg)
+
+    def on_info(self, msg):
+        with self.lock:
+            self.info = msg
+
+    def on_floor(self, msg):
+        try:
+            info = json.loads(msg.data)
+        except ValueError:
+            return
+        if isinstance(info, dict) and info.get('normal') is not None and info.get('d') is not None:
+            with self.lock:
+                self.floor = info
+
+    def on_image(self, msg):
+        with self.lock:
+            self.stats['images'] += 1
+            self.stats['replaced'] += self.pending is not None
+            self.pending = (msg, time.monotonic())
+
+    def on_registry(self, msg):
+        with self.lock:
+            self.pending_registry = msg.data
+
+    def load_registry(self, data):
+        """갤러리 묶음 → 새 Gallery로 교체. 실패하면 기존 갤러리를 유지한다."""
+        try:
+            package = json.loads(data)
+            if package.get('schema_version') != 1:
+                raise ValueError(f"알 수 없는 갤러리 묶음 schema_version: {package.get('schema_version')}")
+            if package['gallery_version'] == self.gallery_info.get('version'):
+                return
+            t = time.perf_counter()
+            photos, objects = core.photos_from_package(package)
+            gallery = core.Gallery(photos, self.sam, self.dino, self.cfg['padding'])
+            self.gallery = gallery
+            self.gallery_info = dict(objects=len(gallery.names), photos=len(photos), source=package.get('source', ''),
+                                     version=package['gallery_version'], build_s=round(time.perf_counter() - t, 2))
+            self.info_pub.publish(String(data=json.dumps(dict(
+                schema_version=1, gallery_version=package['gallery_version'],
+                embedding_model='DINOv2-S14 fp16 SAM-mask patch mean (jetson_objects)', objects=objects), ensure_ascii=False)))
+            self.get_logger().info(f'gallery loaded {self.gallery_info}')
+        except Exception as exc:
+            self.stats['errors'] += 1
+            self.get_logger().error(f'갤러리 묶음 실패(기존 갤러리 유지): {type(exc).__name__}: {exc}')
+
+    # ----- 처리 -----
+    def take(self):
+        """최신 영상과 같은 key의 깊이·박스·벽. 박스는 detections_wait_s까지 기다린다(IPC가 영상보다 먼저 보냄)."""
+        with self.lock:
+            if self.pending is None:
+                return None
+            msg, received = self.pending
+            key = (msg.header.frame_id, stamp_ns(msg.header))
+            if key not in self.dets and time.monotonic() - received < self.detections_wait_s:
+                return None
+            self.pending = None
+            return msg, self.depths.pop(key, None), self.dets.pop(key, None), self.walls.pop(key, None), self.info, self.floor
+
+    def work(self):
+        period = 1.0 / self.rate_hz if self.rate_hz > 0 else 0
+        last = 0.0
+        while not self.stop.is_set():
+            # 갤러리 교체는 같은 엔진을 쓰므로 프레임 처리 사이에 이 스레드에서 한다(그동안 프레임은 최신으로 교체됨).
+            with self.lock:
+                registry, self.pending_registry = self.pending_registry, None
+            if registry is not None:
+                self.load_registry(registry)
+            # 주기가 되기 전에는 꺼내지 않는다. 그 사이 새 영상이 오면 pending이 최신으로 바뀐다.
+            wait = period - (time.monotonic() - last)
+            if wait > 0:
+                self.stop.wait(min(wait, 0.05))
+                continue
+            job = self.take()
+            if job is None:
+                self.stop.wait(0.005)
+                continue
+            last = time.monotonic()
+            try:
+                self.process(*job)
+            except Exception as exc:
+                self.stats['errors'] += 1
+                self.get_logger().error(f'{type(exc).__name__}: {exc}')
+
+    def process(self, image, depth_msg, det_msg, walls_msg, info, floor):
+        for name, value in (('no_depth', depth_msg), ('no_info', info), ('no_floor', floor)):
+            if value is None:
+                self.stats[name] += 1
+                return
+        self.stats['no_detections'] += det_msg is None
+        t0 = time.perf_counter()
+        bgr = cv2.imdecode(np.frombuffer(bytes(image.data), np.uint8), cv2.IMREAD_COLOR)
+        depth = core.decode_depth(depth_msg.format, bytes(depth_msg.data))
+        bgr, depth, k, s = core.to_processing(bgr, depth, list(info.k))
+        amr, people, passthrough = [], [], []
+        for d in (det_msg.detections if det_msg is not None else []):
+            if not d.results:
+                continue
+            cls = d.results[0].hypothesis.class_id
+            cx, cy, w, h = d.bbox.center.position.x, d.bbox.center.position.y, d.bbox.size_x, d.bbox.size_y
+            box = [(cx - w / 2) * s, (cy - h / 2) * s, (cx + w / 2) * s, (cy + h / 2) * s]
+            if cls in AMR_CLASSES or cls.startswith('registered:'):
+                pos = d.results[0].pose.pose.position
+                amr.append(dict(id=d.id, box=box, position=[pos.x, pos.y, pos.z] if all(map(math.isfinite, (pos.x, pos.y, pos.z))) else None))
+            else:
+                passthrough.append(d)
+                if cls == 'person':
+                    people.append(box)
+        walls = walls_from_msg(walls_msg) if walls_msg is not None else []
+        t1 = time.perf_counter()
+        objects, seg_t = core.segment(bgr, depth, k, floor, amr, people, walls, self.sam, self.cfg)
+        reg_t = core.recognize(bgr, objects, self.dino, self.gallery, self.cfg)
+        t2 = time.perf_counter()
+        self.publish(image.header, objects, passthrough, s)
+        t3 = time.perf_counter()
+        self.stats['processed'] += 1
+        self.times.append(dict(decode_ms=(t1 - t0) * 1e3, total_ms=(t3 - t0) * 1e3, objects=len(objects), **seg_t, **reg_t))
+        self.times = self.times[-200:]
+
+    def publish(self, header, objects, passthrough, s):
+        out = Detection2DArray()
+        out.header = header
+        for d in passthrough:
+            item = Detection2D()
+            item.header, item.id, item.bbox, item.results = header, d.id, d.bbox, d.results
+            out.detections.append(item)
+        for o in objects:
+            item = Detection2D()
+            item.header, item.id = header, o['id']
+            x1, y1, x2, y2 = (v / s for v in o['box'])
+            item.bbox.center.position.x, item.bbox.center.position.y = (x1 + x2) / 2, (y1 + y2) / 2
+            item.bbox.size_x, item.bbox.size_y = x2 - x1, y2 - y1
+            r = ObjectHypothesisWithPose()
+            name = o.get('name')
+            r.hypothesis.class_id = f'registered:{name}' if name else 'obstacle'
+            r.hypothesis.score = float(o['score']) if name else 1.0
+            pos = o.get('position') or [math.nan] * 3
+            r.pose.pose.position.x, r.pose.pose.position.y, r.pose.pose.position.z = (float(v) for v in pos)
+            item.results.append(r)
+            out.detections.append(item)
+        self.pub.publish(out)
+
+    def publish_diagnostics(self):
+        recent = list(self.times)
+        values = dict(self.stats, **{f'gallery_{k}': v for k, v in self.gallery_info.items()})
+        for key in ('total_ms', 'sam_ms', 'segment_ms', 'registry_ms', 'decode_ms', 'objects'):
+            vals = [t[key] for t in recent]
+            if vals:
+                values[f'{key}_mean'] = round(float(np.mean(vals)), 1)
+                values[f'{key}_max'] = round(float(np.max(vals)), 1)
+        status = DiagnosticStatus(name='jetson_objects', hardware_id='jetson',
+                                  level=DiagnosticStatus.OK if not self.stats['errors'] else DiagnosticStatus.WARN,
+                                  message=f"processed {self.stats['processed']}")
+        status.values = [KeyValue(key=k, value=str(v)) for k, v in values.items()]
+        msg = DiagnosticArray()
+        msg.header.stamp = self.get_clock().now().to_msg()
+        msg.status = [status]
+        self.diag.publish(msg)
+
+
+def main():
+    rclpy.init()
+    node = ObjectsNode()
+    try:
+        rclpy.spin(node)
+    except (KeyboardInterrupt, rclpy.executors.ExternalShutdownException):
+        pass
+    finally:
+        node.stop.set()
+        node.destroy_node()
+        if rclpy.ok():
+            rclpy.shutdown()
+
+
+if __name__ == '__main__':
+    main()
