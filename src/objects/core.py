@@ -22,7 +22,16 @@ MEAN = np.array([0.485, 0.456, 0.406], np.float32).reshape(3, 1, 1)
 STD = np.array([0.229, 0.224, 0.225], np.float32).reshape(3, 1, 1)
 DEFAULTS = dict(min_range_m=0.3, max_range_m=5.0, min_height_m=0.05, max_height_m=1.0, obj_min_cells=10, obj_min_frac=0.5,
                 leftover_min_frac=0.3, person_iou=0.5, padding=0.1, max_compare=4, threshold=0.61,
-                wall_keep_in_amr_boxes=True)
+                wall_keep_in_amr_boxes=True,
+                # 박스 정리(11/03 시험 중, 0이면 꺼짐 = v5 그대로)
+                min_area_m2=0.0,          # ② 장애물 칸 박스의 실제 넓이(m², 깊이 중앙값으로 환산)가 이보다 작은 조각 버림
+                split_eps_m=0.0,          # ③ 조각 안 장애물 칸을 깊이로 이어 묶음. 이웃 칸 깊이 차 ≤ eps_m + eps_rel×거리면 같은 덩어리
+                merge_eps_m=0.0,          # ① 맞닿은 물체끼리 맞닿은 곳 깊이 차가 같은 기준 이하면 합침
+                depth_eps_rel=0.03,
+                # 물체 만드는 방식(11/03): v5 = SAM 조각 + amr 남은 부분, depth = 깊이로 먼저 묶기(A0)
+                mode='v5',
+                sam_split='',             # depth 모드: '' 나누지 않음(A0), 'footprint' SAM 조각 + 바닥 자리로 큰 덩어리 나누기(A2)
+                contain_ioa=0.0)          # depth 모드: 큰 박스 안에 자기 넓이의 이 비율 이상 들어간 박스 뺌(0 = 끔)
 
 
 # ---------- 모델 실행 ----------
@@ -242,13 +251,323 @@ def nearest_point(cells, dist, xyz):
     return [float(x), float(y), float(z)], target
 
 
+# ---------- 박스 정리(②③①) ----------
+def obstacle_area_m2(obst, dist, k):
+    """물체 박스의 실제 넓이(가로×세로 화소를 장애물 칸 깊이 중앙값으로 m 환산).
+    깊이가 있는 칸 넓이만 더하면 깊이가 많이 빈 가까운 물체(AMR 몸체 등)가 작게 나와서 박스 크기로 잰다(11/03)."""
+    z = dist[obst]
+    z = z[np.isfinite(z)]
+    if not len(z):
+        return 0.0
+    x1, y1, x2, y2 = cell_box(obst)
+    zm = float(np.median(z))
+    return float(((x2 - x1) * zm / k[0]) * ((y2 - y1) * zm / k[4]))
+
+
+def depth_components(obst, dist, cfg):
+    """장애물 칸을 이웃(8방향)이고 깊이 차가 작은 것끼리 묶은 덩어리 번호(0 = 없음). 칸 격자판 DBSCAN에 해당."""
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    ys, xs = np.nonzero(obst)
+    if not len(ys):
+        return np.zeros(obst.shape, np.int32), 0
+    index = -np.ones(obst.shape, np.int64)
+    index[ys, xs] = np.arange(len(ys))
+    rows, cols = [], []
+    h, w = obst.shape
+    for dy, dx in ((0, 1), (1, 0), (1, 1), (1, -1)):
+        y2, x2 = ys + dy, xs + dx
+        ok = (y2 < h) & (x2 >= 0) & (x2 < w)
+        a, b = index[ys[ok], xs[ok]], index[y2[ok], x2[ok]]
+        za, zb = dist[ys[ok], xs[ok]], dist[y2[ok], x2[ok]]
+        keep = (b >= 0) & (np.abs(za - zb) <= cfg['split_eps_m'] + cfg['depth_eps_rel'] * np.minimum(za, zb))
+        rows.append(a[keep]); cols.append(b[keep])
+    rows, cols = np.concatenate(rows), np.concatenate(cols)
+    graph = coo_matrix((np.ones(len(rows)), (rows, cols)), shape=(len(ys), len(ys)))
+    n, labels = connected_components(graph, directed=False)
+    out = np.zeros(obst.shape, np.int32)
+    out[ys, xs] = labels + 1
+    return out, n
+
+
+def split_by_depth(cells, o, dist, cfg):
+    """③ 한 SAM 조각을 깊이 덩어리로 나눈다. 기준(obj_min_cells) 이상인 덩어리만 남기고,
+    깊이 없는 칸은 가장 가까운 덩어리에 붙인다. 덩어리가 하나면 원래 그대로."""
+    labels, n = depth_components(o, dist, cfg)
+    if n <= 1:
+        return [(cells, o)]
+    big = [i + 1 for i in range(n) if (labels == i + 1).sum() >= cfg['obj_min_cells']]
+    if not big:
+        return []
+    from scipy.ndimage import distance_transform_edt
+    seed = np.where(np.isin(labels, big), labels, 0)
+    _, (iy, ix) = distance_transform_edt(seed == 0, return_indices=True)
+    nearest = seed[iy, ix]
+    rest = cells & ~o  # 깊이 없는 칸(작은 덩어리 칸은 버림)
+    return [((rest & (nearest == b)) | (labels == b), labels == b) for b in big]
+
+
+def merge_touching(objects, dist, cfg):
+    """① 맞닿고(1칸 이내) 맞닿은 곳의 깊이 차가 기준 이하인 물체끼리 합친다(인접 영역 합치기). 고정 위치 amr 박스는 제외."""
+    import cv2 as _cv2
+    items = [o for o in objects if 'fixed_position' not in o]
+    fixed = [o for o in objects if 'fixed_position' in o]
+    kernel = np.ones((3, 3), np.uint8)
+    parent = list(range(len(items)))
+
+    def root(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+    grown = [_cv2.dilate(o['cells'].astype(np.uint8), kernel).astype(bool) for o in items]
+    for i in range(len(items)):
+        for j in range(i + 1, len(items)):
+            a, b = items[i]['obst'] & grown[j], items[j]['obst'] & grown[i]
+            if not a.any() or not b.any():
+                continue
+            za, zb = np.nanmedian(dist[a]), np.nanmedian(dist[b])
+            if np.isfinite(za) and np.isfinite(zb) and abs(za - zb) <= cfg['merge_eps_m'] + cfg['depth_eps_rel'] * min(za, zb):
+                parent[root(j)] = root(i)
+    groups = {}
+    for i in range(len(items)):
+        groups.setdefault(root(i), []).append(items[i])
+    merged = []
+    for g in groups.values():
+        if len(g) == 1:
+            merged.append(g[0])
+            continue
+        cells = np.any([o['cells'] for o in g], 0)
+        obst = np.any([o['obst'] for o in g], 0)
+        merged.append(dict(source='sam' if any(o['source'] == 'sam' for o in g) else 'amr', id=g[0]['id'],
+                           cells=cells, obst=obst, box=cell_box(cells), merged=len(g)))
+    return merged + fixed
+
+
 # ---------- v5 물체 나누기 ----------
-def segment(bgr, depth_mm, k, plane, amr, people, walls, sam, cfg=DEFAULTS):
+def footprint(part, xyz):
+    """칸들의 바닥 자리(위에서 본 범위): 칸 가운데 화소 3D 점의 x(좌우)·z(앞) 10~90% 범위. 카메라가 거의 수평이라고 본다."""
+    ys, xs = np.nonzero(part)
+    x, z = xyz[0][ys * CELL + CELL // 2, xs * CELL + CELL // 2], xyz[2][ys * CELL + CELL // 2, xs * CELL + CELL // 2]
+    ok = z > 0
+    if ok.sum() < 3:
+        return None
+    return np.percentile(x[ok], 10), np.percentile(x[ok], 90), np.percentile(z[ok], 10), np.percentile(z[ok], 90)
+
+
+def group_by_footprint(parts, xyz, cfg):
+    """SAM 조각들 중 바닥 자리가 겹치는 것끼리 묶는다(책상 상판+다리는 하나, 책상 앞 AMR·나란한 사물함은 따로).
+    겹침: 두 범위(각 변을 footprint_pad_m씩 넓힘)의 교집합이 작은 쪽 넓이의 footprint_overlap 이상."""
+    pad, need = cfg.get('footprint_pad_m', 0.05), cfg.get('footprint_overlap', 0.3)
+    fps = [footprint(p, xyz) for p in parts]
+    parent = list(range(len(parts)))
+
+    def root(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+    for i in range(len(parts)):
+        for j in range(i + 1, len(parts)):
+            a, b = fps[i], fps[j]
+            if a is None or b is None:
+                parent[root(j)] = root(i)  # 깊이 점이 거의 없으면 나눌 근거가 없어 합침
+                continue
+            a = (a[0] - pad, a[1] + pad, a[2] - pad, a[3] + pad)
+            b = (b[0] - pad, b[1] + pad, b[2] - pad, b[3] + pad)
+            ix = max(0.0, min(a[1], b[1]) - max(a[0], b[0]))
+            iz = max(0.0, min(a[3], b[3]) - max(a[2], b[2]))
+            small = min((a[1] - a[0]) * (a[3] - a[2]), (b[1] - b[0]) * (b[3] - b[2]))
+            if small > 0 and ix * iz >= need * small:
+                parent[root(j)] = root(i)
+    groups = {}
+    for i, p in enumerate(parts):
+        groups.setdefault(root(i), np.zeros_like(p))
+        groups[root(i)] |= p
+    return list(groups.values())
+
+
+def ncut_split(feat, tau, max_ncut, min_patches, depth=0, max_depth=2, log=None):
+    """정규화 컷(MaskCut/Deep Spectral 방식)으로 조각 특징을 둘로 나누기를 반복한다. 반환: 원래 순번 배열 목록."""
+    m = len(feat)
+    idx = np.arange(m)
+    if m < 2 * min_patches or depth >= max_depth:
+        return [idx]
+    sim = feat @ feat.T
+    A = np.where(sim > tau, sim, 1e-5)
+    d = A.sum(1)
+    inv = 1.0 / np.sqrt(d)
+    L = np.eye(m) - inv[:, None] * A * inv[None, :]
+    _, vec = np.linalg.eigh(L)
+    f = vec[:, 1] * inv
+    a = f > f.mean()
+    if a.sum() < min_patches or (~a).sum() < min_patches:
+        return [idx]
+    cut = A[a][:, ~a].sum()
+    ncut = cut / A[a].sum() + cut / A[~a].sum()
+    if log is not None:
+        log.append(float(ncut))
+    if ncut > max_ncut:
+        return [idx]
+    out = []
+    for side in (np.nonzero(a)[0], np.nonzero(~a)[0]):
+        for sub in ncut_split(feat[side], tau, max_ncut, min_patches, depth + 1, max_depth, log):
+            out.append(side[sub])
+    return out
+
+
+def dino_split(bgr, clusters, dino, cfg, log=None):
+    """큰 깊이 덩어리를 DINOv2 조각 특징의 정규화 컷으로 나눈다(11/03 시험).
+    clusters: 칸 마스크 목록. 반환: 덩어리마다 나눈 칸 마스크 목록."""
+    from scipy.ndimage import distance_transform_edt
+    big = [i for i, cl in enumerate(clusters)
+           if area(cell_box(cl)) >= cfg.get('dino_split_min_frac', 0.08) * W * H]
+    result = [[cl] for cl in clusters]
+    if not big or dino is None:
+        return result
+    tensors, regions = [], []
+    for i in big:
+        x1, y1, x2, y2 = cell_box(clusters[i])
+        px, py = (x2 - x1) * 0.05, (y2 - y1) * 0.05
+        x1, y1 = max(0, int(x1 - px)), max(0, int(y1 - py))
+        x2, y2 = min(W, int(x2 + px)), min(H, int(y2 + py))
+        img = cv2.resize(bgr[y1:y2, x1:x2], (DINO_SIZE, DINO_SIZE), interpolation=cv2.INTER_CUBIC)[:, :, ::-1]
+        tensors.append((img.transpose(2, 0, 1).astype(np.float32) / 255.0 - MEAN) / STD)
+        regions.append((x1, y1, x2, y2))
+    _, patch = dino(np.stack(tensors))
+    grid = DINO_SIZE // PATCH
+    for t, i in enumerate(big):
+        cl = clusters[i]
+        x1, y1, x2, y2 = regions[t]
+        pix = cl.repeat(CELL, 0).repeat(CELL, 1)[y1:y2, x1:x2].astype(np.uint8)
+        frac = cv2.resize(pix, (DINO_SIZE, DINO_SIZE), interpolation=cv2.INTER_NEAREST).reshape(grid, PATCH, grid, PATCH).mean((1, 3))
+        fg = (frac >= cfg.get('dino_fg_frac', 0.3)).reshape(-1)
+        if fg.sum() < 2 * cfg.get('dino_min_patches', 8):
+            continue
+        feat = patch[t][fg]
+        feat = feat / np.linalg.norm(feat, axis=1, keepdims=True)
+        groups = ncut_split(feat, cfg.get('dino_tau', 0.2), cfg.get('dino_max_ncut', 0.5), cfg.get('dino_min_patches', 8), log=log)
+        if len(groups) < 2:
+            continue
+        lab = np.zeros(grid * grid, np.int32)
+        fg_idx = np.nonzero(fg)[0]
+        for g, members in enumerate(groups):
+            lab[fg_idx[members]] = g + 1
+        lab = lab.reshape(grid, grid)
+        _, (iy, ix) = distance_transform_edt(lab == 0, return_indices=True)
+        lab = lab[iy, ix]
+        ys, xs = np.nonzero(cl)
+        u = ((xs * CELL + CELL // 2 - x1) * DINO_SIZE / (x2 - x1) // PATCH).clip(0, grid - 1).astype(int)
+        v = ((ys * CELL + CELL // 2 - y1) * DINO_SIZE / (y2 - y1) // PATCH).clip(0, grid - 1).astype(int)
+        cell_lab = lab[v, u]
+        parts = []
+        for g in range(1, len(groups) + 1):
+            m = np.zeros_like(cl)
+            m[ys[cell_lab == g], xs[cell_lab == g]] = True
+            if m.sum() >= cfg['obj_min_cells']:
+                parts.append(m)
+        if len(parts) >= 2:
+            result[i] = parts
+    return result
+
+
+def area(b):
+    return max(0, b[2] - b[0]) * max(0, b[3] - b[1])
+
+
+def segment_depth_first(bgr, depth_mm, k, plane, people, walls, sam, cfg, dino=None, log=None):
+    """A(11/03 시험): 깊이로 먼저 물체를 만든다(바닥 위 장애물 칸을 이웃·깊이 연속으로 묶기, 로봇 점 묶기 방식).
+
+    1) YOLO 사람 박스와 가장 잘 맞는 SAM 모양(박스 IoU ≥ person_iou)의 칸을 먼저 뺀다(사람이 의자·책상과 한 덩어리가 되지 않게).
+    2) 남은 장애물 칸을 depth_components로 묶고, obj_min_cells·min_area_m2 미만 덩어리는 버린다.
+    3) sam_split이면 한 덩어리 안에서 덩어리의 15% 이상을 차지하는 SAM 모양이 둘 이상일 때 그 모양대로 나눈다
+       (모양에 안 든 칸은 가장 가까운 부분에 붙임).
+    amr 박스는 쓰지 않는다(물체를 만드는 곳을 하나로).
+    """
+    t0 = time.perf_counter()
+    tensor, r, pad = letterbox(bgr)
+    o0, o1 = sam(tensor)
+    t1 = time.perf_counter()
+    masks = sam_masks(o0, o1, pad[1])
+    obst, nodepth, dist, xyz = obstacle_cells(depth_mm, k, plane, walls, None, cfg)
+    person = np.zeros_like(obst)
+    mask_boxes = [cell_box(mk) if mk.any() else None for mk in masks]
+    for p in people:
+        best, best_iou = None, cfg['person_iou']
+        for mk, mb in zip(masks, mask_boxes):
+            if mb is not None:
+                v = box_iou(mb, p)
+                if v >= best_iou:
+                    best, best_iou = mk, v
+        if best is not None:
+            person |= best
+    labels, n = depth_components(obst & ~person, dist, dict(cfg, split_eps_m=cfg.get('split_eps_m') or 0.10))
+    objects = []
+    sizes = np.bincount(labels.ravel(), minlength=n + 1)
+    ids = [c for c in range(1, n + 1) if sizes[c] >= cfg['obj_min_cells']]
+    clusters = [labels == c for c in ids]
+    split_parts = dino_split(bgr, clusters, dino, cfg, log) if cfg.get('dino_split') else [[cl] for cl in clusters]
+    if cfg.get('sam_split') and len(masks):
+        # 조각×덩어리 겹친 칸 수를 한 번에(덩어리마다 화면 전체 비교 대신)
+        overlap = np.stack([np.bincount(labels[mk], minlength=n + 1) for mk in masks])
+    for c, cl, parts in zip(ids, clusters, split_parts):
+        if cfg.get('sam_split') and len(masks):
+            need = max(cfg['obj_min_cells'], 0.15 * sizes[c])
+            ys, xs = np.nonzero(cl)
+            y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
+            win = cl[y0:y1, x0:x1]
+            claimed = np.zeros_like(win)
+            cand = []
+            # 겹침 큰 순(같으면 원래 순서). 겹침이 기준 미만이면 이후 조각도 기준을 넘을 수 없다.
+            for m in np.argsort(-overlap[:, c], kind='stable'):
+                if overlap[m, c] < need:
+                    break
+                part = masks[m][y0:y1, x0:x1] & win & ~claimed
+                if part.sum() >= need:
+                    full = np.zeros_like(cl)
+                    full[y0:y1, x0:x1] = part
+                    cand.append(full)
+                    claimed |= part
+            if len(cand) >= 2 and cfg.get('sam_split') == 'footprint':
+                cand = group_by_footprint(cand, xyz, cfg)
+            if len(cand) >= 2:
+                from scipy.ndimage import distance_transform_edt
+                seed = np.zeros(win.shape, np.int32)
+                for i, part in enumerate(cand):
+                    seed[part[y0:y1, x0:x1]] = i + 1
+                _, (iy, ix) = distance_transform_edt(seed == 0, return_indices=True)
+                nearest = np.zeros(cl.shape, np.int32)
+                nearest[y0:y1, x0:x1] = seed[iy, ix]
+                parts = [cl & (nearest == i + 1) for i in range(len(cand))]
+        for part in parts:
+            if cfg.get('min_area_m2', 0) > 0 and obstacle_area_m2(part, dist, k) < cfg['min_area_m2']:
+                continue
+            objects.append(dict(source='depth', cells=part, obst=part, box=cell_box(part)))
+    if cfg.get('contain_ioa', 0) > 0:
+        kept = []
+        for ob in sorted(objects, key=lambda o: -area(o['box'])):
+            b = ob['box']
+            if area(b) and any(area([max(b[0], q['box'][0]), max(b[1], q['box'][1]), min(b[2], q['box'][2]), min(b[3], q['box'][3])])
+                               / area(b) >= cfg['contain_ioa'] for q in kept):
+                continue
+            kept.append(ob)
+        objects = kept
+    for i, ob in enumerate(objects):
+        ob['id'] = f'd{i}'
+        ob['position'], ob['distance_m'] = nearest_point(ob['obst'], dist, xyz)
+    t2 = time.perf_counter()
+    return objects, dict(sam_ms=(t1 - t0) * 1e3, segment_ms=(t2 - t1) * 1e3, sam_masks=int(len(masks)))
+
+
+def segment(bgr, depth_mm, k, plane, amr, people, walls, sam, cfg=DEFAULTS, dino=None, log=None):
     """한 프레임 → 물체 목록, 시간.
 
     amr: [{'id','box'(xyxy 처리 좌표),'position'(xyz 또는 None)}] 깊이 장애물·등록 박스, people: [xyxy] YOLO 사람 박스.
     물체: {'source': 'sam'|'amr', 'id', 'cells', 'obst', 'box', 'distance_m', 'position'}.
+    cfg['mode'] == 'depth'이면 segment_depth_first(A, 시험 중).
     """
+    if cfg.get('mode') == 'depth':
+        return segment_depth_first(bgr, depth_mm, k, plane, people, walls, sam, cfg, dino, log)
     t0 = time.perf_counter()
     tensor, r, pad = letterbox(bgr)
     o0, o1 = sam(tensor)
@@ -274,7 +593,9 @@ def segment(bgr, depth_mm, k, plane, amr, people, walls, sam, cfg=DEFAULTS):
             continue
         cells = mk & (obst | nodepth) & ~claimed
         claimed |= cells
-        objects.append(dict(source='sam', cells=cells, obst=o))
+        parts = split_by_depth(cells, o, dist, cfg) if cfg.get('split_eps_m', 0) > 0 else [(cells, o)]
+        for part_cells, part_o in parts:
+            objects.append(dict(source='sam', cells=part_cells, obst=part_o))
     kept, person_cells = [], np.zeros_like(obst)
     for ob in objects:
         ob['box'] = cell_box(ob['cells'])
@@ -296,6 +617,10 @@ def segment(bgr, depth_mm, k, plane, amr, people, walls, sam, cfg=DEFAULTS):
         rest = cells & ~taken
         if rest.sum() >= cfg['obj_min_cells'] and rest.sum() >= cfg['leftover_min_frac'] * cells.sum():
             kept.append(dict(source='amr', id=a['id'], cells=rest, obst=rest, box=cell_box(rest)))
+    if cfg.get('merge_eps_m', 0) > 0:
+        kept = merge_touching(kept, dist, cfg)
+    if cfg.get('min_area_m2', 0) > 0:
+        kept = [ob for ob in kept if 'fixed_position' in ob or obstacle_area_m2(ob['obst'], dist, k) >= cfg['min_area_m2']]
     for ob in kept:
         if 'fixed_position' in ob:
             pos = ob.pop('fixed_position')
@@ -417,7 +742,7 @@ def recognize(bgr, objects, dino, gallery, cfg=DEFAULTS):
     if near and gallery is not None and len(gallery.names):
         inputs = []
         for o in near:
-            pixel = o['cells'].repeat(CELL, 0).repeat(CELL, 1) if o['source'] == 'sam' else None
+            pixel = o['cells'].repeat(CELL, 0).repeat(CELL, 1) if o['source'] in ('sam', 'depth') else None
             inputs.append(dino_input(bgr, padded(o['box'], W, H, cfg['padding']), pixel))
         scores = gallery.search(embed(dino, inputs))
         for o, s in zip(near, scores):
