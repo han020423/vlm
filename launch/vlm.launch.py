@@ -97,18 +97,25 @@ def start(context):
     query_set=value('query_set')
     if query_set not in ('path512_v2','vlm_amr_v1','vlm_amr_v2'):
         raise ValueError('query_set는 path512_v2 / vlm_amr_v1 / vlm_amr_v2 중 하나여야 합니다.')
+    rotation=value('camera_rotation')
+    if rotation not in ('0','180'):
+        raise ValueError('camera_rotation은 0(바로 단 카메라) 또는 180(뒤집어 단 카메라)이어야 합니다.')
+    if role!='camera' and rotation!='180':
+        raise ValueError('camera_rotation은 카메라 launch(role=camera)에서만 지정합니다.')
     if role=='camera':
         if output_mode!='states' or value('camera_source') or value('object_context')!='off' \
                 or value('detections_enable').lower()!='false' or query_set!='path512_v2':
             raise ValueError('output_mode는 Jetson, camera_source는 IPC launch에서 지정합니다.')
+        # AMR마다 카메라 장착 방향이 달라 회전만 launch 인자로 고른다(기본 180 = CAMERA_ARGS 그대로).
+        camera_args=dict(CAMERA_ARGS, color_rotation=rotation, depth_rotation=rotation)
         print(f'VLM launch: role=camera domain={domain} interface={address} peer={peer} '
-              f"color={CAMERA_ARGS['color_width']}x{CAMERA_ARGS['color_height']}",flush=True)
+              f"color={CAMERA_ARGS['color_width']}x{CAMERA_ARGS['color_height']} rotation={rotation}",flush=True)
         driver=Path(get_package_share_directory('orbbec_camera'))/'launch/gemini_330_series.launch.py'
         # 환경은 이 그룹의 드라이버 프로세스에만 적용한다.
         return [GroupAction([*[SetEnvironmentVariable(k,v) for k,v in env.items()],
                              UnsetEnvironmentVariable('ROS_LOCALHOST_ONLY'),
                              IncludeLaunchDescription(PythonLaunchDescriptionSource(str(driver)),
-                                                      launch_arguments=CAMERA_ARGS.items())],scoped=True)]
+                                                      launch_arguments=camera_args.items())],scoped=True)]
     args=['--config',str(config),'--duration',value('duration')]
     if value('output_dir'):
         args += ['--output-dir',value('output_dir')]
@@ -190,6 +197,8 @@ def generate_launch_description():
     root=os.environ.get('VLM_PROJECT_ROOT') or (share/'project_root.txt').read_text().strip()
     defaults={
         'role':('ipc','실행 장비: ipc / jetson / camera'),
+        'camera_rotation':('180','camera: 카메라 장착 방향. 180(뒤집어 단 카메라) / 0(바로 단 카메라). '
+                           '드라이버가 컬러·깊이·camera_info를 함께 돌림'),
         'project_root':(root,'기존 설정·로그·모델·가상환경이 있는 프로젝트 경로'),
         'config':('','설정 JSON 경로. 기본: project_root/config/ipc_vlm.json'),
         'peer':('','상대 장비 IPv4. 비우면 설정 파일 사용'),
