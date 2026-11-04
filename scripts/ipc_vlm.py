@@ -138,6 +138,18 @@ def encode_depth(depth, ratio):
     return struct.pack('<iff', 1, 0., 0.) + png.tobytes()
 
 
+def detections_json(msg):
+    """Detection2DArray → 기록용 목록(id, class_id, score, bbox[중심x, 중심y, 폭, 높이], position[x, y, z])."""
+    out = []
+    for d in msg.detections:
+        r = d.results[0] if d.results else None
+        p = r.pose.pose.position if r else None
+        out.append(dict(id=d.id, class_id=r.hypothesis.class_id if r else None, score=float(r.hypothesis.score) if r else None,
+                        bbox=[float(d.bbox.center.position.x), float(d.bbox.center.position.y), float(d.bbox.size_x), float(d.bbox.size_y)],
+                        position=[float(p.x), float(p.y), float(p.z)] if p else None))
+    return out
+
+
 def scale_camera_info(info, ratio, frame_id):
     """컬러 camera_info를 전송 영상 크기 기준으로 바꾼 사본(K·P의 초점·중심, 크기)."""
     from sensor_msgs.msg import CameraInfo
@@ -403,6 +415,7 @@ class Link:
         self.floor = (0., None)
         self.depth_sent = self.depth_missing = self.walls_relayed = 0
         self.registry = dict(version=None, sent=0, bytes=0, error=None)
+        self.record = dict(frames=0, objects=0)
         self.last_sent_seq = 0
         self.last_result_seq = 0
         self.sent_frames = OrderedDict()
@@ -572,11 +585,29 @@ class Link:
                     dmsg.header = header
                     dmsg.format = '16UC1; compressedDepth png'
                     dmsg.data = encode_depth(depth, ratio)
+                    record_state['depth'] = dmsg.data
                     depth_pub.publish(dmsg)
                     self.depth_sent += 1
                     return True
+                # record_enable: 보낸 영상·깊이·amr 박스·바닥은 record_hz로, Jetson 물체 결과는 전부 결과 폴더 record/에 저장한다.
+                record_dir = None
+                record_state = {'depth': None, 'next': 0.0}
+                if self.config['ipc'].get('record_enable'):
+                    from vision_msgs.msg import Detection2DArray as _Dets
+                    record_dir = self.output/'record'
+                    record_dir.mkdir(parents=True, exist_ok=True)
+                    record_period = 1/float(self.config['ipc'].get('record_hz', 1.0))
+                    objects_log = (record_dir/'objects.jsonl').open('a', buffering=1)
+                    def on_objects(msg):
+                        stamp = msg.header.stamp.sec*1_000_000_000 + msg.header.stamp.nanosec
+                        objects_log.write(json.dumps(dict(stamp_ns=stamp, received_monotonic=time.monotonic(),
+                                                          objects=detections_json(msg)), ensure_ascii=False)+'\n')
+                        self.record['objects'] += 1
+                    node.create_subscription(_Dets, prefix+'/objects', on_objects,
+                                             QoSProfile(depth=10, reliability=ReliabilityPolicy.RELIABLE))
                 def send_frame(seq, captured, stamp, frame, det_msg=None):
                     raw = encode_image(frame)
+                    record_state['depth'] = None
                     msg = CompressedImage()
                     msg.header.frame_id = self.source
                     msg.header.stamp.sec, msg.header.stamp.nanosec = divmod(stamp, 1_000_000_000)
@@ -615,6 +646,16 @@ class Link:
                     pub.publish(msg)
                     self.last_sent_seq = seq
                     self.sent += 1
+                    if record_dir is not None and time.monotonic() >= record_state['next']:
+                        record_state['next'] = time.monotonic()+record_period
+                        (record_dir/f'{stamp}_image.png').write_bytes(bytes(raw))
+                        if record_state['depth'] is not None:
+                            # compressedDepth 머리말 12바이트를 뺀 16비트 PNG(mm)
+                            (record_dir/f'{stamp}_depth.png').write_bytes(bytes(record_state['depth'])[12:])
+                        (record_dir/f'{stamp}_meta.json').write_text(json.dumps(dict(stamp_ns=stamp, frame_index=seq,
+                            camera_k=info_sent['k'] if depth_on else None, floor=self.floor_snapshot()[1],
+                            detections=detections_json(out) if det_msg is not None else None), ensure_ascii=False))
+                        self.record['frames'] += 1
                 def publish_latest():
                     if pub.get_subscription_count() == 0:
                         return
@@ -820,6 +861,7 @@ def main():
                         help='amr /amr/vision/detections를 같은 촬영 시각 영상과 묶어 Jetson으로 보냄(camera_source ros 필요)')
     parser.add_argument('--depth',action='store_true',
                         help='컬러에 정렬된 깊이와 camera_info를 같은 stamp로 Jetson에 보냄(camera_source ros 필요, Jetson 물체 노드용)')
+    parser.add_argument('--record',action='store_true',help='보낸 영상·깊이·amr 박스·바닥(ipc.record_hz, 기본 1Hz)과 Jetson 물체 결과 전부를 결과 폴더 record/에 저장')
     parser.add_argument('--registry',type=Path,
                         help='amr 등록 갤러리 폴더. 바뀌면 사진 묶음을 <prefix>/registry로 Jetson 물체 노드에 보냄')
     parser.add_argument('--headless',action='store_true')
@@ -841,6 +883,8 @@ def main():
         settings['ipc']['detections_enable'] = True
     if settings['ipc'].get('detections_enable') and settings['camera']['source'] != 'ros':
         parser.error('detections는 camera_source ros에서만 씁니다(amr과 같은 카메라 토픽·촬영 시각 필요).')
+    if args.record:
+        settings['ipc']['record_enable'] = True
     if args.registry:
         settings['ipc']['registry_path'] = str(args.registry.expanduser())
     if args.depth:
@@ -897,7 +941,7 @@ def main():
             camera_reconnects=camera.reconnects,camera_error=camera.error,sent=link.sent,received=link.received,failures=link.failures,
             unmatched=link.unmatched,invalid=link.invalid,floor_plane_relayed=link.floor_relayed,
             depth_sent=link.depth_sent,depth_missing=link.depth_missing,walls_relayed=link.walls_relayed,
-            registry=link.registry,error=error or link.error,
+            registry=link.registry,record=link.record,error=error or link.error,
             mean_frame_to_output_ms=link.latency_sum/link.received if link.received else None,
             max_frame_to_output_ms=link.latency_max if link.received else None)
         (args.output_dir/'session.json').write_text(json.dumps(session,ensure_ascii=False,indent=2))

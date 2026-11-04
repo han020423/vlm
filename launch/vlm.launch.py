@@ -148,6 +148,10 @@ def start(context):
         args.append('--detections')
     if role=='ipc' and depth=='true':
         args.append('--depth')
+    if value('record_enable').lower()=='true':
+        if role!='ipc':
+            raise ValueError('record_enable은 IPC launch에서 지정합니다.')
+        args.append('--record')
     if value('registry_path'):
         if role!='ipc':
             raise ValueError('registry_path는 IPC launch에서 지정합니다.')
@@ -214,6 +218,7 @@ def generate_launch_description():
         'camera_source':('','IPC 영상 입력: v4l2 / ros. 비우면 설정 파일 사용'),
         'detections_enable':('false','IPC: amr /amr/vision/detections를 영상과 묶어 Jetson으로 전송(camera_source ros 필요)'),
         'depth_enable':('false','IPC: 정렬 깊이(compressedDepth)와 camera_info를 영상과 같은 stamp로 Jetson에 전송(camera_source ros 필요)'),
+        'record_enable':('false','IPC: 보낸 영상·깊이·amr 박스·바닥(1Hz)과 Jetson 물체 결과 전부를 결과 폴더 record/에 저장'),
         'registry_path':('','IPC: amr 등록 갤러리 폴더(예: ~/rag_test/gallery_dinov2_cam_clean). 바뀌면 사진 묶음을 Jetson 물체 노드로 전송'),
         'detections_source':('detections','Jetson: VLM 박스 정보 detections(amr 박스) / objects(Jetson 물체 노드 결과·등록 이름, objects_enable 필요)'),
         'objects_enable':('false','Jetson: 물체 노드(FastSAM+깊이 물체 나누기·등록 비교) 실행. IPC depth_enable·detections_enable 필요'),

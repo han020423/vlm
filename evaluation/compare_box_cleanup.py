@@ -43,6 +43,10 @@ VARIANT_SETS = {
         ('A0_depth', dict(mode='depth', min_area_m2=0.02, split_eps_m=0.10)),
         ('A0+dino_split', dict(mode='depth', min_area_m2=0.02, split_eps_m=0.10, dino_split=True)),
     ],
+    'a2': [
+        ('v5', {}),
+        ('A2', dict(mode='depth', sam_split='footprint', min_area_m2=0.02, split_eps_m=0.10, contain_ioa=0.7)),
+    ],
     'footprint': [
         ('v5', {}),
         ('A0_depth', dict(mode='depth', min_area_m2=0.02, split_eps_m=0.10)),

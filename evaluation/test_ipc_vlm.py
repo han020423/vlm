@@ -118,6 +118,18 @@ class RegistryPackageTests(unittest.TestCase):
         self.assertEqual(objects, [dict(name='kiosk', category='fixed_equipment', description='white kiosk', images=1)])
 
 
+class RecordTests(unittest.TestCase):
+    def test_detections_json_keeps_box_class_position(self):
+        from types import SimpleNamespace as N
+        from scripts.ipc_vlm import detections_json
+        result = N(hypothesis=N(class_id='registered:our_amr', score=0.7), pose=N(pose=N(position=N(x=1.0, y=2.0, z=3.0))))
+        det = N(id='d0', results=[result], bbox=N(center=N(position=N(x=10.0, y=20.0)), size_x=4.0, size_y=6.0))
+        empty = N(id='d1', results=[], bbox=N(center=N(position=N(x=0.0, y=0.0)), size_x=1.0, size_y=1.0))
+        out = detections_json(N(detections=[det, empty]))
+        self.assertEqual(out[0], dict(id='d0', class_id='registered:our_amr', score=0.7, bbox=[10.0, 20.0, 4.0, 6.0], position=[1.0, 2.0, 3.0]))
+        self.assertIsNone(out[1]['class_id'])
+
+
 class OutputModeTests(unittest.TestCase):
     SENT = {'stamp_ns': 7, 'input_sha256': 'abc'}
     STATES = {'people': 'present', 'equipment': 'not_observed', 'path': 'clear'}

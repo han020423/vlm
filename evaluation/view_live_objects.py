@@ -3,7 +3,7 @@
 물체 결과가 영상보다 늦게 오므로(약 0.2초) 화면은 그만큼 늦게 나온다. 기존 IPC 프로그램과 별개(구독만 함).
 색: 사람 파랑, 등록 물체 보라, 장애물 주황(3m 이내 굵게, 밖은 얇게), 그 밖의 YOLO 이름 초록.
 실행(IPC, ROS 환경): python3 evaluation/view_live_objects.py [--prefix /vlm_live] [--save-dir 폴더]
-키: q 종료, s 현재 화면 저장. --auto-save-s 초마다 자동 저장(기본 2초, 0이면 끔)
+키: q 종료, s 현재 화면 저장. 전체 기록은 IPC record_enable:=true로 남긴다.
 """
 import argparse
 from collections import OrderedDict
@@ -31,7 +31,6 @@ def main():
     ap.add_argument('--near-m', type=float, default=3.0)
     ap.add_argument('--scale', type=float, default=1.5, help='창 확대 배율')
     ap.add_argument('--save-dir', type=Path, default=Path('view_live_objects'))
-    ap.add_argument('--auto-save-s', type=float, default=2.0, help='이 간격(초)마다 화면 자동 저장. 0이면 끔')
     args = ap.parse_args()
     rclpy.init()
     node = Node('view_live_objects')
@@ -65,7 +64,6 @@ def main():
     cv2.namedWindow('jetson objects', cv2.WINDOW_NORMAL)
     shown = None
     session_dir = args.save_dir / datetime.now().strftime('%Y%m%d_%H%M%S')
-    last_auto = 0.0
     view = None
     while rclpy.ok():
         rclpy.spin_once(node, timeout_sec=0.02)
@@ -93,10 +91,6 @@ def main():
                         (4, 13), cv2.FONT_HERSHEY_SIMPLEX, 0.42, (255, 255, 255), 1)
             view = cv2.resize(im, None, fx=args.scale, fy=args.scale)
             cv2.imshow('jetson objects', view)
-            if args.auto_save_s > 0 and time.monotonic() - last_auto >= args.auto_save_s:
-                last_auto = time.monotonic()
-                session_dir.mkdir(parents=True, exist_ok=True)
-                cv2.imwrite(str(session_dir / f"auto_{datetime.now().strftime('%H%M%S_%f')[:-3]}.jpg"), im)
         key = cv2.waitKey(1) & 0xFF
         if key == ord('q'):
             break
