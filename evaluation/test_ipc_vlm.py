@@ -143,7 +143,7 @@ class ViewTests(unittest.TestCase):
 
     def test_view_keys_work_in_english_and_korean_input(self):
         from src.ipc_view import view_key
-        self.assertEqual([view_key(c) for c in 'bNpDf'], ['boxes', 'names', 'path', 'depth', 'far'])
+        self.assertEqual([view_key(c) for c in 'bNwpDf'], ['boxes', 'names', 'region', 'path', 'depth', 'far'])
         self.assertEqual(view_key('ㅇ'), 'depth')
         self.assertIsNone(view_key('x'))
         self.assertIsNone(view_key(''))
@@ -155,6 +155,25 @@ class ViewTests(unittest.TestCase):
         image = Image.new('RGB', (640, 480))
         self.assertEqual(overlay(image, self.OBJECTS, 1.25, far=False, font=font, korean=korean), 2)  # 거리 없는 사람은 표시
         self.assertEqual(overlay(image, self.OBJECTS, 1.25, far=True, font=font, korean=korean), 3)
+
+    def test_region_masks_find_floor_and_wall(self):
+        import numpy as np
+        from src.ipc_view import quat_matrix, region_masks
+        # 카메라 높이 0.5m 수평, 광학 y가 아래. 바닥 높이 = -y + 0.5 (normal=[0,-1,0], d=0.5)
+        k = [320, 0, 320, 0, 320, 240, 0, 0, 1]
+        plane = dict(normal=[0, -1, 0], d=0.5, camera_k=k, image_width=640)
+        depth = np.zeros((480, 640), np.uint16)
+        v = np.arange(480, dtype=np.float64)[:, None]
+        with np.errstate(divide='ignore'):
+            ground = np.where(v > 240, 0.5 * 320 / (v - 240 + 1e-6) * 1000, 0)  # 바닥 위 점의 깊이
+        depth[240:] = np.clip(ground[240:], 0, 8000).astype(np.uint16) * np.ones((1, 640), np.uint16)
+        depth[:200, :300] = 2000  # 앞 2m 벽: 왼쪽 위
+        walls = [(np.array([-1.0, -0.8, 2.0], np.float32), quat_matrix(0, 0, 0, 1), np.array([2.0, 1.0, 0.1], np.float32))]
+        floor, wall = region_masks(depth, plane, walls)
+        self.assertGreater(floor[80:].mean(), 0.9)   # 아래쪽은 바닥
+        self.assertFalse(floor[:40].any())
+        self.assertGreater(wall[:40, :60].mean(), 0.5)   # 벽 칸
+        self.assertFalse(wall[80:].any())
 
     def test_depth_blend_keeps_pixels_without_depth(self):
         import numpy as np

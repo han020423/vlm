@@ -81,8 +81,8 @@ def overlay(image, objects, scale, names=True, far=False, near_m=3.0, font=None,
 
 
 # 화면 보기 단축키: 영문·한글 입력 상태 모두 받는다.
-VIEW_KEYS = dict(b='boxes', n='names', p='path', d='depth', f='far')
-VIEW_KEYS.update({'ㅠ': 'boxes', 'ㅜ': 'names', 'ㅔ': 'path', 'ㅇ': 'depth', 'ㄹ': 'far'})
+VIEW_KEYS = dict(b='boxes', n='names', w='region', p='path', d='depth', f='far')
+VIEW_KEYS.update({'ㅠ': 'boxes', 'ㅜ': 'names', 'ㅈ': 'region', 'ㅔ': 'path', 'ㅇ': 'depth', 'ㄹ': 'far'})
 
 
 def view_key(char):
@@ -109,6 +109,54 @@ def object_rows(objects, image_width=512, limit=8):
         d = distance(o)
         rows.append(f"{label(o['class_id'])}{track_tag(o)}  {f'{d:.1f}m' if d is not None else '거리 없음'}  {direction(o['bbox'][0], image_width)}")
     return rows, len(objects)
+
+
+def quat_matrix(x, y, z, w):
+    """쿼터니언 → 회전 행렬(열 = 상자 x·y·z축의 광학 좌표). amr 벽 bbox.center.orientation은 상자 → 광학 회전."""
+    return np.array([[1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)],
+                     [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)],
+                     [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]], np.float32)
+
+
+def wall_boxes(msg):
+    """amr 벽 Detection3DArray → [(중심, 회전 행렬, 크기)]."""
+    out = []
+    for d in msg.detections:
+        b, q = d.bbox, d.bbox.center.orientation
+        out.append((np.array([b.center.position.x, b.center.position.y, b.center.position.z], np.float32),
+                    quat_matrix(q.x, q.y, q.z, q.w), np.array([b.size.x, b.size.y, b.size.z], np.float32)))
+    return out
+
+
+def region_masks(depth_mm, plane, walls, step=4, floor_m=0.05, wall_margin_m=0.05):
+    """깊이와 amr 바닥 평면·벽 상자로 바닥·벽 영역을 칸(step 화소) 단위로 구한다. (바닥, 벽) 불 배열."""
+    k = np.asarray(plane['camera_k'], np.float32)
+    ratio = depth_mm.shape[1] / float(plane['image_width'])
+    fx, fy, cx, cy = k[0] * ratio, k[4] * ratio, k[2] * ratio, k[5] * ratio
+    z = depth_mm[step // 2::step, step // 2::step].astype(np.float32) / 1000.0
+    v, u = np.mgrid[0:z.shape[0], 0:z.shape[1]].astype(np.float32) * step + step // 2
+    x, y = (u - cx) * z / fx, (v - cy) * z / fy
+    n = np.asarray(plane['normal'], np.float32)
+    height = n[0] * x + n[1] * y + n[2] * z + float(plane['d'])
+    valid = z > 0
+    wall = np.zeros(z.shape, bool)
+    if walls:
+        points = np.stack([x, y, z], -1)
+        for center, rotation, size in walls:
+            wall |= (np.abs((points - center) @ rotation) <= size / 2 + wall_margin_m).all(-1)
+        wall &= valid
+    return valid & (np.abs(height) <= floor_m) & ~wall, wall
+
+
+def region_blend(picture, floor, wall, alpha=0.3):
+    """BGR 화면에 바닥(초록)·벽(파랑) 영역을 반투명으로 칠한다."""
+    h, w = picture.shape[:2]
+    out = picture.copy()
+    for mask, color in ((floor, (60, 200, 60)), (wall, (230, 120, 30))):
+        if mask.any():
+            big = cv2.resize(mask.astype(np.uint8), (w, h), interpolation=cv2.INTER_NEAREST).astype(bool)
+            out[big] = ((1 - alpha) * out[big] + alpha * np.array(color, np.float32)).astype(np.uint8)
+    return out
 
 
 def depth_blend(picture, depth_mm, max_m=5.0, alpha=0.45):

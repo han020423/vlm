@@ -420,6 +420,7 @@ class Link:
         from src.ipc_view import Rate
         self.rates = dict(display=Rate(), amr=Rate(), send=Rate(), objects=Rate(), vlm=Rate())  # 단계별 실제 초당 처리 수
         self.objects = dict(at=0., items=None, delay_ms=None)  # Jetson 물체 결과 최신값(화면용)
+        self.walls = (0., [])  # amr 벽 상자 최신값(화면용)
         self.jetson = {}  # Jetson 물체 노드 진단 최신값
         self.last_sent_seq = 0
         self.last_result_seq = 0
@@ -435,6 +436,11 @@ class Link:
         """(수신 시각 monotonic, 물체 목록 또는 None, 카메라 수집→물체 도착 ms 또는 None, Jetson 진단 dict)."""
         with self.lock:
             return self.objects['at'], self.objects['items'], self.objects['delay_ms'], dict(self.jetson)
+
+    def walls_snapshot(self):
+        """(수신 시각 monotonic, 벽 상자 목록)."""
+        with self.lock:
+            return self.walls
 
     def floor_snapshot(self):
         """(수신 시각 monotonic, 최신 바닥 평면 dict 또는 None)."""
@@ -527,6 +533,9 @@ class Link:
                     walls_pub = node.create_publisher(Detection3DArray, prefix+'/walls',
                                                       QoSProfile(depth=5, reliability=ReliabilityPolicy.RELIABLE))
                     def on_walls(msg):
+                        from src.ipc_view import wall_boxes
+                        with self.lock:
+                            self.walls = (time.monotonic(), wall_boxes(msg))
                         pending_walls[msg.header.stamp.sec*1_000_000_000 + msg.header.stamp.nanosec] = msg
                         while len(pending_walls) > 20:
                             pending_walls.popitem(last=False)
@@ -742,9 +751,9 @@ def show_window(args, camera, link, stop, settings):
     # 화면 보기 선택(그리기만 바뀌고 전송·처리는 그대로)
     toggles = tk.Frame(left,bg='white')
     toggles.pack(fill='x',pady=(6,0))
-    show_boxes, show_names, show_path, show_depth, show_far = (tk.BooleanVar(value=v) for v in (True,True,True,False,False))
-    view_vars = dict(boxes=show_boxes, names=show_names, path=show_path, depth=show_depth, far=show_far)
-    for text,var in (('박스(B)',show_boxes),('이름·거리(N)',show_names),('통로(P)',show_path),('깊이 겹쳐 보기(D)',show_depth),('3m 밖 박스(F)',show_far)):
+    show_boxes, show_names, show_region, show_path, show_depth, show_far = (tk.BooleanVar(value=v) for v in (True,True,True,False,False,False))
+    view_vars = dict(boxes=show_boxes, names=show_names, region=show_region, path=show_path, depth=show_depth, far=show_far)
+    for text,var in (('박스(B)',show_boxes),('이름·거리(N)',show_names),('바닥·벽(W)',show_region),('통로(P)',show_path),('깊이(D)',show_depth),('3m 밖(F)',show_far)):
         tk.Checkbutton(toggles,text=text,variable=var,bg='white',fg='black',selectcolor='white',activebackground='white',bd=0).pack(side='left',padx=(0,10))
     def on_key(event):
         from src import ipc_view as view
@@ -771,6 +780,9 @@ def show_window(args, camera, link, stop, settings):
     label_font, korean = ipc_view.load_font(14)
     objects_stale_s = settings['ipc'].get('objects_stale_s', 1.0)
     send_width = 512.0  # 물체 좌표 기준(전송 영상 너비)
+    region_cache = {'at': 0., 'masks': None}
+    region_period_s = settings['ipc'].get('region_period_s', 0.2)  # 바닥·벽 영역은 초당 5번만 다시 계산
+    walls_stale_s = settings['ipc'].get('walls_stale_s', 1.5)
     panel_at = 0.
     def tick():
         nonlocal shown, captured_snapshot, panel_at
@@ -787,10 +799,18 @@ def show_window(args, camera, link, stop, settings):
             width = display_width
             video_box.configure(height=round(h*width/w))
             picture = cv2.resize(packet[3],(width,round(h*width/w)),interpolation=cv2.INTER_LINEAR)
-            if show_depth.get() and isinstance(camera, RosCamera):
-                depth_view, _ = camera.depth_for(packet[2], 50_000_000)
-                if depth_view is not None:
-                    picture = ipc_view.depth_blend(picture, depth_view)
+            depth_now = None
+            if (show_depth.get() or show_region.get()) and isinstance(camera, RosCamera):
+                depth_now, _ = camera.depth_for(packet[2], 50_000_000)
+            if show_region.get():
+                floor_at, floor = link.floor_snapshot()
+                if now-region_cache['at'] >= region_period_s and depth_now is not None and floor is not None and now-floor_at <= floor_stale_s:
+                    walls_at, walls = link.walls_snapshot()
+                    region_cache.update(at=now, masks=ipc_view.region_masks(depth_now, floor, walls if now-walls_at <= walls_stale_s else []))
+                if region_cache['masks'] is not None and now-region_cache['at'] <= 1.0:
+                    picture = ipc_view.region_blend(picture, *region_cache['masks'])
+            if show_depth.get() and depth_now is not None:
+                picture = ipc_view.depth_blend(picture, depth_now)
             if show_corridor and show_path.get():
                 floor_at, floor = link.floor_snapshot()
                 if floor is not None and now-floor_at <= floor_stale_s and valid_plane(floor):
