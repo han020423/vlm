@@ -3,8 +3,10 @@
 물체는 ipc_vlm.detections_json 형식: {id, class_id, score, bbox[중심x, 중심y, 폭, 높이], position[x, y, z]}.
 좌표는 전송 영상(512) 기준이고 scale로 화면 크기에 맞춘다.
 """
+from collections import deque
 import math
 from pathlib import Path
+import time
 
 import cv2
 import numpy as np
@@ -14,6 +16,20 @@ FONT_PATHS = ('/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc', '/usr/sh
               '/usr/share/fonts/truetype/nanum/NanumGothic.ttf', 'C:/Windows/Fonts/malgun.ttf')
 COLORS = dict(person=(0, 150, 255), registered=(200, 0, 220), obstacle=(255, 140, 0), other=(0, 180, 60))
 KOREAN = {'person': '사람', 'obstacle': '장애물'}
+
+
+class Rate:
+    """최근 window초 동안의 초당 횟수. tick은 여러 스레드에서 불러도 된다(deque 추가는 원자적)."""
+    def __init__(self, window=3.0):
+        self.window, self.times = window, deque(maxlen=512)
+
+    def tick(self):
+        self.times.append(time.monotonic())
+
+    def value(self):
+        now = time.monotonic()
+        recent = [t for t in list(self.times) if now - t <= self.window]
+        return len(recent) / self.window
 
 
 def load_font(size=14):
@@ -56,12 +72,18 @@ def overlay(image, objects, scale, names=True, far=False, near_m=3.0, font=None,
         draw.rectangle(box, outline=color, width=3 if is_near or d is None else 1)
         count += 1
         if names:
-            text = label(o['class_id'], korean) + (f' {d:.1f}m' if d is not None else '')
+            text = label(o['class_id'], korean) + track_tag(o) + (f' {d:.1f}m' if d is not None else '')
             x, y = max(0, box[0]), max(0, box[1])
             left, top, right, bottom = draw.textbbox((x + 3, y + 1), text, font=font)
             draw.rectangle([left - 3, top - 1, right + 3, bottom + 1], fill=color)
             draw.text((x + 3, y + 1), text, fill=(255, 255, 255), font=font)
     return count
+
+
+def track_tag(obj):
+    """YOLO 추적 번호 표시. amr id가 t<번호>일 때만(f<순번>은 아직 추적 전, d·o는 물체 번호)."""
+    oid = str(obj.get('id') or '')
+    return f' #{oid[1:]}' if oid[:1] == 't' and oid[1:].isdigit() else ''
 
 
 def direction(center_x, width):
@@ -75,7 +97,7 @@ def object_rows(objects, image_width=512, limit=8):
     rows = []
     for o in ordered[:limit]:
         d = distance(o)
-        rows.append(f"{label(o['class_id'])}  {f'{d:.1f}m' if d is not None else '거리 없음'}  {direction(o['bbox'][0], image_width)}")
+        rows.append(f"{label(o['class_id'])}{track_tag(o)}  {f'{d:.1f}m' if d is not None else '거리 없음'}  {direction(o['bbox'][0], image_width)}")
     return rows, len(objects)
 
 

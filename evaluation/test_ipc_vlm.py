@@ -131,7 +131,7 @@ class RecordTests(unittest.TestCase):
 
 
 class ViewTests(unittest.TestCase):
-    OBJECTS = [dict(id='p', class_id='person', score=0.9, bbox=[100, 100, 40, 80], position=[0, 0, float('nan')]),
+    OBJECTS = [dict(id='t3', class_id='person', score=0.9, bbox=[100, 100, 40, 80], position=[0, 0, float('nan')]),
                dict(id='a', class_id='registered:our_amr', score=0.7, bbox=[400, 200, 100, 60], position=[0.5, 0, 0.8]),
                dict(id='o', class_id='obstacle', score=1.0, bbox=[256, 150, 30, 30], position=[0, 0, 4.2])]
 
@@ -139,7 +139,7 @@ class ViewTests(unittest.TestCase):
         from src.ipc_view import object_rows
         rows, total = object_rows(self.OBJECTS, 512)
         self.assertEqual(total, 3)
-        self.assertEqual(rows, ['our_amr  0.8m  오른쪽', '장애물  4.2m  가운데', '사람  거리 없음  왼쪽'])
+        self.assertEqual(rows, ['our_amr  0.8m  오른쪽', '장애물  4.2m  가운데', '사람 #3  거리 없음  왼쪽'])
 
     def test_overlay_hides_far_unless_asked(self):
         from PIL import Image

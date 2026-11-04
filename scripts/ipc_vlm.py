@@ -14,6 +14,7 @@ import time
 import uuid
 
 ROOT = Path(os.environ.get('VLM_PROJECT_ROOT', Path(__file__).resolve().parents[1])).resolve()
+sys.path.insert(0, str(ROOT))  # src 모듈(화면 그리기·통로)
 LABELS = {'present':'있음', 'not_observed':'관찰되지 않음', 'unknown':'판단 불가',
           'clear':'열린 통로', 'blocked_suspected':'차단 의심', 'unavailable':'평가 불가'}
 MODE_NAMES = {'states':'path512_v2', 'sentence':'문장 출력', 'append_summary':'path512_v2 + summary'}
@@ -416,6 +417,8 @@ class Link:
         self.depth_sent = self.depth_missing = self.walls_relayed = 0
         self.registry = dict(version=None, sent=0, bytes=0, error=None)
         self.record = dict(frames=0, objects=0)
+        from src.ipc_view import Rate
+        self.rates = dict(display=Rate(), amr=Rate(), send=Rate(), objects=Rate(), vlm=Rate())  # 단계별 실제 초당 처리 수
         self.objects = dict(at=0., items=None, delay_ms=None)  # Jetson 물체 결과 최신값(화면용)
         self.jetson = {}  # Jetson 물체 노드 진단 최신값
         self.last_sent_seq = 0
@@ -474,6 +477,7 @@ class Link:
                                     received_monotonic=now, frame_to_output_ms=(now-sent['captured_monotonic'])*1000,
                                     publish_to_result_ms=(now-sent['published_monotonic'])*1000)
                         self.received += 1
+                        self.rates['vlm'].tick()
                         self.failures += not item['success']
                         self.latency_sum += item['frame_to_output_ms']
                         self.latency_max = max(self.latency_max, item['frame_to_output_ms'])
@@ -510,6 +514,7 @@ class Link:
                     det_pub = node.create_publisher(Detection2DArray, prefix+'/detections',
                                                     QoSProfile(depth=10, reliability=ReliabilityPolicy.RELIABLE))
                     def on_detections(msg):
+                        self.rates['amr'].tick()
                         pending[msg.header.stamp.sec*1_000_000_000 + msg.header.stamp.nanosec] = msg
                         while len(pending) > 20:
                             pending.popitem(last=False)
@@ -608,6 +613,7 @@ class Link:
                 from diagnostic_msgs.msg import DiagnosticArray
                 from vision_msgs.msg import Detection2DArray as _Objects
                 def on_objects(msg):
+                    self.rates['objects'].tick()
                     stamp = msg.header.stamp.sec*1_000_000_000 + msg.header.stamp.nanosec
                     items = detections_json(msg)
                     now = time.monotonic()
@@ -665,8 +671,10 @@ class Link:
                     pub.publish(msg)
                     self.last_sent_seq = seq
                     self.sent += 1
+                    self.rates['send'].tick()
                     if record_dir is not None and time.monotonic() >= record_state['next']:
-                        record_state['next'] = time.monotonic()+record_period
+                        # 전송 주기에 밀려 간격이 늘어나지 않게 예정 시각 기준으로 다음 시각을 잡는다.
+                        record_state['next'] = max(record_state['next']+record_period, time.monotonic()+record_period/2)
                         (record_dir/f'{stamp}_image.png').write_bytes(bytes(raw))
                         if record_state['depth'] is not None:
                             # compressedDepth 머리말 12바이트를 뺀 16비트 PNG(mm)
@@ -750,15 +758,15 @@ def show_window(args, camera, link, stop, settings):
     captured_snapshot = False
     show_corridor = settings['ipc'].get('show_corridor', True)
     floor_stale_s = settings['ipc'].get('floor_plane_stale_s', 5.0)
-    sys.path.insert(0, str(ROOT))
     if show_corridor:
         from src.corridor import corridor_polygon, draw_corridor, valid_plane
     from src import ipc_view
     label_font, korean = ipc_view.load_font(14)
     objects_stale_s = settings['ipc'].get('objects_stale_s', 1.0)
     send_width = 512.0  # 물체 좌표 기준(전송 영상 너비)
+    panel_at = 0.
     def tick():
-        nonlocal shown, captured_snapshot
+        nonlocal shown, captured_snapshot, panel_at
         now = time.monotonic()
         if stop.is_set() or (args.duration and now-started >= args.duration):
             stop.set()
@@ -771,7 +779,7 @@ def show_window(args, camera, link, stop, settings):
             h,w = packet[3].shape[:2]
             width = display_width
             video_box.configure(height=round(h*width/w))
-            picture = cv2.resize(packet[3],(width,round(h*width/w)),interpolation=cv2.INTER_AREA)
+            picture = cv2.resize(packet[3],(width,round(h*width/w)),interpolation=cv2.INTER_LINEAR)
             if show_depth.get() and isinstance(camera, RosCamera):
                 depth_view, _ = camera.depth_for(packet[2], 50_000_000)
                 if depth_view is not None:
@@ -788,9 +796,17 @@ def show_window(args, camera, link, stop, settings):
                                  font=label_font, korean=korean)
             view.image = ImageTk.PhotoImage(shown_image)
             view.configure(image=view.image, width=0, height=0, text='')
+            link.rates['display'].tick()
         elif packet is None and shown == -1:
             view.configure(text='카메라 연결 대기')
-        camera_text.configure(text=(f'RGB {packet[3].shape[1]}×{packet[3].shape[0]}  |  {fps:.1f} FPS  |  프레임 {packet[0]}' if camera_ok else (camera_error or '카메라 프레임 수신 지연')))
+        # 글자 패널은 초당 4번만 다시 쓴다(매번 쓰면 영상 갱신이 초당 9번까지 떨어짐).
+        if now-panel_at < 0.25:
+            root.after(15,tick)
+            return
+        panel_at = now
+        rates = link.rates
+        camera_text.configure(text=(f"초당 처리: 카메라 {fps:.0f}  화면 {rates['display'].value():.0f}  amr {rates['amr'].value():.1f}  전송 {rates['send'].value():.1f}  "
+                                    f"물체 {rates['objects'].value():.1f}  VLM {rates['vlm'].value():.1f}" if camera_ok else (camera_error or '카메라 프레임 수신 지연')))
         result,status,status_at,error = link.snapshot()
         online = now-status_at < settings['ipc']['stale_seconds']
         state = status.get('state','waiting')
@@ -802,7 +818,7 @@ def show_window(args, camera, link, stop, settings):
         valid = bool(done and camera_ok and online and state in ('ready','busy') and now-result['captured_monotonic'] <= settings['ipc']['stale_seconds'])
         lines=[f'Jetson: {connection}']
         if settings['ipc'].get('record_enable'):
-            lines.append(f"기록 중 {int((now-started)//60):02d}:{int((now-started)%60):02d}  (영상 {link.record['frames']}장, 물체 {link.record['objects']}건)")
+            lines.append('기록 중')
         lines.extend(['', '분석 결과' if valid else '분석 결과 (현재 판단 아님)'])
         query_set = (result or status).get('query_set')
         v1 = query_set == 'vlm_amr_v1'
@@ -900,7 +916,7 @@ def show_window(args, camera, link, stop, settings):
             except Exception as exc:
                 print(f'화면 캡처 실패: {exc}',flush=True)
                 captured_snapshot = True
-        root.after(33,tick)
+        root.after(15,tick)
     root.after(0,tick)
     root.mainloop()
 
@@ -997,7 +1013,8 @@ def main():
             camera_reconnects=camera.reconnects,camera_error=camera.error,sent=link.sent,received=link.received,failures=link.failures,
             unmatched=link.unmatched,invalid=link.invalid,floor_plane_relayed=link.floor_relayed,
             depth_sent=link.depth_sent,depth_missing=link.depth_missing,walls_relayed=link.walls_relayed,
-            registry=link.registry,record=link.record,error=error or link.error,
+            registry=link.registry,record=link.record,rates_last3s={k:round(v.value(),2) for k,v in link.rates.items()},
+            error=error or link.error,
             mean_frame_to_output_ms=link.latency_sum/link.received if link.received else None,
             max_frame_to_output_ms=link.latency_max if link.received else None)
         (args.output_dir/'session.json').write_text(json.dumps(session,ensure_ascii=False,indent=2))
