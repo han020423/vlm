@@ -80,6 +80,16 @@ def overlay(image, objects, scale, names=True, far=False, near_m=3.0, font=None,
     return count
 
 
+# 화면 보기 단축키: 영문·한글 입력 상태 모두 받는다.
+VIEW_KEYS = dict(b='boxes', n='names', p='path', d='depth', f='far')
+VIEW_KEYS.update({'ㅠ': 'boxes', 'ㅜ': 'names', 'ㅔ': 'path', 'ㅇ': 'depth', 'ㄹ': 'far'})
+
+
+def view_key(char):
+    """눌린 글자 → 보기 항목 이름. 해당 없으면 None."""
+    return VIEW_KEYS.get((char or '').lower())
+
+
 def track_tag(obj):
     """YOLO 추적 번호 표시. amr id가 t<번호>일 때만(f<순번>은 아직 추적 전, d·o는 물체 번호)."""
     oid = str(obj.get('id') or '')

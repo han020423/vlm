@@ -141,6 +141,13 @@ class ViewTests(unittest.TestCase):
         self.assertEqual(total, 3)
         self.assertEqual(rows, ['our_amr  0.8m  오른쪽', '장애물  4.2m  가운데', '사람 #3  거리 없음  왼쪽'])
 
+    def test_view_keys_work_in_english_and_korean_input(self):
+        from src.ipc_view import view_key
+        self.assertEqual([view_key(c) for c in 'bNpDf'], ['boxes', 'names', 'path', 'depth', 'far'])
+        self.assertEqual(view_key('ㅇ'), 'depth')
+        self.assertIsNone(view_key('x'))
+        self.assertIsNone(view_key(''))
+
     def test_overlay_hides_far_unless_asked(self):
         from PIL import Image
         from src.ipc_view import load_font, overlay

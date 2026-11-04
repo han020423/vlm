@@ -743,13 +743,20 @@ def show_window(args, camera, link, stop, settings):
     toggles = tk.Frame(left,bg='white')
     toggles.pack(fill='x',pady=(6,0))
     show_boxes, show_names, show_path, show_depth, show_far = (tk.BooleanVar(value=v) for v in (True,True,True,False,False))
-    for text,var in (('박스',show_boxes),('이름·거리',show_names),('통로',show_path),('깊이 겹쳐 보기',show_depth),('3m 밖 박스',show_far)):
+    view_vars = dict(boxes=show_boxes, names=show_names, path=show_path, depth=show_depth, far=show_far)
+    for text,var in (('박스(B)',show_boxes),('이름·거리(N)',show_names),('통로(P)',show_path),('깊이 겹쳐 보기(D)',show_depth),('3m 밖 박스(F)',show_far)):
         tk.Checkbutton(toggles,text=text,variable=var,bg='white',fg='black',selectcolor='white',activebackground='white',bd=0).pack(side='left',padx=(0,10))
+    def on_key(event):
+        from src import ipc_view as view
+        name = view.view_key(event.char)
+        if name:
+            view_vars[name].set(not view_vars[name].get())
+    root.bind('<Key>', on_key)
     camera_text = tk.Label(left,bg='white',fg='black',anchor='w')
     camera_text.pack(fill='x',pady=(6,0))
     right=tk.Frame(body,bg='white')
     right.pack(side='right',fill='both',padx=(16,0))
-    information=tk.Text(right,width=31,height=38,bg='white',fg='black',bd=0,
+    information=tk.Text(right,width=30,height=26,bg='white',fg='black',bd=0,
                         highlightthickness=0,wrap='word',state='disabled',cursor='arrow')
     information.pack(fill='both',expand=True,pady=(0,12))
     ttk.Button(right, text='종료', command=stop.set).pack(side='bottom',fill='x')
@@ -858,7 +865,7 @@ def show_window(args, camera, link, stop, settings):
             lines.extend(['',f'설명: {text}'])
         objects_at, objects_now, objects_delay, jetson = link.objects_snapshot()
         if objects_now is not None and now-objects_at <= objects_stale_s:
-            rows, total = ipc_view.object_rows(objects_now, send_width)
+            rows, total = ipc_view.object_rows(objects_now, send_width, limit=6)
             lines.extend(['', f'물체 (가까운 순, 전체 {total}개)']+[f'  {row}' for row in rows])
             if total > len(rows):
                 lines.append(f'  외 {total-len(rows)}개')
@@ -892,8 +899,7 @@ def show_window(args, camera, link, stop, settings):
         else:
             lines.append('첫 추론 결과 대기 중')
         lines.extend(['',f'송신: {link.sent} / 수신: {link.received}',
-                      '', '모델: Qwen3-VL-2B',f"설정: {V2_NAME if query_set == 'vlm_amr_v2' else V1_NAME if v1 else MODE_NAMES[mode]}",'',
-                      '영상은 실시간으로 갱신됩니다.','결과는 분석 프레임 기준입니다.'])
+                      f"설정: {V2_NAME if query_set == 'vlm_amr_v2' else V1_NAME if v1 else MODE_NAMES[mode]}"])
         information.configure(state='normal')
         information.delete('1.0','end')
         information.insert('1.0','\n'.join(lines))
