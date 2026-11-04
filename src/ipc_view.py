@@ -1,0 +1,91 @@
+"""IPC 통합 화면 그리기(ROS 없음): Jetson 물체 박스·이름·거리, 깊이 겹쳐 보기, 물체 목록.
+
+물체는 ipc_vlm.detections_json 형식: {id, class_id, score, bbox[중심x, 중심y, 폭, 높이], position[x, y, z]}.
+좌표는 전송 영상(512) 기준이고 scale로 화면 크기에 맞춘다.
+"""
+import math
+from pathlib import Path
+
+import cv2
+import numpy as np
+from PIL import ImageDraw, ImageFont
+
+FONT_PATHS = ('/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc', '/usr/share/fonts/truetype/noto/NotoSansCJK-Regular.ttc',
+              '/usr/share/fonts/truetype/nanum/NanumGothic.ttf', 'C:/Windows/Fonts/malgun.ttf')
+COLORS = dict(person=(0, 150, 255), registered=(200, 0, 220), obstacle=(255, 140, 0), other=(0, 180, 60))
+KOREAN = {'person': '사람', 'obstacle': '장애물'}
+
+
+def load_font(size=14):
+    """(글꼴, 한글 가능 여부). 한글 글꼴이 없으면 기본 글꼴과 영어 이름을 쓴다."""
+    for path in FONT_PATHS:
+        if Path(path).exists():
+            return ImageFont.truetype(path, size), True
+    return ImageFont.load_default(), False
+
+
+def distance(obj):
+    z = (obj.get('position') or [None, None, None])[2]
+    return z if z is not None and math.isfinite(z) and z > 0 else None
+
+
+def kind(class_id):
+    if class_id in ('person', 'obstacle'):
+        return class_id
+    return 'registered' if str(class_id).startswith('registered:') else 'other'
+
+
+def label(class_id, korean=True):
+    name = str(class_id).split(':', 1)[1] if str(class_id).startswith('registered:') else str(class_id)
+    return KOREAN.get(name, name) if korean else name
+
+
+def overlay(image, objects, scale, names=True, far=False, near_m=3.0, font=None, korean=True):
+    """PIL RGB 영상에 물체 박스를 그린다(제자리). far가 거짓이면 near_m 밖 박스는 그리지 않는다. 그린 수를 돌려준다."""
+    draw = ImageDraw.Draw(image)
+    count = 0
+    for o in objects:
+        d = distance(o)
+        is_near = d is not None and d <= near_m
+        # 거리를 모르는 YOLO 박스(사람 등)는 숨기지 않는다.
+        if not far and d is not None and not is_near:
+            continue
+        cx, cy, w, h = (v * scale for v in o['bbox'])
+        box = [cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2]
+        color = COLORS[kind(o['class_id'])]
+        draw.rectangle(box, outline=color, width=3 if is_near or d is None else 1)
+        count += 1
+        if names:
+            text = label(o['class_id'], korean) + (f' {d:.1f}m' if d is not None else '')
+            x, y = max(0, box[0]), max(0, box[1])
+            left, top, right, bottom = draw.textbbox((x + 3, y + 1), text, font=font)
+            draw.rectangle([left - 3, top - 1, right + 3, bottom + 1], fill=color)
+            draw.text((x + 3, y + 1), text, fill=(255, 255, 255), font=font)
+    return count
+
+
+def direction(center_x, width):
+    ratio = center_x / width if width else 0.5
+    return '왼쪽' if ratio < 1 / 3 else ('오른쪽' if ratio > 2 / 3 else '가운데')
+
+
+def object_rows(objects, image_width=512, limit=8):
+    """오른쪽 패널용 문장 목록(가까운 순, 거리 모르면 뒤로)과 전체 수."""
+    ordered = sorted(objects, key=lambda o: (distance(o) is None, distance(o) or 0.0))
+    rows = []
+    for o in ordered[:limit]:
+        d = distance(o)
+        rows.append(f"{label(o['class_id'])}  {f'{d:.1f}m' if d is not None else '거리 없음'}  {direction(o['bbox'][0], image_width)}")
+    return rows, len(objects)
+
+
+def depth_blend(picture, depth_mm, max_m=5.0, alpha=0.45):
+    """BGR 화면에 깊이(mm)를 색으로 겹친다. 깊이 없는 곳은 원래 영상 그대로."""
+    h, w = picture.shape[:2]
+    d = cv2.resize(depth_mm, (w, h), interpolation=cv2.INTER_NEAREST).astype(np.float32) / 1000.0
+    valid = d > 0
+    level = (np.clip(d / max_m, 0, 1) * 255).astype(np.uint8)
+    color = cv2.applyColorMap(255 - level, cv2.COLORMAP_JET)
+    out = picture.copy()
+    out[valid] = (alpha * color[valid] + (1 - alpha) * picture[valid]).astype(np.uint8)
+    return out

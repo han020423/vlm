@@ -18,7 +18,7 @@ runtime_files = [
     # jetson_objects.py는 IPC에서 실행하지 않지만 CMakeLists가 설치하므로 빌드에 필요하다.
     'scripts/ipc_vlm.py', 'scripts/jetson_vlm.py', 'scripts/jetson_objects.py', 'scripts/ros2_link_env.sh',
     'config/ipc_vlm.json',
-    'src/corridor.py',
+    'src/corridor.py', 'src/ipc_view.py',
 ]
 files = {name: runtime / name for name in runtime_files}
 files.update({name: assets / name for name in ['setup_ipc.sh', 'scripts/ipc_env.bash', 'README.txt']})

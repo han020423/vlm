@@ -130,6 +130,36 @@ class RecordTests(unittest.TestCase):
         self.assertIsNone(out[1]['class_id'])
 
 
+class ViewTests(unittest.TestCase):
+    OBJECTS = [dict(id='p', class_id='person', score=0.9, bbox=[100, 100, 40, 80], position=[0, 0, float('nan')]),
+               dict(id='a', class_id='registered:our_amr', score=0.7, bbox=[400, 200, 100, 60], position=[0.5, 0, 0.8]),
+               dict(id='o', class_id='obstacle', score=1.0, bbox=[256, 150, 30, 30], position=[0, 0, 4.2])]
+
+    def test_rows_sorted_by_distance_with_direction(self):
+        from src.ipc_view import object_rows
+        rows, total = object_rows(self.OBJECTS, 512)
+        self.assertEqual(total, 3)
+        self.assertEqual(rows, ['our_amr  0.8m  오른쪽', '장애물  4.2m  가운데', '사람  거리 없음  왼쪽'])
+
+    def test_overlay_hides_far_unless_asked(self):
+        from PIL import Image
+        from src.ipc_view import load_font, overlay
+        font, korean = load_font(14)
+        image = Image.new('RGB', (640, 480))
+        self.assertEqual(overlay(image, self.OBJECTS, 1.25, far=False, font=font, korean=korean), 2)  # 거리 없는 사람은 표시
+        self.assertEqual(overlay(image, self.OBJECTS, 1.25, far=True, font=font, korean=korean), 3)
+
+    def test_depth_blend_keeps_pixels_without_depth(self):
+        import numpy as np
+        from src.ipc_view import depth_blend
+        picture = np.full((48, 64, 3), 100, np.uint8)
+        depth = np.zeros((24, 32), np.uint16)
+        depth[:12] = 2000
+        out = depth_blend(picture, depth)
+        self.assertTrue((out[40:] == 100).all())
+        self.assertFalse((out[:10] == 100).all())
+
+
 class OutputModeTests(unittest.TestCase):
     SENT = {'stamp_ns': 7, 'input_sha256': 'abc'}
     STATES = {'people': 'present', 'equipment': 'not_observed', 'path': 'clear'}

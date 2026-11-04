@@ -416,6 +416,8 @@ class Link:
         self.depth_sent = self.depth_missing = self.walls_relayed = 0
         self.registry = dict(version=None, sent=0, bytes=0, error=None)
         self.record = dict(frames=0, objects=0)
+        self.objects = dict(at=0., items=None, delay_ms=None)  # Jetson 물체 결과 최신값(화면용)
+        self.jetson = {}  # Jetson 물체 노드 진단 최신값
         self.last_sent_seq = 0
         self.last_result_seq = 0
         self.sent_frames = OrderedDict()
@@ -425,6 +427,11 @@ class Link:
     def snapshot(self):
         with self.lock:
             return self.last_result, dict(self.status), self.status_at, self.error
+
+    def objects_snapshot(self):
+        """(수신 시각 monotonic, 물체 목록 또는 None, 카메라 수집→물체 도착 ms 또는 None, Jetson 진단 dict)."""
+        with self.lock:
+            return self.objects['at'], self.objects['items'], self.objects['delay_ms'], dict(self.jetson)
 
     def floor_snapshot(self):
         """(수신 시각 monotonic, 최신 바닥 평면 dict 또는 None)."""
@@ -593,18 +600,30 @@ class Link:
                 record_dir = None
                 record_state = {'depth': None, 'next': 0.0}
                 if self.config['ipc'].get('record_enable'):
-                    from vision_msgs.msg import Detection2DArray as _Dets
                     record_dir = self.output/'record'
                     record_dir.mkdir(parents=True, exist_ok=True)
                     record_period = 1/float(self.config['ipc'].get('record_hz', 1.0))
                     objects_log = (record_dir/'objects.jsonl').open('a', buffering=1)
-                    def on_objects(msg):
-                        stamp = msg.header.stamp.sec*1_000_000_000 + msg.header.stamp.nanosec
-                        objects_log.write(json.dumps(dict(stamp_ns=stamp, received_monotonic=time.monotonic(),
-                                                          objects=detections_json(msg)), ensure_ascii=False)+'\n')
+                # Jetson 물체 결과: 화면 표시용 최신값 보관, record_enable이면 전부 기록.
+                from diagnostic_msgs.msg import DiagnosticArray
+                from vision_msgs.msg import Detection2DArray as _Objects
+                def on_objects(msg):
+                    stamp = msg.header.stamp.sec*1_000_000_000 + msg.header.stamp.nanosec
+                    items = detections_json(msg)
+                    now = time.monotonic()
+                    sent = self.sent_frames.get(f'{self.source}:{stamp}')
+                    with self.lock:
+                        self.objects = dict(at=now, items=items, delay_ms=(now-sent['captured_monotonic'])*1000 if sent else None)
+                    if record_dir is not None:
+                        objects_log.write(json.dumps(dict(stamp_ns=stamp, received_monotonic=now, objects=items), ensure_ascii=False)+'\n')
                         self.record['objects'] += 1
-                    node.create_subscription(_Dets, prefix+'/objects', on_objects,
-                                             QoSProfile(depth=10, reliability=ReliabilityPolicy.RELIABLE))
+                def on_diagnostics(msg):
+                    for st in msg.status:
+                        if st.name == 'jetson_objects':
+                            with self.lock:
+                                self.jetson = {kv.key: kv.value for kv in st.values}
+                node.create_subscription(_Objects, prefix+'/objects', on_objects, QoSProfile(depth=10, reliability=ReliabilityPolicy.RELIABLE))
+                node.create_subscription(DiagnosticArray, '/diagnostics', on_diagnostics, 10)
                 def send_frame(seq, captured, stamp, frame, det_msg=None):
                     raw = encode_image(frame)
                     record_state['depth'] = None
@@ -712,11 +731,17 @@ def show_window(args, camera, link, stop, settings):
     video_box.pack_propagate(False)
     view = tk.Label(video_box,bg='#eeeeee',fg='black',text='카메라 연결 대기',bd=0)
     view.pack(fill='both',expand=True)
+    # 화면 보기 선택(그리기만 바뀌고 전송·처리는 그대로)
+    toggles = tk.Frame(left,bg='white')
+    toggles.pack(fill='x',pady=(6,0))
+    show_boxes, show_names, show_path, show_depth, show_far = (tk.BooleanVar(value=v) for v in (True,True,True,False,False))
+    for text,var in (('박스',show_boxes),('이름·거리',show_names),('통로',show_path),('깊이 겹쳐 보기',show_depth),('3m 밖 박스',show_far)):
+        tk.Checkbutton(toggles,text=text,variable=var,bg='white',fg='black',selectcolor='white',activebackground='white',bd=0).pack(side='left',padx=(0,10))
     camera_text = tk.Label(left,bg='white',fg='black',anchor='w')
     camera_text.pack(fill='x',pady=(6,0))
     right=tk.Frame(body,bg='white')
     right.pack(side='right',fill='both',padx=(16,0))
-    information=tk.Text(right,width=31,height=25,bg='white',fg='black',bd=0,
+    information=tk.Text(right,width=31,height=38,bg='white',fg='black',bd=0,
                         highlightthickness=0,wrap='word',state='disabled',cursor='arrow')
     information.pack(fill='both',expand=True,pady=(0,12))
     ttk.Button(right, text='종료', command=stop.set).pack(side='bottom',fill='x')
@@ -725,9 +750,13 @@ def show_window(args, camera, link, stop, settings):
     captured_snapshot = False
     show_corridor = settings['ipc'].get('show_corridor', True)
     floor_stale_s = settings['ipc'].get('floor_plane_stale_s', 5.0)
+    sys.path.insert(0, str(ROOT))
     if show_corridor:
-        sys.path.insert(0, str(ROOT))
         from src.corridor import corridor_polygon, draw_corridor, valid_plane
+    from src import ipc_view
+    label_font, korean = ipc_view.load_font(14)
+    objects_stale_s = settings['ipc'].get('objects_stale_s', 1.0)
+    send_width = 512.0  # 물체 좌표 기준(전송 영상 너비)
     def tick():
         nonlocal shown, captured_snapshot
         now = time.monotonic()
@@ -743,12 +772,21 @@ def show_window(args, camera, link, stop, settings):
             width = display_width
             video_box.configure(height=round(h*width/w))
             picture = cv2.resize(packet[3],(width,round(h*width/w)),interpolation=cv2.INTER_AREA)
-            if show_corridor:
+            if show_depth.get() and isinstance(camera, RosCamera):
+                depth_view, _ = camera.depth_for(packet[2], 50_000_000)
+                if depth_view is not None:
+                    picture = ipc_view.depth_blend(picture, depth_view)
+            if show_corridor and show_path.get():
                 floor_at, floor = link.floor_snapshot()
                 if floor is not None and now-floor_at <= floor_stale_s and valid_plane(floor):
                     # Jetson이 VLM에 보내는 것과 같은 통로(src/corridor.py)를 같은 바닥 평면으로 화면에 겹친다.
                     picture = draw_corridor(picture, corridor_polygon(floor['camera_k'], floor), width/float(floor['image_width']))
-            view.image = ImageTk.PhotoImage(Image.fromarray(cv2.cvtColor(picture,cv2.COLOR_BGR2RGB)))
+            shown_image = Image.fromarray(cv2.cvtColor(picture,cv2.COLOR_BGR2RGB))
+            objects_at, objects_now, _, _ = link.objects_snapshot()
+            if show_boxes.get() and objects_now and now-objects_at <= objects_stale_s:
+                ipc_view.overlay(shown_image, objects_now, width/send_width, names=show_names.get(), far=show_far.get(),
+                                 font=label_font, korean=korean)
+            view.image = ImageTk.PhotoImage(shown_image)
             view.configure(image=view.image, width=0, height=0, text='')
         elif packet is None and shown == -1:
             view.configure(text='카메라 연결 대기')
@@ -762,7 +800,10 @@ def show_window(args, camera, link, stop, settings):
         has_states = bool(result and mode != 'sentence' and (result['success'] or result.get('state_success')))
         done = bool(result and (result['success'] or has_states))
         valid = bool(done and camera_ok and online and state in ('ready','busy') and now-result['captured_monotonic'] <= settings['ipc']['stale_seconds'])
-        lines=[f'Jetson: {connection}','', '분석 결과' if valid else '분석 결과 (현재 판단 아님)']
+        lines=[f'Jetson: {connection}']
+        if settings['ipc'].get('record_enable'):
+            lines.append(f"기록 중 {int((now-started)//60):02d}:{int((now-started)%60):02d}  (영상 {link.record['frames']}장, 물체 {link.record['objects']}건)")
+        lines.extend(['', '분석 결과' if valid else '분석 결과 (현재 판단 아님)'])
         query_set = (result or status).get('query_set')
         v1 = query_set == 'vlm_amr_v1'
         if query_set == 'vlm_amr_v2':
@@ -799,12 +840,27 @@ def show_window(args, camera, link, stop, settings):
             else:
                 text = '생성 실패' if has_states else '—'
             lines.extend(['',f'설명: {text}'])
-        if result and result.get('object_context'):
+        objects_at, objects_now, objects_delay, jetson = link.objects_snapshot()
+        if objects_now is not None and now-objects_at <= objects_stale_s:
+            rows, total = ipc_view.object_rows(objects_now, send_width)
+            lines.extend(['', f'물체 (가까운 순, 전체 {total}개)']+[f'  {row}' for row in rows])
+            if total > len(rows):
+                lines.append(f'  외 {total-len(rows)}개')
+        elif result and result.get('object_context'):
             context = result['object_context']
             registered = sum(o['class_id'].startswith('registered:') for o in context['objects'])
             lines.extend(['', f"물체 정보: {len(context['objects'])}개 (등록 {registered})" if context['status'] == 'ok'
                           else '물체 정보: 없음 (amr 결과 미수신)'])
         lines.append('')
+        if objects_delay is not None:
+            lines.append(f'수집 → 물체: {objects_delay:.0f} ms')
+        if jetson:
+            load = ' / '.join(t for t in (f"GPU {jetson['gpu_pct']}%" if 'gpu_pct' in jetson else None,
+                                          f"온도 {jetson['temp_c']}°C" if 'temp_c' in jetson else None) if t)
+            if load:
+                lines.append(f'Jetson {load}')
+            if jetson.get('gallery_objects') not in (None, '0'):
+                lines.append(f"갤러리: {jetson['gallery_objects']}종 {jetson.get('gallery_photos', '?')}장")
         if result:
             age = now-result['captured_monotonic']
             if done:

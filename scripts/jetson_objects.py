@@ -37,6 +37,25 @@ from src.objects import core
 AMR_CLASSES = ('obstacle',)
 
 
+def jetson_load():
+    """Jetson GPU 사용률(%)과 가장 높은 온도(tj, °C). 읽을 수 없으면 빈 값(PC 시험)."""
+    out = {}
+    for path in ('/sys/devices/platform/gpu.0/load', '/sys/devices/gpu.0/load'):
+        try:
+            out['gpu_pct'] = round(int(Path(path).read_text()) / 10)
+            break
+        except (OSError, ValueError):
+            continue
+    try:
+        for zone in Path('/sys/class/thermal').glob('thermal_zone*'):
+            if (zone / 'type').read_text().strip() == 'tj-thermal':
+                out['temp_c'] = round(int((zone / 'temp').read_text()) / 1000)
+                break
+    except (OSError, ValueError):
+        pass
+    return out
+
+
 def stamp_ns(header):
     return header.stamp.sec * 1_000_000_000 + header.stamp.nanosec
 
@@ -259,6 +278,7 @@ class ObjectsNode(Node):
     def publish_diagnostics(self):
         recent = list(self.times)
         values = dict(self.stats, **{f'gallery_{k}': v for k, v in self.gallery_info.items()})
+        values.update(jetson_load())
         for key in ('total_ms', 'sam_ms', 'segment_ms', 'registry_ms', 'decode_ms', 'objects'):
             vals = [t[key] for t in recent]
             if vals:
