@@ -80,6 +80,32 @@ def overlay(image, objects, scale, names=True, far=False, near_m=3.0, font=None,
     return count
 
 
+class Trails:
+    """YOLO 추적 물체(id t<번호>)가 지나온 박스 중심선. amr 창과 같이 최근 30개 점을 쓴다."""
+    def __init__(self, length=30, keep_s=2.0):
+        self.length, self.keep_s, self.last_at = length, keep_s, None
+        self.paths = {}  # id → dict(points, seen, kind)
+
+    def update(self, objects, at):
+        """at(결과 수신 시각)이 바뀔 때만 점을 더한다. 화면 갱신이 물체 결과보다 잦아서다."""
+        if at == self.last_at:
+            return
+        self.last_at = at
+        for o in objects or []:
+            if track_tag(o):
+                path = self.paths.setdefault(o['id'], dict(points=deque(maxlen=self.length), seen=at, kind=kind(o['class_id'])))
+                path['points'].append((o['bbox'][0], o['bbox'][1]))
+                path['seen'] = at
+        for key in [k for k, p in self.paths.items() if at - p['seen'] > self.keep_s]:
+            del self.paths[key]
+
+    def draw(self, image, scale):
+        draw = ImageDraw.Draw(image)
+        for path in self.paths.values():
+            if len(path['points']) >= 2:
+                draw.line([(x * scale, y * scale) for x, y in path['points']], fill=COLORS[path['kind']], width=2)
+
+
 # 화면 보기 단축키: 영문·한글 입력 상태 모두 받는다.
 VIEW_KEYS = dict(b='boxes', n='names', w='region', p='path', d='depth', f='far')
 VIEW_KEYS.update({'ㅠ': 'boxes', 'ㅜ': 'names', 'ㅈ': 'region', 'ㅔ': 'path', 'ㅇ': 'depth', 'ㄹ': 'far'})

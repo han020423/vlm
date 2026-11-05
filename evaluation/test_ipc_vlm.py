@@ -175,6 +175,18 @@ class ViewTests(unittest.TestCase):
         self.assertGreater(wall[:40, :60].mean(), 0.5)   # 벽 칸
         self.assertFalse(wall[80:].any())
 
+    def test_trails_follow_tracked_objects_only(self):
+        from src.ipc_view import Trails
+        trails = Trails(length=3, keep_s=2.0)
+        person = lambda x: dict(id='t3', class_id='person', bbox=[x, 100, 40, 80])
+        other = dict(id='f0', class_id='person', bbox=[10, 10, 5, 5])
+        for at, x in ((1.0, 10), (1.0, 99), (1.2, 20), (1.4, 30), (1.6, 40)):
+            trails.update([person(x), other], at)
+        self.assertEqual(list(trails.paths), ['t3'])                     # f 번호는 추적 전이라 선을 안 그린다
+        self.assertEqual([p[0] for p in trails.paths['t3']['points']], [20, 30, 40])  # 같은 결과는 한 번만, 최근 3개
+        trails.update([], 4.0)
+        self.assertEqual(trails.paths, {})                               # 2초 넘게 안 보이면 지운다
+
     def test_depth_blend_keeps_pixels_without_depth(self):
         import numpy as np
         from src.ipc_view import depth_blend

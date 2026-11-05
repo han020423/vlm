@@ -780,6 +780,7 @@ def show_window(args, camera, link, stop, settings):
     label_font, korean = ipc_view.load_font(14)
     objects_stale_s = settings['ipc'].get('objects_stale_s', 1.0)
     send_width = 512.0  # 물체 좌표 기준(전송 영상 너비)
+    trails = ipc_view.Trails()
     region_cache = {'at': 0., 'masks': None}
     region_period_s = settings['ipc'].get('region_period_s', 0.2)  # 바닥·벽 영역은 초당 5번만 다시 계산
     walls_stale_s = settings['ipc'].get('walls_stale_s', 1.5)
@@ -818,6 +819,9 @@ def show_window(args, camera, link, stop, settings):
                     picture = draw_corridor(picture, corridor_polygon(floor['camera_k'], floor), width/float(floor['image_width']))
             shown_image = Image.fromarray(cv2.cvtColor(picture,cv2.COLOR_BGR2RGB))
             objects_at, objects_now, _, _ = link.objects_snapshot()
+            trails.update(objects_now, objects_at)
+            if show_boxes.get():
+                trails.draw(shown_image, width/send_width)
             if show_boxes.get() and objects_now and now-objects_at <= objects_stale_s:
                 ipc_view.overlay(shown_image, objects_now, width/send_width, names=show_names.get(), far=show_far.get(),
                                  font=label_font, korean=korean)
