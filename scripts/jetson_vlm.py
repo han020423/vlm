@@ -30,7 +30,7 @@ OUTPUT_MODES = ('states', 'sentence', 'append_summary')
 OBJECT_CONTEXT_MODES = ('off', 'text')
 # path512_v2: 기존 세 상태 질의, vlm_amr_v1: 경로(A1)·바닥 위험(C1)·가장 가까운 사람 위치(B2),
 # vlm_amr_v2: 경로(A1)·경로 안 사람(P, amr 바닥 평면으로 통로를 칠한 사진) (src/vlm_amr_queries.py)
-QUERY_SETS = ('path512_v2', 'vlm_amr_v1', 'vlm_amr_v2')
+QUERY_SETS = ('path512_v2', 'vlm_amr_v1', 'vlm_amr_v2', 'vlm_path')
 MAX_PNG = 2 * 1024 * 1024
 
 
@@ -148,6 +148,14 @@ def model_worker(args, config):
                                       states={'path': entry['path']}, response=vlm_amr_queries.response_text(entry),
                                       amr_queries=entry, raw_calls=calls,
                                       inference_ms=(time.monotonic()-prepared)*1000)
+                    elif args.query_set == 'vlm_path':
+                        # 경로 + 이름 없는 물체 이름. --detections-source objects가 아니면 경로만 묻는다.
+                        entry, calls = vlm_amr_queries.infer_path(model, SamplingParams, uri, frame, packet.get('objects'),
+                                                                  packet.get('object_context_status', 'off'), packet.get('floor'))
+                        result.update(success=True, schema_version=3, query_set=args.query_set,
+                                      states={'path': entry['path']}, response=vlm_amr_queries.response_text(entry),
+                                      amr_queries=entry, raw_calls=calls,
+                                      inference_ms=(time.monotonic()-prepared)*1000)
                     elif args.query_set == 'vlm_amr_v2':
                         # A1은 원본, P는 amr 바닥 평면으로 통로를 칠한 사진. 바닥 정보가 없으면 P를 묻지 않는다.
                         entry, calls = vlm_amr_queries.infer_v2(model, SamplingParams, uri, frame, packet.get('floor'))
@@ -250,12 +258,13 @@ def serve(args, settings):
     registry = {'objects': {}, 'gallery_version': None}
     context_counts = {'ok': 0, 'unavailable': 0}
     # 박스 문장(object_context text)과 v1 질의(B2 대상 선택)는 같은 /vlm_live/detections를 쓴다.
-    use_detections = args.object_context == 'text' or args.query_set == 'vlm_amr_v1'
+    use_detections = args.object_context == 'text' or args.query_set == 'vlm_amr_v1' or (args.query_set == 'vlm_path' and from_objects)
     # v2는 IPC가 중계하는 amr 바닥 평면(/vlm_live/floor_plane, JSON)의 최신 값을 쓴다. 오래되면 쓰지 않는다.
     floor = {'info': None, 'received_at': 0.}
     floor_stale_s = config.get('floor_plane_stale_s', 5.0)
     floor_counts = {'ok': 0, 'unavailable': 0}
-    if args.query_set == 'vlm_amr_v2':
+    use_floor = args.query_set == 'vlm_amr_v2' or (args.query_set == 'vlm_path' and from_objects)
+    if use_floor:
         from rclpy.qos import DurabilityPolicy as _Durability
         def on_floor(msg):
             try:
@@ -409,7 +418,7 @@ def serve(args, settings):
                             context_counts[status] += 1
                             latest.update(objects=objects, object_context_status=status,
                                           registry=registry['objects'], gallery_version=registry['gallery_version'])
-                        if args.query_set == 'vlm_amr_v2':
+                        if use_floor:
                             fresh = floor['info'] is not None and time.monotonic()-floor['received_at'] <= floor_stale_s
                             floor_counts['ok' if fresh else 'unavailable'] += 1
                             latest['floor'] = floor['info'] if fresh else None
@@ -424,7 +433,7 @@ def serve(args, settings):
                         output_mode=args.output_mode, object_context=args.object_context, query_set=args.query_set,
                         received=received, replaced=replaced, processed=processed, failures=failures, invalid=invalid,
                         **({'object_context_counts': dict(context_counts)} if use_detections else {}),
-                        **({'floor_counts': dict(floor_counts)} if args.query_set == 'vlm_amr_v2' else {})))))
+                        **({'floor_counts': dict(floor_counts)} if use_floor else {})))))
     except Exception as exc:
         error = f'{type(exc).__name__}: {exc}'
         print(error, file=sys.stderr, flush=True)
@@ -446,7 +455,7 @@ def serve(args, settings):
                     worker.wait()
         session.update(ended=datetime.now().isoformat(), received=received, replaced=replaced,
                        object_context_counts=context_counts if use_detections else None,
-                       floor_counts=floor_counts if args.query_set == 'vlm_amr_v2' else None,
+                       floor_counts=floor_counts if use_floor else None,
                        processed=processed, failures=failures, invalid=invalid, error=error,
                        worker_exit_code=worker.returncode if worker else None)
         save_session()
@@ -471,7 +480,7 @@ def main():
                         help='text일 때 문장을 넣을 질의(쉼표 구분): people, equipment, path')
     parser.add_argument('--query-set', choices=QUERY_SETS, default='path512_v2',
                         help='path512_v2: 기존 세 상태, vlm_amr_v1: 경로·바닥 위험·가까운 사람 위치(amr 박스 필요), '
-                             'vlm_amr_v2: 경로·경로 안 사람(amr 바닥 평면 필요)')
+                             'vlm_amr_v2: 경로·경로 안 사람(amr 바닥 평면 필요), vlm_path: 경로 + 이름 없는 물체 카테고리(카테고리는 --detections-source objects일 때)')
     parser.add_argument('--detections-source', choices=('detections', 'objects'), default='detections',
                         help='박스 정보: detections(IPC가 중계한 amr 박스) / objects(Jetson 물체 노드 결과·등록 이름)')
     parser.add_argument('--worker', action='store_true', help=argparse.SUPPRESS)

@@ -77,6 +77,10 @@ class ObjectsNode(Node):
         self.rate_hz = float(p('rate_hz', 5.0))
         self.detections_wait_s = float(p('detections_wait_s', 0.15))
         self.cfg = {k: type(v)(p(k, v)) for k, v in core.DEFAULTS.items()}
+        # box: amr 사람 박스 안 깊이를 통째로 지운 뒤 나눈다(11/04 시험: 사람 조각 0.44→0.04/프레임). shape: SAM 모양 칸만 뺀다(예전).
+        self.person_remove = p('person_remove', 'shape')
+        if self.person_remove not in ('shape', 'box'):
+            raise ValueError('person_remove는 shape 또는 box여야 합니다.')
         models = Path(p('models_dir', '') or ROOT / 'models/jetson_sam_dino_20261102')
         backend = p('backend', 'trt')
         self.sam, self.dino = core.load_models(models, backend)
@@ -241,6 +245,10 @@ class ObjectsNode(Node):
                 passthrough.append(d)
                 if cls == 'person':
                     people.append(box)
+        if self.person_remove == 'box' and people:
+            depth = depth.copy()
+            for x1, y1, x2, y2 in people:
+                depth[max(0, int(y1)):max(0, int(math.ceil(y2))), max(0, int(x1)):max(0, int(math.ceil(x2)))] = 0
         walls = walls_from_msg(walls_msg) if walls_msg is not None else []
         t1 = time.perf_counter()
         objects, seg_t = core.segment(bgr, depth, k, floor, amr, people, walls, self.sam, self.cfg)

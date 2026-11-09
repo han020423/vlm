@@ -33,6 +33,13 @@ ros2 launch vlm_bridge jetson.launch.py
 ```
 
 `MODEL_READY`가 나오면 준비된 것이다.
+
+기본 구성(11/09): 질문 `vlm_path`, 박스 정보 `objects`, 물체 노드 켬(`config/jetson_objects.yaml` = A2, 사람 박스 통째로 빼기).
+IPC는 `camera_source:=ros depth_enable:=true detections_enable:=true`로 깊이와 amr 박스를 보내야 물체 노드가 돈다.
+등록 갤러리는 IPC `registry_path:=<갤러리 폴더>`로 보낸다. 예전 구성은 `query_set:=path512_v2 detections_source:=detections objects_enable:=false`.
+
+큰 VLM(4B) 상황 판단은 `situation_enable:=true`로 켠다(기본 꺼짐, 온도 확인 중). 3초 간격(`situation_interval:=`), 정상/이상 기준은 설정 `jetson.situation_status`
+(`amr` = 사람·짐 위험 + AMR 이동 방해, 기본). 결과는 `/vlm_live/situation`, 이상이면 IPC가 같은 내용은 한 번만 `/vlm_live/event`로 내고 결과 폴더 `events/`에 사진과 문장을 저장한다.
 상대 IPC 주소가 설정 파일(`config/ipc_vlm.json`의 `jetson_peer`)과 다르면 `peer:=<IPC 주소>`를 붙인다.
 
 ### IPC
@@ -65,11 +72,12 @@ Jetson을 실행할 때 `query_set:=`으로 고른다.
 
 | query_set | 묻는 것 | 필요한 것 |
 | --- | --- | --- |
-| `path512_v2` (기본) | 사람, 운반장비, 경로 | 없음 |
+| `path512_v2` | 사람, 운반장비, 경로 | `detections_source:=detections objects_enable:=false` |
 | `vlm_amr_v1` | 경로, 바닥 위험물, 가장 가까운 사람의 위치 | amr과 IPC 모두 `detections_enable:=true` |
 | `vlm_amr_v2` | 경로, 진행 통로 안의 사람 | amr 바닥 평면, IPC `detections_enable:=true` |
+| `vlm_path` (기본) | 경로, 이름 없는 가까운 물체 카테고리(사람·장비는 amr·물체 노드 결과 사용) | 카테고리는 `detections_source:=objects`, 물체 노드(기본으로 켜짐) |
 
-`path512_v2`에서는 `output_mode:=sentence`(영어 문장 설명)와 `output_mode:=append_summary`(세 상태와 요약)도 쓸 수 있다.
+`path512_v2`에서는 `output_mode:=sentence`(영어 문장 설명)와 `output_mode:=append_summary`(세 상태와 요약)도 쓸 수 있다(위 예전 구성 인자와 함께).
 
 ## ROS 토픽
 
@@ -82,6 +90,10 @@ domain 61, 접두사 `/vlm_live`를 쓴다.
 | `/vlm_live/status` | Jetson → IPC | 동작 상태 |
 | `/vlm_live/detections` | IPC → Jetson | amr 탐지 결과 중계 (`vlm_amr_v1`, `v2`) |
 | `/vlm_live/floor_plane` | IPC → Jetson | amr 바닥 평면 중계 (`vlm_amr_v2`) |
+| `/vlm_live/depth/compressed`, `/vlm_live/camera_info`, `/vlm_live/walls` | IPC → Jetson | 깊이·카메라 정보·amr 벽 중계 (물체 노드) |
+| `/vlm_live/objects` | Jetson → IPC | 물체 노드 결과 (깊이 물체·등록 이름) |
+| `/vlm_live/situation`, `/vlm_live/situation_status` | Jetson → IPC | 큰 VLM 상황 판단 결과·상태 |
+| `/vlm_live/event` | IPC 발행 | 이상 이벤트 (같은 이상은 한 번, 내용이 바뀌면 다시) |
 
 결과의 `success=true`는 처리가 끝났다는 뜻이다. 판단이 맞았다는 뜻은 아니다.
 

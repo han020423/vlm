@@ -1,4 +1,6 @@
-# Jetson 물체 노드(scripts/jetson_objects.py) 설정. launch objects_enable:=true일 때 쓴다.
+# Jetson 물체 노드(scripts/jetson_objects.py) 기본 설정 = A2(11/03 시험, 11/09 기본으로 바꿈). launch objects_enable:=true일 때 쓴다.
+# A2: 깊이로 먼저 묶고 큰 덩어리는 SAM 조각 + 바닥 자리로 나눔, 포함 박스 뺌. 근거: results/footprint_20261103, results/integrated_wsl_20261109b.
+# 예전 v5는 jetson_objects_v5.yaml. jetson_objects_a2.yaml은 예전 실행 명령을 위해 남긴 같은 내용이다.
 # 값의 근거: reports/sam_objects_plan_2026-11-02.md, results/*_20261102
 jetson_objects:
   ros__parameters:
@@ -19,7 +21,16 @@ jetson_objects:
     leftover_min_frac: 0.3    # amr 박스에서 SAM이 못 덮고 남은 칸이 이 비율 이상일 때만 남김
     person_iou: 0.5           # SAM 물체 박스와 YOLO 사람 박스 IoU 이상이면 사람으로 보고 뺌
     wall_keep_in_amr_boxes: true  # amr 장애물 박스 안 점은 벽 상자 안이어도 빼지 않음(벽에 붙은 물체 보호)
+    # 사람 빼기: shape(SAM 모양 칸만) / box(amr 사람 박스 안 깊이를 통째로 지움, 11/04 시험에서 사람 조각 0.44→0.04)
+    person_remove: box
     # 등록 비교 (SAM 모양 안 patch 평균)
     padding: 0.1
     max_compare: 4            # 가까운 물체 몇 개를 비교할지(amr 등록 비교와 같음)
     threshold: 0.61           # 10/30 기록 오매칭 1% 기준값(0.608). 로봇 카메라 갤러리로 다시 정해야 함
+    # A2 (v5에는 없음)
+    mode: depth
+    sam_split: footprint
+    split_eps_m: 0.10         # 이웃 칸 깊이 차 ≤ 0.10m + 0.03×거리면 같은 덩어리
+    depth_eps_rel: 0.03
+    min_area_m2: 0.02         # 박스 실제 넓이(깊이 중앙값 환산) 0.02m²(약 14×14cm) 미만 덩어리 버림
+    contain_ioa: 0.7          # 큰 박스 안에 70% 이상 들어간 박스 뺌

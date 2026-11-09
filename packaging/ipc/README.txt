@@ -83,9 +83,15 @@ Gemini 335L → Ubuntu IPC → Jetson VLM
 
   Jetson 출력 모드는 실행할 때 고른다. 바꾸려면 Jetson만 끄고 다시 실행한다.
 
-    ros2 launch vlm_bridge jetson.launch.py                               # 세 상태 (기본)
-    ros2 launch vlm_bridge jetson.launch.py output_mode:=sentence         # 영어 문장 설명
-    ros2 launch vlm_bridge jetson.launch.py output_mode:=append_summary   # 세 상태 + summary
+    ros2 launch vlm_bridge jetson.launch.py                               # 기본: 경로 + 물체 카테고리, 물체 노드(A2) 켬
+    ros2 launch vlm_bridge jetson.launch.py situation_enable:=true        # + 큰 VLM(4B) 상황 판단, 이상이면 이벤트
+
+  예전 세 상태 질문은 아래 인자를 붙인다.
+
+    OLD="query_set:=path512_v2 detections_source:=detections objects_enable:=false"
+    ros2 launch vlm_bridge jetson.launch.py $OLD                          # 세 상태
+    ros2 launch vlm_bridge jetson.launch.py $OLD output_mode:=sentence    # 영어 문장 설명
+    ros2 launch vlm_bridge jetson.launch.py $OLD output_mode:=append_summary   # 세 상태 + summary
 
   IPC 명령은 모드와 관계없이 같다. 화면은 Jetson 결과에 맞춰 바뀐다.
 
@@ -169,6 +175,8 @@ Gemini 335L → Ubuntu IPC → Jetson VLM
     path(경로) / floor_hazard(yes·no·unknown) / person(status, answer: in_path·beside·away, 대상 id, 위치 문구)가 있다.
   query_set vlm_amr_v2이면 schema_version 3이고 amr_queries에
     path(경로) / person_in_path(status ok·unavailable, in_path: yes·no, floor_source)가 있다.
+  query_set vlm_path이면 schema_version 3이고 amr_queries에 path(경로), objects_status, named(이름 없는 물체의 category·distance_m·bbox, category는 person·vehicle·item·structure)가 있다.
+  사람·장비는 물체 결과를 쓴다.
   실행 기록은 ~/vlm/results/ipc_vlm 아래에 저장된다.
   현재 기능은 RGB 분석까지이며 깊이 영상과 AMR 주행 제어는 포함하지 않는다.
 

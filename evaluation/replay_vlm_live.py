@@ -38,6 +38,7 @@ def main():
     ap.add_argument('--seconds', type=float, default=90)
     ap.add_argument('--fps', type=float, default=5)
     ap.add_argument('--out', type=Path, required=True)
+    ap.add_argument('--noise', action='store_true', help='프레임마다 0~1 잡음을 더한다. 기록을 반복해도 같은 사진이 다시 가지 않아 실제 카메라처럼 된다')
     args = ap.parse_args()
     frames = []
     for path in sorted(args.session.glob('*_scene.json')):
@@ -48,7 +49,7 @@ def main():
             continue
         small, d, k, dets = transmit(scene, bgr, depth)
         ok, png = cv2.imencode('.png', small, [cv2.IMWRITE_PNG_COMPRESSION, 1])
-        frames.append(dict(png=png.tobytes(), depth=encode_depth(d, 1.0), k=k, dets=dets, floor=json.dumps(floor_message(scene))))
+        frames.append(dict(small=small, png=png.tobytes(), depth=encode_depth(d, 1.0), k=k, dets=dets, floor=json.dumps(floor_message(scene))))
     rclpy.init()
     node = Node('replay_vlm_live')
     rel = lambda n: QoSProfile(depth=n, reliability=ReliabilityPolicy.RELIABLE)
@@ -82,6 +83,7 @@ def main():
     node.create_subscription(Detection2DArray, '/vlm_live/objects', on_objects, 10)
     node.create_subscription(DiagnosticArray, '/diagnostics', on_diag, 10)
     i = {'k': 0}
+    rng = np.random.default_rng(0)
 
     def tick():
         f = frames[i['k'] % len(frames)]
@@ -103,14 +105,17 @@ def main():
             r = ObjectHypothesisWithPose()
             r.hypothesis.class_id, r.hypothesis.score = x['class_id'], 1.0
             pos = x['position'] or [math.nan] * 3
-            r.pose.pose.position.x, r.pose.pose.position.y, r.pose.pose.position.z = (float(v) for v in pos)
+            r.pose.pose.position.x, r.pose.pose.position.y, r.pose.pose.position.z = (math.nan if v is None else float(v) for v in pos)
             item.results.append(r)
             out.detections.append(item)
         pub_det.publish(out)
         pub_walls.publish(Detection3DArray(header=header))
         pub_depth.publish(CompressedImage(header=header, format='16UC1; compressedDepth png', data=f['depth']))
         sent_at[stamp] = time.monotonic()
-        pub_img.publish(CompressedImage(header=header, format='bgr8; png compressed bgr8', data=f['png']))
+        data = f['png']
+        if args.noise:
+            data = cv2.imencode('.png', f['small'] + (rng.integers(0, 2, f['small'].shape, dtype=np.uint8) & (f['small'] < 255)), [cv2.IMWRITE_PNG_COMPRESSION, 1])[1].tobytes()
+        pub_img.publish(CompressedImage(header=header, format='bgr8; png compressed bgr8', data=data))
 
     node.create_timer(1 / args.fps, tick)
     end = time.monotonic() + args.seconds

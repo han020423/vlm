@@ -95,8 +95,8 @@ def start(context):
     if output_mode not in ('states','sentence','append_summary'):
         raise ValueError('output_mode는 states / sentence / append_summary 중 하나여야 합니다.')
     query_set=value('query_set')
-    if query_set not in ('path512_v2','vlm_amr_v1','vlm_amr_v2'):
-        raise ValueError('query_set는 path512_v2 / vlm_amr_v1 / vlm_amr_v2 중 하나여야 합니다.')
+    if query_set not in ('path512_v2','vlm_amr_v1','vlm_amr_v2','vlm_path'):
+        raise ValueError('query_set는 path512_v2 / vlm_amr_v1 / vlm_amr_v2 / vlm_path 중 하나여야 합니다.')
     rotation=value('camera_rotation')
     if rotation not in ('0','180'):
         raise ValueError('camera_rotation은 0(바로 단 카메라) 또는 180(뒤집어 단 카메라)이어야 합니다.')
@@ -148,6 +148,10 @@ def start(context):
         args.append('--detections')
     if role=='ipc' and depth=='true':
         args.append('--depth')
+    if value('amr_box_mode'):
+        if role!='ipc' or value('amr_box_mode') not in ('paired','latest'):
+            raise ValueError('amr_box_mode는 IPC launch에서 paired 또는 latest로 지정합니다.')
+        args.extend(['--amr-box-mode',value('amr_box_mode')])
     if value('record_enable').lower()=='true':
         if role!='ipc':
             raise ValueError('record_enable은 IPC launch에서 지정합니다.')
@@ -193,6 +197,20 @@ def start(context):
         nodes.append(Node(package='vlm_bridge',executable='jetson_objects.py',name='jetson_objects',
                           parameters=[str(params if params.is_absolute() else root/params)],
                           env=node_env,cwd=str(root),output='screen',sigterm_timeout='5',sigkill_timeout='5'))
+    situation=value('situation_enable').lower()
+    if situation not in ('true','false'):
+        raise ValueError('situation_enable는 true 또는 false여야 합니다.')
+    if situation=='true':
+        if role!='jetson':
+            raise ValueError('situation_enable는 Jetson launch에서 지정합니다.')
+        # 큰 VLM(4B) 상황 판단도 별도 프로세스다. 멈춰도 2B VLM과 launch는 계속된다.
+        situation_args=['--config',str(config),'--duration',value('duration')]
+        if value('topic_prefix'):
+            situation_args += ['--topic-prefix',value('topic_prefix')]
+        if value('situation_interval'):
+            situation_args += ['--interval',value('situation_interval')]
+        nodes.append(Node(package='vlm_bridge',executable='jetson_situation.py',name='jetson_situation',arguments=situation_args,
+                          env=node_env,cwd=str(root),output='screen',sigterm_timeout='15',sigkill_timeout='5'))
     return nodes
 
 
@@ -218,15 +236,18 @@ def generate_launch_description():
         'camera_source':('','IPC 영상 입력: v4l2 / ros. 비우면 설정 파일 사용'),
         'detections_enable':('false','IPC: amr /amr/vision/detections를 영상과 묶어 Jetson으로 전송(camera_source ros 필요)'),
         'depth_enable':('false','IPC: 정렬 깊이(compressedDepth)와 camera_info를 영상과 같은 stamp로 Jetson에 전송(camera_source ros 필요)'),
+        'amr_box_mode':('','IPC: latest(최신 사진에 가장 최근 amr 박스를 붙여 바로 전송, 설정 기본) / paired(같은 시각 amr 박스 대기, 예전). 비우면 설정 파일 사용'),
         'record_enable':('false','IPC: 보낸 영상·깊이·amr 박스·바닥(1Hz)과 Jetson 물체 결과 전부를 결과 폴더 record/에 저장'),
         'registry_path':('','IPC: amr 등록 갤러리 폴더(예: ~/rag_test/gallery_dinov2_cam_clean). 바뀌면 사진 묶음을 Jetson 물체 노드로 전송'),
         'detections_source':('detections','Jetson: VLM 박스 정보 detections(amr 박스) / objects(Jetson 물체 노드 결과·등록 이름, objects_enable 필요)'),
         'objects_enable':('false','Jetson: 물체 노드(FastSAM+깊이 물체 나누기·등록 비교) 실행. IPC depth_enable·detections_enable 필요'),
         'objects_config':('','Jetson 물체 노드 설정 YAML. 비우면 project_root/config/jetson_objects.yaml'),
+        'situation_enable':('false','Jetson: 큰 VLM(4B) 상황 판단 노드 실행. 일정 간격으로 사진 3장의 정상/이상을 <prefix>/situation으로 냄(objects_enable 권장)'),
+        'situation_interval':('','Jetson: 상황 판단 간격(초). 비우면 설정 jetson.situation_interval_s 또는 3'),
         'object_context':('off','Jetson: off / text (박스 정보를 문장으로 질의 앞에 넣음)'),
         'object_context_queries':('equipment','Jetson: text일 때 문장을 넣을 질의. people,equipment,path 중 쉼표 구분'),
         'query_set':('path512_v2','Jetson: path512_v2(기존 세 상태) / vlm_amr_v1(경로·바닥 위험·가까운 사람 위치) / '
-                     'vlm_amr_v2(경로·경로 안 사람, amr 바닥 평면 사용). v1·v2는 IPC detections_enable:=true 필요'),
+                     'vlm_amr_v2(경로·경로 안 사람, amr 바닥 평면 사용) / vlm_path(경로 + detections_source objects일 때 이름 없는 물체 카테고리). v1·v2는 IPC detections_enable:=true 필요'),
     }
     return LaunchDescription([DeclareLaunchArgument(name,default_value=default,description=desc)
                               for name,(default,desc) in defaults.items()]+[OpaqueFunction(function=start)])

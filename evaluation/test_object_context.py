@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from src import object_context
 from src.fast_queries import infer_queries, query_settings
-from scripts.ipc_vlm import FramePairer, check_result, scale_box, send_ratio
+from scripts.ipc_vlm import FramePairer, LatestPairer, check_result, scale_box, send_ratio
 from scripts.jetson_vlm import DetectionMatcher, MODE
 
 
@@ -84,6 +84,16 @@ class PairingTests(unittest.TestCase):
         self.assertEqual(p.choose(frames, {}, 102, 1.7), ('image', frames[-1], None))
         # 이미 보낸 시각보다 오래된 박스는 쓰지 않는다.
         self.assertEqual(p.choose(frames, {101: 'old'}, 104, 3.0)[0], 'wait')
+
+    def test_latest_pairer(self):
+        frames = [(i, 0., 1_000_000_000 + i * 100_000_000, f'frame{i}') for i in range(4)]
+        p = LatestPairer(max_age_s=.6)
+        boxes = {1_000_000_000: 'old', 1_100_000_000: 'new'}
+        self.assertEqual(p.choose(frames, boxes, 0, 1.0), ('pair', frames[-1], 'new'))
+        self.assertEqual(p.choose(frames, boxes, frames[-1][2], 1.0)[0], 'wait')
+        self.assertEqual(p.choose(frames, {}, 0, 1.0), ('image', frames[-1], None))
+        self.assertEqual(p.choose(frames, {100_000_000: 'stale'}, 0, 1.0), ('image', frames[-1], None))
+        self.assertEqual(p.choose([], boxes, 0, 1.0)[0], 'wait')
 
     def test_scale(self):
         import numpy as np

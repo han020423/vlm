@@ -1,0 +1,167 @@
+"""큰 VLM 상황 판단(정상/이상) 질의. Jetson 4B 노드(scripts/jetson_situation.py)와 IPC 이벤트 처리가 쓴다.
+
+프롬프트는 11/09 Jetson INT4 4B 시험에서 고른 범용 판단(evaluation/run_status_vlm.py STEP_GENERAL)과 같은 글이다.
+사진 3장(오래된 것부터), 끝 장에 번호 상자(1 = 앞길 0.3~2.5m·폭 0.9m 안 가장 가까운 물체, 2~4 = 4m 안 다른 가까운 물체).
+대상이 있으면 종류·거리·크기를 참고값(Sensor hints)으로 넣고, 없으면 사진만 묻는다.
+"""
+import json
+import math
+import re
+
+NORMAL = 'People, forklifts and robots pass through aisles. Goods are stored on racks and in marked areas.'
+HEAD = f"""You are a site analyst for a mobile robot in a logistics site. You advise. You do not control the robot.
+Normal here: {NORMAL}
+
+"""
+TAIL_TEMPLATE = """
+Ignore these when you judge:
+- objects far behind the target
+- objects at the image edge that are not in the way
+- signs, posters and frames on walls
+- floor paint and lane markings
+
+Work in this order:
+1. see: what the target is and what is around it.
+2. implication: what the facts and images together mean.
+3. situation: what is happening around the target. Say whether people or equipment are working there, moving through, or whether it is left in the way or is part of the building.
+4. expected: clears_soon, stays or unknown.
+{STATUS}
+
+Answer with this JSON only, with exactly these keys:
+{"see":"<max 15 words>","implication":"<max 15 words>","situation":"<max 15 words>","expected":"<one value>","status":"normal or abnormal"}
+
+Do not write about the robot in see, implication or situation.
+Say only what is visible or measured. If you cannot tell, say so."""
+# 5번 status 줄. general: 11/09 오전 고른 범용 판단(사람·짐·장비 위험 + 앞길 막힘).
+# amr: 11/09 오후 사용자 기준 추가(AMR을 멈추게·막게·걸리게·망가지게 하는 것, 바닥에 있으면 안 되는 것, 움직임 없어도 이상).
+STATUS_LINES = {'general': '5. status: compare the scene with normal work here. Answer abnormal if a person should check it now: something could hurt a person or damage goods or equipment, or the way ahead is blocked or closed. Look for anything fallen, dropped, broken, spilled, leaking, tilted, burning or smoking, a person who looks hurt, stuck or in danger, or something left or set up across the way ahead, such as cones, barriers, a parked vehicle or goods. Examples: a person lying on the floor, goods scattered on the floor, a puddle or leak, a leaning stack, smoke, a barrier across the aisle. These are examples, not a full list. If your see or implication describes such a thing, answer abnormal. Otherwise answer normal. People working or walking past, vehicles moving through, and goods stored on racks or pallets beside the way are normal.',
+                'amr': '5. status: compare the scene with normal work here. Answer abnormal if a person should check it now: something could hurt a person or damage goods or equipment, or something could stop, block, trip or damage a mobile robot moving along the way ahead. Look for anything fallen, dropped, broken, spilled, leaking, tilted, burning or smoking; anything on the floor that does not belong there, such as cables, hoses, liquid, a puddle, debris or dropped goods; anything tilted or leaning that could fall into the way; a person who looks hurt, stuck or in danger; or something left or set up across the way ahead, such as cones, barriers, a parked vehicle or goods. Examples: a person lying on the floor, goods scattered on the floor, a puddle or leak, a leaning stack, smoke, a barrier across the aisle. These are examples, not a full list. If your see or implication mentions such a thing, answer abnormal, even if nothing is moving. Otherwise answer normal. People working or walking past, vehicles moving through, and goods stored on racks or pallets beside the way are normal.'}
+# amr_pass: amr + '지나갈 공간이 없을 때만 막힘, 위험은 돌아갈 수 있어도 이상'(11/09 사용자 기준).
+STATUS_LINES['amr_pass'] = STATUS_LINES['amr'] + (' Something blocks the way only if it leaves no open floor to pass, in front of it or beside it.'
+    ' If the robot can drive around it, it is not blocking. This rule is only about passing: anything that could hurt a person or damage goods,'
+    ' equipment or the robot is still abnormal, even if the robot can drive around it.')
+TAIL = TAIL_TEMPLATE.replace('{STATUS}', STATUS_LINES['general'])
+HINTS = 'Sensor hints. They can be wrong or incomplete. Use them as hints, and rely on the images for what is happening:'
+KEYS = ('see', 'implication', 'situation', 'expected', 'status')
+STATUS = ('normal', 'abnormal')
+# 앞길(대상)과 번호 상자 범위: 실제 기록 시험(evaluation/real_event_prepare.py)과 같다.
+HALF_W, MIN_Z, MAX_Z, NEAR_Z, MARKS = .45, .3, 2.5, 4., 4
+NAMES = {'obstacle': 'unknown obstacle', 'AMR': 'mobile robot', 'palletjack': 'pallet jack'}
+
+
+def kind(obj):
+    c = obj.get('class_id', 'obstacle')
+    return c.replace('registered:', 'registered ') if c.startswith('registered:') else NAMES.get(c, c)
+
+
+def _xz(obj):
+    p = obj.get('position')
+    if not p or len(p) != 3 or not all(isinstance(v, (int, float)) and math.isfinite(v) for v in (p[0], p[2])):
+        return None
+    return p[0], p[2]
+
+
+def pick(objects):
+    """(대상 또는 None, 번호 순 물체 목록). 대상은 앞길 안 가장 가까운 물체, 나머지는 4m 안 가까운 순."""
+    placed = [(_xz(o)[1], o) for o in objects or [] if _xz(o)]
+    ahead = sorted([(z, o) for z, o in placed if abs(_xz(o)[0]) <= HALF_W and MIN_Z <= z <= MAX_Z], key=lambda t: t[0])
+    if not ahead:
+        return None, []
+    target = ahead[0][1]
+    near = sorted([(z, o) for z, o in placed if o is not target and z <= NEAR_Z], key=lambda t: t[0])
+    return target, [target] + [o for _, o in near[:MARKS - 1]]
+
+
+def size_m(obj, camera_k, scale):
+    """박스(전송 사진 픽셀)와 거리로 근사한 폭·높이(m). scale = camera_k 기준 폭 / 전송 사진 폭."""
+    z = _xz(obj)[1]
+    _, _, w, h = obj['bbox']
+    return round(w * scale / camera_k[0] * z, 1), round(h * scale / camera_k[4] * z, 1)
+
+
+def build_prompt(gap_s, marked, camera_k=None, scale=1., status='general'):
+    """marked: pick()의 번호 순 목록(비면 대상 없음). camera_k가 있으면 대상 크기를 넣는다. status: STATUS_LINES 키."""
+    tail = TAIL_TEMPLATE.replace('{STATUS}', STATUS_LINES[status])
+    if not marked:
+        return HEAD + f"Images: 3 frames, oldest first, {gap_s} seconds apart. The target is the nearest thing in the way ahead.\n" + tail
+    target = marked[0]
+    images = (f"Images: 3 frames, oldest first, {gap_s} seconds apart. In the last frame, the numbered markers show objects. "
+              "Object 1 is the target, the nearest object on the way ahead.\n")
+    line = f"- Target 1: {kind(target)}, {round(_xz(target)[1], 1)} m ahead"
+    if camera_k:
+        w, h = size_m(target, camera_k, scale)
+        line += f", about {w} m wide and {h} m tall"
+    others = '; '.join(f'object {n}: {kind(o)}, {round(_xz(o)[1], 1)} m' for n, o in enumerate(marked[1:], 2)) or 'none'
+    return HEAD + images + f"{HINTS}\n{line}.\n- Other nearby objects: {others}.\n" + tail
+
+
+def draw_marks(frame, marked):
+    """끝 장(BGR, 전송 사진 픽셀)에 번호 상자를 그린 사본."""
+    import cv2
+    out = frame.copy()
+    for n, o in enumerate(marked, 1):
+        cx, cy, w, h = o['bbox']
+        x1, y1, x2, y2 = (int(round(v)) for v in (cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2))
+        cv2.rectangle(out, (x1, y1), (x2, y2), (40, 40, 255), 3)
+        cv2.rectangle(out, (x1, y1), (x1 + 22, y1 + 24), (40, 40, 255), -1)
+        cv2.putText(out, str(n), (x1 + 5, y1 + 19), cv2.FONT_HERSHEY_SIMPLEX, .6, (255, 255, 255), 2)
+    return out
+
+
+def parse(reply):
+    """(답 dict 또는 None, 'ok'/'no_json'/'bad_json'/'missing_keys'/'bad_status')."""
+    m = re.search(r'\{.*\}', reply, re.S)
+    if not m:
+        return None, 'no_json'
+    try:
+        obj = json.loads(m.group(0))
+    except ValueError:
+        return None, 'bad_json'
+    if not isinstance(obj, dict) or not all(k in obj for k in KEYS):
+        return obj if isinstance(obj, dict) else None, 'missing_keys'
+    if obj['status'] not in STATUS:
+        return obj, 'bad_status'
+    return obj, 'ok'
+
+
+STOP_WORDS = {'a', 'an', 'the', 'on', 'in', 'at', 'of', 'to', 'and', 'or', 'with', 'is', 'are', 'no', 'not', 'near', 'by',
+              'floor', 'warehouse', 'aisle', 'ahead', 'movement', 'moving', 'still', 'motionless', 'cleared', 'left'}
+
+
+def words(answer):
+    """보이는 것·상황 문장의 내용 단어(소문자, 흔한 말 제외, 끝 s 제거)."""
+    text = ' '.join(str((answer or {}).get(k, '')) for k in ('see', 'situation')).lower()
+    return {w.rstrip('s') for w in re.findall(r'[a-z]+', text) if w not in STOP_WORDS and len(w) > 2}
+
+
+def same_scene(a, b, min_overlap=.25):
+    """두 답의 내용 단어가 min_overlap(자카드) 이상 겹치면 같은 이상으로 본다."""
+    wa, wb = words(a), words(b)
+    return bool(wa and wb) and len(wa & wb) / len(wa | wb) >= min_overlap
+
+
+class EventGate:
+    """일정 간격으로 오는 판단에서 같은 이상은 이벤트를 한 번만 내보낸다.
+
+    이상이 처음 나오면 보낸다. 보낸 뒤에는 정상이 clear_n번 연속 나오거나 repeat_s초가 지나거나,
+    이상 내용(보이는 것·상황 문장)이 마지막으로 보낸 이벤트와 달라지면 다시 보낸다.
+    판단 실패(답 없음)는 정상으로 세지 않는다.
+    """
+    def __init__(self, clear_n=3, repeat_s=60.):
+        self.clear_n, self.repeat_s = clear_n, repeat_s
+        self.active, self.sent_at, self.normals, self.sent_answer = False, None, 0, None
+
+    def update(self, status, now, answer=None):
+        """status: 'normal'/'abnormal'/None, answer: 모델 답 dict. 이벤트를 보낼 차례면 True."""
+        if status == 'normal':
+            self.normals += 1
+            if self.active and self.normals >= self.clear_n:
+                self.active = False
+            return False
+        if status != 'abnormal':
+            return False
+        self.normals = 0
+        if self.active and now - self.sent_at < self.repeat_s and (answer is None or same_scene(answer, self.sent_answer)):
+            return False
+        self.active, self.sent_at, self.sent_answer = True, now, answer
+        return True

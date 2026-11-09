@@ -1,6 +1,7 @@
 #!/usr/bin/python3
 """Ubuntu IPC/WSL에서 Gemini RGB 수집·ROS 송수신·실시간 화면을 함께 실행한다."""
 import argparse
+import base64
 from collections import OrderedDict, deque
 from datetime import datetime
 import hashlib
@@ -20,13 +21,21 @@ LABELS = {'present':'있음', 'not_observed':'관찰되지 않음', 'unknown':'�
 MODE_NAMES = {'states':'path512_v2', 'sentence':'문장 출력', 'append_summary':'path512_v2 + summary'}
 V1_NAME = 'vlm_amr_v1 (경로·바닥 위험·사람 위치)'
 V2_NAME = 'vlm_amr_v2 (경로·경로 안 사람)'
+PATH_NAME = 'vlm_path (경로·물체 카테고리)'
+CATEGORY_LABELS = {'person': '사람', 'vehicle': '운반장비', 'item': '놓인 물체', 'structure': '건물 구조'}
 FLOOR_LABELS = {'yes':'있음', 'no':'없음', 'unknown':'판단 불가'}
 PERSON_LABELS = {'in_path':'통로 안', 'beside':'통로 옆', 'away':'통로 밖'}
 PERSON_STATUS_LABELS = {'no_person':'사람 없음 (amr 탐지 기준)', 'unavailable':'판단 안 함 (amr 결과 미수신)'}
 
 
 def check_amr_queries(entry):
-    """schema 3(query_set vlm_amr_v1/v2) 결과 항목. 값 정의는 Jetson src/vlm_amr_queries.py와 같다."""
+    """schema 3(query_set vlm_amr_v1/v2, vlm_path) 결과 항목. 값 정의는 Jetson src/vlm_amr_queries.py와 같다."""
+    if isinstance(entry, dict) and entry.get('query_set') == 'vlm_path':
+        if entry.get('path') not in ('clear', 'blocked_suspected'):
+            raise ValueError('허용되지 않은 경로 값')
+        if not isinstance(entry.get('named', []), list) or any(not isinstance(n, dict) or n.get('category') not in CATEGORY_LABELS for n in entry.get('named', [])):
+            raise ValueError('허용되지 않은 물체 카테고리 값')
+        return
     if isinstance(entry, dict) and entry.get('query_set') == 'vlm_amr_v2':
         if entry.get('path') not in ('clear', 'blocked_suspected'):
             raise ValueError('허용되지 않은 경로 값')
@@ -59,7 +68,7 @@ def check_result(item, sent):
         raise ValueError('schema 2 결과에 object_context가 없습니다.')
     # schema 3은 Jetson query_set:=vlm_amr_v1 결과다(세 상태 대신 경로·바닥 위험·사람 위치).
     v1 = item['schema_version'] == 3
-    if v1 and (mode != 'states' or item.get('query_set') not in ('vlm_amr_v1', 'vlm_amr_v2')):
+    if v1 and (mode != 'states' or item.get('query_set') not in ('vlm_amr_v1', 'vlm_amr_v2', 'vlm_path')):
         raise ValueError('schema 3 결과의 query_set이 다릅니다.')
     # summary 추가형은 summary가 실패해도 완료된 상태 판정을 보존한다.
     has_states = mode != 'sentence' and (item['success'] or item.get('state_success'))
@@ -108,6 +117,24 @@ class FramePairer:
                 and frames[-1][2] > last_sent_stamp:
             return 'image', frames[-1], None
         return 'wait', None, None
+
+
+class LatestPairer:
+    """amr_box_mode latest: amr을 기다리지 않고 최신 프레임에 가장 최근 amr 박스를 붙인다.
+
+    움직이는 물체의 박스는 amr 처리 시간만큼 지난 위치다. 박스가 max_age_s보다 오래되면 사진만 보낸다.
+    """
+    def __init__(self, max_age_s=.6):
+        self.max_age_s = max_age_s
+
+    def choose(self, frames, detections, last_sent_stamp, now):
+        if not frames or frames[-1][2] <= last_sent_stamp:
+            return 'wait', None, None
+        frame = frames[-1]
+        stamp = max(detections, default=None)
+        if stamp is not None and (frame[2]-stamp)/1e9 <= self.max_age_s:
+            return 'pair', frame, detections[stamp]
+        return 'image', frame, None
 
 
 def encode_image(frame):
@@ -422,6 +449,8 @@ class Link:
         self.objects = dict(at=0., items=None, delay_ms=None)  # Jetson 물체 결과 최신값(화면용)
         self.walls = (0., [])  # amr 벽 상자 최신값(화면용)
         self.jetson = {}  # Jetson 물체 노드 진단 최신값
+        # 큰 VLM(4B) 상황 판단 최신값·노드 상태·보낸 이벤트(화면용)
+        self.situation = dict(at=0., item=None, status={}, status_at=0., events=0, last_event=None)
         self.last_sent_seq = 0
         self.last_result_seq = 0
         self.sent_frames = OrderedDict()
@@ -441,6 +470,11 @@ class Link:
         """(수신 시각 monotonic, 벽 상자 목록)."""
         with self.lock:
             return self.walls
+
+    def situation_snapshot(self):
+        """큰 VLM 상황 판단 dict 사본(at·item·status·status_at·events·last_event)."""
+        with self.lock:
+            return dict(self.situation)
 
     def floor_snapshot(self):
         """(수신 시각 monotonic, 최신 바닥 평면 dict 또는 None)."""
@@ -512,11 +546,57 @@ class Link:
                         self.invalid += 1
                 node.create_subscription(String, prefix+'/result', on_result, 10)
                 node.create_subscription(String, prefix+'/status', on_status, 1)
+                # 큰 VLM(4B, jetson_situation.py) 상황 판단: 모두 기록하고, 이상이면 이벤트를 한 번만 낸다(src/situation.EventGate).
+                from src.situation import EventGate
+                gate = EventGate(clear_n=self.config['ipc'].get('event_clear_n', 3), repeat_s=self.config['ipc'].get('event_repeat_s', 60.))
+                event_pub = node.create_publisher(String, prefix+'/event', 10)
+                situation_log = (self.output/'situation.jsonl').open('w', buffering=1)
+                def on_situation(msg):
+                    try:
+                        item = json.loads(msg.data)
+                        if not isinstance(item, dict) or item.get('source_id') != self.source:
+                            return
+                        image = item.pop('image_png', None)
+                        now = time.monotonic()
+                        item['received_monotonic'] = now
+                        situation_log.write(json.dumps({k: v for k, v in item.items() if k != 'prompt'}, ensure_ascii=False)+'\n')
+                        event = None
+                        if gate.update(item.get('status'), now, item.get('answer')):
+                            stamp = item['stamps_ns'][-1]
+                            folder = self.output/'events'/f"{datetime.now().strftime('%Y%m%d_%H%M%S')}_{stamp}"
+                            folder.mkdir(parents=True)
+                            if image:
+                                (folder/'last_frame.png').write_bytes(base64.b64decode(image))
+                            answer = item.get('answer') or {}
+                            event = dict(schema_version=1, kind='abnormal', time=datetime.now().isoformat(), stamp_ns=stamp,
+                                         source_id=self.source, see=answer.get('see'), implication=answer.get('implication'),
+                                         situation=answer.get('situation'), expected=answer.get('expected'),
+                                         target=item.get('target'), image=str(folder/'last_frame.png') if image else None)
+                            (folder/'event.json').write_text(json.dumps(dict(event, raw=item), ensure_ascii=False, indent=1))
+                            event_pub.publish(String(data=json.dumps(event, ensure_ascii=False)))
+                            print(f"EVENT abnormal | {event['situation']} | {folder}", flush=True)
+                        with self.lock:
+                            self.situation.update(at=now, item=item)
+                            if event:
+                                self.situation.update(events=self.situation['events']+1, last_event=dict(event, at=now))
+                    except (ValueError, KeyError, TypeError, OSError):
+                        self.invalid += 1
+                def on_situation_status(msg):
+                    try:
+                        item = json.loads(msg.data)
+                        if isinstance(item, dict):
+                            with self.lock:
+                                self.situation.update(status=item, status_at=time.monotonic())
+                    except ValueError:
+                        self.invalid += 1
+                node.create_subscription(String, prefix+'/situation', on_situation, 10)
+                node.create_subscription(String, prefix+'/situation_status', on_situation_status, 1)
                 detections_on = self.config['ipc'].get('detections_enable', False)
                 if detections_on:
                     from vision_msgs.msg import Detection2D, Detection2DArray
                     pending = OrderedDict()
-                    pairer = FramePairer(self.config['ipc'].get('detections_timeout_s', .6))
+                    latest_boxes = self.config['ipc'].get('amr_box_mode', 'paired') == 'latest'
+                    pairer = (LatestPairer if latest_boxes else FramePairer)(self.config['ipc'].get('detections_timeout_s', .6))
                     det_pub = node.create_publisher(Detection2DArray, prefix+'/detections',
                                                     QoSProfile(depth=10, reliability=ReliabilityPolicy.RELIABLE))
                     def on_detections(msg):
@@ -670,7 +750,8 @@ class Link:
                                                                              d.bbox.size_x, d.bbox.size_y, ratio)
                             out.detections.append(item)
                         det_pub.publish(out)
-                        walls = pending_walls.pop(stamp, None)
+                        det_stamp = det_msg.header.stamp.sec*1_000_000_000 + det_msg.header.stamp.nanosec
+                        walls = pending_walls.get(det_stamp) if latest_boxes else pending_walls.pop(stamp, None)
                         if walls is not None:
                             walls.header = msg.header
                             for w in walls.detections:
@@ -689,6 +770,7 @@ class Link:
                             # compressedDepth 머리말 12바이트를 뺀 16비트 PNG(mm)
                             (record_dir/f'{stamp}_depth.png').write_bytes(bytes(record_state['depth'])[12:])
                         (record_dir/f'{stamp}_meta.json').write_text(json.dumps(dict(stamp_ns=stamp, frame_index=seq,
+                            box_stamp_ns=det_stamp if det_msg is not None else None,
                             camera_k=info_sent['k'] if depth_on else None, floor=self.floor_snapshot()[1],
                             detections=detections_json(out) if det_msg is not None else None), ensure_ascii=False))
                         self.record['frames'] += 1
@@ -698,10 +780,12 @@ class Link:
                     if detections_on:
                         now = time.monotonic()
                         frames = [f for f in self.camera.recent_frames() if now-f[1] <= 1]
+                        if latest_boxes and depth_on:  # 최신 컬러의 깊이가 아직 안 왔으면 깊이가 있는 프레임까지 내려간다
+                            frames = [f for f in frames if self.camera.depth_for(f[2], depth_slop_ns)[0] is not None]
                         action, frame, det_msg = pairer.choose(frames, pending, self.last_sent_stamp, now)
                         if action == 'wait':
                             return
-                        if det_msg is not None:
+                        if det_msg is not None and not latest_boxes:
                             for stamp in [s for s in pending if s <= frame[2]]:
                                 pending.pop(stamp)
                         self.last_sent_stamp = frame[2]
@@ -853,7 +937,12 @@ def show_window(args, camera, link, stop, settings):
         lines.extend(['', '분석 결과' if valid else '분석 결과 (현재 판단 아님)'])
         query_set = (result or status).get('query_set')
         v1 = query_set == 'vlm_amr_v1'
-        if query_set == 'vlm_amr_v2':
+        if query_set == 'vlm_path':
+            entry = result.get('amr_queries') if has_states else None
+            lines.append(f"경로: {LABELS[entry['path']] if entry else '—'}")
+            for n in (entry or {}).get('named', []):
+                lines.append(f"물체: {CATEGORY_LABELS[n['category']]}로 보임 {n['distance_m']:.1f}m")
+        elif query_set == 'vlm_amr_v2':
             entry = result.get('amr_queries') if has_states else None
             p = (entry or {}).get('person_in_path', {})
             lines.extend([f"경로: {LABELS[entry['path']] if entry else '—'}",
@@ -887,6 +976,20 @@ def show_window(args, camera, link, stop, settings):
             else:
                 text = '생성 실패' if has_states else '—'
             lines.extend(['',f'설명: {text}'])
+        sit = link.situation_snapshot()
+        if now-sit['status_at'] < settings['ipc']['stale_seconds'] or sit['item']:
+            item = sit['item']
+            lines.extend(['', '상황 판단 (4B, {:.0f}초 간격)'.format(sit['status'].get('interval_s', 3))])
+            if item is None:
+                lines.append('  ' + {'loading': '모델 준비 중', 'ready': '첫 판단 대기', 'busy': '판단 중'}.get(sit['status'].get('state'), '연결 대기'))
+            else:
+                answer = item.get('answer') or {}
+                verdict = {'abnormal': '이상', 'normal': '정상'}.get(item.get('status'), '판단 실패')
+                lines.append(f"  {verdict} ({now-item['received_monotonic']:.0f}초 전, {item.get('inference_ms', 0)/1000:.1f}초)")
+                if answer.get('situation'):
+                    lines.append(f"  {answer['situation']}")
+            if sit['events']:
+                lines.append(f"  이벤트 {sit['events']}건, 마지막 {now-sit['last_event']['at']:.0f}초 전")
         objects_at, objects_now, objects_delay, jetson = link.objects_snapshot()
         if objects_now is not None and now-objects_at <= objects_stale_s:
             rows, total = ipc_view.object_rows(objects_now, send_width, limit=6)
@@ -923,7 +1026,7 @@ def show_window(args, camera, link, stop, settings):
         else:
             lines.append('첫 추론 결과 대기 중')
         lines.extend(['',f'송신: {link.sent} / 수신: {link.received}',
-                      f"설정: {V2_NAME if query_set == 'vlm_amr_v2' else V1_NAME if v1 else MODE_NAMES[mode]}"])
+                      f"설정: {PATH_NAME if query_set == 'vlm_path' else V2_NAME if query_set == 'vlm_amr_v2' else V1_NAME if v1 else MODE_NAMES[mode]}"])
         information.configure(state='normal')
         information.delete('1.0','end')
         information.insert('1.0','\n'.join(lines))
@@ -963,6 +1066,7 @@ def main():
                         help='amr /amr/vision/detections를 같은 촬영 시각 영상과 묶어 Jetson으로 보냄(camera_source ros 필요)')
     parser.add_argument('--depth',action='store_true',
                         help='컬러에 정렬된 깊이와 camera_info를 같은 stamp로 Jetson에 보냄(camera_source ros 필요, Jetson 물체 노드용)')
+    parser.add_argument('--amr-box-mode',choices=('paired','latest'),help='paired: 같은 시각 amr 박스를 기다림, latest: 최신 사진에 가장 최근 박스를 붙여 바로 보냄')
     parser.add_argument('--record',action='store_true',help='보낸 영상·깊이·amr 박스·바닥(ipc.record_hz, 기본 1Hz)과 Jetson 물체 결과 전부를 결과 폴더 record/에 저장')
     parser.add_argument('--registry',type=Path,
                         help='amr 등록 갤러리 폴더. 바뀌면 사진 묶음을 <prefix>/registry로 Jetson 물체 노드에 보냄')
@@ -989,6 +1093,8 @@ def main():
         settings['ipc']['record_enable'] = True
     if args.registry:
         settings['ipc']['registry_path'] = str(args.registry.expanduser())
+    if args.amr_box_mode:
+        settings['ipc']['amr_box_mode'] = args.amr_box_mode
     if args.depth:
         settings['ipc']['depth_enable'] = True
     if settings['ipc'].get('depth_enable'):

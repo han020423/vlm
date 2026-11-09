@@ -15,10 +15,10 @@ output.mkdir(exist_ok=True)
 runtime_files = [
     'package.xml', 'CMakeLists.txt',
     'launch/ipc.launch.py', 'launch/jetson.launch.py', 'launch/vlm.launch.py', 'launch/camera.launch.py',
-    # jetson_objects.py는 IPC에서 실행하지 않지만 CMakeLists가 설치하므로 빌드에 필요하다.
-    'scripts/ipc_vlm.py', 'scripts/jetson_vlm.py', 'scripts/jetson_objects.py', 'scripts/ros2_link_env.sh',
+    # jetson_objects.py·jetson_situation.py는 IPC에서 실행하지 않지만 CMakeLists가 설치하므로 빌드에 필요하다.
+    'scripts/ipc_vlm.py', 'scripts/jetson_vlm.py', 'scripts/jetson_objects.py', 'scripts/jetson_situation.py', 'scripts/ros2_link_env.sh',
     'config/ipc_vlm.json',
-    'src/corridor.py', 'src/ipc_view.py',
+    'src/corridor.py', 'src/ipc_view.py', 'src/situation.py',
 ]
 files = {name: runtime / name for name in runtime_files}
 files.update({name: assets / name for name in ['setup_ipc.sh', 'scripts/ipc_env.bash', 'README.txt']})

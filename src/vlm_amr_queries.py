@@ -3,6 +3,7 @@
 A1은 path512_v2 경로 질의를 그대로 쓴다(src.fast_queries.query_settings('path512_v2')).
 B2의 {POS}는 amr 탐지 박스·깊이로 만든 위치 문구다(position_phrase).
 실행 범위(2026-10-26 사용자 승인): A1 + C1 + B2(가장 가까운 사람 1명). B1은 보류라 실행하지 않는다.
+vlm_path(2026-11-05 사용자 지시): A1과, 물체 결과가 있으면 이름 없는 가까운 물체의 카테고리를 묻는다. 사람·장비는 amr·물체 노드 결과를 쓴다.
 v2(2026-10-27 사용자 승인): A1 + P(통로를 칠한 사진으로 경로 안 사람 yes/no). 바닥 위험물(C1)은 보류라 넣지 않는다.
 """
 import hashlib
@@ -10,6 +11,7 @@ import math
 import time
 
 QUERY_SET = 'vlm_amr_v1'
+QUERY_SET_PATH = 'vlm_path'
 PATH_MODE = 'path512_v2'
 
 C1 = """Look at the floor in the passage ahead.
@@ -160,6 +162,88 @@ def corridor_png(frame, floor):
     return encoded.tobytes()
 
 
+# 이름 없는 물체 잘라낸 사진 질문(2026-11-05 시험 D_veh2: results/vlm_crop_kind_20261105, results/vlm_crop_1104_20261105). 답은 카테고리 하나.
+NAME_WORDS = ('person', 'vehicle', 'item', 'structure')
+NAME_PROMPT = """Look at the object in the center of this image.
+What kind of thing is it? Choose ONE word:
+person: a person or part of a person, such as legs, arms, hands or clothing.
+vehicle: a mobile robot (AMR), forklift, cart or other machine on wheels.
+item: boxes, pallets, racks, desks, chairs, monitors, machines or anything else placed in the space.
+structure: part of the building, such as a wall, door, pillar or fence.
+{FACTS}Use only visible evidence. No other words."""
+NAME_GUIDE = ('regex', '(' + '|'.join(NAME_WORDS) + ')')
+NAME_MAX_M, NAME_MIN_PX, NAME_LIMIT, NAME_PAD = 3.0, 32, 3, .2
+
+
+def name_targets(objects):
+    """이름 없는 물체(class obstacle) 중 NAME_MAX_M 이내, 박스 짧은 변 NAME_MIN_PX 이상을 가까운 순으로 NAME_LIMIT개."""
+    near = []
+    for o in objects or []:
+        d = _distance(o)
+        if o.get('class_id') == 'obstacle' and d is not None and d <= NAME_MAX_M and min(o['bbox'][2], o['bbox'][3]) >= NAME_MIN_PX:
+            near.append((d, o))
+    return [o for _, o in sorted(near, key=lambda item: item[0])[:NAME_LIMIT]]
+
+
+def object_facts(obj, floor, width, height):
+    """박스와 거리·바닥 평면으로 만든 깊이 사실 한 줄. 바닥 정보가 없으면 None. width·height는 전송 사진 크기."""
+    from src.corridor import valid_plane
+    if floor is None or not valid_plane(floor):
+        return None
+    k, n, d = floor['camera_k'], floor['normal'], float(floor['d'])
+    s = float(floor['image_width']) / width
+    z = _distance(obj)
+    cx, cy, w, h = obj['bbox']
+    x = (cx * s - k[2]) * z / k[0]
+    above = lambda v: n[0] * x + n[1] * (v - k[5]) * z / k[4] + n[2] * z + d
+    h0, h1 = above((cy + h / 2) * s), above((cy - h / 2) * s)
+    edge = cx - w / 2 <= 2 or cx + w / 2 >= width - 2 or cy - h / 2 <= 2 or cy + h / 2 >= height - 2
+    return (f'Depth sensor: about {z:.1f} m ahead, from {max(0., h0):.2f} to {max(0., h1):.2f} m above the floor, about {w * s * z / k[0]:.1f} m wide'
+            + (', touching the floor' if h0 < .08 else ', not touching the floor') + (', cut off at the image edge' if edge else '') + '.')
+
+
+def crop_png(frame, bbox):
+    """박스 둘레에 NAME_PAD 여유를 두고 자른 PNG 바이트(크기는 바꾸지 않음)."""
+    import cv2
+    h, w = frame.shape[:2]
+    cx, cy, bw, bh = bbox
+    x1, y1, x2, y2 = cx - bw / 2, cy - bh / 2, cx + bw / 2, cy + bh / 2
+    px, py = bw * NAME_PAD, bh * NAME_PAD
+    ok, encoded = cv2.imencode('.png', frame[max(0, int(round(y1 - py))):min(h, int(round(y2 + py))),
+                                             max(0, int(round(x1 - px))):min(w, int(round(x2 + px)))], [cv2.IMWRITE_PNG_COMPRESSION, 1])
+    if not ok:
+        raise RuntimeError('물체 사진 PNG 인코딩 실패')
+    return encoded.tobytes()
+
+
+def infer_path(model, sampling_params, uri, frame=None, objects=None, status='off', floor=None):
+    """한 프레임에 A1(경로)을 묻고, 물체 결과가 있으면 이름 없는 가까운 물체 이름을 묻는다.
+
+    A1 프롬프트·보정은 path512_v2 경로 질의와 같다. status는 물체 결과 상태(ok/unavailable/off).
+    반환: (amr_queries 결과 항목, 질의 기록).
+    """
+    import base64
+    from src.fast_queries import query_settings, query_policy
+    calls = []
+    _, a1_prompt, a1_labels = [q for q in query_settings(PATH_MODE) if q[0] == 'path'][0]
+    a1 = _ask(model, sampling_params, calls, 'A1', uri, a1_prompt, ('regex', '(' + '|'.join(a1_labels) + ')'),
+              query_policy(PATH_MODE)['word_biases'].get('path'))
+    if a1 not in a1_labels:
+        raise ValueError('A1 응답이 허용 단어가 아닙니다: ' + repr(a1))
+    entry = {'query_set': QUERY_SET_PATH, 'path': a1_labels[a1], 'objects_status': status, 'named': []}
+    if status == 'ok':
+        h, w = frame.shape[:2]
+        for o in name_targets(objects):
+            facts = object_facts(o, floor, w, h)
+            prompt = NAME_PROMPT.replace('{FACTS}', facts + '\n' if facts else '')
+            png = crop_png(frame, o['bbox'])
+            word = _ask(model, sampling_params, calls, 'NAME', 'data:image/png;base64,' + base64.b64encode(png).decode(), prompt, NAME_GUIDE)
+            if word not in NAME_WORDS:
+                raise ValueError('카테고리 응답이 허용 단어가 아닙니다: ' + repr(word))
+            entry['named'].append({'id': o['id'], 'category': word, 'distance_m': round(_distance(o), 2), 'bbox': o['bbox'], 'facts': facts})
+    return entry, calls
+
+
 def infer_v2(model, sampling_params, uri, frame, floor):
     """한 프레임에 A1(경로, 원본 사진)과 P(경로 안 사람, 통로를 칠한 사진)를 묻는다.
 
@@ -191,6 +275,9 @@ def infer_v2(model, sampling_params, uri, frame, floor):
 
 def response_text(entry):
     """로그·GUI용 한 줄 요약."""
+    if entry['query_set'] == QUERY_SET_PATH:
+        categories = ','.join(n['category'] for n in entry.get('named', []))
+        return f"path={entry['path']}" + (f';categories={categories}' if categories else '')
     if entry['query_set'] == QUERY_SET_V2:
         p = entry['person_in_path']
         return f"path={entry['path']};person_in_path={p['in_path'] if p['status'] == 'ok' else p['status']}"

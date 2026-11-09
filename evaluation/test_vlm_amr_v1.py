@@ -147,6 +147,63 @@ class V2Tests(unittest.TestCase):
             self.assertEqual([c['query'] for c in calls], ['A1'])
             self.assertEqual(entry['person_in_path'], {'status': 'unavailable'})
 
+    def test_path_only(self):
+        model = None
+        entries = []
+        def fake_ask(model, sampling_params, calls, query, uri, prompt, guide, word_bias=None):
+            calls.append({'query': query})
+            entries.append((prompt, guide, word_bias))
+            return 'clear'
+        original = V._ask
+        V._ask = fake_ask
+        try:
+            entry, calls = V.infer_path(model, None, 'data:x')
+        finally:
+            V._ask = original
+        self.assertEqual(entry, {'query_set': 'vlm_path', 'path': 'clear', 'objects_status': 'off', 'named': []})
+        self.assertEqual([c['query'] for c in calls], ['A1'])
+        self.assertEqual(V.response_text(entry), 'path=clear')
+        self.assertEqual(entries[0][2], {'clear': .2})
+        item = dict(schema_version=3, query_set='vlm_path', path_mode='path512_v2', stamp_ns=7, input_sha256='abc',
+                    success=True, states={'path': entry['path']}, amr_queries=entry)
+        self.assertEqual(check_result(item, {'stamp_ns': 7, 'input_sha256': 'abc'}), 'states')
+        with self.assertRaises(ValueError):
+            check_result(dict(item, amr_queries=dict(entry, path='maybe')), {'stamp_ns': 7, 'input_sha256': 'abc'})
+
+    def test_path_names(self):
+        import numpy as np
+        frame = np.zeros((384, 512, 3), np.uint8)
+        far = dict(id='a', class_id='obstacle', bbox=[100, 100, 60, 60], position=[0, 0, 3.5], score=1)
+        small = dict(id='b', class_id='obstacle', bbox=[100, 100, 20, 60], position=[0, 0, 1.0], score=1)
+        named = dict(id='c', class_id='registered:our_amr', bbox=[100, 100, 60, 60], position=[0, 0, 1.0], score=.8)
+        near = [dict(id=f'n{i}', class_id='obstacle', bbox=[200, 200, 60, 80], position=[0, 0, 1.0 + i / 10], score=1) for i in (3, 1, 2, 0)]
+        self.assertEqual([o['id'] for o in V.name_targets([far, small, named] + near)], ['n0', 'n1', 'n2'])
+        facts = V.object_facts(near[3], FLOOR, 512, 384)
+        self.assertIn('about 1.0 m ahead', facts)
+        self.assertIsNone(V.object_facts(near[3], None, 512, 384))
+        prompts = []
+
+        def fake_ask(model, sampling_params, calls, query, uri, prompt, guide, word_bias=None):
+            calls.append({'query': query})
+            prompts.append(prompt)
+            return 'clear' if query == 'A1' else 'item'
+        original = V._ask
+        V._ask = fake_ask
+        try:
+            entry, calls = V.infer_path(None, None, 'data:x', frame, near, 'ok', FLOOR)
+        finally:
+            V._ask = original
+        self.assertEqual([c['query'] for c in calls], ['A1', 'NAME', 'NAME', 'NAME'])
+        self.assertEqual([n['category'] for n in entry['named']], ['item'] * 3)
+        self.assertIn(facts, prompts[1])
+        self.assertEqual(V.response_text(entry), 'path=clear;categories=item,item,item')
+        item = dict(schema_version=3, query_set='vlm_path', path_mode='path512_v2', stamp_ns=7, input_sha256='abc',
+                    success=True, states={'path': 'clear'}, amr_queries=entry)
+        self.assertEqual(check_result(item, {'stamp_ns': 7, 'input_sha256': 'abc'}), 'states')
+        wrong = dict(item, amr_queries=dict(entry, named=[dict(entry['named'][0], category='box')]))
+        with self.assertRaises(ValueError):
+            check_result(wrong, {'stamp_ns': 7, 'input_sha256': 'abc'})
+
     def test_ipc_accepts_v2(self):
         _, entry, _, _ = run_v2(FLOOR)
         item = dict(schema_version=3, query_set='vlm_amr_v2', path_mode='path512_v2', stamp_ns=7, input_sha256='abc',

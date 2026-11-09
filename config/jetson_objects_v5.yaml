@@ -1,0 +1,25 @@
+# Jetson 물체 노드 v5 설정(11/02, SAM 먼저 나누기). 11/09부터 기본은 A2(jetson_objects.yaml). 비교할 때만 objects_config로 지정한다.
+# 값의 근거: reports/sam_objects_plan_2026-11-02.md, results/*_20261102
+jetson_objects:
+  ros__parameters:
+    topic_prefix: /vlm_live
+    rate_hz: 5.0              # 처리 상한. 최신 프레임만 처리하고 밀린 프레임은 버림
+    detections_wait_s: 0.15   # 영상이 먼저 오면 같은 stamp의 amr 박스를 기다리는 시간
+    backend: trt              # trt(Jetson TensorRT) / openvino(PC 시험)
+    models_dir: ''            # 비우면 project_root/models/jetson_sam_dino_20261102 (fastsam_s_fp16.plan, dinov2_s_fp16.plan)
+    gallery_photos: ''        # 등록 사진 목록 JSON({"photos":[{"name","source","box"}]}). 비우면 등록 비교 안 함
+    gallery_dir: ''           # 비우면 JSON의 source 경로 그대로, 주면 이 폴더 + source 파일 이름
+    # 물체 나누기 v5 (11/02 기록 재생 시험값)
+    min_range_m: 0.3
+    max_range_m: 5.0
+    min_height_m: 0.05        # amr obstacle_config와 같음
+    max_height_m: 1.0
+    obj_min_cells: 10         # 4×4 화소 칸 수
+    obj_min_frac: 0.5         # SAM 조각 안 깊이 칸 중 장애물 비율
+    leftover_min_frac: 0.3    # amr 박스에서 SAM이 못 덮고 남은 칸이 이 비율 이상일 때만 남김
+    person_iou: 0.5           # SAM 물체 박스와 YOLO 사람 박스 IoU 이상이면 사람으로 보고 뺌
+    wall_keep_in_amr_boxes: true  # amr 장애물 박스 안 점은 벽 상자 안이어도 빼지 않음(벽에 붙은 물체 보호)
+    # 등록 비교 (SAM 모양 안 patch 평균)
+    padding: 0.1
+    max_compare: 4            # 가까운 물체 몇 개를 비교할지(amr 등록 비교와 같음)
+    threshold: 0.61           # 10/30 기록 오매칭 1% 기준값(0.608). 로봇 카메라 갤러리로 다시 정해야 함
