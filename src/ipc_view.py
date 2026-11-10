@@ -51,6 +51,16 @@ def kind(class_id):
     return 'registered' if str(class_id).startswith('registered:') else 'other'
 
 
+def is_yolo(class_id):
+    """amr YOLO 박스(사람·차량 등)인지. 깊이 장애물(obstacle)과 등록 이름(registered:)이 아니면 YOLO다."""
+    return kind(class_id) in ('person', 'other')
+
+
+def rescale(objects, s):
+    """박스·중심 좌표에 s를 곱한 사본(카메라 화소 → 전송 영상 좌표 등)."""
+    return [dict(o, bbox=[v * s for v in o['bbox']]) for o in objects or []]
+
+
 def label(class_id, korean=True):
     name = str(class_id).split(':', 1)[1] if str(class_id).startswith('registered:') else str(class_id)
     return KOREAN.get(name, name) if korean else name

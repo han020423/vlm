@@ -447,6 +447,9 @@ class Link:
         from src.ipc_view import Rate
         self.rates = dict(display=Rate(), amr=Rate(), send=Rate(), objects=Rate(), vlm=Rate())  # 단계별 실제 초당 처리 수
         self.objects = dict(at=0., items=None, delay_ms=None)  # Jetson 물체 결과 최신값(화면용)
+        # amr YOLO 박스 최신값(화면용, 카메라 화소 좌표). Jetson을 기다리지 않고 먼저 그린다.
+        self.amr_boxes = dict(at=0., items=None, delay_ms=None)
+        self.box_delays = dict(yolo=deque(maxlen=5000), objects=deque(maxlen=5000))  # 촬영 → IPC 도착(ms)
         self.walls = (0., [])  # amr 벽 상자 최신값(화면용)
         self.jetson = {}  # Jetson 물체 노드 진단 최신값
         # 큰 VLM(4B) 상황 판단 최신값·노드 상태·보낸 이벤트(화면용)
@@ -465,6 +468,11 @@ class Link:
         """(수신 시각 monotonic, 물체 목록 또는 None, 카메라 수집→물체 도착 ms 또는 None, Jetson 진단 dict)."""
         with self.lock:
             return self.objects['at'], self.objects['items'], self.objects['delay_ms'], dict(self.jetson)
+
+    def amr_snapshot(self):
+        """(수신 시각 monotonic, amr YOLO 박스 목록 또는 None, 촬영 → 도착 ms 또는 None)."""
+        with self.lock:
+            return self.amr_boxes['at'], self.amr_boxes['items'], self.amr_boxes['delay_ms']
 
     def walls_snapshot(self):
         """(수신 시각 monotonic, 벽 상자 목록)."""
@@ -601,7 +609,15 @@ class Link:
                                                     QoSProfile(depth=10, reliability=ReliabilityPolicy.RELIABLE))
                     def on_detections(msg):
                         self.rates['amr'].tick()
-                        pending[msg.header.stamp.sec*1_000_000_000 + msg.header.stamp.nanosec] = msg
+                        stamp = msg.header.stamp.sec*1_000_000_000 + msg.header.stamp.nanosec
+                        pending[stamp] = msg
+                        from src.ipc_view import is_yolo
+                        delay = (time.time_ns()-stamp)/1e6
+                        delay = delay if 0 <= delay < 5000 else None
+                        with self.lock:
+                            self.amr_boxes = dict(at=time.monotonic(), items=[o for o in detections_json(msg) if is_yolo(o['class_id'])], delay_ms=delay)
+                        if delay is not None:
+                            self.box_delays['yolo'].append(delay)
                         while len(pending) > 20:
                             pending.popitem(last=False)
                     node.create_subscription(Detection2DArray, self.config['network'].get('detections_topic', '/amr/vision/detections'),
@@ -709,6 +725,8 @@ class Link:
                     sent = self.sent_frames.get(f'{self.source}:{stamp}')
                     with self.lock:
                         self.objects = dict(at=now, items=items, delay_ms=(now-sent['captured_monotonic'])*1000 if sent else None)
+                    if sent:
+                        self.box_delays['objects'].append((now-sent['captured_monotonic'])*1000)
                     if record_dir is not None:
                         objects_log.write(json.dumps(dict(stamp_ns=stamp, received_monotonic=now, objects=items), ensure_ascii=False)+'\n')
                         self.record['objects'] += 1
@@ -835,7 +853,8 @@ def show_window(args, camera, link, stop, settings):
     # 화면 보기 선택(그리기만 바뀌고 전송·처리는 그대로)
     toggles = tk.Frame(left,bg='white')
     toggles.pack(fill='x',pady=(6,0))
-    show_boxes, show_names, show_region, show_path, show_depth, show_far = (tk.BooleanVar(value=v) for v in (True,True,True,False,False,False))
+    # 3m 밖(F)은 11/10부터 기본으로 켬: 물체 노드가 5m까지 계산하고 A2로 박스가 줄어 다 보여도 복잡하지 않다. 3m 밖 박스는 가는 선.
+    show_boxes, show_names, show_region, show_path, show_depth, show_far = (tk.BooleanVar(value=v) for v in (True,True,True,False,False,True))
     view_vars = dict(boxes=show_boxes, names=show_names, region=show_region, path=show_path, depth=show_depth, far=show_far)
     for text,var in (('박스(B)',show_boxes),('이름·거리(N)',show_names),('바닥·벽(W)',show_region),('통로(P)',show_path),('깊이(D)',show_depth),('3m 밖(F)',show_far)):
         tk.Checkbutton(toggles,text=text,variable=var,bg='white',fg='black',selectcolor='white',activebackground='white',bd=0).pack(side='left',padx=(0,10))
@@ -903,11 +922,20 @@ def show_window(args, camera, link, stop, settings):
                     picture = draw_corridor(picture, corridor_polygon(floor['camera_k'], floor), width/float(floor['image_width']))
             shown_image = Image.fromarray(cv2.cvtColor(picture,cv2.COLOR_BGR2RGB))
             objects_at, objects_now, _, _ = link.objects_snapshot()
-            trails.update(objects_now, objects_at)
+            # amr YOLO 박스(사람·차량 등)는 amr 결과가 오는 대로 바로 그리고, Jetson 결과에서는 깊이 물체·등록 이름만 그린다.
+            # amr 박스가 없으면(detections 꺼짐·끊김) 예전처럼 Jetson 결과 전부를 그린다. 좌표는 전송 영상(512) 기준으로 맞춘다.
+            amr_at, amr_now, _ = link.amr_snapshot()
+            yolo_fresh = amr_now is not None and now-amr_at <= objects_stale_s
+            yolo = ipc_view.rescale(amr_now, send_width/w) if yolo_fresh else None
+            trails.update(yolo if yolo_fresh else objects_now, amr_at if yolo_fresh else objects_at)
             if show_boxes.get():
                 trails.draw(shown_image, width/send_width)
             if show_boxes.get() and objects_now and now-objects_at <= objects_stale_s:
-                ipc_view.overlay(shown_image, objects_now, width/send_width, names=show_names.get(), far=show_far.get(),
+                depth_only = [o for o in objects_now if not ipc_view.is_yolo(o['class_id'])] if yolo_fresh else objects_now
+                ipc_view.overlay(shown_image, depth_only, width/send_width, names=show_names.get(), far=show_far.get(),
+                                 font=label_font, korean=korean)
+            if show_boxes.get() and yolo_fresh:
+                ipc_view.overlay(shown_image, yolo, width/send_width, names=show_names.get(), far=show_far.get(),
                                  font=label_font, korean=korean)
             view.image = ImageTk.PhotoImage(shown_image)
             view.configure(image=view.image, width=0, height=0, text='')
@@ -1002,6 +1030,9 @@ def show_window(args, camera, link, stop, settings):
             lines.extend(['', f"물체 정보: {len(context['objects'])}개 (등록 {registered})" if context['status'] == 'ok'
                           else '물체 정보: 없음 (amr 결과 미수신)'])
         lines.append('')
+        _, _, yolo_delay = link.amr_snapshot()
+        if yolo_delay is not None:
+            lines.append(f'수집 → YOLO: {yolo_delay:.0f} ms')
         if objects_delay is not None:
             lines.append(f'수집 → 물체: {objects_delay:.0f} ms')
         if jetson:
@@ -1149,7 +1180,7 @@ def main():
             camera_reconnects=camera.reconnects,camera_error=camera.error,sent=link.sent,received=link.received,failures=link.failures,
             unmatched=link.unmatched,invalid=link.invalid,floor_plane_relayed=link.floor_relayed,
             depth_sent=link.depth_sent,depth_missing=link.depth_missing,walls_relayed=link.walls_relayed,
-            registry=link.registry,record=link.record,rates_last3s={k:round(v.value(),2) for k,v in link.rates.items()},
+            registry=link.registry,record=link.record,box_delay_ms={k:(dict(n=len(v),median=sorted(v)[len(v)//2],p95=sorted(v)[int(len(v)*.95)]) if v else None) for k,v in link.box_delays.items()},rates_last3s={k:round(v.value(),2) for k,v in link.rates.items()},
             error=error or link.error,
             mean_frame_to_output_ms=link.latency_sum/link.received if link.received else None,
             max_frame_to_output_ms=link.latency_max if link.received else None)

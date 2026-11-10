@@ -28,6 +28,7 @@ def main():
     ap.add_argument('--out', type=Path, required=True)
     ap.add_argument('--model', default='models/qwen3vl4b_int4_awq_128_512')
     ap.add_argument('--status', choices=('general', 'amr', 'amr_pass'), default='general')
+    ap.add_argument('--name', default='4b', help='결과 파일 이름의 모델 표시')
     a = ap.parse_args()
     from PIL import Image
     from experimental.server import LLM, SamplingParams
@@ -52,7 +53,7 @@ def main():
             print(path.stem, rows[-1]['expected'], rows[-1]['status'], (answer or {}).get('situation'), round(rows[-1]['ms']), flush=True)
     finally:
         model.close()
-    (a.out / f'rows_4b_{a.status}.json').write_text(json.dumps(dict(prompt=prompt, rows=rows), indent=1, ensure_ascii=False), encoding='utf-8')
+    (a.out / f'rows_{a.name}_{a.status}.json').write_text(json.dumps(dict(prompt=prompt, rows=rows), indent=1, ensure_ascii=False), encoding='utf-8')
     print('correct', sum(r['status'] == r['expected'] for r in rows), '/', len(rows))
 
 
