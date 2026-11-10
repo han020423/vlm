@@ -60,12 +60,15 @@ def stamp_ns(header):
     return header.stamp.sec * 1_000_000_000 + header.stamp.nanosec
 
 
-def walls_from_msg(msg):
+def walls_from_msg(msg, pad_m=0.0, thick_base_m=0.0, thick_per_m=0.0):
+    """amr 벽 상자(size x 폭, y 높이, z 두께). 화소 깊이는 amr voxel보다 흔들려 얇은 상자(≈0.2m) 앞뒤로 벽 점이 남으므로
+    폭·높이는 양쪽 pad_m씩 넓히고, 두께는 최소 thick_base_m + thick_per_m × 벽 중심 거리로 잡는다(11/10 노트북 기록: 벽 조각 0.95→0.31/프레임)."""
     out = []
     for d in msg.detections:
         b, q = d.bbox, d.bbox.center.orientation
-        out.append(([b.center.position.x, b.center.position.y, b.center.position.z], core.quat_to_matrix(q.x, q.y, q.z, q.w),
-                    [b.size.x, b.size.y, b.size.z]))
+        c = [b.center.position.x, b.center.position.y, b.center.position.z]
+        thick = max(b.size.z, thick_base_m + thick_per_m * math.sqrt(sum(v * v for v in c)))
+        out.append((c, core.quat_to_matrix(q.x, q.y, q.z, q.w), [b.size.x + 2 * pad_m, b.size.y + 2 * pad_m, thick]))
     return out
 
 
@@ -81,6 +84,8 @@ class ObjectsNode(Node):
         self.person_remove = p('person_remove', 'shape')
         if self.person_remove not in ('shape', 'box'):
             raise ValueError('person_remove는 shape 또는 box여야 합니다.')
+        # 벽 상자 여유: 폭·높이 양쪽 wall_pad_m, 두께 최소 wall_thick_base_m + wall_thick_per_m × 거리. 모두 0이면 amr 상자 그대로
+        self.wall_margin = (float(p('wall_pad_m', 0.0)), float(p('wall_thick_base_m', 0.0)), float(p('wall_thick_per_m', 0.0)))
         models = Path(p('models_dir', '') or ROOT / 'models/jetson_sam_dino_20261102')
         backend = p('backend', 'trt')
         self.sam, self.dino = core.load_models(models, backend)
@@ -249,7 +254,7 @@ class ObjectsNode(Node):
             depth = depth.copy()
             for x1, y1, x2, y2 in people:
                 depth[max(0, int(y1)):max(0, int(math.ceil(y2))), max(0, int(x1)):max(0, int(math.ceil(x2)))] = 0
-        walls = walls_from_msg(walls_msg) if walls_msg is not None else []
+        walls = walls_from_msg(walls_msg, *self.wall_margin) if walls_msg is not None else []
         t1 = time.perf_counter()
         objects, seg_t = core.segment(bgr, depth, k, floor, amr, people, walls, self.sam, self.cfg)
         reg_t = core.recognize(bgr, objects, self.dino, self.gallery, self.cfg)

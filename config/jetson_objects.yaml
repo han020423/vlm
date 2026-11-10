@@ -21,6 +21,12 @@ jetson_objects:
     leftover_min_frac: 0.3    # amr 박스에서 SAM이 못 덮고 남은 칸이 이 비율 이상일 때만 남김
     person_iou: 0.5           # SAM 물체 박스와 YOLO 사람 박스 IoU 이상이면 사람으로 보고 뺌
     wall_keep_in_amr_boxes: true  # amr 장애물 박스 안 점은 벽 상자 안이어도 빼지 않음(벽에 붙은 물체 보호)
+    # 벽 상자 여유(11/10): 화소 깊이 흔들림으로 amr 벽 상자(두께 ≈0.2m) 앞뒤에 남는 벽 조각을 뺀다.
+    # 두께 = max(amr 두께, 0.1 + 0.1×거리): 2m ±0.15, 3m ±0.2, 5m ±0.3. 노트북 기록 벽 조각 0.95→0.31/프레임,
+    # 벽에서 0.2m 안에 붙은 물체(소화기 등)는 먼 거리에서 같이 빠짐. 근거: results/laptop_live_20261110/wall_margin_mid*
+    wall_pad_m: 0.3
+    wall_thick_base_m: 0.1
+    wall_thick_per_m: 0.1
     # 사람 빼기: shape(SAM 모양 칸만) / box(amr 사람 박스 안 깊이를 통째로 지움, 11/04 시험에서 사람 조각 0.44→0.04)
     person_remove: box
     # 등록 비교 (SAM 모양 안 patch 평균)
