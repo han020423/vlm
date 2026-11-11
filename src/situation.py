@@ -47,11 +47,48 @@ STATUS = ('normal', 'abnormal')
 # 앞길(대상)과 번호 상자 범위: 실제 기록 시험(evaluation/real_event_prepare.py)과 같다.
 HALF_W, MIN_Z, MAX_Z, NEAR_Z, MARKS = .45, .3, 2.5, 4., 4
 NAMES = {'obstacle': 'unknown obstacle', 'AMR': 'mobile robot', 'palletjack': 'pallet jack'}
+# 2B 분류(이름 없는 물체 category)를 후보로만 붙인다. structure는 괄호를 붙이지 않는다(11/11 비교: 붙여도 나아지지 않음).
+# 사람은 YOLO 박스로 먼저 빼므로 2B가 보는 건 주로 일부, 차량은 현장에서 주로 AMR이라 그렇게 적는다(11/11).
+CATEGORY_HINTS = {'person': 'possibly part of a person', 'vehicle': 'possibly a vehicle or robot', 'item': 'possibly an item'}
 
 
-def kind(obj):
+def kind(obj, category_hint=False):
     c = obj.get('class_id', 'obstacle')
-    return c.replace('registered:', 'registered ') if c.startswith('registered:') else NAMES.get(c, c)
+    if c.startswith('registered:'):
+        return c.replace('registered:', 'registered ')
+    name = NAMES.get(c, c)
+    hint = CATEGORY_HINTS.get(obj.get('category')) if category_hint and c == 'obstacle' else None
+    return f'{name} ({hint})' if hint else name
+
+
+def _iou(a, b):
+    """중심·크기 박스 IoU."""
+    ax1, ay1, ax2, ay2 = a[0] - a[2] / 2, a[1] - a[3] / 2, a[0] + a[2] / 2, a[1] + a[3] / 2
+    bx1, by1, bx2, by2 = b[0] - b[2] / 2, b[1] - b[3] / 2, b[0] + b[2] / 2, b[1] + b[3] / 2
+    inter = max(0., min(ax2, bx2) - max(ax1, bx1)) * max(0., min(ay2, by2) - max(ay1, by1))
+    union = a[2] * a[3] + b[2] * b[3] - inter
+    return inter / union if union > 0 else 0.
+
+
+def attach_categories(objects, results, stamp_ns, max_age_s=3., min_iou=.3, max_dz_m=.5):
+    """2B 결과(results: [(stamp_ns, named)])의 category를 같은 물체에 붙인 사본 목록.
+
+    같은 프레임 결과면 id로, 아니면 max_age_s 안 결과 중 시각이 가까운 것부터 박스 IoU ≥ min_iou이고 거리 차 ≤ max_dz_m인 것으로 잇는다.
+    물체 노드의 id(d<n>)는 프레임마다 새로 매기므로 다른 프레임끼리는 id를 쓰지 않는다."""
+    near = sorted((r for r in results if abs(r[0] - stamp_ns) <= max_age_s * 1e9), key=lambda r: abs(r[0] - stamp_ns))
+    out = []
+    for o in objects or []:
+        o = dict(o)
+        if o.get('class_id') == 'obstacle' and _xz(o):
+            for stamp, named in near:
+                hit = [n for n in named if n.get('id') == o.get('id')] if stamp == stamp_ns else [
+                    n for n in named if _iou(n['bbox'], o['bbox']) >= min_iou and n.get('distance_m') is not None
+                    and abs(n['distance_m'] - _xz(o)[1]) <= max_dz_m]
+                if hit:
+                    o['category'] = max(hit, key=lambda n: _iou(n['bbox'], o['bbox']))['category']
+                    break
+        out.append(o)
+    return out
 
 
 def _xz(obj):
@@ -61,9 +98,11 @@ def _xz(obj):
     return p[0], p[2]
 
 
-def pick(objects):
-    """(대상 또는 None, 번호 순 물체 목록). 대상은 앞길 안 가장 가까운 물체, 나머지는 4m 안 가까운 순."""
-    placed = [(_xz(o)[1], o) for o in objects or [] if _xz(o)]
+def pick(objects, drop_structure=False):
+    """(대상 또는 None, 번호 순 물체 목록). 대상은 앞길 안 가장 가까운 물체, 나머지는 4m 안 가까운 순.
+    drop_structure면 2B가 structure(건물 일부)라고 한 물체는 대상·번호에서 뺀다. 11/11 비교에서 이상 판정만 늘어
+    실행 노드에서는 쓰지 않는다(비교 스크립트 evaluation/run_situation_category_ablation.py 재현용으로만 남김)."""
+    placed = [(_xz(o)[1], o) for o in objects or [] if _xz(o) and not (drop_structure and o.get('category') == 'structure')]
     ahead = sorted([(z, o) for z, o in placed if abs(_xz(o)[0]) <= HALF_W and MIN_Z <= z <= MAX_Z], key=lambda t: t[0])
     if not ahead:
         return None, []
@@ -79,19 +118,20 @@ def size_m(obj, camera_k, scale):
     return round(w * scale / camera_k[0] * z, 1), round(h * scale / camera_k[4] * z, 1)
 
 
-def build_prompt(gap_s, marked, camera_k=None, scale=1., status='general'):
-    """marked: pick()의 번호 순 목록(비면 대상 없음). camera_k가 있으면 대상 크기를 넣는다. status: STATUS_LINES 키."""
+def build_prompt(gap_s, marked, camera_k=None, scale=1., status='general', category_hint=False):
+    """marked: pick()의 번호 순 목록(비면 대상 없음). camera_k가 있으면 대상 크기를 넣는다. status: STATUS_LINES 키.
+    category_hint면 이름 없는 물체에 2B 분류를 후보로 붙인다(kind)."""
     tail = TAIL_TEMPLATE.replace('{STATUS}', STATUS_LINES[status])
     if not marked:
         return HEAD + f"Images: 3 frames, oldest first, {gap_s} seconds apart. The target is the nearest thing in the way ahead.\n" + tail
     target = marked[0]
     images = (f"Images: 3 frames, oldest first, {gap_s} seconds apart. In the last frame, the numbered markers show objects. "
               "Object 1 is the target, the nearest object on the way ahead.\n")
-    line = f"- Target 1: {kind(target)}, {round(_xz(target)[1], 1)} m ahead"
+    line = f"- Target 1: {kind(target, category_hint)}, {round(_xz(target)[1], 1)} m ahead"
     if camera_k:
         w, h = size_m(target, camera_k, scale)
         line += f", about {w} m wide and {h} m tall"
-    others = '; '.join(f'object {n}: {kind(o)}, {round(_xz(o)[1], 1)} m' for n, o in enumerate(marked[1:], 2)) or 'none'
+    others = '; '.join(f'object {n}: {kind(o, category_hint)}, {round(_xz(o)[1], 1)} m' for n, o in enumerate(marked[1:], 2)) or 'none'
     return HEAD + images + f"{HINTS}\n{line}.\n- Other nearby objects: {others}.\n" + tail
 
 

@@ -152,6 +152,10 @@ def start(context):
         if role!='ipc' or value('amr_box_mode') not in ('paired','latest'):
             raise ValueError('amr_box_mode는 IPC launch에서 paired 또는 latest로 지정합니다.')
         args.extend(['--amr-box-mode',value('amr_box_mode')])
+    if value('objects_source') not in ('','depth','ipc'):
+        raise ValueError('objects_source는 depth 또는 ipc여야 합니다.')
+    if role=='ipc' and value('objects_source'):
+        args.extend(['--objects-source',value('objects_source')])
     if value('record_enable').lower()=='true':
         if role!='ipc':
             raise ValueError('record_enable은 IPC launch에서 지정합니다.')
@@ -195,7 +199,8 @@ def start(context):
         params=Path(value('objects_config')).expanduser() if value('objects_config') else root/'config/jetson_objects.yaml'
         # 물체 노드는 VLM과 별도 프로세스다. 멈춰도 VLM과 launch는 계속된다.
         nodes.append(Node(package='vlm_bridge',executable='jetson_objects.py',name='jetson_objects',
-                          parameters=[str(params if params.is_absolute() else root/params)],
+                          parameters=[str(params if params.is_absolute() else root/params)]
+                                     +([{'objects_source':value('objects_source')}] if value('objects_source') else []),
                           env=node_env,cwd=str(root),output='screen',sigterm_timeout='5',sigkill_timeout='5'))
     situation=value('situation_enable').lower()
     if situation not in ('true','false'):
@@ -242,6 +247,7 @@ def generate_launch_description():
         'detections_source':('detections','Jetson: VLM 박스 정보 detections(amr 박스) / objects(Jetson 물체 노드 결과·등록 이름, objects_enable 필요)'),
         'objects_enable':('false','Jetson: 물체 노드(FastSAM+깊이 물체 나누기·등록 비교) 실행. IPC depth_enable·detections_enable 필요'),
         'objects_config':('','Jetson 물체 노드 설정 YAML. 비우면 project_root/config/jetson_objects.yaml'),
+        'objects_source':('','깊이 물체를 만드는 곳(양쪽 같게): depth(Jetson이 깊이로 묶음, A2) / ipc(amr 후보·추적 번호, Jetson은 나누기·합치기·이름만, 11/11). 비우면 설정 파일 사용'),
         'situation_enable':('false','Jetson: 큰 VLM(4B) 상황 판단 노드 실행. 일정 간격으로 사진 3장의 정상/이상을 <prefix>/situation으로 냄(objects_enable 권장)'),
         'situation_interval':('','Jetson: 상황 판단 간격(초). 비우면 설정 jetson.situation_interval_s 또는 3'),
         'object_context':('off','Jetson: off / text (박스 정보를 문장으로 질의 앞에 넣음)'),

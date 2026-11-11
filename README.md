@@ -38,6 +38,14 @@ ros2 launch vlm_bridge jetson.launch.py
 IPC는 `camera_source:=ros depth_enable:=true detections_enable:=true`로 깊이와 amr 박스를 보내야 물체 노드가 돈다.
 등록 갤러리는 IPC `registry_path:=<갤러리 폴더>`로 보낸다. 예전 구성은 `query_set:=path512_v2 detections_source:=detections objects_enable:=false`.
 
+깊이 물체는 IPC에서 만든다(11/11 기본 `objects_source: ipc`, IPC `config/ipc_vlm.json`과 Jetson `config/jetson_objects.yaml` 둘 다).
+- IPC amr 노드가 물체 후보·추적 번호(o<n>)와 칸 번호 영상(`/amr/vision/object_labels`, sensor_msgs/Image 16UC1 160×120)을 내고, IPC 화면은 amr 박스를 바로 그린다.
+- Jetson 물체 노드는 깊이로 다시 묶지 않고 나누기·합치기·등록 이름만 판단해 `/vlm_live/object_hints`(amr_vision_msgs/ObjectHintArray)로 돌려준다(`src/objects/ipc_mode.py`). amr 노드 설정은 `hints_enable: true`, `registry_enable: false`.
+- Jetson에는 amr 저장소의 `ros_ws/src/amr_vision_msgs`를 복사해 같은 install에 빌드한다:
+  `colcon build --base-paths . <amr_vision_msgs 폴더의 상위> --packages-up-to vlm_bridge ...`
+- 예전 방식(Jetson이 깊이로 묶음, A2)은 launch `objects_source:=depth`(IPC·Jetson 둘 다).
+- 근거(11/10 기록 같은 장면): 박스 5.42 vs A2 5.72/프레임, 큰 박스 0.205 vs 0.286, Jetson 처리 중앙 52.6 vs 63.1ms. 개발 PC 실시간 박스 지연 중앙 0.21~0.23초(예전 노트북 Wi-Fi 깊이 물체 0.54초). `results/ipc_mode_20261111`.
+
 큰 VLM(4B) 상황 판단은 `situation_enable:=true`로 켠다(기본 꺼짐, 온도 확인 중). 3초 간격(`situation_interval:=`), 정상/이상 기준은 설정 `jetson.situation_status`
 (`amr` = 사람·짐 위험 + AMR 이동 방해, 기본). 결과는 `/vlm_live/situation`, 이상이면 IPC가 같은 내용은 한 번만 `/vlm_live/event`로 내고 결과 폴더 `events/`에 사진과 문장을 저장한다.
 상대 IPC 주소가 설정 파일(`config/ipc_vlm.json`의 `jetson_peer`)과 다르면 `peer:=<IPC 주소>`를 붙인다.

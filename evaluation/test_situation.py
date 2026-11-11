@@ -89,5 +89,32 @@ class GateTests(unittest.TestCase):
         self.assertFalse(g.update('abnormal', 15, spill2))
 
 
+class CategoryTests(unittest.TestCase):
+    """2B 분류를 4B 물체에 붙이기(attach_categories)·구조물 빼기·후보 힌트."""
+    def test_attach_same_frame_by_id_other_frame_by_box(self):
+        a, b = obj('obstacle', 0, 1.5, (200, 300, 80, 120)), obj('obstacle', .8, 2.0, (400, 250, 60, 90))
+        a['id'], b['id'] = 'd0', 'd1'
+        same = [(100, [dict(id='d1', category='structure', distance_m=2.0, bbox=[400, 250, 60, 90])])]
+        out = S.attach_categories([a, b], same, 100)
+        self.assertEqual([o.get('category') for o in out], [None, 'structure'])
+        moved = [(100, [dict(id='d7', category='item', distance_m=1.6, bbox=[205, 305, 80, 120])])]
+        self.assertEqual(S.attach_categories([a], moved, 1_500_000_000)[0]['category'], 'item')
+        self.assertNotIn('category', S.attach_categories([a], moved, 5_000_000_000)[0])   # 3초 넘음
+        far = [(100, [dict(id='d7', category='item', distance_m=2.5, bbox=[205, 305, 80, 120])])]
+        self.assertNotIn('category', S.attach_categories([a], far, 200)[0])              # 거리 차 0.5m 넘음
+        self.assertNotIn('category', a)                                                  # 원래 목록은 그대로
+
+    def test_drop_structure_and_hint(self):
+        wall, box = obj('obstacle', 0, 1.0), obj('obstacle', .1, 1.8)
+        wall['category'], box['category'] = 'structure', 'item'
+        self.assertIs(S.pick([wall, box])[0], wall)
+        target, marked = S.pick([wall, box], drop_structure=True)
+        self.assertIs(target, box)
+        self.assertEqual(marked, [box])
+        self.assertIn('Target 1: unknown obstacle (possibly an item), 1.8 m ahead', S.build_prompt(1.0, marked, category_hint=True))
+        self.assertIn('Target 1: unknown obstacle, 1.8 m ahead', S.build_prompt(1.0, marked))
+        self.assertEqual(S.kind(dict(class_id='person', category='item'), True), 'person')
+
+
 if __name__ == '__main__':
     unittest.main(verbosity=2)

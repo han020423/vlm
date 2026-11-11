@@ -10,6 +10,7 @@
   <exec_depend>rclpy</exec_depend>
   <exec_depend>sensor_msgs</exec_depend>
   <exec_depend>vision_msgs</exec_depend>
+  <exec_depend>amr_vision_msgs</exec_depend>  <!-- Jetson 물체 노드 objects_source ipc의 ObjectHintArray(amr 저장소) -->
   <exec_depend>diagnostic_msgs</exec_depend>
   <exec_depend>std_msgs</exec_depend>
   <exec_depend>rmw_fastrtps_cpp</exec_depend>

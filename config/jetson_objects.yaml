@@ -29,6 +29,10 @@ jetson_objects:
     wall_thick_per_m: 0.1
     # 사람 빼기: shape(SAM 모양 칸만) / box(amr 사람 박스 안 깊이를 통째로 지움, 11/04 시험에서 사람 조각 0.44→0.04)
     person_remove: box
+    # 깊이 물체를 만드는 곳(11/11 IPC 일원화): depth = Jetson이 깊이로 묶음(A2, 아래 값), ipc = amr 후보(object_labels)에 나누기·합치기·이름만.
+    # IPC 설정 ipc.objects_source와 같게 둔다(launch objects_source:=로 양쪽 같이 바꿀 수 있음).
+    objects_source: ipc
+    ipc_split_min_frac: 0.25   # ipc 나누기 근거 조각 최소 비율(11/11: 0.15 나누기 147회 → 0.25 65회, 한 물체 잘게 자르기 줄어듦)
     # 등록 비교 (SAM 모양 안 patch 평균)
     padding: 0.1
     max_compare: 4            # 가까운 물체 몇 개를 비교할지(amr 등록 비교와 같음)

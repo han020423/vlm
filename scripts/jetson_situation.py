@@ -81,6 +81,7 @@ def model_worker(args, config):
                     last = cv2.imdecode(np.frombuffer(raws[-1], dtype=np.uint8), cv2.IMREAD_COLOR)
                     if last is None or last.shape != (height, width, 3):
                         raise ValueError('PNG 디코딩 실패')
+                    hint = bool(config.get('situation_category_hint', False))
                     target, marked = situation.pick(packet.get('objects') or [])
                     if marked:
                         ok, encoded = cv2.imencode('.png', situation.draw_marks(last, marked), [cv2.IMWRITE_PNG_COMPRESSION, 1])
@@ -88,7 +89,7 @@ def model_worker(args, config):
                             raise RuntimeError('번호 상자 PNG 인코딩 실패')
                         raws[-1] = encoded.tobytes()
                     camera_k = packet.get('camera_k')
-                    prompt = situation.build_prompt(packet['gap_s'], marked, camera_k, packet.get('k_scale', 1.), config.get('situation_status', 'amr'))
+                    prompt = situation.build_prompt(packet['gap_s'], marked, camera_k, packet.get('k_scale', 1.), config.get('situation_status', 'amr'), hint)
                     content = [{'type': 'image_url', 'image_url': {'url': 'data:image/png;base64,' + base64.b64encode(r).decode()}}
                                for r in raws]
                     content.append({'type': 'text', 'text': prompt})
@@ -99,9 +100,12 @@ def model_worker(args, config):
                     result.update(success=state == 'ok', parse_status=state, answer=answer, raw=reply.text,
                                   status=(answer or {}).get('status') if state == 'ok' else None,
                                   prompt_variant='hints' if marked else 'photo', size_hint=bool(marked and camera_k),
-                                  target=None if target is None else {'class_id': target.get('class_id'), 'kind': situation.kind(target),
+                                  target=None if target is None else {'class_id': target.get('class_id'), 'kind': situation.kind(target, hint),
+                                                                     'category': target.get('category'),
                                                                      'distance_m': round(target['position'][2], 2), 'bbox': target['bbox']},
-                                  marked=[{'n': n, 'class_id': o.get('class_id'), 'bbox': o['bbox']} for n, o in enumerate(marked, 1)],
+                                  marked=[{'n': n, 'class_id': o.get('class_id'), 'category': o.get('category'), 'bbox': o['bbox']}
+                                          for n, o in enumerate(marked, 1)],
+                                  dropped_structure=sum(o.get('category') == 'structure' for o in packet.get('objects') or []),
                                   prompt=prompt, finish_reason=reply.finish_reason, generated_tokens=len(reply.token_ids),
                                   prompt_tokens=reply.prompt_tokens, inference_ms=(time.monotonic()-prepared)*1000)
                     if state != 'ok':
@@ -128,6 +132,7 @@ def model_worker(args, config):
 def serve(args, settings):
     import math
     import rclpy
+    from src import situation
     from rclpy.node import Node
     from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy
     from rclpy.signals import SignalHandlerOptions
@@ -145,6 +150,7 @@ def serve(args, settings):
     frames = deque()            # (stamp_ns, received_at, request_id), 시각 순
     pngs = {}                   # request_id -> base64 PNG
     objects = OrderedDict()     # request_id -> 물체 목록
+    named = deque()             # (stamp_ns, 2B가 분류한 물체 목록), <prefix>/result
     floor = {'info': None, 'at': 0.}
     counts = dict(received=0, asked=0, answered=0, failures=0, skipped_busy=0, skipped_frames=0, abnormal=0, invalid=0)
     source_orders = {}
@@ -201,11 +207,25 @@ def serve(args, settings):
             return
         if isinstance(info, dict) and info.get('camera_k') and info.get('image_width'):
             floor.update(info=info, at=time.monotonic())
+    def on_result(msg):
+        # 2B 결과의 이름 없는 물체 분류(amr_queries.named). 4B 물체에 붙여 후보 힌트·구조물 빼기에 쓴다.
+        try:
+            item = json.loads(msg.data)
+            stamp, found = int(item['stamp_ns']), (item.get('amr_queries') or {}).get('named') or []
+        except (ValueError, KeyError, TypeError):
+            return
+        if found:
+            named.append((stamp, [n for n in found if isinstance(n, dict) and n.get('bbox') and n.get('category')]))
+        while named and named[0][0] < stamp - 10e9:
+            named.popleft()
     node.create_subscription(CompressedImage, prefix+'/image/compressed', on_image,
                              QoSProfile(depth=2, reliability=ReliabilityPolicy.BEST_EFFORT))
     node.create_subscription(Detection2DArray, prefix+'/objects', on_objects, QoSProfile(depth=10, reliability=ReliabilityPolicy.RELIABLE))
     node.create_subscription(String, prefix+'/floor_plane', on_floor,
                              QoSProfile(depth=1, reliability=ReliabilityPolicy.RELIABLE, durability=DurabilityPolicy.TRANSIENT_LOCAL))
+    use_named = bool(config.get('situation_category_hint'))
+    if use_named:
+        node.create_subscription(String, prefix+'/result', on_result, QoSProfile(depth=10, reliability=ReliabilityPolicy.RELIABLE))
     def read_worker():
         try:
             for line in worker.stdout:
@@ -284,7 +304,9 @@ def serve(args, settings):
                             width = png_dimensions(base64.b64decode(pngs[key]))[0]
                             active = dict(request_id=key, source_id=key.rsplit(':', 1)[0], pngs=[pngs[p[2]] for p in picks],
                                           stamps_ns=[p[0] for p in picks], gap_s=round((picks[-1][0]-picks[0][0])/2e9, 1),
-                                          received_at=picks[-1][1], objects=objects.get(key),
+                                          received_at=picks[-1][1],
+                                          objects=situation.attach_categories(objects.get(key), list(named), picks[-1][0])
+                                          if use_named and key in objects else objects.get(key),
                                           objects_status='ok' if key in objects else 'unavailable',
                                           camera_k=info['camera_k'] if info else None,
                                           k_scale=float(info['image_width'])/width if info else 1.)

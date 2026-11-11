@@ -163,12 +163,14 @@ def corridor_png(frame, floor):
 
 
 # 이름 없는 물체 잘라낸 사진 질문(2026-11-05 시험 D_veh2: results/vlm_crop_kind_20261105, results/vlm_crop_1104_20261105). 답은 카테고리 하나.
+# 11/10: item 줄에 'including their legs, stands and frames' 추가(책상 다리·거치대를 structure로 답하던 것). 11/04 확인용 242→254/290,
+# 11/10 102/122 그대로(evaluation/run_crop_prompt_1110.py, results/b2_prompt_20261110).
 NAME_WORDS = ('person', 'vehicle', 'item', 'structure')
 NAME_PROMPT = """Look at the object in the center of this image.
 What kind of thing is it? Choose ONE word:
 person: a person or part of a person, such as legs, arms, hands or clothing.
 vehicle: a mobile robot (AMR), forklift, cart or other machine on wheels.
-item: boxes, pallets, racks, desks, chairs, monitors, machines or anything else placed in the space.
+item: boxes, pallets, racks, desks, chairs, monitors, machines or anything else placed in the space, including their legs, stands and frames.
 structure: part of the building, such as a wall, door, pillar or fence.
 {FACTS}Use only visible evidence. No other words."""
 NAME_GUIDE = ('regex', '(' + '|'.join(NAME_WORDS) + ')')

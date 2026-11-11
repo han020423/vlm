@@ -4,9 +4,12 @@
 입력(모두 ipc_vlm 중계, 같은 header source:stamp):
   <prefix>/image/compressed (PNG bgr8, 512), <prefix>/depth/compressed (16UC1 compressedDepth), <prefix>/camera_info,
   <prefix>/detections (amr YOLO·깊이 장애물, 512 좌표), <prefix>/floor_plane (JSON, 광학 좌표), <prefix>/walls (Detection3DArray)
+  objects_source=ipc(깊이 물체 IPC 일원화, 2026-11-11)면 <prefix>/object_labels(sensor_msgs/Image 16UC1 160×120, 값 v = detections[v-1])도 받는다.
 출력:
-  <prefix>/objects (vision_msgs/Detection2DArray, 512 좌표): YOLO 항목 그대로 + SAM 물체(s<n>) + SAM이 못 덮은 amr 박스 부분(o<n>)
+  <prefix>/objects (vision_msgs/Detection2DArray, 512 좌표): YOLO 항목 그대로 + 깊이 물체.
+    depth(A2): Jetson이 깊이로 묶은 물체(d<n>). ipc: IPC 후보 번호 그대로(o<n>, 나눈 조각 o<n>-<k>).
     class_id: registered:<이름> / obstacle / (YOLO 이름). score: 등록 유사도 또는 1.0(YOLO는 원래 값). position: 가까운 점(m)
+  <prefix>/object_hints (amr_vision_msgs/ObjectHintArray, ipc일 때): 등록 이름·나누기·합치기 판단. IPC amr 노드가 받는다.
   /diagnostics (diagnostic_msgs/DiagnosticArray, 1Hz)
 VLM과 별도 프로세스다. 시스템 python3(ROS·TensorRT·OpenCV)로 실행한다. 처리는 최신 프레임만, rate_hz 이하.
 """
@@ -28,11 +31,11 @@ import rclpy.executors
 from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy
 from diagnostic_msgs.msg import DiagnosticArray, DiagnosticStatus, KeyValue
-from sensor_msgs.msg import CameraInfo, CompressedImage
+from sensor_msgs.msg import CameraInfo, CompressedImage, Image
 from std_msgs.msg import String
 from vision_msgs.msg import Detection2D, Detection2DArray, Detection3DArray, ObjectHypothesisWithPose
 
-from src.objects import core
+from src.objects import core, ipc_mode
 
 AMR_CLASSES = ('obstacle',)
 
@@ -86,6 +89,12 @@ class ObjectsNode(Node):
             raise ValueError('person_remove는 shape 또는 box여야 합니다.')
         # 벽 상자 여유: 폭·높이 양쪽 wall_pad_m, 두께 최소 wall_thick_base_m + wall_thick_per_m × 거리. 모두 0이면 amr 상자 그대로
         self.wall_margin = (float(p('wall_pad_m', 0.0)), float(p('wall_thick_base_m', 0.0)), float(p('wall_thick_per_m', 0.0)))
+        # 깊이 물체를 어디서 만드나: depth = Jetson이 깊이로 묶음(A2), ipc = IPC 후보(object_labels)를 받아 나누기·합치기·이름만 판단
+        self.objects_source = p('objects_source', 'depth')
+        if self.objects_source not in ('depth', 'ipc'):
+            raise ValueError('objects_source는 depth 또는 ipc여야 합니다.')
+        # ipc 나누기: 후보 칸 중 이 비율 이상인 FastSAM 조각만 나눌 근거로 쓴다(11/11 비교: 0.15는 한 물체를 잘게 자르는 경우가 많음)
+        self.cfg['ipc_split_min_frac'] = float(p('ipc_split_min_frac', 0.25))
         models = Path(p('models_dir', '') or ROOT / 'models/jetson_sam_dino_20261102')
         backend = p('backend', 'trt')
         self.sam, self.dino = core.load_models(models, backend)
@@ -103,10 +112,11 @@ class ObjectsNode(Node):
         rel = lambda depth: QoSProfile(depth=depth, reliability=ReliabilityPolicy.RELIABLE)
         latched = QoSProfile(depth=1, reliability=ReliabilityPolicy.RELIABLE, durability=DurabilityPolicy.TRANSIENT_LOCAL)
         self.lock = threading.Lock()
-        self.depths, self.dets, self.walls = {}, {}, {}
+        self.depths, self.dets, self.walls, self.labels = {}, {}, {}, {}
         self.info, self.floor = None, None
         self.pending = None
-        self.stats = dict(images=0, processed=0, replaced=0, no_depth=0, no_info=0, no_floor=0, no_detections=0, errors=0)
+        self.stats = dict(images=0, processed=0, replaced=0, no_depth=0, no_info=0, no_floor=0, no_detections=0, no_labels=0,
+                          hints_split=0, hints_merge=0, hints_name=0, errors=0)
         self.times = []
         self.create_subscription(CompressedImage, self.prefix + '/depth/compressed', self.on_depth, rel(5))
         self.create_subscription(Detection2DArray, self.prefix + '/detections', self.on_dets, rel(10))
@@ -116,6 +126,11 @@ class ObjectsNode(Node):
         self.create_subscription(CompressedImage, self.prefix + '/image/compressed', self.on_image,
                                  QoSProfile(depth=1, reliability=ReliabilityPolicy.BEST_EFFORT))
         self.pub = self.create_publisher(Detection2DArray, self.prefix + '/objects', rel(5))
+        self.hints_pub = None
+        if self.objects_source == 'ipc':
+            from amr_vision_msgs.msg import ObjectHintArray
+            self.create_subscription(Image, self.prefix + '/object_labels', self.on_labels, rel(5))
+            self.hints_pub = self.create_publisher(ObjectHintArray, self.prefix + '/object_hints', rel(5))
         self.diag = self.create_publisher(DiagnosticArray, '/diagnostics', 10)
         # IPC가 amr 갤러리 폴더를 묶어 보내는 사진(latched). 오면 처리 사이에 갤러리 특징을 새로 만들어 교체한다.
         self.pending_registry = None
@@ -142,6 +157,9 @@ class ObjectsNode(Node):
 
     def on_walls(self, msg):
         self.keep(self.walls, (msg.header.frame_id, stamp_ns(msg.header)), msg)
+
+    def on_labels(self, msg):
+        self.keep(self.labels, (msg.header.frame_id, stamp_ns(msg.header)), msg)
 
     def on_info(self, msg):
         with self.lock:
@@ -199,7 +217,8 @@ class ObjectsNode(Node):
             if key not in self.dets and time.monotonic() - received < self.detections_wait_s:
                 return None
             self.pending = None
-            return msg, self.depths.pop(key, None), self.dets.pop(key, None), self.walls.pop(key, None), self.info, self.floor
+            return (msg, self.depths.pop(key, None), self.dets.pop(key, None), self.walls.pop(key, None), self.info, self.floor,
+                    self.labels.pop(key, None))
 
     def work(self):
         period = 1.0 / self.rate_hz if self.rate_hz > 0 else 0
@@ -226,11 +245,13 @@ class ObjectsNode(Node):
                 self.stats['errors'] += 1
                 self.get_logger().error(f'{type(exc).__name__}: {exc}')
 
-    def process(self, image, depth_msg, det_msg, walls_msg, info, floor):
+    def process(self, image, depth_msg, det_msg, walls_msg, info, floor, labels_msg=None):
         for name, value in (('no_depth', depth_msg), ('no_info', info), ('no_floor', floor)):
             if value is None:
                 self.stats[name] += 1
                 return
+        if self.objects_source == 'ipc':
+            return self.process_ipc(image, depth_msg, det_msg, info, floor, labels_msg)
         self.stats['no_detections'] += det_msg is None
         t0 = time.perf_counter()
         bgr = cv2.imdecode(np.frombuffer(bytes(image.data), np.uint8), cv2.IMREAD_COLOR)
@@ -264,6 +285,71 @@ class ObjectsNode(Node):
         self.stats['processed'] += 1
         self.times.append(dict(decode_ms=(t1 - t0) * 1e3, total_ms=(t3 - t0) * 1e3, objects=len(objects), **seg_t, **reg_t))
         self.times = self.times[-200:]
+
+    def process_ipc(self, image, depth_msg, det_msg, info, floor, labels_msg):
+        """IPC 후보(object_labels 칸 = 후보)로 나누기·합치기·등록 이름만 판단한다. 깊이로 다시 묶지 않는다."""
+        if det_msg is None or labels_msg is None:
+            self.stats['no_detections' if det_msg is None else 'no_labels'] += 1
+            return
+        t0 = time.perf_counter()
+        bgr = cv2.imdecode(np.frombuffer(bytes(image.data), np.uint8), cv2.IMREAD_COLOR)
+        depth = core.decode_depth(depth_msg.format, bytes(depth_msg.data))
+        bgr, depth, k, s = core.to_processing(bgr, depth, list(info.k))
+        labels = ipc_mode.labels_from_msg(labels_msg.encoding, labels_msg.height, labels_msg.width, labels_msg.step, bytes(labels_msg.data))
+        candidates, passthrough = [], []
+        for index, d in enumerate(det_msg.detections):
+            if not d.results:
+                continue
+            cls = d.results[0].hypothesis.class_id
+            if cls in AMR_CLASSES or cls.startswith('registered:'):
+                cx, cy, w, h = d.bbox.center.position.x, d.bbox.center.position.y, d.bbox.size_x, d.bbox.size_y
+                pos = d.results[0].pose.pose.position
+                candidates.append(dict(id=d.id, index=index, class_id=cls,
+                                       box=[(cx - w / 2) * s, (cy - h / 2) * s, (cx + w / 2) * s, (cy + h / 2) * s],
+                                       position=[pos.x, pos.y, pos.z] if all(map(math.isfinite, (pos.x, pos.y, pos.z))) else None))
+            else:
+                passthrough.append(d)
+        t1 = time.perf_counter()
+        objects, hints, seg_t = ipc_mode.judge(bgr, depth, k, floor, candidates, labels, self.sam, self.cfg)
+        reg_t = core.recognize(bgr, objects, self.dino, self.gallery, self.cfg)
+        t2 = time.perf_counter()
+        self.publish(image.header, objects, passthrough, s)
+        self.publish_hints(image.header, objects, hints, {c['id']: c['class_id'] for c in candidates})
+        t3 = time.perf_counter()
+        self.stats['processed'] += 1
+        self.times.append(dict(decode_ms=(t1 - t0) * 1e3, total_ms=(t3 - t0) * 1e3, objects=len(objects),
+                               segment_ms=seg_t['judge_ms'], sam_ms=seg_t['sam_ms'], **reg_t))
+        self.times = self.times[-200:]
+
+    def publish_hints(self, header, objects, hints, classes):
+        """나누기·합치기 + 등록 비교한 물체의 이름(기준값 미만인데 IPC가 이름을 달고 있으면 지움)."""
+        from vision_msgs.msg import BoundingBox2D
+        from amr_vision_msgs.msg import ObjectHint, ObjectHintArray
+        out = ObjectHintArray()
+        out.header = header
+        for h in hints:
+            item = ObjectHint(id=h['id'])
+            if h['action'] == 'split':
+                item.action = ObjectHint.SPLIT
+                for x1, y1, x2, y2 in h['parts']:
+                    b = BoundingBox2D()
+                    b.center.position.x, b.center.position.y = (x1 + x2) / 2, (y1 + y2) / 2
+                    b.size_x, b.size_y = float(x2 - x1), float(y2 - y1)
+                    item.parts.append(b)
+                self.stats['hints_split'] += 1
+            else:
+                item.action, item.merge_with = ObjectHint.MERGE, h['merge_with']
+                self.stats['hints_merge'] += 1
+            out.hints.append(item)
+        for o in objects:
+            if 'score' not in o:
+                continue  # 이번 프레임에 비교하지 않음(가까운 max_compare개 밖)
+            if o.get('name'):
+                out.hints.append(ObjectHint(action=ObjectHint.NAME, id=o['id'], name=o['name'], score=float(o['score'])))
+                self.stats['hints_name'] += 1
+            elif str(classes.get(o['id'], '')).startswith('registered:'):
+                out.hints.append(ObjectHint(action=ObjectHint.CLEAR_NAME, id=o['id'], score=float(o['score'])))
+        self.hints_pub.publish(out)
 
     def publish(self, header, objects, passthrough, s):
         out = Detection2DArray()

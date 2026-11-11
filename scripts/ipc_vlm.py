@@ -441,7 +441,8 @@ class Link:
         self.sent = self.received = self.failures = self.unmatched = self.invalid = 0
         self.floor_relayed = 0
         self.floor = (0., None)
-        self.depth_sent = self.depth_missing = self.walls_relayed = 0
+        self.depth_sent = self.depth_missing = self.walls_relayed = self.labels_relayed = 0
+        self.track_seen, self.named = OrderedDict(), set()  # objects_source ipc 이름 지연 재기
         self.registry = dict(version=None, sent=0, bytes=0, error=None)
         self.record = dict(frames=0, objects=0)
         from src.ipc_view import Rate
@@ -449,7 +450,7 @@ class Link:
         self.objects = dict(at=0., items=None, delay_ms=None)  # Jetson 물체 결과 최신값(화면용)
         # amr YOLO 박스 최신값(화면용, 카메라 화소 좌표). Jetson을 기다리지 않고 먼저 그린다.
         self.amr_boxes = dict(at=0., items=None, delay_ms=None)
-        self.box_delays = dict(yolo=deque(maxlen=5000), objects=deque(maxlen=5000))  # 촬영 → IPC 도착(ms)
+        self.box_delays = dict(yolo=deque(maxlen=5000), objects=deque(maxlen=5000), name=deque(maxlen=5000))  # 촬영 → IPC 도착(ms), name = 추적 첫 등장 → 등록 이름
         self.walls = (0., [])  # amr 벽 상자 최신값(화면용)
         self.jetson = {}  # Jetson 물체 노드 진단 최신값
         # 큰 VLM(4B) 상황 판단 최신값·노드 상태·보낸 이벤트(화면용)
@@ -604,6 +605,8 @@ class Link:
                     from vision_msgs.msg import Detection2D, Detection2DArray
                     pending = OrderedDict()
                     latest_boxes = self.config['ipc'].get('amr_box_mode', 'paired') == 'latest'
+                    # objects_source ipc(깊이 물체 IPC 일원화, 11/11): amr 깊이 장애물·등록 이름 박스까지 화면에 바로 그린다.
+                    ipc_objects = self.config['ipc'].get('objects_source', 'depth') == 'ipc'
                     pairer = (LatestPairer if latest_boxes else FramePairer)(self.config['ipc'].get('detections_timeout_s', .6))
                     det_pub = node.create_publisher(Detection2DArray, prefix+'/detections',
                                                     QoSProfile(depth=10, reliability=ReliabilityPolicy.RELIABLE))
@@ -614,8 +617,19 @@ class Link:
                         from src.ipc_view import is_yolo
                         delay = (time.time_ns()-stamp)/1e6
                         delay = delay if 0 <= delay < 5000 else None
+                        items = detections_json(msg)
+                        now = time.monotonic()
+                        if ipc_objects:
+                            # 이름 지연: 장애물 추적 번호를 처음 본 때부터 등록 이름(registered:)이 붙을 때까지
+                            for o in items:
+                                first = self.track_seen.setdefault(o['id'], now)
+                                if o['class_id'].startswith('registered:') and o['id'] not in self.named:
+                                    self.named.add(o['id'])
+                                    self.box_delays['name'].append((now-first)*1000)
+                            while len(self.track_seen) > 500:
+                                self.track_seen.pop(next(iter(self.track_seen)))
                         with self.lock:
-                            self.amr_boxes = dict(at=time.monotonic(), items=[o for o in detections_json(msg) if is_yolo(o['class_id'])], delay_ms=delay)
+                            self.amr_boxes = dict(at=now, items=items if ipc_objects else [o for o in items if is_yolo(o['class_id'])], delay_ms=delay)
                         if delay is not None:
                             self.box_delays['yolo'].append(delay)
                         while len(pending) > 20:
@@ -637,6 +651,20 @@ class Link:
                             pending_walls.popitem(last=False)
                     node.create_subscription(Detection3DArray, self.config['network'].get('walls_topic', '/amr/vision/walls'),
                                              on_walls, QoSProfile(depth=5, reliability=ReliabilityPolicy.RELIABLE))
+                    # objects_source ipc: amr 칸 번호 영상(sensor_msgs/Image 16UC1 160×120, 값 v = detections[v-1])을
+                    # 같은 detections stamp로 받아 영상 header로 바꿔 중계한다(벽과 같은 방식).
+                    pending_labels = OrderedDict()
+                    labels_pub = None
+                    if ipc_objects:
+                        from sensor_msgs.msg import Image as _Labels
+                        labels_pub = node.create_publisher(_Labels, prefix+'/object_labels',
+                                                           QoSProfile(depth=5, reliability=ReliabilityPolicy.RELIABLE))
+                        def on_labels(msg):
+                            pending_labels[msg.header.stamp.sec*1_000_000_000 + msg.header.stamp.nanosec] = msg
+                            while len(pending_labels) > 20:
+                                pending_labels.popitem(last=False)
+                        node.create_subscription(_Labels, self.config['network'].get('object_labels_topic', '/amr/vision/object_labels'),
+                                                 on_labels, QoSProfile(depth=5, reliability=ReliabilityPolicy.RELIABLE))
                     self.last_sent_stamp = 0
                     # amr 바닥 평면(JSON)을 그대로 Jetson으로 중계한다(query_set vlm_amr_v2의 통로 그림용).
                     # 마지막 값이 늦게 켜진 Jetson에도 가도록 TRANSIENT_LOCAL로 다시 낸다.
@@ -776,6 +804,12 @@ class Link:
                                 w.header = msg.header
                             walls_pub.publish(walls)
                             self.walls_relayed += 1
+                        if labels_pub is not None:
+                            labels = pending_labels.get(det_stamp) if latest_boxes else pending_labels.pop(stamp, None)
+                            if labels is not None:
+                                labels.header = msg.header
+                                labels_pub.publish(labels)
+                                self.labels_relayed += 1
                     pub.publish(msg)
                     self.last_sent_seq = seq
                     self.sent += 1
@@ -882,6 +916,7 @@ def show_window(args, camera, link, stop, settings):
     from src import ipc_view
     label_font, korean = ipc_view.load_font(14)
     objects_stale_s = settings['ipc'].get('objects_stale_s', 1.0)
+    ipc_objects = settings['ipc'].get('objects_source', 'depth') == 'ipc'  # amr 박스(깊이 물체·등록 이름 포함)만 그림
     send_width = 512.0  # 물체 좌표 기준(전송 영상 너비)
     trails = ipc_view.Trails()
     region_cache = {'at': 0., 'masks': None}
@@ -930,7 +965,7 @@ def show_window(args, camera, link, stop, settings):
             trails.update(yolo if yolo_fresh else objects_now, amr_at if yolo_fresh else objects_at)
             if show_boxes.get():
                 trails.draw(shown_image, width/send_width)
-            if show_boxes.get() and objects_now and now-objects_at <= objects_stale_s:
+            if show_boxes.get() and objects_now and now-objects_at <= objects_stale_s and not (ipc_objects and yolo_fresh):
                 depth_only = [o for o in objects_now if not ipc_view.is_yolo(o['class_id'])] if yolo_fresh else objects_now
                 ipc_view.overlay(shown_image, depth_only, width/send_width, names=show_names.get(), far=show_far.get(),
                                  font=label_font, korean=korean)
@@ -1097,6 +1132,7 @@ def main():
                         help='amr /amr/vision/detections를 같은 촬영 시각 영상과 묶어 Jetson으로 보냄(camera_source ros 필요)')
     parser.add_argument('--depth',action='store_true',
                         help='컬러에 정렬된 깊이와 camera_info를 같은 stamp로 Jetson에 보냄(camera_source ros 필요, Jetson 물체 노드용)')
+    parser.add_argument('--objects-source',choices=('depth','ipc'),help='depth: 깊이 물체는 Jetson 결과로 그림, ipc: amr 박스(깊이 물체·등록 이름)를 바로 그리고 칸 번호 영상을 Jetson으로 중계')
     parser.add_argument('--amr-box-mode',choices=('paired','latest'),help='paired: 같은 시각 amr 박스를 기다림, latest: 최신 사진에 가장 최근 박스를 붙여 바로 보냄')
     parser.add_argument('--record',action='store_true',help='보낸 영상·깊이·amr 박스·바닥(ipc.record_hz, 기본 1Hz)과 Jetson 물체 결과 전부를 결과 폴더 record/에 저장')
     parser.add_argument('--registry',type=Path,
@@ -1126,6 +1162,8 @@ def main():
         settings['ipc']['registry_path'] = str(args.registry.expanduser())
     if args.amr_box_mode:
         settings['ipc']['amr_box_mode'] = args.amr_box_mode
+    if args.objects_source:
+        settings['ipc']['objects_source'] = args.objects_source
     if args.depth:
         settings['ipc']['depth_enable'] = True
     if settings['ipc'].get('depth_enable'):
@@ -1179,7 +1217,7 @@ def main():
             camera_device=camera.device,camera_actual=camera.actual,captured=camera.count,
             camera_reconnects=camera.reconnects,camera_error=camera.error,sent=link.sent,received=link.received,failures=link.failures,
             unmatched=link.unmatched,invalid=link.invalid,floor_plane_relayed=link.floor_relayed,
-            depth_sent=link.depth_sent,depth_missing=link.depth_missing,walls_relayed=link.walls_relayed,
+            depth_sent=link.depth_sent,depth_missing=link.depth_missing,walls_relayed=link.walls_relayed,labels_relayed=link.labels_relayed,
             registry=link.registry,record=link.record,box_delay_ms={k:(dict(n=len(v),median=sorted(v)[len(v)//2],p95=sorted(v)[int(len(v)*.95)]) if v else None) for k,v in link.box_delays.items()},rates_last3s={k:round(v.value(),2) for k,v in link.rates.items()},
             error=error or link.error,
             mean_frame_to_output_ms=link.latency_sum/link.received if link.received else None,
