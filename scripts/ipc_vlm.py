@@ -712,7 +712,11 @@ class Link:
                             self.registry.update(version=version, sent=self.registry['sent']+1, bytes=len(data), error=None)
                             print(f'REGISTRY gallery_version={version} bytes={len(data)}', flush=True)
                         except Exception as exc:  # 등록 도중 등으로 읽기 실패 시 이전 묶음을 유지하고 다음에 다시 본다
-                            self.registry['error'] = f'{type(exc).__name__}: {exc}'
+                            error = f'{type(exc).__name__}: {exc}'
+                            if error != self.registry['error']:
+                                # 기본 경로(amr과 같은 갤러리)가 없는 장비도 있다. 이름 없이 계속 동작한다.
+                                print(f'REGISTRY 읽기 실패(등록 이름 없이 동작): {error}', flush=True)
+                            self.registry['error'] = error
                     check_registry()
                     node.create_timer(float(self.config['ipc'].get('registry_check_s', 2.0)), check_registry)
                 def send_depth(stamp, frame, header):

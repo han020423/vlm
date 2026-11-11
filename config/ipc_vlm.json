@@ -7,7 +7,8 @@
   },
   "camera": {"source": "v4l2", "topic": "/camera/color/image_raw",
              "device": "auto", "width": 1280, "height": 800, "fps": 30},
-  "ipc": {"send_fps": 5, "display_width": 720, "stale_seconds": 3, "amr_box_mode": "latest", "objects_source": "ipc"},
+  "ipc": {"send_fps": 5, "display_width": 720, "stale_seconds": 3, "amr_box_mode": "latest", "objects_source": "ipc",
+          "registry_path": "~/rag_test/gallery_dinov2_cam_clean"},
   "jetson": {
     "checkpoint": "models/qwen3vl2b_int4_awq_128",
     "engine_cache": "models/edgellm",

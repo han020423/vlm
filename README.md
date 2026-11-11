@@ -36,7 +36,7 @@ ros2 launch vlm_bridge jetson.launch.py
 
 기본 구성(11/09): 질문 `vlm_path`, 박스 정보 `objects`, 물체 노드 켬(`config/jetson_objects.yaml` = A2, 사람 박스 통째로 빼기).
 IPC는 `camera_source:=ros depth_enable:=true detections_enable:=true`로 깊이와 amr 박스를 보내야 물체 노드가 돈다.
-등록 갤러리는 IPC `registry_path:=<갤러리 폴더>`로 보낸다. 예전 구성은 `query_set:=path512_v2 detections_source:=detections objects_enable:=false`.
+등록 갤러리는 IPC가 Jetson으로 보낸다. 기본 폴더는 설정 `ipc.registry_path`(`~/rag_test/gallery_dinov2_cam_clean`, amr과 같은 갤러리)이고 다른 폴더는 `registry_path:=<갤러리 폴더>`. 폴더가 없으면 경고만 내고 등록 이름 없이 동작한다. 예전 구성은 `query_set:=path512_v2 detections_source:=detections objects_enable:=false`.
 
 깊이 물체는 IPC에서 만든다(11/11 기본 `objects_source: ipc`, IPC `config/ipc_vlm.json`과 Jetson `config/jetson_objects.yaml` 둘 다).
 - IPC amr 노드가 물체 후보·추적 번호(o<n>)와 칸 번호 영상(`/amr/vision/object_labels`, sensor_msgs/Image 16UC1 160×120)을 내고, IPC 화면은 amr 박스를 바로 그린다.
