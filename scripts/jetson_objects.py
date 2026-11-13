@@ -95,6 +95,21 @@ class ObjectsNode(Node):
             raise ValueError('objects_source는 depth 또는 ipc여야 합니다.')
         # ipc 나누기: 후보 칸 중 이 비율 이상인 FastSAM 조각만 나눌 근거로 쓴다(11/11 비교: 0.15는 한 물체를 잘게 자르는 경우가 많음)
         self.cfg['ipc_split_min_frac'] = float(p('ipc_split_min_frac', 0.25))
+        # 여러 프레임 이름 정하기(11/12): 추적 번호(ipc의 o<n>)별 최근 비교 점수로 이름을 붙이고 지운다(src/objects/names.py).
+        # depth(A2)의 d<n>은 프레임마다 새 번호라 쓰지 않는다. 기본 끔.
+        self.votes = None
+        if p('name_vote', False):
+            if self.objects_source != 'ipc':
+                raise ValueError('name_vote는 objects_source:=ipc(추적 번호)에서만 씁니다.')
+            from src.objects.names import NameVote
+            self.votes = NameVote(self.cfg['threshold'], float(p('name_clear', 0.56)), int(p('name_window', 3)), int(p('name_need', 2)),
+                                  int(p('name_switch', 2)), float(p('name_margin', 0.03)), float(p('name_forget_s', 3.0)))
+        # 비교한 물체마다 물체별 점수 전체를 JSONL로 남긴다(이름 정하기 전후 비교용). 빈 값이면 끔.
+        scores_log = p('scores_log', '')
+        self.scores_log = None
+        if scores_log:
+            Path(scores_log).expanduser().parent.mkdir(parents=True, exist_ok=True)
+            self.scores_log = Path(scores_log).expanduser().open('a', buffering=1, encoding='utf-8')
         models = Path(p('models_dir', '') or ROOT / 'models/jetson_sam_dino_20261102')
         backend = p('backend', 'trt')
         self.sam, self.dino = core.load_models(models, backend)
@@ -312,6 +327,7 @@ class ObjectsNode(Node):
         t1 = time.perf_counter()
         objects, hints, seg_t = ipc_mode.judge(bgr, depth, k, floor, candidates, labels, self.sam, self.cfg)
         reg_t = core.recognize(bgr, objects, self.dino, self.gallery, self.cfg)
+        self.decide_names(image.header, objects)
         t2 = time.perf_counter()
         self.publish(image.header, objects, passthrough, s)
         self.publish_hints(image.header, objects, hints, {c['id']: c['class_id'] for c in candidates})
@@ -320,6 +336,27 @@ class ObjectsNode(Node):
         self.times.append(dict(decode_ms=(t1 - t0) * 1e3, total_ms=(t3 - t0) * 1e3, objects=len(objects),
                                segment_ms=seg_t['judge_ms'], sam_ms=seg_t['sam_ms'], **reg_t))
         self.times = self.times[-200:]
+
+    def decide_names(self, header, objects):
+        """name_vote면 프레임 하나의 판정 대신 추적 번호별 최근 점수로 이름을 정한다. scores_log면 비교 점수를 남긴다."""
+        now = stamp_ns(header) / 1e9
+        logged = []
+        for o in objects:
+            if 'scores' in o:
+                raw = o['name']
+                if self.votes is not None:
+                    o['name'], o['score'] = self.votes.update(o['id'], o['scores'], now)
+                logged.append(dict(id=o['id'], scores=o['scores'], frame_name=raw, name=o['name'],
+                                   distance_m=o.get('distance_m'), box=[float(v) for v in o['box']]))
+            elif self.votes is not None:
+                held = self.votes.held(o['id'], now)
+                if held:
+                    o['name'], o['score'], o['held'] = held[0], held[1], True
+        if self.votes is not None:
+            self.votes.forget(now)
+        if self.scores_log is not None and logged:
+            self.scores_log.write(json.dumps(dict(stamp_ns=stamp_ns(header), source=header.frame_id, vote=self.votes is not None,
+                                                  objects=logged), ensure_ascii=False) + '\n')
 
     def publish_hints(self, header, objects, hints, classes):
         """나누기·합치기 + 등록 비교한 물체의 이름(기준값 미만인데 IPC가 이름을 달고 있으면 지움)."""
@@ -342,8 +379,8 @@ class ObjectsNode(Node):
                 self.stats['hints_merge'] += 1
             out.hints.append(item)
         for o in objects:
-            if 'score' not in o:
-                continue  # 이번 프레임에 비교하지 않음(가까운 max_compare개 밖)
+            if 'score' not in o or o.get('held'):
+                continue  # 이번 프레임에 비교하지 않음(가까운 max_compare개 밖). name_vote가 유지한 이름은 IPC가 이미 갖고 있음
             if o.get('name'):
                 out.hints.append(ObjectHint(action=ObjectHint.NAME, id=o['id'], name=o['name'], score=float(o['score'])))
                 self.stats['hints_name'] += 1

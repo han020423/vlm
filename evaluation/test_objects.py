@@ -71,5 +71,37 @@ class HelperTests(unittest.TestCase):
         self.assertEqual(core.cell_box(m), [80, 40, 100, 48])
 
 
+class NameVoteTests(unittest.TestCase):
+    def vote(self):
+        from src.objects.names import NameVote
+        return NameVote(threshold=0.61, clear=0.56, window=3, need=2, switch=2)
+
+    def test_needs_two_hits_and_holds_near_threshold(self):
+        v = self.vote()
+        names = [v.update('o1', dict(our_amr=s, kiosk=0.3), t)[0] for t, s in enumerate((0.63, 0.64, 0.59, 0.62, 0.58, 0.60))]
+        self.assertEqual(names, [None, 'our_amr', 'our_amr', 'our_amr', 'our_amr', 'our_amr'])  # 0.59·0.58에도 안 지움
+
+    def test_clears_when_average_drops(self):
+        v = self.vote()
+        for t, s in enumerate((0.7, 0.7, 0.5, 0.45)):
+            name, _ = v.update('o1', dict(our_amr=s, kiosk=0.3), t)
+        self.assertIsNone(name)  # 평균 (0.7+0.5+0.45)/3 = 0.55 < 0.56
+
+    def test_single_wrong_frame_does_not_switch(self):
+        v = self.vote()
+        for t in range(3):
+            v.update('o1', dict(our_amr=0.7, kiosk=0.3), t)
+        self.assertEqual(v.update('o1', dict(our_amr=0.5, kiosk=0.72), 3)[0], 'our_amr')
+        self.assertEqual(v.update('o1', dict(our_amr=0.5, kiosk=0.72), 4)[0], 'kiosk')  # 2번 연속이면 바꿈
+
+    def test_held_and_forget(self):
+        v = self.vote()
+        for t in (0.0, 0.2):
+            v.update('o1', dict(our_amr=0.7, kiosk=0.3), t)
+        self.assertEqual(v.held('o1', 1.0)[0], 'our_amr')
+        v.forget(4.0)
+        self.assertIsNone(v.held('o1', 4.0))
+
+
 if __name__ == '__main__':
     unittest.main()

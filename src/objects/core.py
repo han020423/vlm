@@ -749,4 +749,5 @@ def recognize(bgr, objects, dino, gallery, cfg=DEFAULTS):
             j = int(s.argmax())
             o['score'] = float(s[j])
             o['name'] = gallery.names[j] if s[j] >= cfg['threshold'] else None
+            o['scores'] = {n: float(v) for n, v in zip(gallery.names, s)}  # 여러 프레임 이름 정하기·점수 기록용
     return dict(registry_ms=(time.perf_counter() - t0) * 1e3, compared=len(near))
