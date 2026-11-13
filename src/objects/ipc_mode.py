@@ -135,6 +135,74 @@ def decide(masks, obst, dist, xyz, candidates, labels, cfg, merge_cover=.5, merg
                 if j in merged or prints[i] is None or prints[j] is None:
                     continue
                 if footprint_gap(prints[i], prints[j]) <= merge_gap_m:
-                    hints.append(dict(action='merge', id=j, merge_with=i))
+                    # amr은 id를 남기고 merge_with를 흡수한다(11/13 amr 리뷰). i를 남긴다.
+                    hints.append(dict(action='merge', id=i, merge_with=j))
                     merged.add(j)
     return objects, hints
+
+
+class HintKeeper:
+    """amr은 나누기·합치기·이름 힌트를 기한(나누기·합치기 2초, 이름 3초) 안에 다시 받아야 유지한다(11/13 amr 리뷰).
+    Jetson은 한 번 반영된 뒤에는 근거를 다시 못 보므로(조각은 더 나눌 게 없고, 합친 뒤엔 후보가 하나) 기억해서 다시 보낸다.
+    - 나누기: 후보 id가 o<n>-<k>(amr이 나눈 조각)면 부모 o<n>별로 묶어, 조각이 보이는 동안 매 프레임 SPLIT(id=o<n>, 지금 조각 박스)
+    - 합치기: 합친 쌍(남는 쪽 i, 흡수된 j)을 기억해, i가 보이고 j가 따로 안 보이는 동안 매 프레임 MERGE(id=i, merge_with=j). i가 forget_s 동안 안 보이면 잊는다.
+    - 이름: 이번에 비교한 물체는 그 결과(NAME / 기준 미만이면 CLEAR_NAME). 비교하지 않은 물체(가까운 max_compare개 밖)는
+      name_vote가 유지한 이름, 없으면 name_keep_s 안에 마지막으로 붙인 이름을 다시 보낸다. 조각 이름은 조각 id 그대로."""
+
+    def __init__(self, forget_s=2., name_keep_s=10.):
+        self.forget_s, self.name_keep_s = forget_s, name_keep_s
+        self.merges = {}   # 남는 쪽 id → [흡수된 id, 마지막으로 본 시각]
+        self.names = {}    # id → (이름, 점수, 마지막으로 비교해 이름을 붙인 시각)
+        self.resent = dict(split=0, merge=0, name=0)
+
+    def keep(self, candidates, hints, now):
+        """decide 힌트에 다시 보낼 나누기·합치기를 더한 목록. candidates: judge에 넣은 후보(id, box 640 xyxy)."""
+        out = list(hints)
+        ids = {c['id'] for c in candidates}
+        split_now = {h['id'] for h in hints if h['action'] == 'split'}
+        pieces = {}
+        for c in candidates:
+            parent, _, k = str(c['id']).rpartition('-')
+            if parent[:1] == 'o' and parent[1:].isdigit() and k.isdigit():
+                pieces.setdefault(parent, []).append((int(k), [float(v) for v in c['box']]))
+        for parent, parts in pieces.items():
+            if parent not in split_now and len(parts) >= 2:
+                out.append(dict(action='split', id=parent, parts=[b for _, b in sorted(parts)], resent=True))
+                self.resent['split'] += 1
+        for h in hints:
+            if h['action'] == 'merge':
+                self.merges[h['id']] = [h['merge_with'], now]
+        merged_now = {h['id'] for h in hints if h['action'] == 'merge'}
+        for keep_id, item in list(self.merges.items()):
+            if keep_id in ids:
+                item[1] = now
+            if now - item[1] > self.forget_s or item[0] in ids and keep_id not in merged_now:
+                del self.merges[keep_id]  # 남는 쪽이 오래 안 보이거나, 흡수된 쪽이 따로 다시 나타남(amr이 풀었거나 Jetson이 합치지 않음)
+            elif keep_id in ids and keep_id not in merged_now:
+                out.append(dict(action='merge', id=keep_id, merge_with=item[0], resent=True))
+                self.resent['merge'] += 1
+        return out
+
+    def name_hints(self, objects, classes, now):
+        """[(action 'name'|'clear_name', id, 이름 또는 '', 점수)]. classes: 후보 id → IPC가 붙인 class_id."""
+        out = []
+        for o in objects:
+            oid = o['id']
+            if 'score' in o and not o.get('held'):
+                if o.get('name'):
+                    self.names[oid] = (o['name'], float(o['score']), now)
+                    out.append(('name', oid, o['name'], float(o['score'])))
+                else:
+                    self.names.pop(oid, None)
+                    if str(classes.get(oid, '')).startswith('registered:'):
+                        out.append(('clear_name', oid, '', float(o['score'])))
+            elif o.get('held') and o.get('name'):
+                out.append(('name', oid, o['name'], float(o['score'])))
+                self.resent['name'] += 1
+            elif oid in self.names and now - self.names[oid][2] <= self.name_keep_s:
+                name, score, _ = self.names[oid]
+                out.append(('name', oid, name, score))
+                self.resent['name'] += 1
+        for oid in [k for k, v in self.names.items() if now - v[2] > self.name_keep_s]:
+            del self.names[oid]
+        return out

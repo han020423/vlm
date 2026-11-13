@@ -205,3 +205,30 @@ def depth_blend(picture, depth_mm, max_m=5.0, alpha=0.45):
     out = picture.copy()
     out[valid] = (alpha * color[valid] + (1 - alpha) * picture[valid]).astype(np.uint8)
     return out
+
+
+def block_text(item):
+    """막힘 상태 한 줄(화면 글자 패널). amr 판정(caution/blocked, 11/13) 또는 예전 Jetson D(suspect/blocked)."""
+    state = {'caution': '주의', 'suspect': '의심', 'blocked': '막힘'}.get(item.get('state'))
+    if state is None:
+        return '없음'
+    if 'object' in item:
+        o = item.get('object') or {}
+        return f"{state} {item.get('held_s', 0):.1f}초 ({o.get('class_id')} {o.get('distance_m')} m)"
+    near = item.get('nearest_m')
+    names = ', '.join(str(o.get('class_id') or o['id']).replace('registered:', '') for o in item.get('objects') or [])
+    text = f"{state} {item.get('held_s', 0):.1f}초 · 앞 {near:.2f} m" if near is not None else f"{state} {item.get('held_s', 0):.1f}초"
+    text += f" · 틈 {item.get('widest_gap_m', 0):.2f} m" + (' · 사각 유지' if item.get('blind_hold') else '') + (' · 벽' if item.get('wall') else '')
+    return text + (f' ({names})' if names else '')
+
+
+def block_box(image, item, scale, font=None):
+    """막힘 대상 상자. 주의·의심 노랑, 막힘 빨강. amr 판정은 막은 물체(objects)마다, 예전 D는 대상 하나."""
+    boxes = [o.get('bbox') for o in item.get('objects') or []] + [(item.get('object') or {}).get('bbox')]
+    color = (255, 40, 40) if item.get('state') == 'blocked' else (255, 200, 0)
+    label = {'caution': '주의 ', 'suspect': '막힘 의심 '}.get(item.get('state'), '막힘 ') + f"{item.get('held_s', 0):.0f}초"
+    draw = ImageDraw.Draw(image)
+    for box in [b for b in boxes if b]:
+        x, y, w, h = (v * scale for v in box)
+        draw.rectangle([x - w / 2, y - h / 2, x + w / 2, y + h / 2], outline=color, width=5)
+        draw.text((x - w / 2 + 6, max(0, y - h / 2 - 24)), label, fill=color, font=font)

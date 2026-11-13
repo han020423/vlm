@@ -31,7 +31,7 @@ PERSON_STATUS_LABELS = {'no_person':'사람 없음 (amr 탐지 기준)', 'unavai
 def check_amr_queries(entry):
     """schema 3(query_set vlm_amr_v1/v2, vlm_path) 결과 항목. 값 정의는 Jetson src/vlm_amr_queries.py와 같다."""
     if isinstance(entry, dict) and entry.get('query_set') == 'vlm_path':
-        if entry.get('path') not in ('clear', 'blocked_suspected'):
+        if entry.get('path') not in ('clear', 'blocked_suspected', None):  # None: 경로 질문 끔(path_question off)
             raise ValueError('허용되지 않은 경로 값')
         if not isinstance(entry.get('named', []), list) or any(not isinstance(n, dict) or n.get('category') not in CATEGORY_LABELS for n in entry.get('named', [])):
             raise ValueError('허용되지 않은 물체 카테고리 값')
@@ -455,6 +455,10 @@ class Link:
         self.jetson = {}  # Jetson 물체 노드 진단 최신값
         # 큰 VLM(4B) 상황 판단 최신값·노드 상태·보낸 이벤트(화면용)
         self.situation = dict(at=0., item=None, status={}, status_at=0., events=0, last_event=None)
+        # 깊이 막힘(D, jetson_block.py) 최신 상태·보낸 막힘 이벤트(화면용). 사진은 이벤트에 붙이려고 최근 보낸 것만 둔다.
+        self.block = dict(at=0., item=None, events=0, last_event=None)
+        self.sent_pngs = OrderedDict()  # stamp_ns → 보낸 PNG(최근 40장)
+        self.callback_errors = {}  # (콜백 위치, 예외 이름) → 마지막 출력 시각
         self.last_sent_seq = 0
         self.last_result_seq = 0
         self.sent_frames = OrderedDict()
@@ -485,6 +489,25 @@ class Link:
         with self.lock:
             return dict(self.situation)
 
+    def guarded(self, where, callback):
+        """콜백 예외를 삼키고 invalid로 센다(노드는 계속). 같은 곳·같은 예외 출력은 10초에 한 번."""
+        def run(*args):
+            try:
+                return callback(*args)
+            except Exception as exc:
+                with self.lock:
+                    self.invalid += 1
+                key, now = (where, type(exc).__name__), time.monotonic()
+                if now - self.callback_errors.get(key, -1e9) >= 10:
+                    self.callback_errors[key] = now
+                    print(f'콜백 오류({where}): {type(exc).__name__}: {exc}', flush=True)
+        return run
+
+    def block_snapshot(self):
+        """깊이 막힘 dict 사본(at·item·events·last_event)."""
+        with self.lock:
+            return dict(self.block)
+
     def floor_snapshot(self):
         """(수신 시각 monotonic, 최신 바닥 평면 dict 또는 None)."""
         with self.lock:
@@ -502,6 +525,11 @@ class Link:
             from rclpy.signals import SignalHandlerOptions
             rclpy.init(signal_handler_options=SignalHandlerOptions.NO)
             node = Node('ipc_gemini_vlm')
+            # 구독 콜백·타이머 하나가 예외를 내도 노드 전체(Jetson 중계·화면·이벤트)가 멈추지 않게 감싼다.
+            # 예외는 invalid로 세고, 같은 곳의 같은 예외는 10초에 한 번만 출력한다.
+            add_sub, add_timer = node.create_subscription, node.create_timer
+            node.create_subscription = lambda kind, topic, callback, *rest, **kw: add_sub(kind, topic, self.guarded(topic, callback), *rest, **kw)
+            node.create_timer = lambda period, callback, *rest, **kw: add_timer(period, self.guarded(getattr(callback, '__name__', 'timer'), callback), *rest, **kw)
             if isinstance(self.camera, RosCamera):
                 self.camera.attach(node)
             prefix = self.config['network']['topic_prefix'].rstrip('/')
@@ -580,10 +608,13 @@ class Link:
                             event = dict(schema_version=1, kind='abnormal', time=datetime.now().isoformat(), stamp_ns=stamp,
                                          source_id=self.source, see=answer.get('see'), implication=answer.get('implication'),
                                          situation=answer.get('situation'), expected=answer.get('expected'),
-                                         target=item.get('target'), image=str(folder/'last_frame.png') if image else None)
+                                         target=item.get('target'), image=str(folder/'last_frame.png') if image else None,
+                                         block_event_id=blocks.active_block())
                             (folder/'event.json').write_text(json.dumps(dict(event, raw=item), ensure_ascii=False, indent=1))
                             event_pub.publish(String(data=json.dumps(event, ensure_ascii=False)))
                             print(f"EVENT abnormal | {event['situation']} | {folder}", flush=True)
+                        for ev in blocks.on_situation(item):
+                            emit_block(ev)
                         with self.lock:
                             self.situation.update(at=now, item=item)
                             if event:
@@ -598,6 +629,98 @@ class Link:
                                 self.situation.update(status=item, status_at=time.monotonic())
                     except ValueError:
                         self.invalid += 1
+                # 막힘 이벤트(같은 <prefix>/event). block_source amr(기본, 11/13 A안): amr 점구름 판정 /amr/vision/path_block
+                # (src/blocking.PathBlockEvents, BLOCKED event_s초면 blocked). jetson: 예전 Jetson 물체 상자 방식 D(<prefix>/block, BlockEvents).
+                from src.blocking import BlockEvents, PathBlockEvents, path_block_item
+                block_source = self.config['ipc'].get('block_source', 'amr')
+                blocks = (PathBlockEvents(self.config['ipc'].get('block_event_s', 5.), self.config['ipc'].get('block_repeat_s', 30.))
+                          if block_source == 'amr' else BlockEvents())
+                block_folders = OrderedDict()  # event_id → 이벤트 폴더
+                def describe(ids):
+                    """amr detections id → 화면·이벤트용 설명(Jetson 물체 결과의 이름·상자(전송 사진 좌표)·거리, 2B 분류)."""
+                    with self.lock:
+                        items = list(self.objects['items'] or [])
+                        result = self.last_result
+                    named = {n['id']: n['category'] for n in ((result or {}).get('amr_queries') or {}).get('named') or []}
+                    by_id = {o['id']: o for o in items}
+                    out = []
+                    for oid in ids:
+                        o = by_id.get(oid) or by_id.get(str(oid).split('-')[0])
+                        if o is None:
+                            out.append(dict(id=oid))
+                            continue
+                        out.append(dict(id=oid, class_id=o.get('class_id'), bbox=o.get('bbox'), category=named.get(o['id']),
+                                        distance_m=round(o['position'][2], 2) if o.get('position') and o['position'][2] is not None else None))
+                    return out
+                def emit_block(ev):
+                    ev['time'] = datetime.now().isoformat()
+                    eid = ev['event_id']
+                    if ev['kind'] == 'blocked':
+                        folder = self.output/'events'/f"{datetime.now().strftime('%Y%m%d_%H%M%S')}_{eid}"
+                        folder.mkdir(parents=True, exist_ok=True)
+                        block_folders[eid] = folder
+                        while len(block_folders) > 50:
+                            block_folders.popitem(last=False)
+                        import numpy as np
+                        # 막힘 판정 시각에 가장 가까운 보낸 사진(0.5초 안). amr 판정 시각은 카메라 촬영 시각이라 보낸 사진과 같은 시계다.
+                        stamp = ev.get('stamp_ns') or 0
+                        near = min(self.sent_pngs, key=lambda s: abs(s-stamp), default=None)
+                        raw = self.sent_pngs.get(near) if near is not None and abs(near-stamp) <= 5e8 else None
+                        if raw is not None:
+                            picture = cv2.imdecode(np.frombuffer(raw, np.uint8), cv2.IMREAD_COLOR)
+                            boxes = [o.get('bbox') for o in ev.get('objects') or []] + [(ev.get('object') or {}).get('bbox')]
+                            for box in [b for b in boxes if b] if picture is not None else []:
+                                x, y, w, h = box
+                                cv2.rectangle(picture, (int(x-w/2), int(y-h/2)), (int(x+w/2), int(y+h/2)), (40, 40, 255), 3)
+                            if picture is not None:
+                                cv2.imwrite(str(folder/'last_frame.png'), picture)
+                                ev['image'] = str(folder/'last_frame.png')
+                    folder = block_folders.get(eid)
+                    if folder is not None:
+                        with (folder/'events.jsonl').open('a') as f:
+                            f.write(json.dumps(ev, ensure_ascii=False)+'\n')
+                    event_pub.publish(String(data=json.dumps(ev, ensure_ascii=False)))
+                    o = ev.get('object') or (ev.get('objects') or [{}])[0]
+                    print(f"EVENT {ev['kind']} {eid} | {o.get('class_id', '')} {ev.get('nearest_m', o.get('distance_m', ''))} | {ev.get('blocked_s')}s", flush=True)
+                    with self.lock:
+                        self.block.update(events=self.block['events']+(ev['kind'] == 'blocked'), last_event=dict(ev, at=time.monotonic()))
+                block_log = (self.output/'block.jsonl').open('w', buffering=1)
+                def on_block(msg):
+                    try:
+                        item = json.loads(msg.data)
+                        if not isinstance(item, dict) or item.get('source_id') != self.source:
+                            return
+                        if item.get('state') != 'none' or item.get('transition'):
+                            block_log.write(json.dumps(item, ensure_ascii=False)+'\n')
+                        for ev in blocks.on_block(item):
+                            emit_block(ev)
+                        with self.lock:
+                            self.block.update(at=time.monotonic(), item=item)
+                    except (ValueError, KeyError, TypeError, OSError):
+                        self.invalid += 1
+                if block_source != 'amr':
+                    node.create_subscription(String, prefix+'/block', on_block, QoSProfile(depth=10, reliability=ReliabilityPolicy.RELIABLE))
+                elif self.config['ipc'].get('detections_enable', False):
+                    # amr 막힘 판정을 받아 이벤트를 만들고, Jetson 4B 노드가 막힘에서 질문을 당기도록 <prefix>/path_block으로 그대로 중계한다.
+                    try:
+                        from amr_vision_msgs.msg import PathBlock
+                    except ImportError:
+                        PathBlock = None
+                        print('PathBlock 메시지가 없습니다(amr_vision_msgs 새 버전 필요). 막힘 이벤트 없이 동작합니다.', flush=True)
+                    if PathBlock is not None:
+                        path_pub = node.create_publisher(PathBlock, prefix+'/path_block', QoSProfile(depth=10, reliability=ReliabilityPolicy.RELIABLE))
+                        def on_path_block(msg):
+                            path_pub.publish(msg)
+                            item = dict(path_block_item(msg), source_id=self.source)
+                            if item['state'] != 'clear':
+                                item['objects'] = describe(item['object_ids'])
+                                block_log.write(json.dumps(item, ensure_ascii=False)+'\n')
+                            for ev in blocks.on_block(item):
+                                emit_block(ev)
+                            with self.lock:
+                                self.block.update(at=time.monotonic(), item=item)
+                        node.create_subscription(PathBlock, self.config['network'].get('path_block_topic', '/amr/vision/path_block'),
+                                                 on_path_block, QoSProfile(depth=10, reliability=ReliabilityPolicy.RELIABLE))
                 node.create_subscription(String, prefix+'/situation', on_situation, 10)
                 node.create_subscription(String, prefix+'/situation_status', on_situation_status, 1)
                 detections_on = self.config['ipc'].get('detections_enable', False)
@@ -623,7 +746,7 @@ class Link:
                             # 이름 지연: 장애물 추적 번호를 처음 본 때부터 등록 이름(registered:)이 붙을 때까지
                             for o in items:
                                 first = self.track_seen.setdefault(o['id'], now)
-                                if o['class_id'].startswith('registered:') and o['id'] not in self.named:
+                                if str(o.get('class_id') or '').startswith('registered:') and o['id'] not in self.named:
                                     self.named.add(o['id'])
                                     self.box_delays['name'].append((now-first)*1000)
                             while len(self.track_seen) > 500:
@@ -779,6 +902,9 @@ class Link:
                     msg.data = raw
                     has_depth = send_depth(stamp, frame, msg.header) if depth_on else None
                     key = f'{self.source}:{stamp}'
+                    self.sent_pngs[stamp] = bytes(raw)
+                    while len(self.sent_pngs) > 40:
+                        self.sent_pngs.popitem(last=False)
                     self.sent_frames[key] = dict(frame_index=seq, stamp_ns=stamp,
                         captured_monotonic=captured, published_monotonic=time.monotonic(), input_sha256=hashlib.sha256(raw).hexdigest(),
                         detections=len(det_msg.detections) if det_msg is not None else None, depth=has_depth)
@@ -927,13 +1053,26 @@ def show_window(args, camera, link, stop, settings):
     region_period_s = settings['ipc'].get('region_period_s', 0.2)  # 바닥·벽 영역은 초당 5번만 다시 계산
     walls_stale_s = settings['ipc'].get('walls_stale_s', 1.5)
     panel_at = 0.
+    tick_errors = {}
     def tick():
+        # 화면 한 번 그리기에서 예외가 나도 다음 그리기를 다시 예약한다(같은 예외 출력은 10초에 한 번).
+        try:
+            if draw():
+                return
+        except Exception as exc:
+            key, now = type(exc).__name__, time.monotonic()
+            if now - tick_errors.get(key, -1e9) >= 10:
+                tick_errors[key] = now
+                print(f'화면 갱신 오류: {type(exc).__name__}: {exc}', flush=True)
+        root.after(15, tick)
+    def draw():
+        """화면 한 번 그리기. 종료했으면 True."""
         nonlocal shown, captured_snapshot, panel_at
         now = time.monotonic()
         if stop.is_set() or (args.duration and now-started >= args.duration):
             stop.set()
             root.destroy()
-            return
+            return True
         packet, camera_error, fps = camera.snapshot()
         camera_ok = packet is not None and camera_error is None and now-packet[1] < 1
         if packet is not None and shown != packet[0]:
@@ -976,6 +1115,10 @@ def show_window(args, camera, link, stop, settings):
             if show_boxes.get() and yolo_fresh:
                 ipc_view.overlay(shown_image, yolo, width/send_width, names=show_names.get(), far=show_far.get(),
                                  font=label_font, korean=korean)
+            blk = link.block_snapshot()
+            if show_boxes.get() and blk['item'] and now-blk['at'] <= objects_stale_s and blk['item'].get('state') in ('caution', 'suspect', 'blocked'):
+                # 깊이 막힘 대상: 의심은 노랑, 막힘은 빨강 굵은 상자
+                ipc_view.block_box(shown_image, blk['item'], width/send_width, font=label_font)
             view.image = ImageTk.PhotoImage(shown_image)
             view.configure(image=view.image, width=0, height=0, text='')
             link.rates['display'].tick()
@@ -983,8 +1126,7 @@ def show_window(args, camera, link, stop, settings):
             view.configure(text='카메라 연결 대기')
         # 글자 패널은 초당 4번만 다시 쓴다(매번 쓰면 영상 갱신이 초당 9번까지 떨어짐).
         if now-panel_at < 0.25:
-            root.after(15,tick)
-            return
+            return False
         panel_at = now
         rates = link.rates
         camera_text.configure(text=(f"초당 처리: 카메라 {fps:.0f}  화면 {rates['display'].value():.0f}  amr {rates['amr'].value():.1f}  전송 {rates['send'].value():.1f}  "
@@ -1006,7 +1148,8 @@ def show_window(args, camera, link, stop, settings):
         v1 = query_set == 'vlm_amr_v1'
         if query_set == 'vlm_path':
             entry = result.get('amr_queries') if has_states else None
-            lines.append(f"경로: {LABELS[entry['path']] if entry else '—'}")
+            if not entry or entry['path'] is not None:
+                lines.append(f"경로: {LABELS[entry['path']] if entry else '—'}")
             for n in (entry or {}).get('named', []):
                 lines.append(f"물체: {CATEGORY_LABELS[n['category']]}로 보임 {n['distance_m']:.1f}m")
         elif query_set == 'vlm_amr_v2':
@@ -1057,6 +1200,11 @@ def show_window(args, camera, link, stop, settings):
                     lines.append(f"  {answer['situation']}")
             if sit['events']:
                 lines.append(f"  이벤트 {sit['events']}건, 마지막 {now-sit['last_event']['at']:.0f}초 전")
+        blk = link.block_snapshot()
+        if blk['item'] is not None and now-blk['at'] <= settings['ipc']['stale_seconds']:
+            lines.extend(['', '앞길 막힘: ' + ipc_view.block_text(blk['item'])])
+            if blk['events']:
+                lines.append(f"  막힘 이벤트 {blk['events']}건, 마지막 {now-blk['last_event']['at']:.0f}초 전 ({blk['last_event']['kind']})")
         objects_at, objects_now, objects_delay, jetson = link.objects_snapshot()
         if objects_now is not None and now-objects_at <= objects_stale_s:
             rows, total = ipc_view.object_rows(objects_now, send_width, limit=6)
@@ -1119,7 +1267,7 @@ def show_window(args, camera, link, stop, settings):
             except Exception as exc:
                 print(f'화면 캡처 실패: {exc}',flush=True)
                 captured_snapshot = True
-        root.after(15,tick)
+        return False
     root.after(0,tick)
     root.mainloop()
 

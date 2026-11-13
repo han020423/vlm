@@ -4,6 +4,7 @@
 jetson_vlm.py(2B)와 따로 도는 프로세스다. IPC가 보내는 사진(<prefix>/image/compressed)과
 Jetson 물체 노드 결과(<prefix>/objects), 바닥 평면(<prefix>/floor_plane, 카메라 K)을 받아 쓰고,
 결과를 <prefix>/situation(JSON)으로 낸다. 이전 질문이 안 끝났으면 그 차례는 건너뛴다.
+깊이 막힘 노드(<prefix>/block)가 의심(suspect)을 내면 다음 질문을 바로 당기고, 그 답에 block_id를 붙인다(설명용).
 프롬프트·대상 고르기는 src/situation.py. 5번 status 줄은 설정 jetson.situation_status(기본 amr = 사람·짐 위험 + AMR 이동 방해, general = 11/09 오전판). 시스템 Python은 ROS만, 자식 프로세스는 VLM 가상환경만 쓴다.
 """
 import argparse
@@ -151,8 +152,9 @@ def serve(args, settings):
     pngs = {}                   # request_id -> base64 PNG
     objects = OrderedDict()     # request_id -> 물체 목록
     named = deque()             # (stamp_ns, 2B가 분류한 물체 목록), <prefix>/result
+    block = {'pending': None, 'asked': set()}  # 깊이 막힘: 다음 질문을 당길 block_id, 이미 당긴 block_id
     floor = {'info': None, 'at': 0.}
-    counts = dict(received=0, asked=0, answered=0, failures=0, skipped_busy=0, skipped_frames=0, abnormal=0, invalid=0)
+    counts = dict(received=0, asked=0, answered=0, failures=0, skipped_busy=0, skipped_frames=0, abnormal=0, invalid=0, block_pulls=0)
     source_orders = {}
     stopped = threading.Event()
     messages = queue.Queue()
@@ -218,6 +220,32 @@ def serve(args, settings):
             named.append((stamp, [n for n in found if isinstance(n, dict) and n.get('bbox') and n.get('category')]))
         while named and named[0][0] < stamp - 10e9:
             named.popleft()
+    def on_block(msg):
+        # 의심(또는 의심을 못 보고 바로 막힘)이 처음 오면 그 block_id로 다음 질문을 당긴다. 같은 막힘은 한 번만.
+        try:
+            item = json.loads(msg.data)
+            bid, transition = item.get('block_id'), item.get('transition')
+        except (ValueError, AttributeError):
+            return
+        if transition in ('suspect', 'blocked') and bid is not None and bid not in block['asked']:
+            block['asked'].add(bid)
+            block['pending'] = bid
+    node.create_subscription(String, prefix+'/block', on_block, QoSProfile(depth=10, reliability=ReliabilityPolicy.RELIABLE))
+    # amr 막힘 판정(11/13 A안): IPC가 /amr/vision/path_block을 <prefix>/path_block으로 중계한다. BLOCKED가 된 새 구간에서 질문을 당긴다.
+    amr_block = {'asked': set(), 'last': 0}
+    def on_path_block(msg):
+        bid = int(msg.block_id)
+        if bid < amr_block['last']:
+            amr_block['asked'].clear()  # amr을 다시 켜 번호가 처음부터 다시 시작함
+        amr_block['last'] = bid
+        if msg.state == msg.BLOCKED and bid and bid not in amr_block['asked']:
+            amr_block['asked'].add(bid)
+            block['pending'] = bid
+    try:
+        from amr_vision_msgs.msg import PathBlock
+        node.create_subscription(PathBlock, prefix+'/path_block', on_path_block, QoSProfile(depth=10, reliability=ReliabilityPolicy.RELIABLE))
+    except ImportError:
+        print('PathBlock 메시지가 없습니다(amr_vision_msgs 새 버전 필요). amr 막힘에서 질문 당기기 없이 동작합니다.', flush=True)
     node.create_subscription(CompressedImage, prefix+'/image/compressed', on_image,
                              QoSProfile(depth=2, reliability=ReliabilityPolicy.BEST_EFFORT))
     node.create_subscription(Detection2DArray, prefix+'/objects', on_objects, QoSProfile(depth=10, reliability=ReliabilityPolicy.RELIABLE))
@@ -270,7 +298,7 @@ def serve(args, settings):
                         if active is None or item['request_id'] != active['request_id']:
                             raise RuntimeError('추론 응답 프레임 식별자가 일치하지 않습니다.')
                         done = time.monotonic()
-                        item.update(schema_version=1, worker_id=worker_id, source_id=active['source_id'],
+                        item.update(schema_version=1, worker_id=worker_id, source_id=active['source_id'], block_id=active.get('block_id'),
                                     stamps_ns=active['stamps_ns'], gap_s=active['gap_s'], objects_status=active['objects_status'],
                                     queue_ms=(active_at-active['received_at'])*1000, jetson_total_ms=(done-active['received_at'])*1000)
                         item.pop('kind')
@@ -288,9 +316,10 @@ def serve(args, settings):
                     raise TimeoutError('모델 로딩 시간 초과')
                 if active and now-active_at > config['inference_timeout']:
                     raise TimeoutError('추론 응답 시간 초과')
-                if ready and now >= next_at:
+                pull = ready and active is None and block['pending'] is not None and now >= block.get('retry_at', 0.)
+                if pull or (ready and now >= next_at):
                     next_at += interval
-                    if next_at < now:
+                    if next_at < now or pull:
                         next_at = now + interval
                     if active is not None:
                         counts['skipped_busy'] += 1
@@ -298,6 +327,7 @@ def serve(args, settings):
                         picks = choose_frames(list(frames), objects, now)
                         if picks is None:
                             counts['skipped_frames'] += 1
+                            block['retry_at'] = now + .2  # 당긴 질문은 사진이 모일 때까지 0.2초마다 다시 시도
                         else:
                             key = picks[-1][2]
                             info = floor['info'] if floor['info'] is not None and now-floor['at'] <= 5 else None
@@ -310,6 +340,9 @@ def serve(args, settings):
                                           objects_status='ok' if key in objects else 'unavailable',
                                           camera_k=info['camera_k'] if info else None,
                                           k_scale=float(info['image_width'])/width if info else 1.)
+                            if block['pending'] is not None:
+                                active['block_id'], block['pending'] = block['pending'], None
+                                counts['block_pulls'] += 1
                             active_at = time.monotonic()
                             worker.stdin.write(json.dumps(active)+'\n')
                             worker.stdin.flush()

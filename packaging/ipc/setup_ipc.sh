@@ -131,6 +131,6 @@ fi
 echo
 echo "IPC 준비 완료: $ipc_setup_root"
 echo "Jetson의 config/ipc_vlm.json에서 network.jetson_peer를 이 IPC의 IP로 변경하세요."
-echo "새 터미널을 열고 실행: ros2 launch vlm_bridge ipc.launch.py"
-echo "화면 없이 실행:       ros2 launch vlm_bridge ipc.launch.py headless:=true"
-echo "amr_detection과 함께: camera.launch.py → amr_vision → ipc.launch.py camera_source:=ros (IPC_이식_가이드.txt 참고)"
+echo "amr_detection과 함께(기본): camera.launch.py → amr_vision → ros2 launch vlm_bridge ipc.launch.py (IPC_이식_가이드.txt 참고)"
+echo "화면 없이 실행:              ros2 launch vlm_bridge ipc.launch.py headless:=true"
+echo "VLM만(카메라 직접 열기):     ros2 launch vlm_bridge ipc.launch.py camera_source:=v4l2 depth_enable:=false detections_enable:=false"

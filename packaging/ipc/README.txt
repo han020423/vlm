@@ -96,13 +96,14 @@ Gemini 335L → Ubuntu IPC → Jetson VLM
   IPC 명령은 모드와 관계없이 같다. 화면은 Jetson 결과에 맞춰 바뀐다.
 
 4-1. VLM만 실행 (IPC가 카메라를 직접 연다)
+  ipc.launch.py 기본값은 4-2(amr_detection과 카메라 공유)라서 VLM만 쓸 때는 인자를 붙인다.
   IPC의 새 터미널 — 화면 표시:
 
-    ros2 launch vlm_bridge ipc.launch.py
+    ros2 launch vlm_bridge ipc.launch.py camera_source:=v4l2 depth_enable:=false detections_enable:=false
 
-  또는 화면 없이 실행:
+  또는 화면 없이 실행(같은 인자에 headless:=true 추가):
 
-    ros2 launch vlm_bridge ipc.launch.py headless:=true
+    ros2 launch vlm_bridge ipc.launch.py camera_source:=v4l2 depth_enable:=false detections_enable:=false headless:=true
 
   두 IPC 명령 중 하나만 실행한다. 종료는 각각의 터미널에서 Ctrl+C.
   화면 없이 실행해도 카메라 수집·영상 전송·결과 수신·로그 저장은 계속된다.
@@ -115,7 +116,9 @@ Gemini 335L → Ubuntu IPC → Jetson VLM
 
     ros2 launch vlm_bridge camera.launch.py
     ros2 launch amr_vision vision.launch.py
-    ros2 launch vlm_bridge ipc.launch.py camera_source:=ros
+    ros2 launch vlm_bridge ipc.launch.py
+
+  (셋째 줄 기본값 = camera_source ros, 깊이·amr 박스 전송 켬. 11/13부터)
 
   첫 줄: 카메라 드라이버. 로그에 Initialize device cost가 나오면 준비 완료.
   둘째 줄: amr_detection. start_camera는 붙이지 않는다. 그 터미널에서

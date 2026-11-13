@@ -55,11 +55,34 @@ class DecideTests(unittest.TestCase):
         self.assertEqual(len(split), 1)
         self.assertEqual(split[0]['id'], 'o1')
         self.assertEqual(sorted(b[0] for b in split[0]['parts']), [20 * C, 60 * C])
-        self.assertEqual([h for h in hints if h['action'] == 'merge'], [dict(action='merge', id='o3', merge_with='o2')])
+        self.assertEqual([h for h in hints if h['action'] == 'merge'], [dict(action='merge', id='o2', merge_with='o3')])
         o4 = objects[-1]
         self.assertEqual(o4['position'], [1.0, 0.0, 3.2])
         self.assertEqual(o4['distance_m'], 3.2)
         self.assertAlmostEqual(objects[0]['distance_m'], 2.0, places=3)
+
+    def test_keeper_resends_split_merge_names(self):
+        keeper = ipc_mode.HintKeeper(forget_s=2., name_keep_s=10.)
+        cand = lambda oid, x: dict(id=oid, index=0, class_id='obstacle', box=[x, 0, x + 10, 10], position=None)
+        # 처음: Jetson이 o1을 나누고 o2·o3를 합침 → 그대로
+        hints = [dict(action='split', id='o1', parts=[[0, 0, 5, 5], [5, 0, 10, 5]]), dict(action='merge', id='o2', merge_with='o3')]
+        self.assertEqual(keeper.keep([cand('o1', 0), cand('o2', 20), cand('o3', 40)], hints, 0.), hints)
+        # 다음: amr이 반영해 o1-1·o1-2, o2만 남음 → Jetson 근거가 없어도 다시 보냄(조각 박스는 지금 후보 박스, k 순)
+        out = keeper.keep([cand('o1-2', 60), cand('o1-1', 50), cand('o2', 20)], [], 1.)
+        self.assertEqual(out, [dict(action='split', id='o1', parts=[[50., 0., 60., 10.], [60., 0., 70., 10.]], resent=True),
+                               dict(action='merge', id='o2', merge_with='o3', resent=True)])
+        # o3가 따로 다시 나타나면(amr이 풀었음) 합치기를 잊는다. 조각이 하나만 남으면 나누기도 안 보냄
+        self.assertEqual(keeper.keep([cand('o1-1', 50), cand('o2', 20), cand('o3', 40)], [], 2.), [])
+        # 남는 쪽이 forget_s 넘게 안 보이면 잊는다
+        keeper.keep([cand('o5', 0)], [dict(action='merge', id='o5', merge_with='o6')], 3.)
+        self.assertEqual(keeper.keep([], [], 6.), [])
+        self.assertEqual(keeper.keep([cand('o5', 0)], [], 6.5), [])
+        # 이름: 비교한 결과, 비교 안 한 물체는 최근 이름(10초 안) 다시, name_vote 유지 이름도 다시, 기준 미만은 CLEAR_NAME
+        objs = [dict(id='o7', name='kiosk', score=.7), dict(id='o8', name=None, score=.5)]
+        self.assertEqual(keeper.name_hints(objs, {'o8': 'registered:kiosk'}, 10.), [('name', 'o7', 'kiosk', .7), ('clear_name', 'o8', '', .5)])
+        self.assertEqual(keeper.name_hints([dict(id='o7'), dict(id='o9', name='our_amr', score=.66, held=True)], {}, 15.),
+                         [('name', 'o7', 'kiosk', .7), ('name', 'o9', 'our_amr', .66)])
+        self.assertEqual(keeper.name_hints([dict(id='o7')], {}, 21.), [])
 
     def test_no_split_when_footprints_overlap(self):
         masks, obst, dist, (x, y, z), cands, labels = scene()

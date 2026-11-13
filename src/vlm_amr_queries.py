@@ -4,6 +4,8 @@ A1은 path512_v2 경로 질의를 그대로 쓴다(src.fast_queries.query_settin
 B2의 {POS}는 amr 탐지 박스·깊이로 만든 위치 문구다(position_phrase).
 실행 범위(2026-10-26 사용자 승인): A1 + C1 + B2(가장 가까운 사람 1명). B1은 보류라 실행하지 않는다.
 vlm_path(2026-11-05 사용자 지시): A1과, 물체 결과가 있으면 이름 없는 가까운 물체의 카테고리를 묻는다. 사람·장비는 amr·물체 노드 결과를 쓴다.
+  ask_path=False(2026-11-12 사용자 지시 '경로 빼봐', launch path_question:=off)면 A1을 묻지 않고 path는 None이다. 막힘은 깊이 막힘(D)이 본다.
+  memory(CategoryMemory, 11/13, launch category_once:=on)가 있으면 추적 번호마다 분류를 한 번만 묻는다.
 v2(2026-10-27 사용자 승인): A1 + P(통로를 칠한 사진으로 경로 안 사람 yes/no). 바닥 위험물(C1)은 보류라 넣지 않는다.
 """
 import hashlib
@@ -177,6 +179,42 @@ NAME_GUIDE = ('regex', '(' + '|'.join(NAME_WORDS) + ')')
 NAME_MAX_M, NAME_MIN_PX, NAME_LIMIT, NAME_PAD = 3.0, 32, 3, .2
 
 
+class CategoryMemory:
+    """IPC 추적 번호별 2B 분류 기억(2026-11-13 사용자 지시 '물체 번호당 한 번만 묻기', launch category_once:=on).
+    처음 asks번 답의 다수결(같은 수면 먼저 나온 답)로 정하고 다시 묻지 않는다. forget_s초 동안 안 보인 번호는 잊는다
+    (amr을 다시 켜 번호를 처음부터 다시 써도 섞이지 않게). 나눈 조각(o12-1)과 추적 번호가 아닌 것(d·f 등)은 매번 묻는다.
+    근거: 11/12 17:20 실시간 기록 2B 분류 735번 → 1번만 묻기 166번, 번호별 다수결과 같음 162/166."""
+    def __init__(self, asks=1, forget_s=10., agree=None):
+        # asks: 최대로 묻는 횟수, agree: 같은 답이 이만큼 모이면 일찍 정한다(기본 asks). 예: asks 3·agree 2 = 두 번 같으면 끝, 다르면 3번째로 다수결.
+        self.asks, self.forget_s = max(1, int(asks)), float(forget_s)
+        self.agree = max(1, min(self.asks, int(agree or self.asks)))
+        self.answers, self.seen = {}, {}
+
+    @staticmethod
+    def stable(obj_id):
+        s = str(obj_id)
+        return s[:1] == 'o' and s[1:].isdigit()
+
+    def decided(self, obj_id, stamp_ns):
+        """정해진 분류 또는 None. 본 시각을 남기고 오래 안 보인 번호를 지운다."""
+        for key in [k for k, t in self.seen.items() if (stamp_ns - t) / 1e9 > self.forget_s]:
+            self.seen.pop(key, None)
+            self.answers.pop(key, None)
+        if not self.stable(obj_id):
+            return None
+        self.seen[obj_id] = stamp_ns
+        got = self.answers.get(obj_id, [])
+        best = max(got, key=lambda word: (got.count(word), -got.index(word))) if got else None
+        if best is None or (len(got) < self.asks and got.count(best) < self.agree):
+            return None
+        return best
+
+    def add(self, obj_id, word, stamp_ns):
+        if self.stable(obj_id):
+            self.answers.setdefault(obj_id, []).append(word)
+            self.seen[obj_id] = stamp_ns
+
+
 def name_targets(objects):
     """이름 없는 물체(class obstacle) 중 NAME_MAX_M 이내, 박스 짧은 변 NAME_MIN_PX 이상을 가까운 순으로 NAME_LIMIT개."""
     near = []
@@ -218,8 +256,9 @@ def crop_png(frame, bbox):
     return encoded.tobytes()
 
 
-def infer_path(model, sampling_params, uri, frame=None, objects=None, status='off', floor=None):
-    """한 프레임에 A1(경로)을 묻고, 물체 결과가 있으면 이름 없는 가까운 물체 이름을 묻는다.
+def infer_path(model, sampling_params, uri, frame=None, objects=None, status='off', floor=None, ask_path=True, memory=None, stamp_ns=0):
+    """한 프레임에 A1(경로)을 묻고(ask_path), 물체 결과가 있으면 이름 없는 가까운 물체 이름을 묻는다.
+    memory(CategoryMemory)가 있으면 분류가 정해진 추적 번호는 묻지 않고 기억한 분류를 넣는다(asked=False). stamp_ns는 프레임 시각.
 
     A1 프롬프트·보정은 path512_v2 경로 질의와 같다. status는 물체 결과 상태(ok/unavailable/off).
     반환: (amr_queries 결과 항목, 질의 기록).
@@ -227,22 +266,31 @@ def infer_path(model, sampling_params, uri, frame=None, objects=None, status='of
     import base64
     from src.fast_queries import query_settings, query_policy
     calls = []
-    _, a1_prompt, a1_labels = [q for q in query_settings(PATH_MODE) if q[0] == 'path'][0]
-    a1 = _ask(model, sampling_params, calls, 'A1', uri, a1_prompt, ('regex', '(' + '|'.join(a1_labels) + ')'),
-              query_policy(PATH_MODE)['word_biases'].get('path'))
-    if a1 not in a1_labels:
-        raise ValueError('A1 응답이 허용 단어가 아닙니다: ' + repr(a1))
-    entry = {'query_set': QUERY_SET_PATH, 'path': a1_labels[a1], 'objects_status': status, 'named': []}
+    path = None
+    if ask_path:
+        _, a1_prompt, a1_labels = [q for q in query_settings(PATH_MODE) if q[0] == 'path'][0]
+        a1 = _ask(model, sampling_params, calls, 'A1', uri, a1_prompt, ('regex', '(' + '|'.join(a1_labels) + ')'),
+                  query_policy(PATH_MODE)['word_biases'].get('path'))
+        if a1 not in a1_labels:
+            raise ValueError('A1 응답이 허용 단어가 아닙니다: ' + repr(a1))
+        path = a1_labels[a1]
+    entry = {'query_set': QUERY_SET_PATH, 'path': path, 'objects_status': status, 'named': []}
     if status == 'ok':
         h, w = frame.shape[:2]
         for o in name_targets(objects):
             facts = object_facts(o, floor, w, h)
-            prompt = NAME_PROMPT.replace('{FACTS}', facts + '\n' if facts else '')
-            png = crop_png(frame, o['bbox'])
-            word = _ask(model, sampling_params, calls, 'NAME', 'data:image/png;base64,' + base64.b64encode(png).decode(), prompt, NAME_GUIDE)
-            if word not in NAME_WORDS:
-                raise ValueError('카테고리 응답이 허용 단어가 아닙니다: ' + repr(word))
-            entry['named'].append({'id': o['id'], 'category': word, 'distance_m': round(_distance(o), 2), 'bbox': o['bbox'], 'facts': facts})
+            word = memory.decided(o['id'], stamp_ns) if memory is not None else None
+            asked = word is None
+            if asked:
+                prompt = NAME_PROMPT.replace('{FACTS}', facts + '\n' if facts else '')
+                png = crop_png(frame, o['bbox'])
+                word = _ask(model, sampling_params, calls, 'NAME', 'data:image/png;base64,' + base64.b64encode(png).decode(), prompt, NAME_GUIDE)
+                if word not in NAME_WORDS:
+                    raise ValueError('카테고리 응답이 허용 단어가 아닙니다: ' + repr(word))
+                if memory is not None:
+                    memory.add(o['id'], word, stamp_ns)
+            entry['named'].append({'id': o['id'], 'category': word, 'distance_m': round(_distance(o), 2), 'bbox': o['bbox'], 'facts': facts,
+                                   'asked': asked})
     return entry, calls
 
 
@@ -279,7 +327,7 @@ def response_text(entry):
     """로그·GUI용 한 줄 요약."""
     if entry['query_set'] == QUERY_SET_PATH:
         categories = ','.join(n['category'] for n in entry.get('named', []))
-        return f"path={entry['path']}" + (f';categories={categories}' if categories else '')
+        return f"path={entry['path'] or 'off'}" + (f';categories={categories}' if categories else '')
     if entry['query_set'] == QUERY_SET_V2:
         p = entry['person_in_path']
         return f"path={entry['path']};person_in_path={p['in_path'] if p['status'] == 'ok' else p['status']}"

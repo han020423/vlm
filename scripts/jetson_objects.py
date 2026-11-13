@@ -104,6 +104,11 @@ class ObjectsNode(Node):
             from src.objects.names import NameVote
             self.votes = NameVote(self.cfg['threshold'], float(p('name_clear', 0.56)), int(p('name_window', 3)), int(p('name_need', 2)),
                                   int(p('name_switch', 2)), float(p('name_margin', 0.03)), float(p('name_forget_s', 3.0)))
+        # ipc 힌트 다시 보내기(11/13 amr 리뷰): amr은 나누기·합치기 2초, 이름 3초 안에 다시 받아야 유지한다(src/objects/ipc_mode.HintKeeper).
+        self.keeper = None
+        if self.objects_source == 'ipc':
+            from src.objects.ipc_mode import HintKeeper
+            self.keeper = HintKeeper(float(p('ipc_hint_forget_s', 2.0)), float(p('ipc_name_keep_s', 10.0)))
         # 비교한 물체마다 물체별 점수 전체를 JSONL로 남긴다(이름 정하기 전후 비교용). 빈 값이면 끔.
         scores_log = p('scores_log', '')
         self.scores_log = None
@@ -330,6 +335,7 @@ class ObjectsNode(Node):
         self.decide_names(image.header, objects)
         t2 = time.perf_counter()
         self.publish(image.header, objects, passthrough, s)
+        hints = self.keeper.keep(candidates, hints, stamp_ns(image.header) / 1e9)
         self.publish_hints(image.header, objects, hints, {c['id']: c['class_id'] for c in candidates})
         t3 = time.perf_counter()
         self.stats['processed'] += 1
@@ -378,14 +384,13 @@ class ObjectsNode(Node):
                 item.action, item.merge_with = ObjectHint.MERGE, h['merge_with']
                 self.stats['hints_merge'] += 1
             out.hints.append(item)
-        for o in objects:
-            if 'score' not in o or o.get('held'):
-                continue  # 이번 프레임에 비교하지 않음(가까운 max_compare개 밖). name_vote가 유지한 이름은 IPC가 이미 갖고 있음
-            if o.get('name'):
-                out.hints.append(ObjectHint(action=ObjectHint.NAME, id=o['id'], name=o['name'], score=float(o['score'])))
+        # 이름: 이번에 비교한 결과 + 비교하지 않은 물체의 유지 이름(name_vote) 또는 최근 이름을 다시 보낸다(amr 이름 기한 3초).
+        for action, oid, name, score in self.keeper.name_hints(objects, classes, stamp_ns(header) / 1e9):
+            if action == 'name':
+                out.hints.append(ObjectHint(action=ObjectHint.NAME, id=oid, name=name, score=score))
                 self.stats['hints_name'] += 1
-            elif str(classes.get(o['id'], '')).startswith('registered:'):
-                out.hints.append(ObjectHint(action=ObjectHint.CLEAR_NAME, id=o['id'], score=float(o['score'])))
+            else:
+                out.hints.append(ObjectHint(action=ObjectHint.CLEAR_NAME, id=oid, score=score))
         self.hints_pub.publish(out)
 
     def publish(self, header, objects, passthrough, s):

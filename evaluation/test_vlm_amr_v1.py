@@ -170,6 +170,67 @@ class V2Tests(unittest.TestCase):
         with self.assertRaises(ValueError):
             check_result(dict(item, amr_queries=dict(entry, path='maybe')), {'stamp_ns': 7, 'input_sha256': 'abc'})
 
+    def test_category_once(self):
+        import numpy as np
+        frame = np.zeros((384, 512, 3), np.uint8)
+        objs = [dict(id='o5', class_id='obstacle', bbox=[200, 200, 60, 80], position=[0, 0, 1.0], score=1),
+                dict(id='o7-1', class_id='obstacle', bbox=[300, 200, 60, 80], position=[0, 0, 1.2], score=1)]
+        answers = iter(['item', 'vehicle', 'structure', 'person', 'item'])
+        def fake_ask(model, sampling_params, calls, query, uri, prompt, guide, word_bias=None):
+            calls.append({'query': query})
+            return next(answers)
+        memory = V.CategoryMemory()
+        original = V._ask
+        V._ask = fake_ask
+        try:
+            e1, c1 = V.infer_path(None, None, 'data:x', frame, objs, 'ok', FLOOR, ask_path=False, memory=memory, stamp_ns=0)
+            e2, c2 = V.infer_path(None, None, 'data:x', frame, objs, 'ok', FLOOR, ask_path=False, memory=memory, stamp_ns=int(1e9))
+            e3, c3 = V.infer_path(None, None, 'data:x', frame, objs[:1], 'ok', FLOOR, ask_path=False, memory=memory, stamp_ns=int(20e9))
+        finally:
+            V._ask = original
+        # o5는 처음 한 번만 묻고, 조각(o7-1)은 매번 묻는다. 10초 넘게 안 보이면 잊고 다시 묻는다.
+        self.assertEqual([(n['id'], n['category'], n['asked']) for n in e1['named']], [('o5', 'item', True), ('o7-1', 'vehicle', True)])
+        self.assertEqual([(n['id'], n['category'], n['asked']) for n in e2['named']], [('o5', 'item', False), ('o7-1', 'structure', True)])
+        self.assertEqual((len(c1), len(c2)), (2, 1))
+        self.assertEqual([(n['category'], n['asked']) for n in e3['named']], [('person', True)])
+        majority = V.CategoryMemory(asks=3)
+        for word in ('item', 'structure', 'structure'):
+            self.assertIsNone(majority.decided('o1', 0))
+            majority.add('o1', word, 0)
+        self.assertEqual(majority.decided('o1', 0), 'structure')
+        # 두 번 같으면 끝, 다르면 3번째로 다수결
+        early = V.CategoryMemory(asks=3, agree=2)
+        early.add('o2', 'item', 0)
+        self.assertIsNone(early.decided('o2', 0))
+        early.add('o2', 'item', 0)
+        self.assertEqual(early.decided('o2', 0), 'item')
+        for word in ('vehicle', 'item'):
+            early.add('o3', word, 0)
+            self.assertIsNone(early.decided('o3', 0))
+        early.add('o3', 'item', 0)
+        self.assertEqual(early.decided('o3', 0), 'item')
+
+    def test_path_question_off(self):
+        import numpy as np
+        frame = np.zeros((384, 512, 3), np.uint8)
+        near = [dict(id='n0', class_id='obstacle', bbox=[200, 200, 60, 80], position=[0, 0, 1.0], score=1)]
+        def fake_ask(model, sampling_params, calls, query, uri, prompt, guide, word_bias=None):
+            calls.append({'query': query})
+            return 'item'
+        original = V._ask
+        V._ask = fake_ask
+        try:
+            empty, none_calls = V.infer_path(None, None, 'data:x', ask_path=False)
+            entry, calls = V.infer_path(None, None, 'data:x', frame, near, 'ok', FLOOR, ask_path=False)
+        finally:
+            V._ask = original
+        self.assertEqual((empty['path'], none_calls), (None, []))
+        self.assertEqual([c['query'] for c in calls], ['NAME'])
+        self.assertEqual(V.response_text(entry), 'path=off;categories=item')
+        item = dict(schema_version=3, query_set='vlm_path', path_mode='path512_v2', stamp_ns=7, input_sha256='abc',
+                    success=True, states={'path': None}, amr_queries=entry)
+        self.assertEqual(check_result(item, {'stamp_ns': 7, 'input_sha256': 'abc'}), 'states')
+
     def test_path_names(self):
         import numpy as np
         frame = np.zeros((384, 512, 3), np.uint8)

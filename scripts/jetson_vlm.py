@@ -87,6 +87,8 @@ def model_worker(args, config):
             from src.semantic import parse_keyed_response
             from src import object_context
             from src import vlm_amr_queries
+            # category_once: 추적 번호별 2B 분류 기억(번호당 처음 category_asks번만 묻는다). 작업자 하나에 하나.
+            memory = vlm_amr_queries.CategoryMemory(args.category_asks, agree=args.category_agree) if args.category_once == 'on' else None
             # 프롬프트와 summary 검증은 영상 실행기에서 실측한 코드를 그대로 사용한다.
             from scripts.run_video_vlm import SENTENCE_PROMPT, generate_appended_summary
             saved = json.loads((ROOT/'data/scene_analysis_20261016/saved_best_path512_v2/config.json').read_text())
@@ -151,7 +153,9 @@ def model_worker(args, config):
                     elif args.query_set == 'vlm_path':
                         # 경로 + 이름 없는 물체 이름. --detections-source objects가 아니면 경로만 묻는다.
                         entry, calls = vlm_amr_queries.infer_path(model, SamplingParams, uri, frame, packet.get('objects'),
-                                                                  packet.get('object_context_status', 'off'), packet.get('floor'))
+                                                                  packet.get('object_context_status', 'off'), packet.get('floor'),
+                                                                  ask_path=args.path_question == 'on', memory=memory,
+                                                                  stamp_ns=int(packet.get('stamp_ns') or 0))
                         result.update(success=True, schema_version=3, query_set=args.query_set,
                                       states={'path': entry['path']}, response=vlm_amr_queries.response_text(entry),
                                       amr_queries=entry, raw_calls=calls,
@@ -232,7 +236,9 @@ def serve(args, settings):
     source_orders = {}
     session = {'role': 'jetson', 'worker_id': worker_id, 'path_mode': MODE, 'output_mode': args.output_mode,
                'object_context': args.object_context, 'object_context_queries': args.object_context_queries,
-               'query_set': args.query_set, 'detections_source': args.detections_source,
+               'query_set': args.query_set, 'path_question': args.path_question, 'category_once': args.category_once,
+               'category_asks': args.category_asks, 'category_agree': args.category_agree or args.category_asks,
+               'detections_source': args.detections_source,
                'settings': settings, 'started': datetime.now().isoformat(),
                'policy': 'one inference in flight; latest pending image only'}
     # detections_source objects: Jetson 물체 노드 결과(/vlm_live/objects)는 영상을 처리한 뒤(약 0.2초) 오므로 더 기다린다.
@@ -360,7 +366,9 @@ def serve(args, settings):
                                    '--config', str(args.config.resolve()), '--output-dir', str(args.output_dir),
                                    '--output-mode', args.output_mode, '--object-context', args.object_context,
                                    '--object-context-queries', ','.join(args.object_context_queries),
-                                   '--query-set', args.query_set],
+                                   '--query-set', args.query_set, '--path-question', args.path_question,
+                                   '--category-once', args.category_once, '--category-asks', str(args.category_asks),
+                                   '--category-agree', str(args.category_agree or args.category_asks)],
                                   stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                                   text=True, bufsize=1, env=env, cwd=ROOT)
         threading.Thread(target=read_worker, daemon=True).start()
@@ -481,6 +489,13 @@ def main():
     parser.add_argument('--query-set', choices=QUERY_SETS, default='path512_v2',
                         help='path512_v2: 기존 세 상태, vlm_amr_v1: 경로·바닥 위험·가까운 사람 위치(amr 박스 필요), '
                              'vlm_amr_v2: 경로·경로 안 사람(amr 바닥 평면 필요), vlm_path: 경로 + 이름 없는 물체 카테고리(카테고리는 --detections-source objects일 때)')
+    parser.add_argument('--path-question', choices=('on', 'off'), default='on',
+                        help='vlm_path: 경로 질문(A1)을 묻는다(on) / 묻지 않고 물체 분류만(off, 막힘은 깊이 막힘 노드)')
+    parser.add_argument('--category-once', choices=('on', 'off'), default='off',
+                        help='vlm_path: 이름 없는 물체 분류를 IPC 추적 번호(o<n>)마다 처음 --category-asks번만 묻고 기억(on) / 매 프레임 묻기(off)')
+    # 기본 3·2 = 두 번 같으면 끝, 다르면 3번째로 다수결(11/13 993프레임: 질문 −49%, 처음 답이 갈린 19개 중 사진 판단 맞음 7·틀림 2, 1번 방식 5·8).
+    parser.add_argument('--category-asks', type=int, default=3, help='category_once on: 번호마다 최대로 묻는 횟수(다수결). 기본 3')
+    parser.add_argument('--category-agree', type=int, default=2, help='category_once on: 같은 답이 이만큼 모이면 일찍 정함. 기본 2')
     parser.add_argument('--detections-source', choices=('detections', 'objects'), default='detections',
                         help='박스 정보: detections(IPC가 중계한 amr 박스) / objects(Jetson 물체 노드 결과·등록 이름)')
     parser.add_argument('--worker', action='store_true', help=argparse.SUPPRESS)
@@ -499,6 +514,10 @@ def main():
         parser.error('object_context text는 states / append_summary에서만 씁니다.')
     if args.query_set != 'path512_v2' and (args.output_mode != 'states' or args.object_context != 'off'):
         parser.error(f'query_set {args.query_set}은 output_mode states, object_context off에서만 씁니다.')
+    if args.path_question == 'off' and args.query_set != 'vlm_path':
+        parser.error('path_question off는 query_set vlm_path에서만 씁니다.')
+    if args.category_once == 'on' and (args.query_set != 'vlm_path' or args.category_asks < 1):
+        parser.error('category_once on은 query_set vlm_path에서, category_asks는 1 이상으로 씁니다.')
     if not args.worker:
         import fcntl
         lock_dir=ROOT/'.cache/ipc_vlm'
