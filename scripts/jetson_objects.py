@@ -96,7 +96,7 @@ class ObjectsNode(Node):
         # ipc 나누기: 후보 칸 중 이 비율 이상인 FastSAM 조각만 나눌 근거로 쓴다(11/11 비교: 0.15는 한 물체를 잘게 자르는 경우가 많음)
         self.cfg['ipc_split_min_frac'] = float(p('ipc_split_min_frac', 0.25))
         # 여러 프레임 이름 정하기(11/12): 추적 번호(ipc의 o<n>)별 최근 비교 점수로 이름을 붙이고 지운다(src/objects/names.py).
-        # depth(A2)의 d<n>은 프레임마다 새 번호라 쓰지 않는다. 기본 끔.
+        # depth(A2)의 d<n>은 프레임마다 새 번호라 쓰지 않는다. 기본 설정(jetson_objects.yaml)에서 켬(11/13).
         self.votes = None
         if p('name_vote', False):
             if self.objects_source != 'ipc':
@@ -108,7 +108,10 @@ class ObjectsNode(Node):
         self.keeper = None
         if self.objects_source == 'ipc':
             from src.objects.ipc_mode import HintKeeper
-            self.keeper = HintKeeper(float(p('ipc_hint_forget_s', 2.0)), float(p('ipc_name_keep_s', 10.0)))
+            # name_vote가 켜져 있으면 이름 유지는 NameVote(name_forget_s) 하나로 정한다: HintKeeper는 자기 기억(ipc_name_keep_s)을
+            # 쓰지 않고 NameVote가 유지한 이름(held)만 다시 보낸다(11/13 세 세션 합의, 옛 이름이 10초+amr 3초 남던 것 막음).
+            name_keep_s = 0.0 if self.votes is not None else float(p('ipc_name_keep_s', 10.0))
+            self.keeper = HintKeeper(float(p('ipc_hint_forget_s', 2.0)), name_keep_s)
         # 비교한 물체마다 물체별 점수 전체를 JSONL로 남긴다(이름 정하기 전후 비교용). 빈 값이면 끔.
         scores_log = p('scores_log', '')
         self.scores_log = None

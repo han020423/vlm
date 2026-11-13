@@ -37,6 +37,10 @@ jetson_objects:
     padding: 0.1
     max_compare: 4            # 가까운 물체 몇 개를 비교할지(amr 등록 비교와 같음)
     threshold: 0.61           # 10/30 기록 오매칭 1% 기준값(0.608). 로봇 카메라 갤러리로 다시 정해야 함
+    # 여러 프레임 이름 정하기(src/objects/names.py, objects_source ipc 전용). 11/13 노트북 시험: 이름 바뀜 100번당 10.4→3.7,
+    # 다른 이름으로 바뀜 14→1, 첫 이름 평균 1.2초 늦음(results/name_vote_20261113). 켜면 이름 유지 시간은 name_forget_s 하나.
+    name_vote: true
+    name_forget_s: 3.0        # 비교하지 않은 프레임에서 이름 유지(amr 힌트 기한 3초와 같음)
     # A2 (v5에는 없음)
     mode: depth
     sam_split: footprint

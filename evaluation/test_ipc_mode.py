@@ -84,6 +84,15 @@ class DecideTests(unittest.TestCase):
                          [('name', 'o7', 'kiosk', .7), ('name', 'o9', 'our_amr', .66)])
         self.assertEqual(keeper.name_hints([dict(id='o7')], {}, 21.), [])
 
+    def test_keeper_with_name_vote_resends_only_held(self):
+        # name_vote가 켜지면 jetson_objects가 name_keep_s 0으로 만든다: 자기 기억 없이 NameVote 유지 이름만 다시 보냄
+        keeper = ipc_mode.HintKeeper(forget_s=2., name_keep_s=0.)
+        self.assertEqual(keeper.name_hints([dict(id='o7', name='kiosk', score=.7)], {}, 10.), [('name', 'o7', 'kiosk', .7)])
+        self.assertEqual(keeper.name_hints([dict(id='o7')], {}, 10.2), [])  # 비교 안 했고 held도 아님 → 안 보냄
+        self.assertEqual(keeper.name_hints([dict(id='o7', name='kiosk', score=.68, held=True)], {}, 10.4), [('name', 'o7', 'kiosk', .68)])
+        # NameVote가 지우면(비교한 프레임, 이름 없음) IPC가 이름을 달고 있을 때 CLEAR_NAME
+        self.assertEqual(keeper.name_hints([dict(id='o7', name=None, score=.5)], {'o7': 'registered:kiosk'}, 10.6), [('clear_name', 'o7', '', .5)])
+
     def test_no_split_when_footprints_overlap(self):
         masks, obst, dist, (x, y, z), cands, labels = scene()
         x[40 * C:80 * C, 60 * C:100 * C] = x[40 * C:80 * C, 20 * C:60 * C]   # 오른쪽 조각을 왼쪽과 같은 자리로(위아래로 겹친 책상 상판·다리처럼)
