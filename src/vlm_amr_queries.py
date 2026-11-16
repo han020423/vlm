@@ -3,8 +3,8 @@
 A1은 path512_v2 경로 질의를 그대로 쓴다(src.fast_queries.query_settings('path512_v2')).
 B2의 {POS}는 amr 탐지 박스·깊이로 만든 위치 문구다(position_phrase).
 실행 범위(2026-10-26 사용자 승인): A1 + C1 + B2(가장 가까운 사람 1명). B1은 보류라 실행하지 않는다.
-vlm_path(2026-11-05 사용자 지시): A1과, 물체 결과가 있으면 이름 없는 가까운 물체의 카테고리를 묻는다. 사람·장비는 amr·물체 노드 결과를 쓴다.
-  ask_path=False(2026-11-12 사용자 지시 '경로 빼봐', launch path_question:=off)면 A1을 묻지 않고 path는 None이다. 막힘은 깊이 막힘(D)이 본다.
+vlm_path(2026-11-05 사용자 지시): 물체 결과가 있으면 이름 없는 가까운 물체의 카테고리를 묻는다. 사람·장비는 amr·물체 노드 결과를 쓴다.
+  A1(경로)은 11/12 사용자 지시 '경로 빼봐'로 껐고 11/16 코드도 지웠다. path는 늘 None, 막힘은 amr 점구름 판정이 본다.
   memory(CategoryMemory, 11/13, launch category_once:=on)가 있으면 추적 번호마다 분류를 한 번만 묻는다.
 v2(2026-10-27 사용자 승인): A1 + P(통로를 칠한 사진으로 경로 안 사람 yes/no). 바닥 위험물(C1)은 보류라 넣지 않는다.
 """
@@ -176,7 +176,8 @@ item: boxes, pallets, racks, desks, chairs, monitors, machines or anything else 
 structure: part of the building, such as a wall, door, pillar or fence.
 {FACTS}Use only visible evidence. No other words."""
 NAME_GUIDE = ('regex', '(' + '|'.join(NAME_WORDS) + ')')
-NAME_MAX_M, NAME_MIN_PX, NAME_LIMIT, NAME_PAD = 3.0, 32, 3, .2
+# NAME_MAX_M: 11/16 3.0→4.0 m(993프레임 재생: 질문 +15%·프레임당 +9 ms, 3~4 m 새 분류 96개 중 사람 1. 11/13 누운 사람이 2.99 m 경계에 걸렸음)
+NAME_MAX_M, NAME_MIN_PX, NAME_LIMIT, NAME_PAD = 4.0, 32, 3, .2
 
 
 class CategoryMemory:
@@ -256,25 +257,16 @@ def crop_png(frame, bbox):
     return encoded.tobytes()
 
 
-def infer_path(model, sampling_params, uri, frame=None, objects=None, status='off', floor=None, ask_path=True, memory=None, stamp_ns=0):
-    """한 프레임에 A1(경로)을 묻고(ask_path), 물체 결과가 있으면 이름 없는 가까운 물체 이름을 묻는다.
+def infer_path(model, sampling_params, uri, frame=None, objects=None, status='off', floor=None, memory=None, stamp_ns=0):
+    """한 프레임에서 물체 결과가 있으면 이름 없는 가까운 물체 이름을 묻는다(uri는 예전 A1용, 쓰지 않음).
     memory(CategoryMemory)가 있으면 분류가 정해진 추적 번호는 묻지 않고 기억한 분류를 넣는다(asked=False). stamp_ns는 프레임 시각.
 
-    A1 프롬프트·보정은 path512_v2 경로 질의와 같다. status는 물체 결과 상태(ok/unavailable/off).
+    status는 물체 결과 상태(ok/unavailable/off).
     반환: (amr_queries 결과 항목, 질의 기록).
     """
     import base64
-    from src.fast_queries import query_settings, query_policy
     calls = []
-    path = None
-    if ask_path:
-        _, a1_prompt, a1_labels = [q for q in query_settings(PATH_MODE) if q[0] == 'path'][0]
-        a1 = _ask(model, sampling_params, calls, 'A1', uri, a1_prompt, ('regex', '(' + '|'.join(a1_labels) + ')'),
-                  query_policy(PATH_MODE)['word_biases'].get('path'))
-        if a1 not in a1_labels:
-            raise ValueError('A1 응답이 허용 단어가 아닙니다: ' + repr(a1))
-        path = a1_labels[a1]
-    entry = {'query_set': QUERY_SET_PATH, 'path': path, 'objects_status': status, 'named': []}
+    entry = {'query_set': QUERY_SET_PATH, 'path': None, 'objects_status': status, 'named': []}
     if status == 'ok':
         h, w = frame.shape[:2]
         for o in name_targets(objects):

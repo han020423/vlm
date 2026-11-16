@@ -27,7 +27,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--out', type=Path, required=True)
     ap.add_argument('--model', default='models/qwen3vl4b_int4_awq_128_512')
-    ap.add_argument('--status', choices=('general', 'amr', 'amr_pass'), default='general')
+    ap.add_argument('--status', choices=('amr', 'amr_cable'), default='amr_cable')
     ap.add_argument('--name', default='4b', help='결과 파일 이름의 모델 표시')
     a = ap.parse_args()
     from PIL import Image

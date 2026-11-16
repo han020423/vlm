@@ -1,6 +1,6 @@
 """큰 VLM 상황 판단(src/situation.py)의 ROS·모델 없는 단위 검사.
 
-실행용 프롬프트가 11/09 Jetson 시험 프롬프트(run_status_vlm.change(..., general=True))와 글자까지 같은지,
+실행용 프롬프트가 11/09 Jetson 시험 프롬프트(run_status_vlm.change(..., general=True))와 5번 status 줄만 빼고 글자까지 같은지,
 대상 고르기·답 해석·이벤트 한 번만 보내기를 본다.
 """
 from pathlib import Path
@@ -11,7 +11,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from src import situation as S
 from evaluation import run_real_event_vlm as E
-from evaluation.run_status_vlm import change
+from evaluation.run_status_vlm import STEP_GENERAL, change
+
+GENERAL = STEP_GENERAL.splitlines()[1]  # 11/09 general 5번 줄(실행 기본은 amr_cable)
 
 
 def obj(class_id, x, z, bbox=(256, 300, 100, 80)):
@@ -26,7 +28,8 @@ class PromptTests(unittest.TestCase):
         w, h = S.size_m(target, k, 640 / 512)
         event = dict(id='x', gap_s=1.0, others=['object 2: person, 3.3 m'],
                      target=dict(kind='registered our_amr', distance_m=2.1, width_m=w, height_m=h))
-        self.assertEqual(S.build_prompt(1.0, marked, k, 640 / 512), change(E.prompt_clean(event), general=True))
+        self.assertEqual(S.build_prompt(1.0, marked, k, 640 / 512),
+                         change(E.prompt_clean(event), general=True).replace(GENERAL, S.STATUS_LINES['amr_cable']))
 
     def test_photo_prompt_has_no_hints(self):
         text = S.build_prompt(1.0, [])

@@ -7,8 +7,8 @@ IPC가 Jetson에 보내는 것처럼 영상·깊이를 512로 줄여(check_objec
 1) objects (Jetson 시스템 python3): ipc 모드 판단(src/objects/ipc_mode) + 등록 이름(core.recognize, 갤러리 = --gallery, 노트북 IPC 기본 registry_path 폴더 복사본).
    비교용으로 예전 배포 A2(core.segment depth, 사람 박스 깊이 지우기, amr 기록 벽 + 벽 여유)도 같은 입력으로 돌린다.
    → objects.jsonl (세션·stamp별 yolo / ipc / a2 물체(512, 실행 노드 /vlm_live/objects와 같은 형식), hints, 처리 시간)
-2) vlm2b (.venv-edgellm): 지금 배포 2B(vlm_path: 경로 질문 + 3m 안 이름 없는 물체 최대 3개 분류)를 ipc 물체로 묻는다. → vlm2b.jsonl
-   --path-question off면 경로 질문 없이 분류만 → vlm2b_path_off.jsonl
+2) vlm2b (.venv-edgellm): 지금 배포 2B(vlm_path: 4m 안 이름 없는 물체 최대 3개 분류, 경로 질문 없음)를 ipc 물체로 묻는다.
+   → vlm2b_path_off.jsonl(11/12 경로 질문 끔 비교 때 이름 그대로. 경로 질문 켠 vlm2b.jsonl은 11/16 코드를 지워 다시 못 만든다)
 3) situation (.venv-edgellm): 지금 배포 4B(amr 기준, 2B 분류 후보 힌트)를 1초 간격 사진 3장으로, 실행 노드처럼 3초마다 묻는다. → situation.jsonl
 실행:
   python3 evaluation/run_full_pipeline_replay.py objects --records data/laptop_all_20261111/amr --amr-ipc data/laptop_all_20261111/amr_ipc --out results/full_replay_20261111
@@ -139,9 +139,12 @@ def vlm2b_step(a):
     model = LLM(model=str(ROOT / cfg['checkpoint']), cache_dir=str(ROOT / 'models/edgellm'),
                 engine_cache_max_size_gb=12, max_input_len=4096, max_kv_cache_capacity=4096,
                 max_batch_size=1, max_image_tokens=768, max_image_tokens_per_image=768)
-    name = 'vlm2b.jsonl' if a.path_question == 'on' else 'vlm2b_path_off.jsonl'
+    name = 'vlm2b_path_off.jsonl'
     if a.category_once == 'on':
         name = name.replace('.jsonl', '_once.jsonl' if a.category_asks == 1 else f'_once_a{a.category_asks}g{a.category_agree or a.category_asks}.jsonl')
+    if a.name_max_m is not None:
+        V.NAME_MAX_M = a.name_max_m  # 2B 분류를 묻는 최대 거리(지금 4.0 m) 비교용
+        name = name.replace('.jsonl', f'_max{a.name_max_m:g}m.jsonl')
     out = (a.out / name).open('w', encoding='utf-8')
     memory, session = None, None
     try:
@@ -153,7 +156,7 @@ def vlm2b_step(a):
             uri = 'data:image/png;base64,' + base64.b64encode(png).decode()
             tick = time.perf_counter()
             entry, calls = V.infer_path(model, SamplingParams, uri, frame, row['yolo'] + row['ipc'], 'ok', floor_msg(scene, optical_plane(scene)),
-                                        ask_path=a.path_question == 'on', memory=memory, stamp_ns=row['stamp'])
+                                        memory=memory, stamp_ns=row['stamp'])
             out.write(json.dumps(dict(session=row['session'], stamp=row['stamp'], path=entry['path'], named=entry['named'],
                                       calls=len(calls), ms=round((time.perf_counter() - tick) * 1e3, 1)), ensure_ascii=False) + '\n')
             if (i + 1) % 100 == 0:
@@ -223,12 +226,11 @@ def main():
     ap.add_argument('--out', type=Path, required=True)
     ap.add_argument('--gallery', type=Path, help='등록 갤러리 루트(<루트>/objects/<이름>). 노트북 IPC 기본 registry_path 폴더 복사본')
     ap.add_argument('--sessions', help='쉼표로 고른 세션 이름(비우면 전부)')
-    ap.add_argument('--path-question', choices=('on', 'off'), default='on',
-                    help='vlm2b: 경로 질문(A1) 켬(vlm2b.jsonl) / 끔(vlm2b_path_off.jsonl, 11/12 비교)')
     ap.add_argument('--category-once', choices=('on', 'off'), default='off',
                     help='vlm2b: 이름 없는 물체 분류를 추적 번호마다 한 번만 묻기(파일 이름 끝 _once, 11/13 비교)')
     ap.add_argument('--category-asks', type=int, default=1, help='category_once: 최대로 묻는 횟수(파일 이름 끝 _once_a<N>g<M>)')
     ap.add_argument('--category-agree', type=int, help='category_once: 같은 답이 이만큼이면 일찍 정함(기본 category_asks)')
+    ap.add_argument('--name-max-m', type=float, help='vlm2b: 2B 분류를 묻는 최대 거리(m, 기본 src NAME_MAX_M 4.0). 파일 이름 끝 _max<값>m(11/16 비교)')
     a = ap.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
     SESSIONS.update(x for x in (a.sessions or '').split(',') if x)

@@ -51,8 +51,12 @@ def kind(class_id):
     return 'registered' if str(class_id).startswith('registered:') else 'other'
 
 
-def is_yolo(class_id):
-    """amr YOLO 박스(사람·차량 등)인지. 깊이 장애물(obstacle)과 등록 이름(registered:)이 아니면 YOLO다."""
+def is_yolo(class_id, obj_id=None):
+    """amr YOLO 박스(사람·차량 등)인지. 깊이 장애물(obstacle)과 등록 이름(registered:)이 아니면 YOLO다.
+    obj_id를 주면 번호로도 가린다: amr YOLO 번호는 t<n>(추적)·f<n>(추적 전). 11/16부터 YOLO에도 등록 이름이
+    붙으면 class_id가 registered:<이름>으로 바뀌므로 번호가 더 정확하다."""
+    if obj_id is not None and str(obj_id)[:1] in ('t', 'f') and str(obj_id)[1:].isdigit():
+        return True
     return kind(class_id) in ('person', 'other')
 
 
@@ -208,13 +212,10 @@ def depth_blend(picture, depth_mm, max_m=5.0, alpha=0.45):
 
 
 def block_text(item):
-    """막힘 상태 한 줄(화면 글자 패널). amr 판정(caution/blocked, 11/13) 또는 예전 Jetson D(suspect/blocked)."""
-    state = {'caution': '주의', 'suspect': '의심', 'blocked': '막힘'}.get(item.get('state'))
+    """막힘 상태 한 줄(화면 글자 패널). amr 판정(caution/blocked, 11/13)."""
+    state = {'caution': '주의', 'blocked': '막힘'}.get(item.get('state'))
     if state is None:
         return '없음'
-    if 'object' in item:
-        o = item.get('object') or {}
-        return f"{state} {item.get('held_s', 0):.1f}초 ({o.get('class_id')} {o.get('distance_m')} m)"
     near = item.get('nearest_m')
     names = ', '.join(str(o.get('class_id') or o['id']).replace('registered:', '') for o in item.get('objects') or [])
     text = f"{state} {item.get('held_s', 0):.1f}초 · 앞 {near:.2f} m" if near is not None else f"{state} {item.get('held_s', 0):.1f}초"
@@ -223,10 +224,10 @@ def block_text(item):
 
 
 def block_box(image, item, scale, font=None):
-    """막힘 대상 상자. 주의·의심 노랑, 막힘 빨강. amr 판정은 막은 물체(objects)마다, 예전 D는 대상 하나."""
-    boxes = [o.get('bbox') for o in item.get('objects') or []] + [(item.get('object') or {}).get('bbox')]
+    """막힘 대상 상자. 주의 노랑, 막힘 빨강. 막은 물체(objects)마다."""
+    boxes = [o.get('bbox') for o in item.get('objects') or []]
     color = (255, 40, 40) if item.get('state') == 'blocked' else (255, 200, 0)
-    label = {'caution': '주의 ', 'suspect': '막힘 의심 '}.get(item.get('state'), '막힘 ') + f"{item.get('held_s', 0):.0f}초"
+    label = {'caution': '주의 '}.get(item.get('state'), '막힘 ') + f"{item.get('held_s', 0):.0f}초"
     draw = ImageDraw.Draw(image)
     for box in [b for b in boxes if b]:
         x, y, w, h = (v * scale for v in box)

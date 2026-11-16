@@ -31,7 +31,7 @@ PERSON_STATUS_LABELS = {'no_person':'사람 없음 (amr 탐지 기준)', 'unavai
 def check_amr_queries(entry):
     """schema 3(query_set vlm_amr_v1/v2, vlm_path) 결과 항목. 값 정의는 Jetson src/vlm_amr_queries.py와 같다."""
     if isinstance(entry, dict) and entry.get('query_set') == 'vlm_path':
-        if entry.get('path') not in ('clear', 'blocked_suspected', None):  # None: 경로 질문 끔(path_question off)
+        if entry.get('path') not in ('clear', 'blocked_suspected', None):  # None: 2B 경로 질문 없음(11/16 지움). 값이 있으면 예전 Jetson
             raise ValueError('허용되지 않은 경로 값')
         if not isinstance(entry.get('named', []), list) or any(not isinstance(n, dict) or n.get('category') not in CATEGORY_LABELS for n in entry.get('named', [])):
             raise ValueError('허용되지 않은 물체 카테고리 값')
@@ -455,7 +455,7 @@ class Link:
         self.jetson = {}  # Jetson 물체 노드 진단 최신값
         # 큰 VLM(4B) 상황 판단 최신값·노드 상태·보낸 이벤트(화면용)
         self.situation = dict(at=0., item=None, status={}, status_at=0., events=0, last_event=None)
-        # 깊이 막힘(D, jetson_block.py) 최신 상태·보낸 막힘 이벤트(화면용). 사진은 이벤트에 붙이려고 최근 보낸 것만 둔다.
+        # amr 앞길 막힘 최신 상태·보낸 막힘 이벤트(화면용). 사진은 이벤트에 붙이려고 최근 보낸 것만 둔다.
         self.block = dict(at=0., item=None, events=0, last_event=None)
         self.sent_pngs = OrderedDict()  # stamp_ns → 보낸 PNG(최근 40장)
         self.callback_errors = {}  # (콜백 위치, 예외 이름) → 마지막 출력 시각
@@ -629,12 +629,10 @@ class Link:
                                 self.situation.update(status=item, status_at=time.monotonic())
                     except ValueError:
                         self.invalid += 1
-                # 막힘 이벤트(같은 <prefix>/event). block_source amr(기본, 11/13 A안): amr 점구름 판정 /amr/vision/path_block
-                # (src/blocking.PathBlockEvents, BLOCKED event_s초면 blocked). jetson: 예전 Jetson 물체 상자 방식 D(<prefix>/block, BlockEvents).
-                from src.blocking import BlockEvents, PathBlockEvents, path_block_item
-                block_source = self.config['ipc'].get('block_source', 'amr')
-                blocks = (PathBlockEvents(self.config['ipc'].get('block_event_s', 5.), self.config['ipc'].get('block_repeat_s', 30.))
-                          if block_source == 'amr' else BlockEvents())
+                # 막힘 이벤트(같은 <prefix>/event, 11/13 A안): amr 점구름 판정 /amr/vision/path_block
+                # (src/blocking.PathBlockEvents, BLOCKED event_s초면 blocked).
+                from src.blocking import PathBlockEvents, path_block_item
+                blocks = PathBlockEvents(self.config['ipc'].get('block_event_s', 5.), self.config['ipc'].get('block_repeat_s', 30.))
                 block_folders = OrderedDict()  # event_id → 이벤트 폴더
                 def describe(ids):
                     """amr detections id → 화면·이벤트용 설명(Jetson 물체 결과의 이름·상자(전송 사진 좌표)·거리, 2B 분류)."""
@@ -668,7 +666,7 @@ class Link:
                         raw = self.sent_pngs.get(near) if near is not None and abs(near-stamp) <= 5e8 else None
                         if raw is not None:
                             picture = cv2.imdecode(np.frombuffer(raw, np.uint8), cv2.IMREAD_COLOR)
-                            boxes = [o.get('bbox') for o in ev.get('objects') or []] + [(ev.get('object') or {}).get('bbox')]
+                            boxes = [o.get('bbox') for o in ev.get('objects') or []]
                             for box in [b for b in boxes if b] if picture is not None else []:
                                 x, y, w, h = box
                                 cv2.rectangle(picture, (int(x-w/2), int(y-h/2)), (int(x+w/2), int(y+h/2)), (40, 40, 255), 3)
@@ -680,27 +678,12 @@ class Link:
                         with (folder/'events.jsonl').open('a') as f:
                             f.write(json.dumps(ev, ensure_ascii=False)+'\n')
                     event_pub.publish(String(data=json.dumps(ev, ensure_ascii=False)))
-                    o = ev.get('object') or (ev.get('objects') or [{}])[0]
+                    o = (ev.get('objects') or [{}])[0]
                     print(f"EVENT {ev['kind']} {eid} | {o.get('class_id', '')} {ev.get('nearest_m', o.get('distance_m', ''))} | {ev.get('blocked_s')}s", flush=True)
                     with self.lock:
                         self.block.update(events=self.block['events']+(ev['kind'] == 'blocked'), last_event=dict(ev, at=time.monotonic()))
                 block_log = (self.output/'block.jsonl').open('w', buffering=1)
-                def on_block(msg):
-                    try:
-                        item = json.loads(msg.data)
-                        if not isinstance(item, dict) or item.get('source_id') != self.source:
-                            return
-                        if item.get('state') != 'none' or item.get('transition'):
-                            block_log.write(json.dumps(item, ensure_ascii=False)+'\n')
-                        for ev in blocks.on_block(item):
-                            emit_block(ev)
-                        with self.lock:
-                            self.block.update(at=time.monotonic(), item=item)
-                    except (ValueError, KeyError, TypeError, OSError):
-                        self.invalid += 1
-                if block_source != 'amr':
-                    node.create_subscription(String, prefix+'/block', on_block, QoSProfile(depth=10, reliability=ReliabilityPolicy.RELIABLE))
-                elif self.config['ipc'].get('detections_enable', False):
+                if self.config['ipc'].get('detections_enable', False):
                     # amr 막힘 판정을 받아 이벤트를 만들고, Jetson 4B 노드가 막힘에서 질문을 당기도록 <prefix>/path_block으로 그대로 중계한다.
                     try:
                         from amr_vision_msgs.msg import PathBlock
@@ -752,7 +735,7 @@ class Link:
                             while len(self.track_seen) > 500:
                                 self.track_seen.pop(next(iter(self.track_seen)))
                         with self.lock:
-                            self.amr_boxes = dict(at=now, items=items if ipc_objects else [o for o in items if is_yolo(o['class_id'])], delay_ms=delay)
+                            self.amr_boxes = dict(at=now, items=items if ipc_objects else [o for o in items if is_yolo(o['class_id'], o['id'])], delay_ms=delay)
                         if delay is not None:
                             self.box_delays['yolo'].append(delay)
                         while len(pending) > 20:
@@ -1109,7 +1092,7 @@ def show_window(args, camera, link, stop, settings):
             if show_boxes.get():
                 trails.draw(shown_image, width/send_width)
             if show_boxes.get() and objects_now and now-objects_at <= objects_stale_s and not (ipc_objects and yolo_fresh):
-                depth_only = [o for o in objects_now if not ipc_view.is_yolo(o['class_id'])] if yolo_fresh else objects_now
+                depth_only = [o for o in objects_now if not ipc_view.is_yolo(o['class_id'], o.get('id'))] if yolo_fresh else objects_now
                 ipc_view.overlay(shown_image, depth_only, width/send_width, names=show_names.get(), far=show_far.get(),
                                  font=label_font, korean=korean)
             if show_boxes.get() and yolo_fresh:

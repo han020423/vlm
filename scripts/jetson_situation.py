@@ -4,8 +4,8 @@
 jetson_vlm.py(2B)와 따로 도는 프로세스다. IPC가 보내는 사진(<prefix>/image/compressed)과
 Jetson 물체 노드 결과(<prefix>/objects), 바닥 평면(<prefix>/floor_plane, 카메라 K)을 받아 쓰고,
 결과를 <prefix>/situation(JSON)으로 낸다. 이전 질문이 안 끝났으면 그 차례는 건너뛴다.
-깊이 막힘 노드(<prefix>/block)가 의심(suspect)을 내면 다음 질문을 바로 당기고, 그 답에 block_id를 붙인다(설명용).
-프롬프트·대상 고르기는 src/situation.py. 5번 status 줄은 설정 jetson.situation_status(기본 amr = 사람·짐 위험 + AMR 이동 방해, general = 11/09 오전판). 시스템 Python은 ROS만, 자식 프로세스는 VLM 가상환경만 쓴다.
+amr 앞길 막힘(IPC가 중계한 <prefix>/path_block)이 새로 BLOCKED가 되면 다음 질문을 바로 당기고, 그 답에 block_id를 붙인다(설명용).
+프롬프트·대상 고르기는 src/situation.py. 5번 status 줄은 설정 jetson.situation_status(amr_cable = 사람·짐 위험 + AMR 이동 방해, 평평한 전선은 정상 / amr = 전선 줄 없는 11/09판). 시스템 Python은 ROS만, 자식 프로세스는 VLM 가상환경만 쓴다.
 """
 import argparse
 import base64
@@ -90,7 +90,7 @@ def model_worker(args, config):
                             raise RuntimeError('번호 상자 PNG 인코딩 실패')
                         raws[-1] = encoded.tobytes()
                     camera_k = packet.get('camera_k')
-                    prompt = situation.build_prompt(packet['gap_s'], marked, camera_k, packet.get('k_scale', 1.), config.get('situation_status', 'amr'), hint)
+                    prompt = situation.build_prompt(packet['gap_s'], marked, camera_k, packet.get('k_scale', 1.), config.get('situation_status', 'amr_cable'), hint)
                     content = [{'type': 'image_url', 'image_url': {'url': 'data:image/png;base64,' + base64.b64encode(r).decode()}}
                                for r in raws]
                     content.append({'type': 'text', 'text': prompt})
@@ -154,7 +154,7 @@ def serve(args, settings):
     pngs = {}                   # request_id -> base64 PNG
     objects = OrderedDict()     # request_id -> 물체 목록
     named = deque()             # (stamp_ns, 2B가 분류한 물체 목록), <prefix>/result
-    block = {'pending': None, 'asked': set()}  # 깊이 막힘: 다음 질문을 당길 block_id, 이미 당긴 block_id
+    block = {'pending': None}  # amr 막힘: 다음 질문을 당길 block_id
     floor = {'info': None, 'at': 0.}
     counts = dict(received=0, asked=0, answered=0, failures=0, skipped_busy=0, skipped_frames=0, abnormal=0, invalid=0, block_pulls=0)
     source_orders = {}
@@ -222,17 +222,6 @@ def serve(args, settings):
             named.append((stamp, [n for n in found if isinstance(n, dict) and n.get('bbox') and n.get('category')]))
         while named and named[0][0] < stamp - 10e9:
             named.popleft()
-    def on_block(msg):
-        # 의심(또는 의심을 못 보고 바로 막힘)이 처음 오면 그 block_id로 다음 질문을 당긴다. 같은 막힘은 한 번만.
-        try:
-            item = json.loads(msg.data)
-            bid, transition = item.get('block_id'), item.get('transition')
-        except (ValueError, AttributeError):
-            return
-        if transition in ('suspect', 'blocked') and bid is not None and bid not in block['asked']:
-            block['asked'].add(bid)
-            block['pending'] = bid
-    node.create_subscription(String, prefix+'/block', on_block, QoSProfile(depth=10, reliability=ReliabilityPolicy.RELIABLE))
     # amr 막힘 판정(11/13 A안): IPC가 /amr/vision/path_block을 <prefix>/path_block으로 중계한다. BLOCKED가 된 새 구간에서 질문을 당긴다.
     amr_block = {'asked': set(), 'last': 0}
     def on_path_block(msg):

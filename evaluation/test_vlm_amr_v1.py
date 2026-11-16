@@ -147,23 +147,20 @@ class V2Tests(unittest.TestCase):
             self.assertEqual([c['query'] for c in calls], ['A1'])
             self.assertEqual(entry['person_in_path'], {'status': 'unavailable'})
 
-    def test_path_only(self):
-        model = None
-        entries = []
+    def test_no_objects_asks_nothing(self):
+        # 경로 질문(A1)은 11/16 지웠다: 물체 결과가 없으면 아무것도 묻지 않는다.
         def fake_ask(model, sampling_params, calls, query, uri, prompt, guide, word_bias=None):
             calls.append({'query': query})
-            entries.append((prompt, guide, word_bias))
             return 'clear'
         original = V._ask
         V._ask = fake_ask
         try:
-            entry, calls = V.infer_path(model, None, 'data:x')
+            entry, calls = V.infer_path(None, None, 'data:x')
         finally:
             V._ask = original
-        self.assertEqual(entry, {'query_set': 'vlm_path', 'path': 'clear', 'objects_status': 'off', 'named': []})
-        self.assertEqual([c['query'] for c in calls], ['A1'])
-        self.assertEqual(V.response_text(entry), 'path=clear')
-        self.assertEqual(entries[0][2], {'clear': .2})
+        self.assertEqual(entry, {'query_set': 'vlm_path', 'path': None, 'objects_status': 'off', 'named': []})
+        self.assertEqual(calls, [])
+        self.assertEqual(V.response_text(entry), 'path=off')
         item = dict(schema_version=3, query_set='vlm_path', path_mode='path512_v2', stamp_ns=7, input_sha256='abc',
                     success=True, states={'path': entry['path']}, amr_queries=entry)
         self.assertEqual(check_result(item, {'stamp_ns': 7, 'input_sha256': 'abc'}), 'states')
@@ -183,9 +180,9 @@ class V2Tests(unittest.TestCase):
         original = V._ask
         V._ask = fake_ask
         try:
-            e1, c1 = V.infer_path(None, None, 'data:x', frame, objs, 'ok', FLOOR, ask_path=False, memory=memory, stamp_ns=0)
-            e2, c2 = V.infer_path(None, None, 'data:x', frame, objs, 'ok', FLOOR, ask_path=False, memory=memory, stamp_ns=int(1e9))
-            e3, c3 = V.infer_path(None, None, 'data:x', frame, objs[:1], 'ok', FLOOR, ask_path=False, memory=memory, stamp_ns=int(20e9))
+            e1, c1 = V.infer_path(None, None, 'data:x', frame, objs, 'ok', FLOOR, memory=memory, stamp_ns=0)
+            e2, c2 = V.infer_path(None, None, 'data:x', frame, objs, 'ok', FLOOR, memory=memory, stamp_ns=int(1e9))
+            e3, c3 = V.infer_path(None, None, 'data:x', frame, objs[:1], 'ok', FLOOR, memory=memory, stamp_ns=int(20e9))
         finally:
             V._ask = original
         # o5는 처음 한 번만 묻고, 조각(o7-1)은 매번 묻는다. 10초 넘게 안 보이면 잊고 다시 묻는다.
@@ -210,7 +207,7 @@ class V2Tests(unittest.TestCase):
         early.add('o3', 'item', 0)
         self.assertEqual(early.decided('o3', 0), 'item')
 
-    def test_path_question_off(self):
+    def test_name_only(self):
         import numpy as np
         frame = np.zeros((384, 512, 3), np.uint8)
         near = [dict(id='n0', class_id='obstacle', bbox=[200, 200, 60, 80], position=[0, 0, 1.0], score=1)]
@@ -220,8 +217,8 @@ class V2Tests(unittest.TestCase):
         original = V._ask
         V._ask = fake_ask
         try:
-            empty, none_calls = V.infer_path(None, None, 'data:x', ask_path=False)
-            entry, calls = V.infer_path(None, None, 'data:x', frame, near, 'ok', FLOOR, ask_path=False)
+            empty, none_calls = V.infer_path(None, None, 'data:x')
+            entry, calls = V.infer_path(None, None, 'data:x', frame, near, 'ok', FLOOR)
         finally:
             V._ask = original
         self.assertEqual((empty['path'], none_calls), (None, []))
@@ -234,7 +231,7 @@ class V2Tests(unittest.TestCase):
     def test_path_names(self):
         import numpy as np
         frame = np.zeros((384, 512, 3), np.uint8)
-        far = dict(id='a', class_id='obstacle', bbox=[100, 100, 60, 60], position=[0, 0, 3.5], score=1)
+        far = dict(id='a', class_id='obstacle', bbox=[100, 100, 60, 60], position=[0, 0, 4.5], score=1)
         small = dict(id='b', class_id='obstacle', bbox=[100, 100, 20, 60], position=[0, 0, 1.0], score=1)
         named = dict(id='c', class_id='registered:our_amr', bbox=[100, 100, 60, 60], position=[0, 0, 1.0], score=.8)
         near = [dict(id=f'n{i}', class_id='obstacle', bbox=[200, 200, 60, 80], position=[0, 0, 1.0 + i / 10], score=1) for i in (3, 1, 2, 0)]
@@ -247,19 +244,19 @@ class V2Tests(unittest.TestCase):
         def fake_ask(model, sampling_params, calls, query, uri, prompt, guide, word_bias=None):
             calls.append({'query': query})
             prompts.append(prompt)
-            return 'clear' if query == 'A1' else 'item'
+            return 'item'
         original = V._ask
         V._ask = fake_ask
         try:
             entry, calls = V.infer_path(None, None, 'data:x', frame, near, 'ok', FLOOR)
         finally:
             V._ask = original
-        self.assertEqual([c['query'] for c in calls], ['A1', 'NAME', 'NAME', 'NAME'])
+        self.assertEqual([c['query'] for c in calls], ['NAME', 'NAME', 'NAME'])
         self.assertEqual([n['category'] for n in entry['named']], ['item'] * 3)
-        self.assertIn(facts, prompts[1])
-        self.assertEqual(V.response_text(entry), 'path=clear;categories=item,item,item')
+        self.assertIn(facts, prompts[0])
+        self.assertEqual(V.response_text(entry), 'path=off;categories=item,item,item')
         item = dict(schema_version=3, query_set='vlm_path', path_mode='path512_v2', stamp_ns=7, input_sha256='abc',
-                    success=True, states={'path': 'clear'}, amr_queries=entry)
+                    success=True, states={'path': None}, amr_queries=entry)
         self.assertEqual(check_result(item, {'stamp_ns': 7, 'input_sha256': 'abc'}), 'states')
         wrong = dict(item, amr_queries=dict(entry, named=[dict(entry['named'][0], category='box')]))
         with self.assertRaises(ValueError):

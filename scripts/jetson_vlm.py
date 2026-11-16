@@ -151,10 +151,10 @@ def model_worker(args, config):
                                       amr_queries=entry, raw_calls=calls,
                                       inference_ms=(time.monotonic()-prepared)*1000)
                     elif args.query_set == 'vlm_path':
-                        # 경로 + 이름 없는 물체 이름. --detections-source objects가 아니면 경로만 묻는다.
+                        # 이름 없는 물체 이름(경로 질문 없음, 11/16). --detections-source objects가 아니면 묻는 것이 없다.
                         entry, calls = vlm_amr_queries.infer_path(model, SamplingParams, uri, frame, packet.get('objects'),
                                                                   packet.get('object_context_status', 'off'), packet.get('floor'),
-                                                                  ask_path=args.path_question == 'on', memory=memory,
+                                                                  memory=memory,
                                                                   stamp_ns=int(packet.get('stamp_ns') or 0))
                         result.update(success=True, schema_version=3, query_set=args.query_set,
                                       states={'path': entry['path']}, response=vlm_amr_queries.response_text(entry),
@@ -236,7 +236,7 @@ def serve(args, settings):
     source_orders = {}
     session = {'role': 'jetson', 'worker_id': worker_id, 'path_mode': MODE, 'output_mode': args.output_mode,
                'object_context': args.object_context, 'object_context_queries': args.object_context_queries,
-               'query_set': args.query_set, 'path_question': args.path_question, 'category_once': args.category_once,
+               'query_set': args.query_set, 'category_once': args.category_once,
                'category_asks': args.category_asks, 'category_agree': args.category_agree or args.category_asks,
                'detections_source': args.detections_source,
                'settings': settings, 'started': datetime.now().isoformat(),
@@ -366,7 +366,7 @@ def serve(args, settings):
                                    '--config', str(args.config.resolve()), '--output-dir', str(args.output_dir),
                                    '--output-mode', args.output_mode, '--object-context', args.object_context,
                                    '--object-context-queries', ','.join(args.object_context_queries),
-                                   '--query-set', args.query_set, '--path-question', args.path_question,
+                                   '--query-set', args.query_set,
                                    '--category-once', args.category_once, '--category-asks', str(args.category_asks),
                                    '--category-agree', str(args.category_agree or args.category_asks)],
                                   stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
@@ -488,9 +488,7 @@ def main():
                         help='text일 때 문장을 넣을 질의(쉼표 구분): people, equipment, path')
     parser.add_argument('--query-set', choices=QUERY_SETS, default='path512_v2',
                         help='path512_v2: 기존 세 상태, vlm_amr_v1: 경로·바닥 위험·가까운 사람 위치(amr 박스 필요), '
-                             'vlm_amr_v2: 경로·경로 안 사람(amr 바닥 평면 필요), vlm_path: 경로 + 이름 없는 물체 카테고리(카테고리는 --detections-source objects일 때)')
-    parser.add_argument('--path-question', choices=('on', 'off'), default='on',
-                        help='vlm_path: 경로 질문(A1)을 묻는다(on) / 묻지 않고 물체 분류만(off, 막힘은 깊이 막힘 노드)')
+                             'vlm_amr_v2: 경로·경로 안 사람(amr 바닥 평면 필요), vlm_path: 이름 없는 물체 카테고리(--detections-source objects일 때, 경로 질문 없음)')
     parser.add_argument('--category-once', choices=('on', 'off'), default='off',
                         help='vlm_path: 이름 없는 물체 분류를 IPC 추적 번호(o<n>)마다 처음 --category-asks번만 묻고 기억(on) / 매 프레임 묻기(off)')
     # 기본 3·2 = 두 번 같으면 끝, 다르면 3번째로 다수결(11/13 993프레임: 질문 −49%, 처음 답이 갈린 19개 중 사진 판단 맞음 7·틀림 2, 1번 방식 5·8).
@@ -514,8 +512,6 @@ def main():
         parser.error('object_context text는 states / append_summary에서만 씁니다.')
     if args.query_set != 'path512_v2' and (args.output_mode != 'states' or args.object_context != 'off'):
         parser.error(f'query_set {args.query_set}은 output_mode states, object_context off에서만 씁니다.')
-    if args.path_question == 'off' and args.query_set != 'vlm_path':
-        parser.error('path_question off는 query_set vlm_path에서만 씁니다.')
     if args.category_once == 'on' and (args.query_set != 'vlm_path' or args.category_asks < 1):
         parser.error('category_once on은 query_set vlm_path에서, category_asks는 1 이상으로 씁니다.')
     if not args.worker:

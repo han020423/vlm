@@ -32,20 +32,14 @@ Answer with this JSON only, with exactly these keys:
 
 Do not write about the robot in see, implication or situation.
 Say only what is visible or measured. If you cannot tell, say so."""
-# 5번 status 줄. general: 11/09 오전 고른 범용 판단(사람·짐·장비 위험 + 앞길 막힘).
-# amr: 11/09 오후 사용자 기준 추가(AMR을 멈추게·막게·걸리게·망가지게 하는 것, 바닥에 있으면 안 되는 것, 움직임 없어도 이상).
-STATUS_LINES = {'general': '5. status: compare the scene with normal work here. Answer abnormal if a person should check it now: something could hurt a person or damage goods or equipment, or the way ahead is blocked or closed. Look for anything fallen, dropped, broken, spilled, leaking, tilted, burning or smoking, a person who looks hurt, stuck or in danger, or something left or set up across the way ahead, such as cones, barriers, a parked vehicle or goods. Examples: a person lying on the floor, goods scattered on the floor, a puddle or leak, a leaning stack, smoke, a barrier across the aisle. These are examples, not a full list. If your see or implication describes such a thing, answer abnormal. Otherwise answer normal. People working or walking past, vehicles moving through, and goods stored on racks or pallets beside the way are normal.',
-                'amr': '5. status: compare the scene with normal work here. Answer abnormal if a person should check it now: something could hurt a person or damage goods or equipment, or something could stop, block, trip or damage a mobile robot moving along the way ahead. Look for anything fallen, dropped, broken, spilled, leaking, tilted, burning or smoking; anything on the floor that does not belong there, such as cables, hoses, liquid, a puddle, debris or dropped goods; anything tilted or leaning that could fall into the way; a person who looks hurt, stuck or in danger; or something left or set up across the way ahead, such as cones, barriers, a parked vehicle or goods. Examples: a person lying on the floor, goods scattered on the floor, a puddle or leak, a leaning stack, smoke, a barrier across the aisle. These are examples, not a full list. If your see or implication mentions such a thing, answer abnormal, even if nothing is moving. Otherwise answer normal. People working or walking past, vehicles moving through, and goods stored on racks or pallets beside the way are normal.'}
-# amr_pass: amr + '지나갈 공간이 없을 때만 막힘, 위험은 돌아갈 수 있어도 이상'(11/09 사용자 기준).
-STATUS_LINES['amr_pass'] = STATUS_LINES['amr'] + (' Something blocks the way only if it leaves no open floor to pass, in front of it or beside it.'
-    ' If the robot can drive around it, it is not blocking. This rule is only about passing: anything that could hurt a person or damage goods,'
-    ' equipment or the robot is still abnormal, even if the robot can drive around it.')
+# 5번 status 줄. amr: 11/09 오후 사용자 기준(사람·짐·장비 위험 + AMR을 멈추게·막게·걸리게·망가지게 하는 것, 바닥에 있으면 안 되는 것, 움직임 없어도 이상).
+# 11/09 오전 general·amr_pass는 11/16 지웠다(general 원문은 evaluation/run_status_vlm.STEP_GENERAL).
+STATUS_LINES = {'amr': '5. status: compare the scene with normal work here. Answer abnormal if a person should check it now: something could hurt a person or damage goods or equipment, or something could stop, block, trip or damage a mobile robot moving along the way ahead. Look for anything fallen, dropped, broken, spilled, leaking, tilted, burning or smoking; anything on the floor that does not belong there, such as cables, hoses, liquid, a puddle, debris or dropped goods; anything tilted or leaning that could fall into the way; a person who looks hurt, stuck or in danger; or something left or set up across the way ahead, such as cones, barriers, a parked vehicle or goods. Examples: a person lying on the floor, goods scattered on the floor, a puddle or leak, a leaning stack, smoke, a barrier across the aisle. These are examples, not a full list. If your see or implication mentions such a thing, answer abnormal, even if nothing is moving. Otherwise answer normal. People working or walking past, vehicles moving through, and goods stored on racks or pallets beside the way are normal.'}
 # amr_cable(11/13 시험): amr에서 '바닥에 있으면 안 되는 것' 예시의 cables를 빼고, 평평하게 깔린 전선은 정상이라는 한 줄을 더함.
 # 11/13 노트북 시험 4B 이상 19번 중 10번이 바닥 전선(6번은 카메라 자체 줄)이었다.
 STATUS_LINES['amr_cable'] = STATUS_LINES['amr'].replace('such as cables, hoses, liquid', 'such as hoses, liquid') + (
     ' Cables or wires lying flat on the floor are normal, unless they are tangled, looped up, or stretched across the way ahead'
     ' where the robot or a person could catch them.')
-TAIL = TAIL_TEMPLATE.replace('{STATUS}', STATUS_LINES['general'])
 HINTS = 'Sensor hints. They can be wrong or incomplete. Use them as hints, and rely on the images for what is happening:'
 KEYS = ('see', 'implication', 'situation', 'expected', 'status')
 STATUS = ('normal', 'abnormal')
@@ -123,7 +117,7 @@ def size_m(obj, camera_k, scale):
     return round(w * scale / camera_k[0] * z, 1), round(h * scale / camera_k[4] * z, 1)
 
 
-def build_prompt(gap_s, marked, camera_k=None, scale=1., status='general', category_hint=False):
+def build_prompt(gap_s, marked, camera_k=None, scale=1., status='amr_cable', category_hint=False):
     """marked: pick()의 번호 순 목록(비면 대상 없음). camera_k가 있으면 대상 크기를 넣는다. status: STATUS_LINES 키.
     category_hint면 이름 없는 물체에 2B 분류를 후보로 붙인다(kind)."""
     tail = TAIL_TEMPLATE.replace('{STATUS}', STATUS_LINES[status])

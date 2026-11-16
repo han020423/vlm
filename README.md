@@ -35,7 +35,7 @@ ros2 launch vlm_bridge jetson.launch.py
 `MODEL_READY`가 나오면 준비된 것이다.
 
 기본 구성(11/09): 질문 `vlm_path`, 박스 정보 `objects`, 물체 노드 켬(`config/jetson_objects.yaml` = A2, 사람 박스 통째로 빼기).
-2B 경로 질문은 11/12부터 기본 끔(`path_question:=off`, 켜려면 `path_question:=on`). 2B는 이름 없는 물체 분류만 묻고 막힘은 깊이 막힘 노드가 본다. 같은 993프레임에서 2B 처리 중앙 320→114 ms, 분류 1,341개 모두 같음(`results/path_question_20261112`).
+2B 경로 질문은 11/12부터 껐고 11/16 옵션·코드도 지웠다. 2B는 이름 없는 물체 분류만 묻고 막힘은 amr 점구름 판정이 본다. 같은 993프레임에서 2B 처리 중앙 320→114 ms, 분류 1,341개 모두 같음(`results/path_question_20261112`).
 2B 물체 분류는 11/13부터 IPC 추적 번호(o<n>)마다 기억한다(`category_once:=on` 기본, 끄려면 `off`). 두 번 같은 답이면 끝, 다르면 3번째로 다수결로 정하고 그 뒤로는 묻지 않는다. 나눈 조각(o12-1)은 매번 묻고, 10초 안 보인 번호는 잊는다. 같은 993프레임에서 질문 1,341→689, 프레임당 평균 160→80 ms, 번호 다수결과 같은 분류 91.6→95.3%. 약점: 추적 번호가 다른 물체로 옮겨 가면 처음 분류가 남는다.
 IPC가 깊이와 amr 박스를 보내야 물체 노드가 돈다(`ipc.launch.py` 기본값 `camera_source:=ros depth_enable:=true detections_enable:=true`, 11/13부터).
 등록 갤러리는 IPC가 Jetson으로 보낸다. 기본 폴더는 설정 `ipc.registry_path`(`~/rag_test/gallery_dinov2_cam_clean`, amr과 같은 갤러리)이고 다른 폴더는 `registry_path:=<갤러리 폴더>`. 폴더가 없으면 경고만 내고 등록 이름 없이 동작한다. 예전 구성은 `query_set:=path512_v2 detections_source:=detections objects_enable:=false`.
@@ -49,21 +49,17 @@ IPC가 깊이와 amr 박스를 보내야 물체 노드가 돈다(`ipc.launch.py`
 - 근거(11/10 기록 같은 장면): 박스 5.42 vs A2 5.72/프레임, 큰 박스 0.205 vs 0.286, Jetson 처리 중앙 52.6 vs 63.1ms. 개발 PC 실시간 박스 지연 중앙 0.21~0.23초(예전 노트북 Wi-Fi 깊이 물체 0.54초). `results/ipc_mode_20261111`.
 
 큰 VLM(4B) 상황 판단은 `situation_enable:=true`로 켠다(기본 꺼짐, 온도 확인 중). 3초 간격(`situation_interval:=`), 정상/이상 기준은 설정 `jetson.situation_status`
-(`amr` = 사람·짐 위험 + AMR 이동 방해, 기본). 결과는 `/vlm_live/situation`, 이상이면 IPC가 같은 내용은 한 번만 `/vlm_live/event`로 내고 결과 폴더 `events/`에 사진과 문장을 저장한다.
+(`amr_cable` 기본 = 사람·짐 위험 + AMR 이동 방해, 평평한 전선은 정상 / `amr` = 전선 줄 없는 11/09판). 결과는 `/vlm_live/situation`, 이상이면 IPC가 같은 내용은 한 번만 `/vlm_live/event`로 내고 결과 폴더 `events/`에 사진과 문장을 저장한다.
+2B 물체 분류 거리(11/16): 3.0→4.0 m 안 이름 없는 물체를 묻는다(`src/vlm_amr_queries.py` NAME_MAX_M). 같은 993프레임에서 질문 +15%, 프레임당 +9 ms, 3~4 m에서 새로 분류된 96개 중 사람 1(멀수록 문·AMR을 "물건"으로 잘못 보는 경우가 조금 늘어남).
 4B 설정(11/16): 판단 기준 `jetson.situation_status: amr_cable`(바닥에 평평하게 깔린 전선은 정상. 11/13 시험 61장면에서 전선 이상 8→4, 넘어진 사람·의자·막힘은 그대로), 묻는 방식 `jetson.situation_schedule: continuous`(앞 질문이 끝나면 바로 다음, 예전 `tick`은 3초 차례마다·바쁘면 건너뜀이라 실제 약 6초). launch `situation_schedule:=tick`으로 되돌린다.
 Jetson 온도는 launch와 함께 자동 기록한다(`scripts/jetson_thermal.py`, 결과 폴더 `thermal_<시각>/thermal.jsonl`, 2초마다 온도·팬·전력, `/diagnostics` jetson_thermal, tj 95°C 경고·99°C 오류). 끄려면 `thermal_enable:=false`.
-앞길 막힘(11/13 A안, VLM·amr 합의)은 amr이 점구름으로 판정한 `/amr/vision/path_block`(amr_vision_msgs/PathBlock, 5Hz)을 IPC가 받아 이벤트로 만든다(설정 `ipc.block_source: amr`).
+앞길 막힘(11/13 A안, VLM·amr 합의)은 amr이 점구름으로 판정한 `/amr/vision/path_block`(amr_vision_msgs/PathBlock, 5Hz)을 IPC가 받아 이벤트로 만든다.
 - amr 판정: 통로(앞 0.8 m·폭 0.9 m) 안 장애물 점 5개 이상이면 CAUTION, 그중 보이는 빈 틈 0.9 m 미만이 1초면 BLOCKED, 장애물이 카메라 사각 근처에서 사라지면 3초까지 BLOCKED 유지. 막힘 구간마다 block_id.
 - IPC: 화면에 주의(노랑)·막힘(빨강)과 막은 물체(object_ids) 상자를 그리고, BLOCKED가 `ipc.block_event_s`(5초) 이어지면 `/vlm_live/event`로 blocked(사진·막은 물체 이름·2B 분류), 그 뒤 30초마다 still_blocked, 구간이 끝나면 cleared를 낸다(`src/blocking.PathBlockEvents`). 이벤트 번호는 `path-<IPC 실행 번호>-<block_id>`.
 - IPC가 같은 메시지를 `/vlm_live/path_block`으로 Jetson에 중계하고, 4B 노드는 BLOCKED가 된 새 구간에서 다음 질문을 당겨 그 답을 `blocked_detail`(설명용)로 붙인다.
 - amr_vision_msgs에 PathBlock이 없으면(예전 버전) 경고만 내고 막힘 이벤트 없이 동작한다. IPC·Jetson 모두 amr_vision_msgs 새 버전으로 다시 빌드해야 한다.
 
-예전 깊이 막힘(D, 11/12, Jetson 물체 상자 방식)은 기본으로 끈다(설정 `jetson.block.enable: false`, 켜려면 launch `block_enable:=true`와 `ipc.block_source: jetson`). 물체 노드 결과만 쓰고 VLM은 쓰지 않는다(`scripts/jetson_block.py`, 규칙 `src/blocking.py`).
-- 대상: 앞길(폭 0.9 m, 0.3~2.5 m) 안 가장 가까운 물체. 조건: 0.8 m 안 + 대상이 화면 폭을 채움 + (설정 `odom_topic`이 있으면) 로봇이 서 있음.
-- "화면 채움"은 대상 거리 근처 물체가 가린 좌우를 뺀 가장 넓은 틈 < 1.2 m로 잰다. 카메라는 0.5 m 앞에서 좌우 약 ±0.4 m만 보고 화면 밖은 비었다고 치므로, 실제 옆 공간이 아니라 대상 옆에 바닥이 보이는지를 잰다.
-- 조건이 이어지면(끊김 1.5초 허용, 번호가 바뀌어도 0.3 m 안 같은 자리면 이어짐) 2초 의심 → 5초 막힘 → 30초마다 계속 막힘 → 조건 밖 3초면 해제. `/vlm_live/block`으로 상태를 낸다.
-- IPC가 막힘·계속 막힘·해제를 `/vlm_live/event`(`kind` blocked / still_blocked / cleared)로 내고 `events/`에 사진을 남긴다. 4B 노드는 의심이 오면 다음 질문을 당기고, 그 답을 같은 이벤트 번호의 `blocked_detail`(설명용)로 붙인다. 막힘 여부는 4B가 정하지 않는다.
-- 근거: 11/12 노트북 기록 349장면(`results/depth_hint_20261112`), 프레임마다 재생 `results/block_replay_20261112`(`evaluation/run_block_replay.py`). 단위 검사 `evaluation/test_blocking.py`.
+예전 깊이 막힘(D, 11/12, Jetson 물체 상자 방식 `scripts/jetson_block.py`)은 amr 판정으로 바뀌어 11/16 코드를 지웠다(git 053b72b까지 있음).
 상대 IPC 주소가 설정 파일(`config/ipc_vlm.json`의 `jetson_peer`)과 다르면 `peer:=<IPC 주소>`를 붙인다.
 
 ### IPC
@@ -100,7 +96,7 @@ Jetson을 실행할 때 `query_set:=`으로 고른다.
 | `path512_v2` | 사람, 운반장비, 경로 | `detections_source:=detections objects_enable:=false` |
 | `vlm_amr_v1` | 경로, 바닥 위험물, 가장 가까운 사람의 위치 | amr과 IPC 모두 `detections_enable:=true` |
 | `vlm_amr_v2` | 경로, 진행 통로 안의 사람 | amr 바닥 평면, IPC `detections_enable:=true` |
-| `vlm_path` (기본) | (경로 질문 기본 끔, `path_question:=on`이면 경로) 이름 없는 가까운 물체 카테고리(사람·장비는 amr·물체 노드 결과 사용) | 카테고리는 `detections_source:=objects`, 물체 노드(기본으로 켜짐) |
+| `vlm_path` (기본) | 이름 없는 가까운 물체 카테고리(경로 질문 없음)(사람·장비는 amr·물체 노드 결과 사용) | 카테고리는 `detections_source:=objects`, 물체 노드(기본으로 켜짐) |
 
 `path512_v2`에서는 `output_mode:=sentence`(영어 문장 설명)와 `output_mode:=append_summary`(세 상태와 요약)도 쓸 수 있다(위 예전 구성 인자와 함께).
 

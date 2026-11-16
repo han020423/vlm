@@ -9,7 +9,7 @@
              "device": "auto", "width": 1280, "height": 800, "fps": 30},
   "ipc": {"send_fps": 5, "display_width": 720, "stale_seconds": 3, "amr_box_mode": "latest", "objects_source": "ipc",
           "registry_path": "~/rag_test/gallery_dinov2_cam_clean",
-          "block_source": "amr", "block_event_s": 5, "block_repeat_s": 30},
+          "block_event_s": 5, "block_repeat_s": 30},
   "jetson": {
     "checkpoint": "models/qwen3vl2b_int4_awq_128",
     "engine_cache": "models/edgellm",
@@ -18,8 +18,6 @@
     "inference_timeout": 120,
     "situation_status": "amr_cable",
     "situation_schedule": "continuous",
-    "situation_category_hint": true,
-    "block": {"enable": false, "max_z_m": 0.8, "fill_gap_m": 1.2, "suspect_s": 2, "event_s": 5, "person_s": 5,
-              "repeat_s": 30, "clear_s": 3, "link_s": 1.5, "reuse_s": 30, "reuse_m": 0.3, "still_mps": 0.05, "odom_topic": ""}
+    "situation_category_hint": true
   }
 }

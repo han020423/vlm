@@ -138,10 +138,6 @@ def start(context):
         if value('detections_source') not in ('detections','objects'):
             raise ValueError('detections_source는 detections 또는 objects여야 합니다.')
         args += ['--detections-source',value('detections_source')]
-        if value('path_question') not in ('','on','off'):
-            raise ValueError('path_question는 on 또는 off여야 합니다.')
-        if value('path_question'):
-            args += ['--path-question',value('path_question')]
         if value('category_once') not in ('','on','off'):
             raise ValueError('category_once는 on 또는 off여야 합니다.')
         if value('category_once'):
@@ -228,18 +224,6 @@ def start(context):
             situation_args += ['--schedule',value('situation_schedule')]
         nodes.append(Node(package='vlm_bridge',executable='jetson_situation.py',name='jetson_situation',arguments=situation_args,
                           env=node_env,cwd=str(root),output='screen',sigterm_timeout='15',sigkill_timeout='5'))
-    block=value('block_enable').lower()
-    if block not in ('','true','false'):
-        raise ValueError('block_enable는 true 또는 false여야 합니다.')
-    if block=='true' and role!='jetson':
-        raise ValueError('block_enable는 Jetson launch에서 지정합니다.')
-    if role=='jetson' and (block=='true' or (block=='' and settings['jetson'].get('block',{}).get('enable',False))):
-        # 깊이 막힘(D)도 별도 프로세스다. 물체 결과(<prefix>/objects)만 쓰므로 objects_enable이 필요하다.
-        block_args=['--config',str(config),'--duration',value('duration')]
-        if value('topic_prefix'):
-            block_args += ['--topic-prefix',value('topic_prefix')]
-        nodes.append(Node(package='vlm_bridge',executable='jetson_block.py',name='jetson_block',arguments=block_args,
-                          env=node_env,cwd=str(root),output='screen',sigterm_timeout='5',sigkill_timeout='5'))
     thermal=value('thermal_enable').lower()
     if thermal not in ('true','false'):
         raise ValueError('thermal_enable는 true 또는 false여야 합니다.')
@@ -280,17 +264,15 @@ def generate_launch_description():
         'objects_enable':('false','Jetson: 물체 노드(FastSAM+깊이 물체 나누기·등록 비교) 실행. IPC depth_enable·detections_enable 필요'),
         'objects_config':('','Jetson 물체 노드 설정 YAML. 비우면 project_root/config/jetson_objects.yaml'),
         'objects_source':('','깊이 물체를 만드는 곳(양쪽 같게): depth(Jetson이 깊이로 묶음, A2) / ipc(amr 후보·추적 번호, Jetson은 나누기·합치기·이름만, 11/11). 비우면 설정 파일 사용'),
-        'path_question':('','Jetson vlm_path: 2B 경로 질문(A1) on(기본) / off(물체 분류만 묻고 막힘은 깊이 막힘 노드가 봄)'),
         'category_once':('','Jetson vlm_path: 이름 없는 물체 분류를 추적 번호(o<n>)마다 기억 on(두 번 같으면 끝, 다르면 3번째로 다수결) / 매 프레임 off. jetson.launch.py 기본 on. objects_source ipc일 때만 번호가 이어짐'),
         'situation_enable':('false','Jetson: 큰 VLM(4B) 상황 판단 노드 실행. 일정 간격으로 사진 3장의 정상/이상을 <prefix>/situation으로 냄(objects_enable 권장)'),
-        'block_enable':('','Jetson: 깊이 막힘(D) 노드 실행. 앞길 0.8 m 안 물체가 화면을 채운 채 2초면 의심, 5초면 막힘을 <prefix>/block으로 냄(objects_enable 필요). 비우면 설정 jetson.block.enable'),
         'thermal_enable':('true','Jetson: 온도·팬·전력을 2초마다 결과 폴더 thermal_<시각>/thermal.jsonl과 /diagnostics(jetson_thermal)로 기록'),
         'situation_schedule':('','Jetson: 4B 묻는 방식 tick(정해진 간격 차례, 바쁘면 건너뜀) / continuous(앞 질문이 끝나면 바로 다음). 비우면 설정 jetson.situation_schedule 또는 tick'),
         'situation_interval':('','Jetson: 상황 판단 간격(초). 비우면 설정 jetson.situation_interval_s 또는 3'),
         'object_context':('off','Jetson: off / text (박스 정보를 문장으로 질의 앞에 넣음)'),
         'object_context_queries':('equipment','Jetson: text일 때 문장을 넣을 질의. people,equipment,path 중 쉼표 구분'),
         'query_set':('path512_v2','Jetson: path512_v2(기존 세 상태) / vlm_amr_v1(경로·바닥 위험·가까운 사람 위치) / '
-                     'vlm_amr_v2(경로·경로 안 사람, amr 바닥 평면 사용) / vlm_path(경로 + detections_source objects일 때 이름 없는 물체 카테고리). v1·v2는 IPC detections_enable:=true 필요'),
+                     'vlm_amr_v2(경로·경로 안 사람, amr 바닥 평면 사용) / vlm_path(detections_source objects일 때 이름 없는 물체 카테고리만, 경로 질문 없음). v1·v2는 IPC detections_enable:=true 필요'),
     }
     return LaunchDescription([DeclareLaunchArgument(name,default_value=default,description=desc)
                               for name,(default,desc) in defaults.items()]+[OpaqueFunction(function=start)])
