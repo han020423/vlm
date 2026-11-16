@@ -222,6 +222,10 @@ def start(context):
             situation_args += ['--topic-prefix',value('topic_prefix')]
         if value('situation_interval'):
             situation_args += ['--interval',value('situation_interval')]
+        if value('situation_schedule'):
+            if value('situation_schedule') not in ('tick','continuous'):
+                raise ValueError('situation_schedule는 tick 또는 continuous여야 합니다.')
+            situation_args += ['--schedule',value('situation_schedule')]
         nodes.append(Node(package='vlm_bridge',executable='jetson_situation.py',name='jetson_situation',arguments=situation_args,
                           env=node_env,cwd=str(root),output='screen',sigterm_timeout='15',sigkill_timeout='5'))
     block=value('block_enable').lower()
@@ -235,6 +239,14 @@ def start(context):
         if value('topic_prefix'):
             block_args += ['--topic-prefix',value('topic_prefix')]
         nodes.append(Node(package='vlm_bridge',executable='jetson_block.py',name='jetson_block',arguments=block_args,
+                          env=node_env,cwd=str(root),output='screen',sigterm_timeout='5',sigkill_timeout='5'))
+    thermal=value('thermal_enable').lower()
+    if thermal not in ('true','false'):
+        raise ValueError('thermal_enable는 true 또는 false여야 합니다.')
+    if role=='jetson' and thermal=='true':
+        # 온도·팬·전력 기록(11/13). 결과 폴더 thermal_<시각>/thermal.jsonl, /diagnostics jetson_thermal.
+        nodes.append(Node(package='vlm_bridge',executable='jetson_thermal.py',name='jetson_thermal',
+                          arguments=['--duration',value('duration')],
                           env=node_env,cwd=str(root),output='screen',sigterm_timeout='5',sigkill_timeout='5'))
     return nodes
 
@@ -272,6 +284,8 @@ def generate_launch_description():
         'category_once':('','Jetson vlm_path: 이름 없는 물체 분류를 추적 번호(o<n>)마다 기억 on(두 번 같으면 끝, 다르면 3번째로 다수결) / 매 프레임 off. jetson.launch.py 기본 on. objects_source ipc일 때만 번호가 이어짐'),
         'situation_enable':('false','Jetson: 큰 VLM(4B) 상황 판단 노드 실행. 일정 간격으로 사진 3장의 정상/이상을 <prefix>/situation으로 냄(objects_enable 권장)'),
         'block_enable':('','Jetson: 깊이 막힘(D) 노드 실행. 앞길 0.8 m 안 물체가 화면을 채운 채 2초면 의심, 5초면 막힘을 <prefix>/block으로 냄(objects_enable 필요). 비우면 설정 jetson.block.enable'),
+        'thermal_enable':('true','Jetson: 온도·팬·전력을 2초마다 결과 폴더 thermal_<시각>/thermal.jsonl과 /diagnostics(jetson_thermal)로 기록'),
+        'situation_schedule':('','Jetson: 4B 묻는 방식 tick(정해진 간격 차례, 바쁘면 건너뜀) / continuous(앞 질문이 끝나면 바로 다음). 비우면 설정 jetson.situation_schedule 또는 tick'),
         'situation_interval':('','Jetson: 상황 판단 간격(초). 비우면 설정 jetson.situation_interval_s 또는 3'),
         'object_context':('off','Jetson: off / text (박스 정보를 문장으로 질의 앞에 넣음)'),
         'object_context_queries':('equipment','Jetson: text일 때 문장을 넣을 질의. people,equipment,path 중 쉼표 구분'),

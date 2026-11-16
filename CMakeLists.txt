@@ -6,7 +6,7 @@ find_package(ament_cmake REQUIRED)
 # 다른 장비에서 소스 패키지를 빌드하면 그 장비의 경로로 다시 기록된다.
 file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/project_root.txt" "${CMAKE_CURRENT_SOURCE_DIR}\n")
 install(FILES "${CMAKE_CURRENT_BINARY_DIR}/project_root.txt" DESTINATION share/${PROJECT_NAME})
-install(PROGRAMS scripts/ipc_vlm.py scripts/jetson_vlm.py scripts/jetson_objects.py scripts/jetson_situation.py scripts/jetson_block.py DESTINATION lib/${PROJECT_NAME})
+install(PROGRAMS scripts/ipc_vlm.py scripts/jetson_vlm.py scripts/jetson_objects.py scripts/jetson_situation.py scripts/jetson_block.py scripts/jetson_thermal.py DESTINATION lib/${PROJECT_NAME})
 install(DIRECTORY launch/ DESTINATION share/${PROJECT_NAME}/launch FILES_MATCHING PATTERN "*.launch.py")
 install(FILES config/ipc_vlm.json DESTINATION share/${PROJECT_NAME}/config)
 ament_package()

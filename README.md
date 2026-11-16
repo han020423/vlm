@@ -50,6 +50,8 @@ IPC가 깊이와 amr 박스를 보내야 물체 노드가 돈다(`ipc.launch.py`
 
 큰 VLM(4B) 상황 판단은 `situation_enable:=true`로 켠다(기본 꺼짐, 온도 확인 중). 3초 간격(`situation_interval:=`), 정상/이상 기준은 설정 `jetson.situation_status`
 (`amr` = 사람·짐 위험 + AMR 이동 방해, 기본). 결과는 `/vlm_live/situation`, 이상이면 IPC가 같은 내용은 한 번만 `/vlm_live/event`로 내고 결과 폴더 `events/`에 사진과 문장을 저장한다.
+4B 설정(11/16): 판단 기준 `jetson.situation_status: amr_cable`(바닥에 평평하게 깔린 전선은 정상. 11/13 시험 61장면에서 전선 이상 8→4, 넘어진 사람·의자·막힘은 그대로), 묻는 방식 `jetson.situation_schedule: continuous`(앞 질문이 끝나면 바로 다음, 예전 `tick`은 3초 차례마다·바쁘면 건너뜀이라 실제 약 6초). launch `situation_schedule:=tick`으로 되돌린다.
+Jetson 온도는 launch와 함께 자동 기록한다(`scripts/jetson_thermal.py`, 결과 폴더 `thermal_<시각>/thermal.jsonl`, 2초마다 온도·팬·전력, `/diagnostics` jetson_thermal, tj 95°C 경고·99°C 오류). 끄려면 `thermal_enable:=false`.
 앞길 막힘(11/13 A안, VLM·amr 합의)은 amr이 점구름으로 판정한 `/amr/vision/path_block`(amr_vision_msgs/PathBlock, 5Hz)을 IPC가 받아 이벤트로 만든다(설정 `ipc.block_source: amr`).
 - amr 판정: 통로(앞 0.8 m·폭 0.9 m) 안 장애물 점 5개 이상이면 CAUTION, 그중 보이는 빈 틈 0.9 m 미만이 1초면 BLOCKED, 장애물이 카메라 사각 근처에서 사라지면 3초까지 BLOCKED 유지. 막힘 구간마다 block_id.
 - IPC: 화면에 주의(노랑)·막힘(빨강)과 막은 물체(object_ids) 상자를 그리고, BLOCKED가 `ipc.block_event_s`(5초) 이어지면 `/vlm_live/event`로 blocked(사진·막은 물체 이름·2B 분류), 그 뒤 30초마다 still_blocked, 구간이 끝나면 cleared를 낸다(`src/blocking.PathBlockEvents`). 이벤트 번호는 `path-<IPC 실행 번호>-<block_id>`.

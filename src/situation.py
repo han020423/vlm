@@ -40,6 +40,11 @@ STATUS_LINES = {'general': '5. status: compare the scene with normal work here. 
 STATUS_LINES['amr_pass'] = STATUS_LINES['amr'] + (' Something blocks the way only if it leaves no open floor to pass, in front of it or beside it.'
     ' If the robot can drive around it, it is not blocking. This rule is only about passing: anything that could hurt a person or damage goods,'
     ' equipment or the robot is still abnormal, even if the robot can drive around it.')
+# amr_cable(11/13 시험): amr에서 '바닥에 있으면 안 되는 것' 예시의 cables를 빼고, 평평하게 깔린 전선은 정상이라는 한 줄을 더함.
+# 11/13 노트북 시험 4B 이상 19번 중 10번이 바닥 전선(6번은 카메라 자체 줄)이었다.
+STATUS_LINES['amr_cable'] = STATUS_LINES['amr'].replace('such as cables, hoses, liquid', 'such as hoses, liquid') + (
+    ' Cables or wires lying flat on the floor are normal, unless they are tangled, looped up, or stretched across the way ahead'
+    ' where the robot or a person could catch them.')
 TAIL = TAIL_TEMPLATE.replace('{STATUS}', STATUS_LINES['general'])
 HINTS = 'Sensor hints. They can be wrong or incomplete. Use them as hints, and rely on the images for what is happening:'
 KEYS = ('see', 'implication', 'situation', 'expected', 'status')

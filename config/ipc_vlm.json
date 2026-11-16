@@ -16,7 +16,8 @@
     "python": ".venv-edgellm/bin/python",
     "load_timeout": 600,
     "inference_timeout": 120,
-    "situation_status": "amr",
+    "situation_status": "amr_cable",
+    "situation_schedule": "continuous",
     "situation_category_hint": true,
     "block": {"enable": false, "max_z_m": 0.8, "fill_gap_m": 1.2, "suspect_s": 2, "event_s": 5, "person_s": 5,
               "repeat_s": 30, "clear_s": 3, "link_s": 1.5, "reuse_s": 30, "reuse_m": 0.3, "still_mps": 0.05, "odom_topic": ""}

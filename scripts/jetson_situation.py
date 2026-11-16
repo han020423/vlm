@@ -143,6 +143,8 @@ def serve(args, settings):
     config = settings['jetson']
     prefix = settings['network']['topic_prefix'].rstrip('/')
     interval = float(args.interval or config.get('situation_interval_s', 3.0))
+    # tick: interval초 차례마다 묻고 바쁘면 그 차례를 건너뜀(실제 약 6초). continuous: 앞 질문이 끝나면 바로 다음(11/13 시험, 처리 시간만큼).
+    schedule = args.schedule or config.get('situation_schedule', 'tick')
     rclpy.init(signal_handler_options=SignalHandlerOptions.NO)
     node = Node('jetson_situation_vlm')
     result_pub = node.create_publisher(String, prefix+'/situation', 10)
@@ -165,7 +167,7 @@ def serve(args, settings):
     error = None
     exit_code = 0
     started = time.monotonic()
-    session = {'role': 'jetson_situation', 'worker_id': worker_id, 'interval_s': interval, 'settings': settings,
+    session = {'role': 'jetson_situation', 'worker_id': worker_id, 'interval_s': interval, 'schedule': schedule, 'settings': settings,
                'started': datetime.now().isoformat(), 'policy': 'one question in flight; skip a tick when busy'}
     def save_session():
         (args.output_dir/'session.json').write_text(json.dumps(session, ensure_ascii=False, indent=2))
@@ -317,6 +319,8 @@ def serve(args, settings):
                 if active and now-active_at > config['inference_timeout']:
                     raise TimeoutError('추론 응답 시간 초과')
                 pull = ready and active is None and block['pending'] is not None and now >= block.get('retry_at', 0.)
+                if schedule == 'continuous' and ready and active is None and now >= block.get('retry_at', 0.):
+                    pull = True  # 쉬는 즉시 다음 질문(사진이 모자라면 0.2초 뒤 다시)
                 if pull or (ready and now >= next_at):
                     next_at += interval
                     if next_at < now or pull:
@@ -383,6 +387,7 @@ def main():
     parser.add_argument('--config', type=Path, default=ROOT/'config/ipc_vlm.json')
     parser.add_argument('--topic-prefix', help='ROS 토픽 접두사 덮어쓰기')
     parser.add_argument('--interval', type=float, help='질문 간격(초). 기본: 설정 jetson.situation_interval_s 또는 3')
+    parser.add_argument('--schedule', choices=('tick', 'continuous'), help='묻는 방식. 기본: 설정 jetson.situation_schedule 또는 tick')
     parser.add_argument('--duration', type=float, default=0)
     parser.add_argument('--output-dir', type=Path)
     parser.add_argument('--worker', action='store_true', help=argparse.SUPPRESS)
