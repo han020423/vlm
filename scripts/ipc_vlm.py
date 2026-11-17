@@ -167,14 +167,18 @@ def encode_depth(depth, ratio):
 
 
 def detections_json(msg):
-    """Detection2DArray → 기록용 목록(id, class_id, score, bbox[중심x, 중심y, 폭, 높이], position[x, y, z])."""
+    """Detection2DArray → 기록용 목록(id, class_id, score, bbox[중심x, 중심y, 폭, 높이], position[x, y, z]).
+    등록 이름이 붙은 YOLO 물체는 results[1]이 원래 YOLO 종류·점수라 yolo=[종류, 점수]를 더한다(화면 글씨용, 11/17)."""
     out = []
     for d in msg.detections:
         r = d.results[0] if d.results else None
         p = r.pose.pose.position if r else None
-        out.append(dict(id=d.id, class_id=r.hypothesis.class_id if r else None, score=float(r.hypothesis.score) if r else None,
-                        bbox=[float(d.bbox.center.position.x), float(d.bbox.center.position.y), float(d.bbox.size_x), float(d.bbox.size_y)],
-                        position=[float(p.x), float(p.y), float(p.z)] if p else None))
+        item = dict(id=d.id, class_id=r.hypothesis.class_id if r else None, score=float(r.hypothesis.score) if r else None,
+                    bbox=[float(d.bbox.center.position.x), float(d.bbox.center.position.y), float(d.bbox.size_x), float(d.bbox.size_y)],
+                    position=[float(p.x), float(p.y), float(p.z)] if p else None)
+        if len(d.results) > 1 and str(item['class_id']).startswith('registered:'):
+            item['yolo'] = [d.results[1].hypothesis.class_id, float(d.results[1].hypothesis.score)]
+        out.append(item)
     return out
 
 
@@ -342,10 +346,11 @@ class RosCamera:
         self.device = config['topic']
         self.actual = {}
         self.last_stamp = 0
-        # amr detections와 짝짓기 위해 원래 촬영 시각 그대로 최근 프레임을 보관한다(약 1초).
-        self.frames = deque(maxlen=int(config.get('frame_buffer', 30)))
+        # amr detections와 짝짓기(전송·화면 display_sync amr) 위해 원래 촬영 시각 그대로 최근 프레임을 보관한다(약 2초).
+        # amr 결과는 촬영 후 0.5초 가까이 늦게 오므로 1초면 빠듯하다(11/17).
+        self.frames = deque(maxlen=int(config.get('frame_buffer', 60)))
         # depth_enable: 컬러에 정렬된 깊이(드라이버 depth_registration)와 컬러 camera_info를 함께 받는다.
-        self.depths = deque(maxlen=int(config.get('frame_buffer', 30)))
+        self.depths = deque(maxlen=int(config.get('frame_buffer', 60)))
         self.info = None
         self.thread = threading.Thread(target=self.run, daemon=True)
 
@@ -449,7 +454,7 @@ class Link:
         self.rates = dict(display=Rate(), amr=Rate(), send=Rate(), objects=Rate(), vlm=Rate())  # 단계별 실제 초당 처리 수
         self.objects = dict(at=0., items=None, delay_ms=None)  # Jetson 물체 결과 최신값(화면용)
         # amr YOLO 박스 최신값(화면용, 카메라 화소 좌표). Jetson을 기다리지 않고 먼저 그린다.
-        self.amr_boxes = dict(at=0., items=None, delay_ms=None)
+        self.amr_boxes = dict(at=0., items=None, delay_ms=None, stamp=None)
         self.box_delays = dict(yolo=deque(maxlen=5000), objects=deque(maxlen=5000), name=deque(maxlen=5000))  # 촬영 → IPC 도착(ms), name = 추적 첫 등장 → 등록 이름
         self.walls = (0., [])  # amr 벽 상자 최신값(화면용)
         self.jetson = {}  # Jetson 물체 노드 진단 최신값
@@ -478,6 +483,11 @@ class Link:
         """(수신 시각 monotonic, amr YOLO 박스 목록 또는 None, 촬영 → 도착 ms 또는 None)."""
         with self.lock:
             return self.amr_boxes['at'], self.amr_boxes['items'], self.amr_boxes['delay_ms']
+
+    def amr_frame(self):
+        """(수신 시각 monotonic, 원본 컬러 촬영 stamp ns 또는 None, amr 박스 목록 또는 None). 화면 display_sync amr용."""
+        with self.lock:
+            return self.amr_boxes['at'], self.amr_boxes['stamp'], self.amr_boxes['items']
 
     def walls_snapshot(self):
         """(수신 시각 monotonic, 벽 상자 목록)."""
@@ -735,7 +745,8 @@ class Link:
                             while len(self.track_seen) > 500:
                                 self.track_seen.pop(next(iter(self.track_seen)))
                         with self.lock:
-                            self.amr_boxes = dict(at=now, items=items if ipc_objects else [o for o in items if is_yolo(o['class_id'], o['id'])], delay_ms=delay)
+                            self.amr_boxes = dict(at=now, items=items if ipc_objects else [o for o in items if is_yolo(o['class_id'], o['id'])], delay_ms=delay,
+                                                  stamp=stamp)
                         if delay is not None:
                             self.box_delays['yolo'].append(delay)
                         while len(pending) > 20:
@@ -980,7 +991,7 @@ def show_window(args, camera, link, stop, settings):
     import tkinter as tk
     from tkinter import ttk
     import cv2
-    from PIL import Image, ImageTk
+    from PIL import Image, ImageDraw, ImageTk
     root = tk.Tk()
     root.title('Gemini 335L | 영상 및 VLM 결과')
     root.configure(bg='white')
@@ -1032,6 +1043,13 @@ def show_window(args, camera, link, stop, settings):
     ipc_objects = settings['ipc'].get('objects_source', 'depth') == 'ipc'  # amr 박스(깊이 물체·등록 이름 포함)만 그림
     send_width = 512.0  # 물체 좌표 기준(전송 영상 너비)
     trails = ipc_view.Trails()
+    # display_sync amr(11/17, amr 창과 같은 방식): amr 결과가 올 때마다 그 결과의 촬영 시각(header.stamp) 사진에 그 결과를 그린다.
+    # amr 결과가 sync_stale_s 넘게 없으면 최신 사진만 보이고 'amr 결과 없음'을 표시한다.
+    display_sync = (settings['ipc'].get('display_sync', 'amr') == 'amr' and isinstance(camera, RosCamera)
+                    and bool(settings['ipc'].get('detections_enable')))
+    sync_stale_s = settings['ipc'].get('display_sync_stale_s', 1.0)
+    sync_slop_ns = int(settings['ipc'].get('display_sync_slop_ms', 50)*1e6)
+    sync_note = None  # 화면에 쓸 상태 글자(amr 결과 없음 등)
     region_cache = {'at': 0., 'masks': None}
     region_period_s = settings['ipc'].get('region_period_s', 0.2)  # 바닥·벽 영역은 초당 5번만 다시 계산
     walls_stale_s = settings['ipc'].get('walls_stale_s', 1.5)
@@ -1050,7 +1068,7 @@ def show_window(args, camera, link, stop, settings):
         root.after(15, tick)
     def draw():
         """화면 한 번 그리기. 종료했으면 True."""
-        nonlocal shown, captured_snapshot, panel_at
+        nonlocal shown, captured_snapshot, panel_at, sync_note
         now = time.monotonic()
         if stop.is_set() or (args.duration and now-started >= args.duration):
             stop.set()
@@ -1058,6 +1076,19 @@ def show_window(args, camera, link, stop, settings):
             return True
         packet, camera_error, fps = camera.snapshot()
         camera_ok = packet is not None and camera_error is None and now-packet[1] < 1
+        synced = None  # display_sync: 그릴 amr 박스(같은 촬영 시각 사진을 찾았을 때)
+        if display_sync and packet is not None:
+            amr_at, amr_stamp, amr_items = link.amr_frame()
+            if amr_items is not None and amr_stamp and now-amr_at <= sync_stale_s:
+                frame = min(camera.recent_frames(), key=lambda f: abs(f[2]-amr_stamp), default=None)
+                if frame is not None and abs(frame[2]-amr_stamp) <= sync_slop_ns:
+                    packet, synced, sync_note = frame, amr_items, None
+                else:
+                    sync_note = 'amr 결과와 같은 시각 영상 없음'
+                    if shown == packet[0]:
+                        packet = None  # 이미 그린 최신 사진은 다시 그리지 않음
+            else:
+                sync_note = 'amr 결과 없음'
         if packet is not None and shown != packet[0]:
             shown = packet[0]
             h,w = packet[3].shape[:2]
@@ -1087,6 +1118,10 @@ def show_window(args, camera, link, stop, settings):
             # amr 박스가 없으면(detections 꺼짐·끊김) 예전처럼 Jetson 결과 전부를 그린다. 좌표는 전송 영상(512) 기준으로 맞춘다.
             amr_at, amr_now, _ = link.amr_snapshot()
             yolo_fresh = amr_now is not None and now-amr_at <= objects_stale_s
+            if display_sync:
+                # 같은 시각 사진이면 그 amr 결과만, 아니면(결과 없음) 상자를 그리지 않는다. Jetson 결과는 amr 결과에 이미 반영돼 있다.
+                amr_now, yolo_fresh = synced, synced is not None
+                objects_now = None
             yolo = ipc_view.rescale(amr_now, send_width/w) if yolo_fresh else None
             trails.update(yolo if yolo_fresh else objects_now, amr_at if yolo_fresh else objects_at)
             if show_boxes.get():
@@ -1102,6 +1137,8 @@ def show_window(args, camera, link, stop, settings):
             if show_boxes.get() and blk['item'] and now-blk['at'] <= objects_stale_s and blk['item'].get('state') in ('caution', 'suspect', 'blocked'):
                 # 깊이 막힘 대상: 의심은 노랑, 막힘은 빨강 굵은 상자
                 ipc_view.block_box(shown_image, blk['item'], width/send_width, font=label_font)
+            if display_sync and sync_note:
+                ImageDraw.Draw(shown_image).text((8, 6), sync_note, fill=(255, 220, 0), font=label_font, stroke_width=2, stroke_fill=(0, 0, 0))
             view.image = ImageTk.PhotoImage(shown_image)
             view.configure(image=view.image, width=0, height=0, text='')
             link.rates['display'].tick()
@@ -1126,7 +1163,8 @@ def show_window(args, camera, link, stop, settings):
         lines=[f'Jetson: {connection}']
         if settings['ipc'].get('record_enable'):
             lines.append('기록 중')
-        lines.extend(['', '분석 결과' if valid else '분석 결과 (현재 판단 아님)'])
+        shot_age = f" (촬영 {now-result['captured_monotonic']:.1f}초 전 사진)" if result and result.get('captured_monotonic') else ''
+        lines.extend(['', ('분석 결과' if valid else '분석 결과 (현재 판단 아님)')+shot_age])
         query_set = (result or status).get('query_set')
         v1 = query_set == 'vlm_amr_v1'
         if query_set == 'vlm_path':
@@ -1178,7 +1216,10 @@ def show_window(args, camera, link, stop, settings):
             else:
                 answer = item.get('answer') or {}
                 verdict = {'abnormal': '이상', 'normal': '정상'}.get(item.get('status'), '판단 실패')
-                lines.append(f"  {verdict} ({now-item['received_monotonic']:.0f}초 전, {item.get('inference_ms', 0)/1000:.1f}초)")
+                shot = (item.get('stamps_ns') or [0])[-1]
+                age = time.time_ns()/1e9-shot/1e9 if shot else None
+                lines.append(f"  {verdict} (촬영 {age:.1f}초 전 사진, 추론 {item.get('inference_ms', 0)/1000:.1f}초)" if age is not None and 0 <= age < 600
+                             else f"  {verdict} ({now-item['received_monotonic']:.0f}초 전, {item.get('inference_ms', 0)/1000:.1f}초)")
                 if answer.get('situation'):
                     lines.append(f"  {answer['situation']}")
             if sit['events']:
@@ -1269,6 +1310,8 @@ def main():
                         help='컬러에 정렬된 깊이와 camera_info를 같은 stamp로 Jetson에 보냄(camera_source ros 필요, Jetson 물체 노드용)')
     parser.add_argument('--objects-source',choices=('depth','ipc'),help='depth: 깊이 물체는 Jetson 결과로 그림, ipc: amr 박스(깊이 물체·등록 이름)를 바로 그리고 칸 번호 영상을 Jetson으로 중계')
     parser.add_argument('--amr-box-mode',choices=('paired','latest'),help='paired: 같은 시각 amr 박스를 기다림, latest: 최신 사진에 가장 최근 박스를 붙여 바로 보냄')
+    parser.add_argument('--display-sync',choices=('amr','latest'),
+                        help='화면: amr(amr 결과와 같은 촬영 시각 사진에 그 결과를 그림, 상자가 영상과 맞고 약 0.5초 늦음) / latest(최신 사진에 가장 최근 결과)')
     parser.add_argument('--record',action='store_true',help='보낸 영상·깊이·amr 박스·바닥(ipc.record_hz, 기본 1Hz)과 Jetson 물체 결과 전부를 결과 폴더 record/에 저장')
     parser.add_argument('--registry',type=Path,
                         help='amr 등록 갤러리 폴더. 바뀌면 사진 묶음을 <prefix>/registry로 Jetson 물체 노드에 보냄')
@@ -1297,6 +1340,8 @@ def main():
         settings['ipc']['registry_path'] = str(args.registry.expanduser())
     if args.amr_box_mode:
         settings['ipc']['amr_box_mode'] = args.amr_box_mode
+    if args.display_sync:
+        settings['ipc']['display_sync'] = args.display_sync
     if args.objects_source:
         settings['ipc']['objects_source'] = args.objects_source
     if args.depth:

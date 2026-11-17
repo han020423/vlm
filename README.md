@@ -42,6 +42,7 @@ IPC가 깊이와 amr 박스를 보내야 물체 노드가 돈다(`ipc.launch.py`
 
 깊이 물체는 IPC에서 만든다(11/11 기본 `objects_source: ipc`, IPC `config/ipc_vlm.json`과 Jetson `config/jetson_objects.yaml` 둘 다).
 - IPC amr 노드가 물체 후보·추적 번호(o<n>)와 칸 번호 영상(`/amr/vision/object_labels`, sensor_msgs/Image 16UC1 160×120)을 내고, IPC 화면은 amr 박스를 바로 그린다.
+- IPC 화면(11/17, `ipc.display_sync: amr` 기본): amr 결과가 올 때마다 그 결과의 촬영 시각(header.stamp) 사진을 찾아 상자·등록 이름·나눈 조각을 함께 그린다(amr 창과 같은 방식). 상자가 영상과 맞는 대신 화면이 약 0.5초 늦고, 갱신은 amr 결과 수만큼이다. amr 결과가 1초 넘게 없으면 최신 영상에 'amr 결과 없음'을 쓴다. 예전처럼 최신 사진에 가장 최근 결과를 겹치려면 `display_sync:=latest`. 글자 패널의 2B·4B 판단에는 몇 초 전 사진인지 적는다.
 - Jetson 물체 노드는 깊이로 다시 묶지 않고 나누기·합치기·등록 이름만 판단해 `/vlm_live/object_hints`(amr_vision_msgs/ObjectHintArray)로 돌려준다(`src/objects/ipc_mode.py`). amr 노드 설정은 `hints_enable: true`, `registry_enable: false`.
 - Jetson에는 amr 저장소의 `ros_ws/src/amr_vision_msgs`를 복사해 같은 install에 빌드한다:
   `colcon build --base-paths . <amr_vision_msgs 폴더의 상위> --packages-up-to vlm_bridge ...`
@@ -51,7 +52,8 @@ IPC가 깊이와 amr 박스를 보내야 물체 노드가 돈다(`ipc.launch.py`
 큰 VLM(4B) 상황 판단은 `situation_enable:=true`로 켠다(기본 꺼짐, 온도 확인 중). 3초 간격(`situation_interval:=`), 정상/이상 기준은 설정 `jetson.situation_status`
 (`amr_cable` 기본 = 사람·짐 위험 + AMR 이동 방해, 평평한 전선은 정상 / `amr` = 전선 줄 없는 11/09판). 결과는 `/vlm_live/situation`, 이상이면 IPC가 같은 내용은 한 번만 `/vlm_live/event`로 내고 결과 폴더 `events/`에 사진과 문장을 저장한다.
 2B 물체 분류 거리(11/16): 3.0→4.0 m 안 이름 없는 물체를 묻는다(`src/vlm_amr_queries.py` NAME_MAX_M). 같은 993프레임에서 질문 +15%, 프레임당 +9 ms, 3~4 m에서 새로 분류된 96개 중 사람 1(멀수록 문·AMR을 "물건"으로 잘못 보는 경우가 조금 늘어남).
-4B 설정(11/16): 판단 기준 `jetson.situation_status: amr_cable`(바닥에 평평하게 깔린 전선은 정상. 11/13 시험 61장면에서 전선 이상 8→4, 넘어진 사람·의자·막힘은 그대로), 묻는 방식 `jetson.situation_schedule: continuous`(앞 질문이 끝나면 바로 다음, 예전 `tick`은 3초 차례마다·바쁘면 건너뜀이라 실제 약 6초). launch `situation_schedule:=tick`으로 되돌린다.
+4B 판단 기준(11/17): `jetson.situation_status: amr_strict4`. 사람이 지금 와서 조치해야 할 때만 이상(쓰러진 사람, 흩어진 짐, 바닥의 액체, 넘어진 의자·가구, 연기·불, 기운 적재, 길을 가로지른 차단물)이고 바닥의 작은 물건 하나·전선·받침대·기둥·제자리 장비·서 있는 로봇·지나가는 사람은 정상. 11/13·11/16·11/17 시험 207장면에서 이상 32→7(누운 사람·넘어진 의자는 잡음), 쓰러짐 10·위험 14장면은 사람 모두 맞음, 차단물 2장면을 '안전용'으로 보고 놓침(길 막힘은 amr 판정이 잡음). 비교 `evaluation/run_status_compare.py`, 결과 `results/status_cmp_20261117`. 예전 기준은 설정에서 `amr_cable`로 되돌린다.
+4B 설정(11/16): 판단 기준 `amr_cable`(11/17에 amr_strict4로 바뀜, 바닥에 평평하게 깔린 전선은 정상. 11/13 시험 61장면에서 전선 이상 8→4, 넘어진 사람·의자·막힘은 그대로), 묻는 방식 `jetson.situation_schedule: continuous`(앞 질문이 끝나면 바로 다음, 예전 `tick`은 3초 차례마다·바쁘면 건너뜀이라 실제 약 6초). launch `situation_schedule:=tick`으로 되돌린다.
 Jetson 온도는 launch와 함께 자동 기록한다(`scripts/jetson_thermal.py`, 결과 폴더 `thermal_<시각>/thermal.jsonl`, 2초마다 온도·팬·전력, `/diagnostics` jetson_thermal, tj 95°C 경고·99°C 오류). 끄려면 `thermal_enable:=false`.
 앞길 막힘(11/13 A안, VLM·amr 합의)은 amr이 점구름으로 판정한 `/amr/vision/path_block`(amr_vision_msgs/PathBlock, 5Hz)을 IPC가 받아 이벤트로 만든다.
 - amr 판정: 통로(앞 0.8 m·폭 0.9 m) 안 장애물 점 5개 이상이면 CAUTION, 그중 보이는 빈 틈 0.9 m 미만이 1초면 BLOCKED, 장애물이 카메라 사각 근처에서 사라지면 3초까지 BLOCKED 유지. 막힘 구간마다 block_id.

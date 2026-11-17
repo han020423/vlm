@@ -5,7 +5,7 @@ jetson_vlm.py(2B)와 따로 도는 프로세스다. IPC가 보내는 사진(<pre
 Jetson 물체 노드 결과(<prefix>/objects), 바닥 평면(<prefix>/floor_plane, 카메라 K)을 받아 쓰고,
 결과를 <prefix>/situation(JSON)으로 낸다. 이전 질문이 안 끝났으면 그 차례는 건너뛴다.
 amr 앞길 막힘(IPC가 중계한 <prefix>/path_block)이 새로 BLOCKED가 되면 다음 질문을 바로 당기고, 그 답에 block_id를 붙인다(설명용).
-프롬프트·대상 고르기는 src/situation.py. 5번 status 줄은 설정 jetson.situation_status(amr_cable = 사람·짐 위험 + AMR 이동 방해, 평평한 전선은 정상 / amr = 전선 줄 없는 11/09판). 시스템 Python은 ROS만, 자식 프로세스는 VLM 가상환경만 쓴다.
+프롬프트·대상 고르기는 src/situation.py. 5번 status 줄은 설정 jetson.situation_status(11/17 기본 amr_strict4 = 사람이 지금 조치할 위험만 이상 / amr_cable = 11/16판). 시스템 Python은 ROS만, 자식 프로세스는 VLM 가상환경만 쓴다.
 """
 import argparse
 import base64
@@ -90,7 +90,7 @@ def model_worker(args, config):
                             raise RuntimeError('번호 상자 PNG 인코딩 실패')
                         raws[-1] = encoded.tobytes()
                     camera_k = packet.get('camera_k')
-                    prompt = situation.build_prompt(packet['gap_s'], marked, camera_k, packet.get('k_scale', 1.), config.get('situation_status', 'amr_cable'), hint)
+                    prompt = situation.build_prompt(packet['gap_s'], marked, camera_k, packet.get('k_scale', 1.), config.get('situation_status', 'amr_strict4'), hint)
                     content = [{'type': 'image_url', 'image_url': {'url': 'data:image/png;base64,' + base64.b64encode(r).decode()}}
                                for r in raws]
                     content.append({'type': 'text', 'text': prompt})

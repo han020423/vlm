@@ -70,6 +70,19 @@ def label(class_id, korean=True):
     return KOREAN.get(name, name) if korean else name
 
 
+def score_text(obj, korean=True):
+    """상자 글씨 점수(11/17, amr 창과 같음): YOLO 검출 점수, 등록 이름 유사도, 등록 이름이 붙은 YOLO는 원래 종류·점수를 괄호로.
+    깊이 장애물(obstacle)은 점수가 늘 1.0이라 쓰지 않는다."""
+    score = obj.get('score')
+    if score is None or str(obj.get('class_id')) == 'obstacle':
+        return ''
+    text = f' {score:.2f}'
+    yolo = obj.get('yolo')
+    if yolo and yolo[0] is not None:
+        text += f' ({label(yolo[0], korean)} {float(yolo[1]):.2f})'
+    return text
+
+
 def overlay(image, objects, scale, names=True, far=False, near_m=3.0, font=None, korean=True):
     """PIL RGB 영상에 물체 박스를 그린다(제자리). far가 거짓이면 near_m 밖 박스는 그리지 않는다. 그린 수를 돌려준다."""
     draw = ImageDraw.Draw(image)
@@ -86,7 +99,7 @@ def overlay(image, objects, scale, names=True, far=False, near_m=3.0, font=None,
         draw.rectangle(box, outline=color, width=3 if is_near or d is None else 1)
         count += 1
         if names:
-            text = label(o['class_id'], korean) + track_tag(o) + (f' {d:.1f}m' if d is not None else '')
+            text = label(o['class_id'], korean) + score_text(o, korean) + track_tag(o) + (f' {d:.1f}m' if d is not None else '')
             x, y = max(0, box[0]), max(0, box[1])
             left, top, right, bottom = draw.textbbox((x + 3, y + 1), text, font=font)
             draw.rectangle([left - 3, top - 1, right + 3, bottom + 1], fill=color)

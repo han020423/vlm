@@ -7,7 +7,7 @@
   },
   "camera": {"source": "v4l2", "topic": "/camera/color/image_raw",
              "device": "auto", "width": 1280, "height": 800, "fps": 30},
-  "ipc": {"send_fps": 5, "display_width": 720, "stale_seconds": 3, "amr_box_mode": "latest", "objects_source": "ipc",
+  "ipc": {"send_fps": 5, "display_width": 720, "stale_seconds": 3, "amr_box_mode": "latest", "objects_source": "ipc", "display_sync": "amr",
           "registry_path": "~/rag_test/gallery_dinov2_cam_clean",
           "block_event_s": 5, "block_repeat_s": 30},
   "jetson": {
@@ -16,7 +16,7 @@
     "python": ".venv-edgellm/bin/python",
     "load_timeout": 600,
     "inference_timeout": 120,
-    "situation_status": "amr_cable",
+    "situation_status": "amr_strict4",
     "situation_schedule": "continuous",
     "situation_category_hint": true
   }

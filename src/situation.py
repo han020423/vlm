@@ -40,6 +40,30 @@ STATUS_LINES = {'amr': '5. status: compare the scene with normal work here. Answ
 STATUS_LINES['amr_cable'] = STATUS_LINES['amr'].replace('such as cables, hoses, liquid', 'such as hoses, liquid') + (
     ' Cables or wires lying flat on the floor are normal, unless they are tangled, looped up, or stretched across the way ahead'
     ' where the robot or a person could catch them.')
+# amr_strict(11/17 사용자 '이상이 너무 쉽게 나옴'): 사람이 지금 와서 조치해야 할 때만 이상. 11/16·11/17 노트북 시험 이상 22번
+# (바닥의 작은 물건·받침대·기둥·감긴 전선 등)을 사용자는 모두 정상으로 봄. 비교 전이라 기본값은 아직 amr_cable.
+STATUS_LINES['amr_strict'] = ('5. status: compare the scene with normal work here. Answer abnormal only if a person should come and act now'
+    ' because of a clear danger or a closed way: a person lying on the floor, fallen, hurt, stuck or in danger; goods fallen or scattered'
+    ' across the floor; a spill, puddle or leak; smoke or fire; a stack, rack or load tilted and about to fall; or the way ahead fully closed'
+    ' by a barrier, cones, a parked vehicle or goods, with no space left to pass. Everything else is normal, even if it is on the floor or near'
+    ' the way: small items left on the floor, cables or hoses, single boxes, stands, kiosks, pillars, furniture, equipment, platforms, carts or'
+    ' robots standing in place, and people working, sitting or walking past. If you are not sure, answer normal.')
+# amr_strict2(11/17): amr_strict가 흩어진 짐·물 쏟아짐·기운 적재·차단 줄을 놓쳐서(위험 장면 비교) "애매하면 정상"과 "그 밖은 바닥에 있어도 정상"을 빼고
+# 흩어진 물건(여러 개)·바닥의 액체·가로지른 차단을 분명히 적음. 하나만 놓인 작은 물건·받침대·기둥·전선 등은 계속 정상.
+STATUS_LINES['amr_strict2'] = ('5. status: compare the scene with normal work here. Answer abnormal if a person should come and act now:'
+    ' a person lying on the floor, fallen, hurt, stuck or in danger; goods, boxes or many items fallen or scattered on the floor; any liquid'
+    ' on the floor, such as a spill, puddle or leak; smoke or fire; a stack, rack or load tilted or leaning and about to fall; or a barrier,'
+    ' cones, a chain or a parked vehicle set across the way ahead. These are normal: a single small item on the floor, cables or hoses,'
+    ' stands, kiosks, pillars, furniture, equipment or platforms standing in place, carts or robots standing still, and people working,'
+    ' sitting or walking past.')
+# amr_strict3(11/17 사용자 '쓰러진 의자는 이상이 맞지'): amr_strict2 + 넘어진 의자·가구·장비·카트는 이상.
+STATUS_LINES['amr_strict3'] = STATUS_LINES['amr_strict2'].replace(
+    ' smoke or fire;', ' a chair, furniture, equipment or a cart knocked over or lying on its side; smoke or fire;')
+assert STATUS_LINES['amr_strict3'] != STATUS_LINES['amr_strict2']
+# amr_strict4(11/17): amr_strict3이 see에 'Chair lying on side'라고 쓰고도 normal로 답함(11/13 #57) → amr에 있던 '내 설명에 이상 항목이 있으면 이상' 줄을 되살림.
+STATUS_LINES['amr_strict4'] = STATUS_LINES['amr_strict3'].replace(
+    ' These are normal:', ' If your see, implication or situation describes one of these, answer abnormal. These are normal:')
+assert STATUS_LINES['amr_strict4'] != STATUS_LINES['amr_strict3']
 HINTS = 'Sensor hints. They can be wrong or incomplete. Use them as hints, and rely on the images for what is happening:'
 KEYS = ('see', 'implication', 'situation', 'expected', 'status')
 STATUS = ('normal', 'abnormal')

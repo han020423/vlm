@@ -87,7 +87,7 @@ def main():
     ap.add_argument('--groups', default='fallen,hazard,real')
     ap.add_argument('--general', action='store_true')
     ap.add_argument('--way', action='store_true')
-    ap.add_argument('--status', choices=('amr', 'amr_cable'), help='--general과 함께: 5번 줄을 src.situation.STATUS_LINES[이 값]으로')
+    ap.add_argument('--status', choices=('amr', 'amr_cable', 'amr_strict', 'amr_strict2', 'amr_strict3', 'amr_strict4'), help='--general과 함께: 5번 줄을 src.situation.STATUS_LINES[이 값]으로')
     ap.add_argument('--corridor', type=Path, help='corridor_prepare.py 결과 폴더. 마지막 사진을 통로 칠한 사진으로 바꾸고 way를 통로 기준으로 묻는다.')
     ap.add_argument('--tag', default='')
     a = ap.parse_args()

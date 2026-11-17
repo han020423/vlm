@@ -156,6 +156,10 @@ def start(context):
         if role!='ipc' or value('amr_box_mode') not in ('paired','latest'):
             raise ValueError('amr_box_mode는 IPC launch에서 paired 또는 latest로 지정합니다.')
         args.extend(['--amr-box-mode',value('amr_box_mode')])
+    if value('display_sync'):
+        if role!='ipc' or value('display_sync') not in ('amr','latest'):
+            raise ValueError('display_sync는 IPC launch에서 amr 또는 latest로 지정합니다.')
+        args.extend(['--display-sync',value('display_sync')])
     if value('objects_source') not in ('','depth','ipc'):
         raise ValueError('objects_source는 depth 또는 ipc여야 합니다.')
     if role=='ipc' and value('objects_source'):
@@ -257,6 +261,7 @@ def generate_launch_description():
         'camera_source':('','IPC 영상 입력: v4l2 / ros. 비우면 설정 파일 사용'),
         'detections_enable':('false','IPC: amr /amr/vision/detections를 영상과 묶어 Jetson으로 전송(camera_source ros 필요)'),
         'depth_enable':('false','IPC: 정렬 깊이(compressedDepth)와 camera_info를 영상과 같은 stamp로 Jetson에 전송(camera_source ros 필요)'),
+        'display_sync':('','IPC 화면: amr(amr 결과와 같은 촬영 시각 사진에 그 결과를 그림, 상자가 영상과 맞고 약 0.5초 늦음, 설정 기본) / latest(최신 사진에 가장 최근 결과). 비우면 설정 파일 사용'),
         'amr_box_mode':('','IPC: latest(최신 사진에 가장 최근 amr 박스를 붙여 바로 전송, 설정 기본) / paired(같은 시각 amr 박스 대기, 예전). 비우면 설정 파일 사용'),
         'record_enable':('false','IPC: 보낸 영상·깊이·amr 박스·바닥(1Hz)과 Jetson 물체 결과 전부를 결과 폴더 record/에 저장'),
         'registry_path':('','IPC: amr 등록 갤러리 폴더(예: ~/rag_test/gallery_dinov2_cam_clean). 바뀌면 사진 묶음을 Jetson 물체 노드로 전송'),
