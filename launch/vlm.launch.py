@@ -228,6 +228,15 @@ def start(context):
             situation_args += ['--schedule',value('situation_schedule')]
         nodes.append(Node(package='vlm_bridge',executable='jetson_situation.py',name='jetson_situation',arguments=situation_args,
                           env=node_env,cwd=str(root),output='screen',sigterm_timeout='15',sigkill_timeout='5'))
+    if value('acs_url'):
+        if role!='ipc':
+            raise ValueError('acs_url은 IPC launch에서 지정합니다.')
+        # IPC 이벤트(<prefix>/event)를 ACS로 HTTP POST(JSON)하는 노드(11/17, ACS 형식 정해지기 전 시험판).
+        acs_args=['--acs-url',value('acs_url'),'--config',str(config),'--duration',value('duration')]
+        if value('topic_prefix'):
+            acs_args += ['--topic-prefix',value('topic_prefix')]
+        nodes.append(Node(package='vlm_bridge',executable='event_forwarder.py',name='event_forwarder',arguments=acs_args,
+                          env=node_env,cwd=str(root),output='screen',sigterm_timeout='10',sigkill_timeout='5'))
     thermal=value('thermal_enable').lower()
     if thermal not in ('true','false'):
         raise ValueError('thermal_enable는 true 또는 false여야 합니다.')
@@ -261,6 +270,7 @@ def generate_launch_description():
         'camera_source':('','IPC 영상 입력: v4l2 / ros. 비우면 설정 파일 사용'),
         'detections_enable':('false','IPC: amr /amr/vision/detections를 영상과 묶어 Jetson으로 전송(camera_source ros 필요)'),
         'depth_enable':('false','IPC: 정렬 깊이(compressedDepth)와 camera_info를 영상과 같은 stamp로 Jetson에 전송(camera_source ros 필요)'),
+        'acs_url':('','IPC: 이벤트를 HTTP POST(JSON)로 넘길 ACS 주소(예: http://127.0.0.1:8080/events). 비우면 넘기지 않음'),
         'display_sync':('','IPC 화면: amr(amr 결과와 같은 촬영 시각 사진에 그 결과를 그림, 상자가 영상과 맞고 약 0.5초 늦음, 설정 기본) / latest(최신 사진에 가장 최근 결과). 비우면 설정 파일 사용'),
         'amr_box_mode':('','IPC: latest(최신 사진에 가장 최근 amr 박스를 붙여 바로 전송, 설정 기본) / paired(같은 시각 amr 박스 대기, 예전). 비우면 설정 파일 사용'),
         'record_enable':('false','IPC: 보낸 영상·깊이·amr 박스·바닥(1Hz)과 Jetson 물체 결과 전부를 결과 폴더 record/에 저장'),
