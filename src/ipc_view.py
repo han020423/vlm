@@ -157,13 +157,13 @@ def segment_blend(picture, grid, objects, far=False, near_m=3.0, alpha=.45):
         d = distance(o)
         if far or d is None or d <= near_m:
             lut[i], use[i] = COLORS[kind(o['class_id'])][::-1], True
+    # 색·칠할 곳은 작은 칸 영상(160×120)에서 만들고 화면 크기로만 키운다(큰 영상에서 번호 찾기를 하지 않아 빠름).
     cells = np.where(grid <= len(objects), grid, 0)
     h, w = picture.shape[:2]
-    cells = cv2.resize(cells.astype(np.uint16), (w, h), interpolation=cv2.INTER_NEAREST)
-    mask = use[cells]
-    out = picture.copy()
-    out[mask] = (picture[mask] * (1 - alpha) + lut[cells][mask] * alpha).astype(np.uint8)
-    return out
+    color = cv2.resize(lut[cells], (w, h), interpolation=cv2.INTER_NEAREST)
+    mask = cv2.resize(use[cells].astype(np.uint8), (w, h), interpolation=cv2.INTER_NEAREST).astype(bool)
+    blended = cv2.addWeighted(picture, 1 - alpha, color, alpha, 0)
+    return np.where(mask[..., None], blended, picture)
 
 
 class Trails:

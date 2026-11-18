@@ -455,7 +455,7 @@ class Link:
         self.objects = dict(at=0., items=None, delay_ms=None)  # Jetson 물체 결과 최신값(화면용)
         # amr YOLO 박스 최신값(화면용, 카메라 화소 좌표). Jetson을 기다리지 않고 먼저 그린다.
         self.amr_boxes = dict(at=0., items=None, delay_ms=None, stamp=None)
-        self.box_delays = dict(yolo=deque(maxlen=5000), objects=deque(maxlen=5000), name=deque(maxlen=5000), display=deque(maxlen=5000))  # 촬영 → IPC 도착(ms), name = 추적 첫 등장 → 등록 이름, display = 촬영 → 화면
+        self.box_delays = dict(yolo=deque(maxlen=5000), objects=deque(maxlen=5000), name=deque(maxlen=5000), display=deque(maxlen=5000), render=deque(maxlen=5000))  # 촬영 → IPC 도착(ms), name = 추적 첫 등장 → 등록 이름, display = 촬영 → 화면
         self.walls = (0., [])  # amr 벽 상자 최신값(화면용)
         # 화면 3D(11/18): amr 3D 상자(/amr/vision/objects3d)와 칸 번호 영상(object_labels)을 촬영 stamp별로 최근 것만 둔다.
         self.boxes3d = OrderedDict()      # stamp → {id: (중심, 회전 행렬(열 = 상자 축), 크기)}
@@ -1084,9 +1084,9 @@ def show_window(args, camera, link, stop, settings):
     toggles = tk.Frame(left,bg='white')
     toggles.pack(fill='x',pady=(6,0))
     # 3m 밖(F)은 11/10부터 기본으로 켬: 물체 노드가 5m까지 계산하고 A2로 박스가 줄어 다 보여도 복잡하지 않다. 3m 밖 박스는 가는 선.
-    # 11/18 화면 정리: 기본은 상자(3D)·이름·분할 색칠만. 바닥·벽·통로·깊이·지나온 선은 키로 켠다. S = 지금 화면·결과 저장.
+    # 11/18 화면 정리: 기본은 상자(3D)·이름·분할 색칠·바닥·벽(사용자 요청). 통로·깊이·지나온 선은 키로 켠다. S = 지금 화면·결과 저장.
     show_boxes, show_names, show_region, show_path, show_depth, show_far, show_3d, show_seg, show_trails = (
-        tk.BooleanVar(value=v) for v in (True,True,False,False,False,True,True,True,False))
+        tk.BooleanVar(value=v) for v in (True,True,True,False,False,True,True,True,False))
     view_vars = dict(boxes=show_boxes, names=show_names, region=show_region, path=show_path, depth=show_depth, far=show_far,
                      box3d=show_3d, segment=show_seg, trails=show_trails)
     for text,var in (('박스(B)',show_boxes),('3D(O)',show_3d),('분할(L)',show_seg),('이름(N)',show_names),('3m 밖(F)',show_far),
@@ -1158,7 +1158,7 @@ def show_window(args, camera, link, stop, settings):
         acs_on = now-acs_st[0] <= 3
         sent_keys = set(acs_st[1].get('recent') or []) if acs_on else set()
         out += [('', None), ('최근 이벤트', 'title')]
-        for at, kind_, key, text in events[:5]:
+        for at, kind_, key, text in events[:4]:
             mark = ('  ACS ✓' if key in sent_keys else '  ACS 대기') if acs_on else ''
             out.append((f"  {time.strftime('%H:%M:%S', time.localtime(at))} {KIND_KO.get(kind_, kind_)} {text[:28]}{mark}",
                         'red' if kind_ in ('blocked', 'abnormal') else None))
@@ -1190,26 +1190,24 @@ def show_window(args, camera, link, stop, settings):
         else:
             items = objects_now if objects_now is not None and now-objects_at <= objects_stale_s else None
         if items is not None:
-            rows, total = ipc_view.object_rows(items, send_width, limit=5, categories=named)
+            rows, total = ipc_view.object_rows(items, send_width, limit=4, categories=named)
             out += [('', None), (f'물체 (가까운 순, 전체 {total}개)', 'title')] + [(f'  {r}', None) for r in rows]
         out.append(('', None))
-        out.append((f'Jetson: {connection}' + (' · 기록 중' if settings['ipc'].get('record_enable') else ''), 'dim'))
+        # 시스템 세 줄: Jetson / 지연 / ACS (작은 회색 글씨)
+        jet = [f'Jetson {connection}', '기록 중' if settings['ipc'].get('record_enable') else None]
+        if jetson:
+            jet += [f"GPU {jetson['gpu_pct']}%" if 'gpu_pct' in jetson else None, f"{jetson['temp_c']}°C" if 'temp_c' in jetson else None]
+        out.append((' · '.join(x for x in jet if x), 'dim'))
         fields = amr_st[1] if now-amr_st[0] <= 3 else {}
-        if fields:
-            warn = fields.get('message') if fields.get('level', 0) else ''
-            out.append((f"amr 처리 {float(fields.get('processing_ms') or 0):.0f} ms" + (f' · {warn}' if warn else ''), 'dim'))
         shown_ms = list(link.box_delays['display'])[-30:]
         _, _, yolo_delay = link.amr_snapshot()
-        delays = [f'촬영→화면 {sorted(shown_ms)[len(shown_ms)//2]:.0f} ms' if shown_ms else None,
-                  f'촬영→YOLO {yolo_delay:.0f} ms' if yolo_delay is not None else None,
-                  f"촬영→2B {result['frame_to_output_ms']:.0f} ms" if result and result.get('frame_to_output_ms') else None]
-        out.append((' · '.join(d for d in delays if d), 'dim'))
-        if jetson:
-            load = ' · '.join(x for x in (f"GPU {jetson['gpu_pct']}%" if 'gpu_pct' in jetson else None,
-                                          f"{jetson['temp_c']}°C" if 'temp_c' in jetson else None,
-                                          f"갤러리 {jetson['gallery_objects']}종" if jetson.get('gallery_objects') not in (None, '0') else None) if x)
-            if load:
-                out.append((f'Jetson {load}', 'dim'))
+        delays = [f"amr {float(fields.get('processing_ms') or 0):.0f}" if fields else None,
+                  f'촬영→YOLO {yolo_delay:.0f}' if yolo_delay is not None else None,
+                  f'→화면 {sorted(shown_ms)[len(shown_ms)//2]:.0f}' if shown_ms else None,
+                  f"→2B {result['frame_to_output_ms']:.0f}" if result and result.get('frame_to_output_ms') else None]
+        out.append((' · '.join(d for d in delays if d) + ' ms', 'dim'))
+        if fields.get('level', 0) and fields.get('message'):
+            out.append((f"amr 경고: {fields['message']}", 'orange'))
         st = acs_st[1]
         if not acs_on:
             out.append(('ACS 전달 꺼짐', 'dim'))
@@ -1228,7 +1226,7 @@ def show_window(args, camera, link, stop, settings):
             if now - tick_errors.get(key, -1e9) >= 10:
                 tick_errors[key] = now
                 print(f'화면 갱신 오류: {type(exc).__name__}: {exc}', flush=True)
-        root.after(15, tick)
+        root.after(5, tick)  # 새 amr 결과를 늦어도 5 ms 안에 그림(11/18 지연 측정: 15 ms면 화면이 amr 창보다 늦음)
     def draw():
         """화면 한 번 그리기. 종료했으면 True."""
         nonlocal shown, captured_snapshot, panel_at, sync_note
@@ -1249,12 +1247,16 @@ def show_window(args, camera, link, stop, settings):
                     packet, synced, sync_note, sync_stamp = frame, amr_items, None, amr_stamp
                 else:
                     sync_note = 'amr 결과와 같은 시각 영상 없음'
-                    if shown == packet[0]:
+                    if isinstance(shown, tuple) and shown[0] == packet[0]:
                         packet = None  # 이미 그린 최신 사진은 다시 그리지 않음
             else:
                 sync_note = 'amr 결과 없음'
-        if packet is not None and shown != packet[0]:
-            shown = packet[0]
+        # amr은 칸 번호 영상·3D 상자를 detections보다 조금 늦게 낼 수 있다. 같은 사진이라도 이것들이 새로 오면 다시 그린다.
+        boxes3d, grid = link.view3d(sync_stamp) if synced is not None else (None, None)
+        frame_key = (packet[0], boxes3d is not None, grid is not None) if packet is not None else None
+        if packet is not None and shown != frame_key:
+            render_started = time.perf_counter()
+            shown = frame_key
             h,w = packet[3].shape[:2]
             width = display_width
             video_box.configure(height=round(h*width/w))
@@ -1276,7 +1278,6 @@ def show_window(args, camera, link, stop, settings):
                 if floor is not None and now-floor_at <= floor_stale_s and valid_plane(floor):
                     # Jetson이 VLM에 보내는 것과 같은 통로(src/corridor.py)를 같은 바닥 평면으로 화면에 겹친다.
                     picture = draw_corridor(picture, corridor_polygon(floor['camera_k'], floor), width/float(floor['image_width']))
-            boxes3d, grid = link.view3d(sync_stamp) if synced is not None else (None, None)
             if synced is not None and show_boxes.get() and show_seg.get() and grid is not None:
                 # amr 칸 번호(값 v = detections[v-1])로 물체 영역을 종류 색으로 칠한다(amr 창 3D 분할 색칠과 같은 뜻).
                 picture = ipc_view.segment_blend(picture, grid, synced, far=show_far.get())
@@ -1316,8 +1317,9 @@ def show_window(args, camera, link, stop, settings):
             view.configure(image=view.image, width=0, height=0, text='')
             link.rates['display'].tick()
             if synced is not None:
-                # 촬영 → 화면(ms). amr 창(장면 처리 끝에 그림)과 비교하는 값.
+                # 촬영 → 화면(ms). amr 창(장면 처리 끝에 그림)과 비교하는 값. render = 이 화면 한 장 그리는 데 든 시간.
                 link.box_delays['display'].append((time.time_ns()-packet[2])/1e6)
+                link.box_delays['render'].append((time.perf_counter()-render_started)*1000)
             if save_request:
                 save_request.clear()
                 folder = args.output_dir/'snapshots'
