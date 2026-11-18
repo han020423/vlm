@@ -55,6 +55,43 @@ class AcsTests(unittest.TestCase):
         self.assertEqual([r['event']['kind'] for r in rows], ['blocked', 'blocked_detail', 'abnormal'])
         self.assertNotIn('image_png_b64', rows[0]['event'])
 
+    def test_outbox_keeps_order_through_outage_and_restart(self):
+        box_dir = Path(self.tmp.name) / 'outbox'
+        # 1) 노드가 꺼진 동안 쌓인 이벤트: 보내지 않고 둔다(다시 켰을 때 이어서 보내는지 봄)
+        first = F.Outbox(box_dir, self.url + '/events')
+        first.put(dict(kind='blocked', event_id='e1'))
+        first.put(dict(kind='blocked_detail', event_id='e1'))
+        # 2) 다시 켬. 처음 4번은 연결 실패로 흉내 낸 뒤 연결됨
+        tries = []
+        def flaky(url, body):
+            tries.append(body['kind'])
+            if len(tries) <= 4:
+                raise ConnectionRefusedError('ACS 꺼짐')
+            return F.post(url, body)
+        box = F.Outbox(box_dir, self.url + '/events', send=flaky, min_wait_s=.01, max_wait_s=.05)
+        box.put(dict(kind='cleared', event_id='e1'))
+        stop = threading.Event()
+        th = threading.Thread(target=box.run, args=(stop,), daemon=True)
+        th.start()
+        for _ in range(200):
+            if not box.pending():
+                break
+            stop.wait(.02)
+        stop.set()
+        th.join(2)
+        self.assertEqual(box.pending(), [])
+        self.assertEqual(tries[:5], ['blocked'] * 5)  # 실패 중에는 맨 앞 이벤트만 다시 시도
+        rows = [json.loads(l)['event']['kind'] for l in (Path(self.tmp.name) / 'acs' / 'events.jsonl').open(encoding='utf-8')]
+        self.assertEqual(rows, ['blocked', 'blocked_detail', 'cleared'])  # 순서 유지, 빠짐·중복 없음
+        self.assertEqual((box.counts['sent'], box.counts['failed_tries']), (3, 4))
+
+    def test_outbox_drops_oldest_over_limit(self):
+        box = F.Outbox(Path(self.tmp.name) / 'outbox2', self.url + '/events', max_pending=2)
+        for i in range(4):
+            box.put(dict(kind='still_blocked', event_id=f'e{i}'))
+        left = [json.loads(p.read_text(encoding='utf-8'))['event_id'] for p in box.pending()]
+        self.assertEqual((left, box.counts['dropped']), (['e2', 'e3'], 2))
+
     def test_bad_request(self):
         req = urllib.request.Request(self.url + '/events', data=b'[1,2]', method='POST')
         with self.assertRaises(urllib.error.HTTPError) as cm:
