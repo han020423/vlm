@@ -43,6 +43,7 @@ IPC가 깊이와 amr 박스를 보내야 물체 노드가 돈다(`ipc.launch.py`
 깊이 물체는 IPC에서 만든다(11/11 기본 `objects_source: ipc`, IPC `config/ipc_vlm.json`과 Jetson `config/jetson_objects.yaml` 둘 다).
 - IPC amr 노드가 물체 후보·추적 번호(o<n>)와 칸 번호 영상(`/amr/vision/object_labels`, sensor_msgs/Image 16UC1 160×120)을 내고, IPC 화면은 amr 박스를 바로 그린다.
 - IPC 화면(11/17, `ipc.display_sync: amr` 기본): amr 결과가 올 때마다 그 결과의 촬영 시각(header.stamp) 사진을 찾아 상자·등록 이름·나눈 조각을 함께 그린다(amr 창과 같은 방식). 상자가 영상과 맞는 대신 화면이 약 0.5초 늦고, 갱신은 amr 결과 수만큼이다. amr 결과가 1초 넘게 없으면 최신 영상에 'amr 결과 없음'을 쓴다. 예전처럼 최신 사진에 가장 최근 결과를 겹치려면 `display_sync:=latest`. 글자 패널의 2B·4B 판단에는 몇 초 전 사진인지 적는다.
+- IPC 화면 정리(11/18): amr 창과 같은 그림. 같은 촬영 시각의 amr 3D 상자(`/amr/vision/objects3d`, 없으면 사각형)·분할 색칠(`object_labels`)·바닥·벽, 글씨·색도 amr 창과 같음(YOLO `person 0.87 ID:3 2.0m` 초록, 등록 `registered:kiosk 0.66 1.5m` 보라, 장애물은 거리만). 키: B 상자, O 3D/사각형, L 분할, N 글씨, F 3m 밖, W 바닥·벽, P 통로, D 깊이, T 지나온 선, S 지금 화면·결과 저장(`snapshots/`). 오른쪽 패널은 앞길 → 최근 이벤트(ACS 전송) → 4B → 물체 → 시스템(amr 처리·촬영→YOLO·→화면·→2B ms, Jetson, ACS). amr 창(`show_window:=true`)은 디버그할 때만.
 - Jetson 물체 노드는 깊이로 다시 묶지 않고 나누기·합치기·등록 이름만 판단해 `/vlm_live/object_hints`(amr_vision_msgs/ObjectHintArray)로 돌려준다(`src/objects/ipc_mode.py`). amr 노드 설정은 `hints_enable: true`, `registry_enable: false`.
 - Jetson에는 amr 저장소의 `ros_ws/src/amr_vision_msgs`를 복사해 같은 install에 빌드한다:
   `colcon build --base-paths . <amr_vision_msgs 폴더의 상위> --packages-up-to vlm_bridge ...`

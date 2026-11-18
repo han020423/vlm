@@ -1256,6 +1256,7 @@ def show_window(args, camera, link, stop, settings):
         frame_key = (packet[0], boxes3d is not None, grid is not None) if packet is not None else None
         if packet is not None and shown != frame_key:
             render_started = time.perf_counter()
+            first_draw = not (isinstance(shown, tuple) and shown[0] == frame_key[0])  # 같은 사진을 다시 그리는 게 아님
             shown = frame_key
             h,w = packet[3].shape[:2]
             width = display_width
@@ -1317,8 +1318,9 @@ def show_window(args, camera, link, stop, settings):
             view.configure(image=view.image, width=0, height=0, text='')
             link.rates['display'].tick()
             if synced is not None:
-                # 촬영 → 화면(ms). amr 창(장면 처리 끝에 그림)과 비교하는 값. render = 이 화면 한 장 그리는 데 든 시간.
-                link.box_delays['display'].append((time.time_ns()-packet[2])/1e6)
+                # 촬영 → 화면(ms, 그 사진이 처음 뜬 때만). amr 창(장면 처리 끝에 그림)과 비교하는 값. render = 한 장 그리는 데 든 시간.
+                if first_draw:
+                    link.box_delays['display'].append((time.time_ns()-packet[2])/1e6)
                 link.box_delays['render'].append((time.perf_counter()-render_started)*1000)
             if save_request:
                 save_request.clear()

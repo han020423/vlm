@@ -52,6 +52,20 @@ class View3dTests(unittest.TestCase):
         self.assertTrue((out[300, 600] == 100).all())    # 물체 밖
         self.assertTrue((V.segment_blend(pic, grid, objs, far=True)[10, 10] != 100).any())
 
+    def test_labels_and_colors_match_amr_window(self):
+        objs = [dict(id='t3', class_id='person', score=.874, bbox=[0, 0, 1, 1], position=[0., 0., 2.]),
+                dict(id='o5', class_id='registered:kiosk', score=.66, bbox=[0, 0, 1, 1], position=[.9, 0., 1.2]),
+                dict(id='t5', class_id='registered:our_amr', score=.71, yolo=['forklift', .8], bbox=[0, 0, 1, 1], position=[0., 0., 2.]),
+                dict(id='o7', class_id='obstacle', score=1., bbox=[0, 0, 1, 1], position=[0., 0., 1.2]),
+                dict(id='o8', class_id='obstacle', score=1., bbox=[0, 0, 1, 1], position=[0., 0., float('nan')]),
+                dict(id='f2', class_id='cart', score=.5, bbox=[0, 0, 1, 1], position=[0., 0., 3.])]
+        self.assertEqual([V.amr_label(o) for o in objs],
+                         ['person 0.87 ID:3 2.0m', 'registered:kiosk 0.66 1.5m', 'registered:our_amr 0.71 (forklift 0.80) ID:5 2.0m',
+                          '1.2m', '', 'cart 0.50 3.0m'])
+        c = V.amr_colors(objs)
+        self.assertEqual((c['t3'], c['o5'], c['t5'], c['f2']), (V.AMR_YOLO, V.AMR_REGISTERED, V.AMR_YOLO, V.AMR_YOLO))
+        self.assertEqual((c['o7'], c['o8']), (V.AMR_PALETTE[0], V.AMR_PALETTE[1]))  # 장애물은 순서대로 팔레트
+
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)

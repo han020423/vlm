@@ -83,9 +83,64 @@ def score_text(obj, korean=True):
     return text
 
 
-def overlay(image, objects, scale, names=True, far=False, near_m=3.0, font=None, korean=True):
-    """PIL RGB 영상에 물체 박스를 그린다(제자리). far가 거짓이면 near_m 밖 박스는 그리지 않는다. 그린 수를 돌려준다."""
+# amr 창과 같은 색·글씨(11/18 사용자 요청, amr_vision/preview.py). 색은 RGB(amr은 BGR이지만 아래 두 색은 같음).
+AMR_YOLO, AMR_REGISTERED = (0, 230, 0), (255, 0, 255)
+AMR_PALETTE = [c[::-1] for c in ((255, 170, 90), (90, 150, 255), (80, 200, 240), (200, 130, 255), (230, 220, 90),
+                                 (150, 160, 255), (230, 230, 90), (60, 110, 230))]  # 장애물마다 돌려 씀(amr BGR → RGB)
+
+
+def amr_kind(o):
+    if is_yolo(o.get('class_id'), o.get('id')):
+        return 'yolo'
+    return 'registered' if str(o.get('class_id')).startswith('registered:') else 'obstacle'
+
+
+def amr_colors(objects):
+    """id → RGB. amr 창과 같이 YOLO 초록, 등록 이름 보라, 장애물은 목록 순서대로 팔레트를 돌린다(분할 색칠과 상자가 같은 색)."""
+    out, n = {}, 0
+    for o in objects:
+        k = amr_kind(o)
+        if k == 'obstacle':
+            out[o.get('id')] = AMR_PALETTE[n % len(AMR_PALETTE)]
+            n += 1
+        else:
+            out[o.get('id')] = AMR_YOLO if k == 'yolo' else AMR_REGISTERED
+    return out
+
+
+def amr_label(o):
+    """amr 창 글씨(preview.entry_label과 같음). YOLO = "종류 점수 [(원래 YOLO 종류 점수)] ID:번호 거리",
+    등록 이름 = "registered:<이름> 유사도 거리", 장애물 = 거리만. 거리는 원점에서 위치까지(m)."""
+    p = o.get('position') or []
+    dist = math.sqrt(sum(v * v for v in p)) if len(p) == 3 and all(v is not None and math.isfinite(v) for v in p) else None
+    k, name = amr_kind(o), ''
+    if k != 'obstacle':
+        name = f"{o.get('class_id')} {float(o.get('score') or 0.):.2f}"
+        if k == 'yolo':
+            yolo = o.get('yolo')
+            if yolo and yolo[0] is not None:
+                name += f' ({yolo[0]} {float(yolo[1]):.2f})'
+            oid = str(o.get('id') or '')
+            if oid[:1] == 't' and oid[1:].isdigit():
+                name += f' ID:{oid[1:]}'
+    return ' '.join(x for x in (name, f'{dist:.1f}m' if dist is not None else '') if x)
+
+
+def amr_text(draw, x, y, text, color, font):
+    """amr 창처럼 검은 바탕에 물체 색 글씨(상자 왼쪽 위)."""
+    if not text:
+        return
+    y = max(0, y - 20)
+    left, top, right, bottom = draw.textbbox((x + 3, y + 1), text, font=font)
+    draw.rectangle([left - 3, top - 1, right + 3, bottom + 1], fill=(0, 0, 0))
+    draw.text((x + 3, y + 1), text, fill=color, font=font)
+
+
+def overlay(image, objects, scale, names=True, far=False, near_m=3.0, font=None, korean=True, colors=None):
+    """PIL RGB 영상에 물체 박스를 그린다(제자리). far가 거짓이면 near_m 밖 박스는 그리지 않는다. 그린 수를 돌려준다.
+    색·글씨는 amr 창과 같다(colors: amr_colors 결과, 없으면 이 목록으로 만듦)."""
     draw = ImageDraw.Draw(image)
+    colors = colors or amr_colors(objects)
     count = 0
     for o in objects:
         d = distance(o)
@@ -95,15 +150,11 @@ def overlay(image, objects, scale, names=True, far=False, near_m=3.0, font=None,
             continue
         cx, cy, w, h = (v * scale for v in o['bbox'])
         box = [cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2]
-        color = COLORS[kind(o['class_id'])]
-        draw.rectangle(box, outline=color, width=3 if is_near or d is None else 1)
+        color = colors.get(o.get('id'), AMR_PALETTE[0])
+        draw.rectangle(box, outline=color, width=2 if is_near or d is None else 1)
         count += 1
         if names:
-            text = label(o['class_id'], korean) + score_text(o, korean) + track_tag(o) + (f' {d:.1f}m' if d is not None else '')
-            x, y = max(0, box[0]), max(0, box[1])
-            left, top, right, bottom = draw.textbbox((x + 3, y + 1), text, font=font)
-            draw.rectangle([left - 3, top - 1, right + 3, bottom + 1], fill=color)
-            draw.text((x + 3, y + 1), text, fill=(255, 255, 255), font=font)
+            amr_text(draw, max(0, box[0]), max(0, box[1]), amr_label(o), color, font)
     return count
 
 
@@ -121,10 +172,11 @@ def box_corners(box, k, scale=1.):
     return np.stack([corners[:, 0] * k[0] / corners[:, 2] + k[2], corners[:, 1] * k[4] / corners[:, 2] + k[5]], 1) * scale
 
 
-def overlay3d(image, objects, boxes, k, scale3d, scale2d, names=True, far=False, near_m=3.0, font=None, korean=True):
+def overlay3d(image, objects, boxes, k, scale3d, scale2d, names=True, far=False, near_m=3.0, font=None, korean=True, colors=None):
     """3D 상자가 있는 물체는 12모서리로, 없는 물체(점 부족·너무 가까움)는 overlay처럼 사각형으로 그린다(11/18).
     objects bbox는 전송 영상 좌표(scale2d로 화면), 3D 상자는 원본 카메라 K 기준(scale3d로 화면)."""
     draw = ImageDraw.Draw(image)
+    colors = colors or amr_colors(objects)
     flat, count = [], 0
     for o in objects:
         uv = box_corners(boxes[o['id']], k, scale3d) if boxes and o.get('id') in boxes else None
@@ -135,17 +187,15 @@ def overlay3d(image, objects, boxes, k, scale3d, scale2d, names=True, far=False,
         is_near = d is not None and d <= near_m
         if not far and d is not None and not is_near:
             continue
-        color = COLORS[kind(o['class_id'])]
+        color = colors.get(o.get('id'), AMR_PALETTE[0])
         for a, b in EDGES:
-            draw.line([tuple(uv[a]), tuple(uv[b])], fill=color, width=3 if is_near or d is None else 1)
+            draw.line([tuple(uv[a]), tuple(uv[b])], fill=color, width=2 if is_near or d is None else 1)
         count += 1
         if names:
-            text = label(o['class_id'], korean) + score_text(o, korean) + track_tag(o) + (f' {d:.1f}m' if d is not None else '')
-            x, y = max(0, float(uv[:, 0].min())), max(0, float(uv[:, 1].min()) - 20)
-            left, top, right, bottom = draw.textbbox((x + 3, y + 1), text, font=font)
-            draw.rectangle([left - 3, top - 1, right + 3, bottom + 1], fill=color)
-            draw.text((x + 3, y + 1), text, fill=(255, 255, 255), font=font)
-    return count + overlay(image, flat, scale2d, names=names, far=far, near_m=near_m, font=font, korean=korean)
+            # amr 창처럼 글씨는 2D 상자 왼쪽 위
+            cx, cy, w, h = (v * scale2d for v in o['bbox'])
+            amr_text(draw, max(0, cx - w / 2), max(0, cy - h / 2), amr_label(o), color, font)
+    return count + overlay(image, flat, scale2d, names=names, far=far, near_m=near_m, font=font, korean=korean, colors=colors)
 
 
 def segment_blend(picture, grid, objects, far=False, near_m=3.0, alpha=.45):
@@ -153,10 +203,11 @@ def segment_blend(picture, grid, objects, far=False, near_m=3.0, alpha=.45):
     amr 창의 3D 분할 색칠과 같은 뜻(칸 4 px). far가 거짓이면 near_m 밖 물체는 칠하지 않는다."""
     lut = np.zeros((len(objects) + 1, 3), np.uint8)
     use = np.zeros(len(objects) + 1, bool)
+    colors = amr_colors(objects)  # 상자와 같은 색(RGB → BGR)
     for i, o in enumerate(objects, 1):
         d = distance(o)
         if far or d is None or d <= near_m:
-            lut[i], use[i] = COLORS[kind(o['class_id'])][::-1], True
+            lut[i], use[i] = colors[o.get('id')][::-1], True
     # 색·칠할 곳은 작은 칸 영상(160×120)에서 만들고 화면 크기로만 키운다(큰 영상에서 번호 찾기를 하지 않아 빠름).
     cells = np.where(grid <= len(objects), grid, 0)
     h, w = picture.shape[:2]
@@ -265,13 +316,16 @@ def region_masks(depth_mm, plane, walls, step=4, floor_m=0.05, wall_margin_m=0.0
 
 def region_blend(picture, floor, wall, alpha=0.3):
     """BGR 화면에 바닥(초록)·벽(파랑) 영역을 반투명으로 칠한다."""
+    # 색·칠할 곳은 칸 크기(바닥·벽 마스크 크기)에서 만들고 화면 크기로만 키운다(11/18: 14 ms → 약 3 ms).
     h, w = picture.shape[:2]
-    out = picture.copy()
-    for mask, color in ((floor, (60, 200, 60)), (wall, (230, 120, 30))):
-        if mask.any():
-            big = cv2.resize(mask.astype(np.uint8), (w, h), interpolation=cv2.INTER_NEAREST).astype(bool)
-            out[big] = ((1 - alpha) * out[big] + alpha * np.array(color, np.float32)).astype(np.uint8)
-    return out
+    color = np.zeros(floor.shape + (3,), np.uint8)
+    color[floor] = (60, 200, 60)
+    color[wall] = (230, 120, 30)
+    mask = cv2.resize((floor | wall).astype(np.uint8), (w, h), interpolation=cv2.INTER_NEAREST).astype(bool)
+    if not mask.any():
+        return picture
+    color = cv2.resize(color, (w, h), interpolation=cv2.INTER_NEAREST)
+    return np.where(mask[..., None], cv2.addWeighted(picture, 1 - alpha, color, alpha, 0), picture)
 
 
 def depth_blend(picture, depth_mm, max_m=5.0, alpha=0.45):
