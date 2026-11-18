@@ -7,10 +7,11 @@
 끊김 대비(11/18): 받은 이벤트는 먼저 --outbox 폴더에 파일 하나로 저장하고, 보내기에 성공하면 지운다.
 실패하면 순서를 지킨 채(앞 이벤트가 갈 때까지 뒤 이벤트는 기다림) 1·2·4…초, 최대 --max-wait-s 간격으로 계속 다시 보낸다.
 노드를 다시 켜도 폴더에 남은 이벤트부터 보낸다. 쌓인 이벤트가 --max-pending을 넘으면 가장 오래된 것부터 버리고 기록한다.
-보낸 결과는 결과 폴더 forward.jsonl에 남긴다. ACS 형식이 정해지면 to_acs()만 바꾼다.
+보낸 결과는 결과 폴더 forward.jsonl에 남기고, 1초마다 <prefix>/acs_status(JSON: 연결·쌓인 수·최근 보낸 이벤트)를 IPC 화면용으로 낸다. ACS 형식이 정해지면 to_acs()만 바꾼다.
 """
 import argparse
 import base64
+from collections import deque
 from datetime import datetime
 import json
 import os
@@ -51,6 +52,8 @@ class Outbox:
         self.lock = threading.Lock()
         self.last = 0
         self.counts = dict(sent=0, failed_tries=0, dropped=0)
+        self.recent = deque(maxlen=20)  # 보낸 이벤트 key(kind:event_id 또는 stamp_ns), IPC 화면 표시용
+        self.failing_since = None       # 지금 끊겨 있으면 그 시작 시각(monotonic)
 
     def put(self, event):
         with self.lock:
@@ -65,6 +68,11 @@ class Outbox:
                 old.unlink(missing_ok=True)
                 self.counts['dropped'] += 1
                 self._write(dict(file=old.name, result='dropped'))
+
+    def status(self):
+        """화면용 상태 dict(<prefix>/acs_status로 냄)."""
+        return dict(connected=self.failing_since is None, failing_s=round(time.monotonic() - self.failing_since, 1) if self.failing_since else 0.,
+                    pending=len(self.pending()), sent=self.counts['sent'], dropped=self.counts['dropped'], recent=list(self.recent))
 
     def pending(self):
         return sorted(self.folder.glob('*.json'), key=lambda p: int(p.stem))
@@ -95,16 +103,18 @@ class Outbox:
             if error is None:
                 head.unlink(missing_ok=True)
                 self.counts['sent'] += 1
+                self.recent.append(f"{event.get('kind')}:{event.get('event_id') or event.get('stamp_ns')}")
                 late = round((time.time_ns() - int(head.stem)) / 1e9, 3)
                 self._write(dict(event_id=event.get('event_id'), kind=event.get('kind'), result='sent', late_s=late))
                 print(f"ACS OK {event.get('kind')} {event.get('event_id') or ''} {late}s", flush=True)
                 if fail_since is not None:
                     print(f'ACS 다시 연결됨 ({time.monotonic() - fail_since:.0f}초 끊김, 남은 이벤트 {len(self.pending())}건)', flush=True)
                 wait, fail_since = self.min_wait_s, None
+                self.failing_since = None
                 continue
             self.counts['failed_tries'] += 1
             if fail_since is None:
-                fail_since = time.monotonic()
+                fail_since = self.failing_since = time.monotonic()
                 print(f'ACS 보내기 실패, 쌓아 두고 다시 보냄: {error}', flush=True)
             self._write(dict(event_id=event.get('event_id'), kind=event.get('kind'), result='retry', error=error, wait_s=wait))
             stopped.wait(wait)
@@ -147,6 +157,8 @@ def main():
         if isinstance(event, dict):
             box.put(event)
     node.create_subscription(String, prefix + '/event', on_event, QoSProfile(depth=50, reliability=ReliabilityPolicy.RELIABLE))
+    status_pub = node.create_publisher(String, prefix + '/acs_status', 1)
+    node.create_timer(1.0, lambda: status_pub.publish(String(data=json.dumps(box.status(), ensure_ascii=False))))
     thread = threading.Thread(target=box.run, args=(stopped,), daemon=True)
     thread.start()
     left = len(box.pending())

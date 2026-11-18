@@ -139,12 +139,16 @@ class ViewTests(unittest.TestCase):
         from src.ipc_view import object_rows
         rows, total = object_rows(self.OBJECTS, 512)
         self.assertEqual(total, 3)
-        self.assertEqual(rows, ['our_amr  0.8m  오른쪽', '장애물  4.2m  가운데', '사람 #3  거리 없음  왼쪽'])
+        # 11/17부터 YOLO 점수·등록 유사도를 붙이고, 11/18부터 이름 없는 장애물에 2B 분류를 괄호로 붙인다(장애물 점수는 안 씀).
+        self.assertEqual(rows, ['our_amr 0.70  0.8m  오른쪽', '장애물  4.2m  가운데', '사람 0.90 #3  거리 없음  왼쪽'])
+        rows, _ = object_rows(self.OBJECTS, 512, categories={'o': '놓인 물체', 'a': '건물 구조'})
+        self.assertEqual(rows[:2], ['our_amr 0.70  0.8m  오른쪽', '장애물(놓인 물체)  4.2m  가운데'])
 
     def test_view_keys_work_in_english_and_korean_input(self):
         from src.ipc_view import view_key
         self.assertEqual([view_key(c) for c in 'bNwpDf'], ['boxes', 'names', 'region', 'path', 'depth', 'far'])
         self.assertEqual(view_key('ㅇ'), 'depth')
+        self.assertEqual([view_key(c) for c in 'oLtSㅐㅣㅅㄴ'], ['box3d', 'segment', 'trails', 'save'] * 2)
         self.assertIsNone(view_key('x'))
         self.assertIsNone(view_key(''))
 

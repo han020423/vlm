@@ -455,8 +455,14 @@ class Link:
         self.objects = dict(at=0., items=None, delay_ms=None)  # Jetson 물체 결과 최신값(화면용)
         # amr YOLO 박스 최신값(화면용, 카메라 화소 좌표). Jetson을 기다리지 않고 먼저 그린다.
         self.amr_boxes = dict(at=0., items=None, delay_ms=None, stamp=None)
-        self.box_delays = dict(yolo=deque(maxlen=5000), objects=deque(maxlen=5000), name=deque(maxlen=5000))  # 촬영 → IPC 도착(ms), name = 추적 첫 등장 → 등록 이름
+        self.box_delays = dict(yolo=deque(maxlen=5000), objects=deque(maxlen=5000), name=deque(maxlen=5000), display=deque(maxlen=5000))  # 촬영 → IPC 도착(ms), name = 추적 첫 등장 → 등록 이름, display = 촬영 → 화면
         self.walls = (0., [])  # amr 벽 상자 최신값(화면용)
+        # 화면 3D(11/18): amr 3D 상자(/amr/vision/objects3d)와 칸 번호 영상(object_labels)을 촬영 stamp별로 최근 것만 둔다.
+        self.boxes3d = OrderedDict()      # stamp → {id: (중심, 회전 행렬(열 = 상자 축), 크기)}
+        self.label_grids = OrderedDict()  # stamp → uint16 칸 번호(값 v = detections[v-1])
+        self.amr_status = (0., {})        # amr /amr/vision/status 최신값(수신 시각, 필드)
+        self.acs_status = (0., {})        # 이벤트 전달 노드 <prefix>/acs_status 최신값
+        self.recent_events = deque(maxlen=6)  # 화면용 최근 이벤트(time, kind, key, 설명)
         self.jetson = {}  # Jetson 물체 노드 진단 최신값
         # 큰 VLM(4B) 상황 판단 최신값·노드 상태·보낸 이벤트(화면용)
         self.situation = dict(at=0., item=None, status={}, status_at=0., events=0, last_event=None)
@@ -488,6 +494,23 @@ class Link:
         """(수신 시각 monotonic, 원본 컬러 촬영 stamp ns 또는 None, amr 박스 목록 또는 None). 화면 display_sync amr용."""
         with self.lock:
             return self.amr_boxes['at'], self.amr_boxes['stamp'], self.amr_boxes['items']
+
+    def view3d(self, stamp):
+        """(3D 상자 dict 또는 None, 칸 번호 영상 또는 None): 같은 촬영 stamp의 것만."""
+        with self.lock:
+            return self.boxes3d.get(stamp), self.label_grids.get(stamp)
+
+    def panel_snapshot(self):
+        """(amr 상태, ACS 상태, 최근 이벤트 목록)."""
+        with self.lock:
+            return self.amr_status, self.acs_status, list(self.recent_events)
+
+    def note_event(self, ev):
+        """화면 '최근 이벤트'에 남긴다. key = ACS 전송 결과와 맞출 값(kind, event_id 또는 stamp_ns)."""
+        key = f"{ev.get('kind')}:{ev.get('event_id') or ev.get('stamp_ns')}"
+        text = ev.get('situation') or (f"앞 {ev['nearest_m']} m" if ev.get('nearest_m') is not None else '')
+        with self.lock:
+            self.recent_events.appendleft((time.time(), ev.get('kind'), key, text or ''))
 
     def walls_snapshot(self):
         """(수신 시각 monotonic, 벽 상자 목록)."""
@@ -622,6 +645,7 @@ class Link:
                                          block_event_id=blocks.active_block())
                             (folder/'event.json').write_text(json.dumps(dict(event, raw=item), ensure_ascii=False, indent=1))
                             event_pub.publish(String(data=json.dumps(event, ensure_ascii=False)))
+                            self.note_event(event)
                             print(f"EVENT abnormal | {event['situation']} | {folder}", flush=True)
                         for ev in blocks.on_situation(item):
                             emit_block(ev)
@@ -688,6 +712,7 @@ class Link:
                         with (folder/'events.jsonl').open('a') as f:
                             f.write(json.dumps(ev, ensure_ascii=False)+'\n')
                     event_pub.publish(String(data=json.dumps(ev, ensure_ascii=False)))
+                    self.note_event(ev)
                     o = (ev.get('objects') or [{}])[0]
                     print(f"EVENT {ev['kind']} {eid} | {o.get('class_id', '')} {ev.get('nearest_m', o.get('distance_m', ''))} | {ev.get('blocked_s')}s", flush=True)
                     with self.lock:
@@ -716,6 +741,13 @@ class Link:
                                                  on_path_block, QoSProfile(depth=10, reliability=ReliabilityPolicy.RELIABLE))
                 node.create_subscription(String, prefix+'/situation', on_situation, 10)
                 node.create_subscription(String, prefix+'/situation_status', on_situation_status, 1)
+                # 이벤트 전달 노드 상태(11/18, acs_url 켰을 때만 옴): 연결·쌓인 수·최근 보낸 이벤트.
+                def on_acs_status(msg):
+                    item = json.loads(msg.data)
+                    if isinstance(item, dict):
+                        with self.lock:
+                            self.acs_status = (time.monotonic(), item)
+                node.create_subscription(String, prefix+'/acs_status', self.guarded('acs_status', on_acs_status), 1)
                 detections_on = self.config['ipc'].get('detections_enable', False)
                 if detections_on:
                     from vision_msgs.msg import Detection2D, Detection2DArray
@@ -753,6 +785,36 @@ class Link:
                             pending.popitem(last=False)
                     node.create_subscription(Detection2DArray, self.config['network'].get('detections_topic', '/amr/vision/detections'),
                                              on_detections, QoSProfile(depth=5, reliability=ReliabilityPolicy.RELIABLE))
+                    # 화면 3D 상자(11/18): amr objects3d(Detection3DArray, 원본 광학 좌표 m, detections와 같은 stamp·id). 화면에만 쓴다.
+                    from vision_msgs.msg import Detection3DArray as _Boxes3D
+                    from src.ipc_view import quat_matrix
+                    import numpy as np
+                    def on_objects3d(msg):
+                        stamp3 = msg.header.stamp.sec*1_000_000_000 + msg.header.stamp.nanosec
+                        boxes = {}
+                        for d in msg.detections:
+                            b, q = d.bbox, d.bbox.center.orientation
+                            size = np.array([b.size.x, b.size.y, b.size.z], np.float32)
+                            if (size > 0).all():
+                                boxes[d.id] = (np.array([b.center.position.x, b.center.position.y, b.center.position.z], np.float32),
+                                               quat_matrix(q.x, q.y, q.z, q.w), size)
+                        with self.lock:
+                            self.boxes3d[stamp3] = boxes
+                            while len(self.boxes3d) > 60:
+                                self.boxes3d.popitem(last=False)
+                    node.create_subscription(_Boxes3D, self.config['network'].get('objects3d_topic', '/amr/vision/objects3d'),
+                                             self.guarded('objects3d', on_objects3d), QoSProfile(depth=5, reliability=ReliabilityPolicy.RELIABLE))
+                    # amr 상태(1초마다, 처리 시간·경고): 화면 아래 한 줄.
+                    from diagnostic_msgs.msg import DiagnosticArray
+                    def on_amr_status(msg):
+                        for s in msg.status:
+                            if s.name == 'amr_vision':
+                                fields = {kv.key: kv.value for kv in s.values}
+                                fields.update(level=int.from_bytes(s.level, 'little') if isinstance(s.level, bytes) else int(s.level), message=s.message)
+                                with self.lock:
+                                    self.amr_status = (time.monotonic(), fields)
+                    node.create_subscription(DiagnosticArray, self.config['network'].get('amr_status_topic', '/amr/vision/status'),
+                                             self.guarded('amr_status', on_amr_status), 5)
                     # amr 벽(Detection3DArray, 광학 좌표 3D 상자, detections 바로 다음 같은 stamp)을 박스와 함께 중계한다.
                     # 3D 미터 단위라 좌표는 바꾸지 않고 header만 영상과 같게 한다. amr가 벽을 안 내면 아무것도 안 보낸다.
                     from vision_msgs.msg import Detection3DArray
@@ -777,7 +839,17 @@ class Link:
                         labels_pub = node.create_publisher(_Labels, prefix+'/object_labels',
                                                            QoSProfile(depth=5, reliability=ReliabilityPolicy.RELIABLE))
                         def on_labels(msg):
-                            pending_labels[msg.header.stamp.sec*1_000_000_000 + msg.header.stamp.nanosec] = msg
+                            stamp_l = msg.header.stamp.sec*1_000_000_000 + msg.header.stamp.nanosec
+                            pending_labels[stamp_l] = msg
+                            if msg.encoding == '16UC1' and msg.step >= msg.width*2 and len(msg.data) >= msg.step*msg.height:
+                                # 화면 분할 색칠용(11/18): 같은 stamp의 칸 번호를 따로 보관(중계 메시지는 header가 바뀌므로 먼저 복사).
+                                import numpy as np
+                                rows = np.frombuffer(bytes(msg.data), dtype='>u2' if msg.is_bigendian else '<u2',
+                                                     count=msg.step//2*msg.height).reshape(msg.height, msg.step//2)
+                                with self.lock:
+                                    self.label_grids[stamp_l] = rows[:, :msg.width].astype(np.uint16)
+                                    while len(self.label_grids) > 60:
+                                        self.label_grids.popitem(last=False)
                             while len(pending_labels) > 20:
                                 pending_labels.popitem(last=False)
                         node.create_subscription(_Labels, self.config['network'].get('object_labels_topic', '/amr/vision/object_labels'),
@@ -1012,14 +1084,21 @@ def show_window(args, camera, link, stop, settings):
     toggles = tk.Frame(left,bg='white')
     toggles.pack(fill='x',pady=(6,0))
     # 3m 밖(F)은 11/10부터 기본으로 켬: 물체 노드가 5m까지 계산하고 A2로 박스가 줄어 다 보여도 복잡하지 않다. 3m 밖 박스는 가는 선.
-    show_boxes, show_names, show_region, show_path, show_depth, show_far = (tk.BooleanVar(value=v) for v in (True,True,True,False,False,True))
-    view_vars = dict(boxes=show_boxes, names=show_names, region=show_region, path=show_path, depth=show_depth, far=show_far)
-    for text,var in (('박스(B)',show_boxes),('이름·거리(N)',show_names),('바닥·벽(W)',show_region),('통로(P)',show_path),('깊이(D)',show_depth),('3m 밖(F)',show_far)):
-        tk.Checkbutton(toggles,text=text,variable=var,bg='white',fg='black',selectcolor='white',activebackground='white',bd=0).pack(side='left',padx=(0,10))
+    # 11/18 화면 정리: 기본은 상자(3D)·이름·분할 색칠만. 바닥·벽·통로·깊이·지나온 선은 키로 켠다. S = 지금 화면·결과 저장.
+    show_boxes, show_names, show_region, show_path, show_depth, show_far, show_3d, show_seg, show_trails = (
+        tk.BooleanVar(value=v) for v in (True,True,False,False,False,True,True,True,False))
+    view_vars = dict(boxes=show_boxes, names=show_names, region=show_region, path=show_path, depth=show_depth, far=show_far,
+                     box3d=show_3d, segment=show_seg, trails=show_trails)
+    for text,var in (('박스(B)',show_boxes),('3D(O)',show_3d),('분할(L)',show_seg),('이름(N)',show_names),('3m 밖(F)',show_far),
+                     ('바닥·벽(W)',show_region),('통로(P)',show_path),('깊이(D)',show_depth),('지나온 선(T)',show_trails)):
+        tk.Checkbutton(toggles,text=text,variable=var,bg='white',fg='black',selectcolor='white',activebackground='white',bd=0).pack(side='left',padx=(0,8))
+    save_request = []
     def on_key(event):
         from src import ipc_view as view
         name = view.view_key(event.char)
-        if name:
+        if name == 'save':
+            save_request.append(time.time())
+        elif name:
             view_vars[name].set(not view_vars[name].get())
     root.bind('<Key>', on_key)
     camera_text = tk.Label(left,bg='white',fg='black',anchor='w')
@@ -1029,6 +1108,12 @@ def show_window(args, camera, link, stop, settings):
     information=tk.Text(right,width=30,height=26,bg='white',fg='black',bd=0,
                         highlightthickness=0,wrap='word',state='disabled',cursor='arrow')
     information.pack(fill='both',expand=True,pady=(0,12))
+    for tag, opts in dict(red=dict(foreground='#c00000'), orange=dict(foreground='#c07000'), green=dict(foreground='#007a3d'),
+                          dim=dict(foreground='#666666', font=('Noto Sans CJK KR', 9)),
+                          title=dict(font=('Noto Sans CJK KR', 11, 'bold'))).items():
+        information.tag_configure(tag, **opts)
+    for tag, color in (('big_red', '#c00000'), ('big_orange', '#c07000'), ('big_green', '#007a3d'), ('big_dim', '#666666')):
+        information.tag_configure(tag, foreground=color, font=('Noto Sans CJK KR', 14, 'bold'))
     ttk.Button(right, text='종료', command=stop.set).pack(side='bottom',fill='x')
     started = time.monotonic()
     shown = -1
@@ -1055,6 +1140,84 @@ def show_window(args, camera, link, stop, settings):
     walls_stale_s = settings['ipc'].get('walls_stale_s', 1.5)
     panel_at = 0.
     tick_errors = {}
+    KIND_KO = {'blocked': '막힘', 'still_blocked': '계속 막힘', 'cleared': '막힘 해제', 'blocked_detail': '막힘 설명', 'abnormal': '이상(4B)'}
+    def panel_vlm_path(now, result, has_states, connection):
+        """vlm_path 오른쪽 패널(11/18 정리): 앞길 → 최근 이벤트(ACS) → 4B → 물체 → 시스템. [(글자, 태그)]."""
+        out = []
+        stale = settings['ipc']['stale_seconds']
+        blk = link.block_snapshot()
+        item = blk['item'] if blk['item'] is not None and now-blk['at'] <= stale else None
+        state = (item or {}).get('state')
+        if item is None:
+            out.append(('앞길: 판정 없음 (amr 막힘 판정 안 옴)', 'big_dim'))
+        elif state in ('blocked', 'caution'):
+            out.append(('앞길 ' + ipc_view.block_text(item), 'big_red' if state == 'blocked' else 'big_orange'))
+        else:
+            out.append(('앞길: 비어 있음', 'big_green'))
+        amr_st, acs_st, events = link.panel_snapshot()
+        acs_on = now-acs_st[0] <= 3
+        sent_keys = set(acs_st[1].get('recent') or []) if acs_on else set()
+        out += [('', None), ('최근 이벤트', 'title')]
+        for at, kind_, key, text in events[:5]:
+            mark = ('  ACS ✓' if key in sent_keys else '  ACS 대기') if acs_on else ''
+            out.append((f"  {time.strftime('%H:%M:%S', time.localtime(at))} {KIND_KO.get(kind_, kind_)} {text[:28]}{mark}",
+                        'red' if kind_ in ('blocked', 'abnormal') else None))
+        if not events:
+            out.append(('  없음', 'dim'))
+        sit = link.situation_snapshot()
+        out += [('', None), ('상황 판단 (4B)', 'title')]
+        sit_item = sit['item']
+        if sit_item is None:
+            out.append(('  ' + {'loading': '모델 준비 중', 'ready': '첫 판단 대기', 'busy': '판단 중'}.get(sit['status'].get('state'), '연결 대기'), 'dim'))
+        else:
+            answer = sit_item.get('answer') or {}
+            abnormal = sit_item.get('status') == 'abnormal'
+            shot = (sit_item.get('stamps_ns') or [0])[-1]
+            age = time.time_ns()/1e9-shot/1e9 if shot else None
+            when = f'촬영 {age:.1f}초 전' if age is not None and 0 <= age < 600 else f"{now-sit_item['received_monotonic']:.0f}초 전"
+            verdict = '이상' if abnormal else '정상' if sit_item.get('status') == 'normal' else '판단 실패'
+            out.append((f'  {verdict} ({when})', 'red' if abnormal else 'green'))
+            for key in ('see', 'situation'):
+                if answer.get(key):
+                    out.append((f'  {answer[key]}', None))
+        amr_at, _, amr_items = link.amr_frame()
+        objects_at, objects_now, _, jetson = link.objects_snapshot()
+        named = {n['id']: CATEGORY_LABELS[n['category']] for n in ((result or {}).get('amr_queries') or {}).get('named') or []
+                 if has_states and n.get('category') in CATEGORY_LABELS}
+        if amr_items is not None and now-amr_at <= objects_stale_s:
+            src_w = float((getattr(camera, 'actual', None) or {}).get('width') or 640)
+            items = ipc_view.rescale(amr_items, send_width/src_w)
+        else:
+            items = objects_now if objects_now is not None and now-objects_at <= objects_stale_s else None
+        if items is not None:
+            rows, total = ipc_view.object_rows(items, send_width, limit=5, categories=named)
+            out += [('', None), (f'물체 (가까운 순, 전체 {total}개)', 'title')] + [(f'  {r}', None) for r in rows]
+        out.append(('', None))
+        out.append((f'Jetson: {connection}' + (' · 기록 중' if settings['ipc'].get('record_enable') else ''), 'dim'))
+        fields = amr_st[1] if now-amr_st[0] <= 3 else {}
+        if fields:
+            warn = fields.get('message') if fields.get('level', 0) else ''
+            out.append((f"amr 처리 {float(fields.get('processing_ms') or 0):.0f} ms" + (f' · {warn}' if warn else ''), 'dim'))
+        shown_ms = list(link.box_delays['display'])[-30:]
+        _, _, yolo_delay = link.amr_snapshot()
+        delays = [f'촬영→화면 {sorted(shown_ms)[len(shown_ms)//2]:.0f} ms' if shown_ms else None,
+                  f'촬영→YOLO {yolo_delay:.0f} ms' if yolo_delay is not None else None,
+                  f"촬영→2B {result['frame_to_output_ms']:.0f} ms" if result and result.get('frame_to_output_ms') else None]
+        out.append((' · '.join(d for d in delays if d), 'dim'))
+        if jetson:
+            load = ' · '.join(x for x in (f"GPU {jetson['gpu_pct']}%" if 'gpu_pct' in jetson else None,
+                                          f"{jetson['temp_c']}°C" if 'temp_c' in jetson else None,
+                                          f"갤러리 {jetson['gallery_objects']}종" if jetson.get('gallery_objects') not in (None, '0') else None) if x)
+            if load:
+                out.append((f'Jetson {load}', 'dim'))
+        st = acs_st[1]
+        if not acs_on:
+            out.append(('ACS 전달 꺼짐', 'dim'))
+        elif st.get('connected'):
+            out.append((f"ACS 연결됨 · 보냄 {st.get('sent', 0)}", 'dim'))
+        else:
+            out.append((f"ACS 끊김 {st.get('failing_s', 0):.0f}초 · 쌓인 {st.get('pending', 0)}건", 'red'))
+        return out
     def tick():
         # 화면 한 번 그리기에서 예외가 나도 다음 그리기를 다시 예약한다(같은 예외 출력은 10초에 한 번).
         try:
@@ -1077,12 +1240,13 @@ def show_window(args, camera, link, stop, settings):
         packet, camera_error, fps = camera.snapshot()
         camera_ok = packet is not None and camera_error is None and now-packet[1] < 1
         synced = None  # display_sync: 그릴 amr 박스(같은 촬영 시각 사진을 찾았을 때)
+        sync_stamp = None
         if display_sync and packet is not None:
             amr_at, amr_stamp, amr_items = link.amr_frame()
             if amr_items is not None and amr_stamp and now-amr_at <= sync_stale_s:
                 frame = min(camera.recent_frames(), key=lambda f: abs(f[2]-amr_stamp), default=None)
                 if frame is not None and abs(frame[2]-amr_stamp) <= sync_slop_ns:
-                    packet, synced, sync_note = frame, amr_items, None
+                    packet, synced, sync_note, sync_stamp = frame, amr_items, None, amr_stamp
                 else:
                     sync_note = 'amr 결과와 같은 시각 영상 없음'
                     if shown == packet[0]:
@@ -1112,6 +1276,10 @@ def show_window(args, camera, link, stop, settings):
                 if floor is not None and now-floor_at <= floor_stale_s and valid_plane(floor):
                     # Jetson이 VLM에 보내는 것과 같은 통로(src/corridor.py)를 같은 바닥 평면으로 화면에 겹친다.
                     picture = draw_corridor(picture, corridor_polygon(floor['camera_k'], floor), width/float(floor['image_width']))
+            boxes3d, grid = link.view3d(sync_stamp) if synced is not None else (None, None)
+            if synced is not None and show_boxes.get() and show_seg.get() and grid is not None:
+                # amr 칸 번호(값 v = detections[v-1])로 물체 영역을 종류 색으로 칠한다(amr 창 3D 분할 색칠과 같은 뜻).
+                picture = ipc_view.segment_blend(picture, grid, synced, far=show_far.get())
             shown_image = Image.fromarray(cv2.cvtColor(picture,cv2.COLOR_BGR2RGB))
             objects_at, objects_now, _, _ = link.objects_snapshot()
             # amr YOLO 박스(사람·차량 등)는 amr 결과가 오는 대로 바로 그리고, Jetson 결과에서는 깊이 물체·등록 이름만 그린다.
@@ -1124,13 +1292,18 @@ def show_window(args, camera, link, stop, settings):
                 objects_now = None
             yolo = ipc_view.rescale(amr_now, send_width/w) if yolo_fresh else None
             trails.update(yolo if yolo_fresh else objects_now, amr_at if yolo_fresh else objects_at)
-            if show_boxes.get():
+            if show_boxes.get() and show_trails.get():
                 trails.draw(shown_image, width/send_width)
             if show_boxes.get() and objects_now and now-objects_at <= objects_stale_s and not (ipc_objects and yolo_fresh):
                 depth_only = [o for o in objects_now if not ipc_view.is_yolo(o['class_id'], o.get('id'))] if yolo_fresh else objects_now
                 ipc_view.overlay(shown_image, depth_only, width/send_width, names=show_names.get(), far=show_far.get(),
                                  font=label_font, korean=korean)
-            if show_boxes.get() and yolo_fresh:
+            k_info = getattr(camera, 'info', None)
+            if show_boxes.get() and yolo_fresh and show_3d.get() and boxes3d and k_info is not None:
+                # amr 3D 상자(원본 카메라 K 기준)를 같은 사진에 투영. 3D 상자가 없는 물체는 사각형.
+                ipc_view.overlay3d(shown_image, yolo, boxes3d, list(k_info.k), width/w, width/send_width, names=show_names.get(),
+                                   far=show_far.get(), font=label_font, korean=korean)
+            elif show_boxes.get() and yolo_fresh:
                 ipc_view.overlay(shown_image, yolo, width/send_width, names=show_names.get(), far=show_far.get(),
                                  font=label_font, korean=korean)
             blk = link.block_snapshot()
@@ -1142,6 +1315,19 @@ def show_window(args, camera, link, stop, settings):
             view.image = ImageTk.PhotoImage(shown_image)
             view.configure(image=view.image, width=0, height=0, text='')
             link.rates['display'].tick()
+            if synced is not None:
+                # 촬영 → 화면(ms). amr 창(장면 처리 끝에 그림)과 비교하는 값.
+                link.box_delays['display'].append((time.time_ns()-packet[2])/1e6)
+            if save_request:
+                save_request.clear()
+                folder = args.output_dir/'snapshots'
+                folder.mkdir(exist_ok=True)
+                name = f"{datetime.now().strftime('%H%M%S_%f')}_{packet[2]}"
+                shown_image.save(folder/f'{name}.png')
+                cv2.imwrite(str(folder/f'{name}_raw.png'), packet[3])
+                (folder/f'{name}.json').write_text(json.dumps(dict(stamp_ns=packet[2], synced=synced is not None, objects=synced or yolo or [],
+                    block=link.block_snapshot().get('item')), ensure_ascii=False, default=str), encoding='utf-8')
+                print(f'화면 저장: {folder/name}.png', flush=True)
         elif packet is None and shown == -1:
             view.configure(text='카메라 연결 대기')
         # 글자 패널은 초당 4번만 다시 쓴다(매번 쓰면 영상 갱신이 초당 9번까지 떨어짐).
@@ -1271,7 +1457,11 @@ def show_window(args, camera, link, stop, settings):
                       f"설정: {PATH_NAME if query_set == 'vlm_path' else V2_NAME if query_set == 'vlm_amr_v2' else V1_NAME if v1 else MODE_NAMES[mode]}"])
         information.configure(state='normal')
         information.delete('1.0','end')
-        information.insert('1.0','\n'.join(lines))
+        if query_set == 'vlm_path':
+            for text, tag in panel_vlm_path(now, result, has_states, connection):
+                information.insert('end', text+'\n', (tag,) if tag else ())
+        else:
+            information.insert('1.0','\n'.join(lines))
         information.configure(state='disabled')
         if args.snapshot and not captured_snapshot and valid:
             try:

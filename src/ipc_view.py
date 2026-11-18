@@ -107,6 +107,65 @@ def overlay(image, objects, scale, names=True, far=False, near_m=3.0, font=None,
     return count
 
 
+SIGNS = np.array([[x, y, z] for x in (-1, 1) for y in (-1, 1) for z in (-1, 1)], np.float32)
+EDGES = [(a, b) for a in range(8) for b in range(a + 1, 8) if bin(a ^ b).count('1') == 1]
+
+
+def box_corners(box, k, scale=1.):
+    """amr 3D 상자(중심, 회전 행렬(열 = 상자 축), 크기, 원본 광학 좌표 m) → 화면 화소 8점. 카메라 앞 0.2 m 안쪽 점이 있으면 None.
+    amr 창(preview.box_corners_px)과 같은 계산."""
+    center, rot, size = box
+    corners = center + (SIGNS * (size / 2)) @ rot.T
+    if (corners[:, 2] <= .2).any():
+        return None
+    return np.stack([corners[:, 0] * k[0] / corners[:, 2] + k[2], corners[:, 1] * k[4] / corners[:, 2] + k[5]], 1) * scale
+
+
+def overlay3d(image, objects, boxes, k, scale3d, scale2d, names=True, far=False, near_m=3.0, font=None, korean=True):
+    """3D 상자가 있는 물체는 12모서리로, 없는 물체(점 부족·너무 가까움)는 overlay처럼 사각형으로 그린다(11/18).
+    objects bbox는 전송 영상 좌표(scale2d로 화면), 3D 상자는 원본 카메라 K 기준(scale3d로 화면)."""
+    draw = ImageDraw.Draw(image)
+    flat, count = [], 0
+    for o in objects:
+        uv = box_corners(boxes[o['id']], k, scale3d) if boxes and o.get('id') in boxes else None
+        if uv is None:
+            flat.append(o)
+            continue
+        d = distance(o)
+        is_near = d is not None and d <= near_m
+        if not far and d is not None and not is_near:
+            continue
+        color = COLORS[kind(o['class_id'])]
+        for a, b in EDGES:
+            draw.line([tuple(uv[a]), tuple(uv[b])], fill=color, width=3 if is_near or d is None else 1)
+        count += 1
+        if names:
+            text = label(o['class_id'], korean) + score_text(o, korean) + track_tag(o) + (f' {d:.1f}m' if d is not None else '')
+            x, y = max(0, float(uv[:, 0].min())), max(0, float(uv[:, 1].min()) - 20)
+            left, top, right, bottom = draw.textbbox((x + 3, y + 1), text, font=font)
+            draw.rectangle([left - 3, top - 1, right + 3, bottom + 1], fill=color)
+            draw.text((x + 3, y + 1), text, fill=(255, 255, 255), font=font)
+    return count + overlay(image, flat, scale2d, names=names, far=far, near_m=near_m, font=font, korean=korean)
+
+
+def segment_blend(picture, grid, objects, far=False, near_m=3.0, alpha=.45):
+    """amr 칸 번호 영상(값 v = objects[v-1], detections 순서)으로 물체 영역을 종류 색으로 반투명 칠한다(BGR 영상, 11/18).
+    amr 창의 3D 분할 색칠과 같은 뜻(칸 4 px). far가 거짓이면 near_m 밖 물체는 칠하지 않는다."""
+    lut = np.zeros((len(objects) + 1, 3), np.uint8)
+    use = np.zeros(len(objects) + 1, bool)
+    for i, o in enumerate(objects, 1):
+        d = distance(o)
+        if far or d is None or d <= near_m:
+            lut[i], use[i] = COLORS[kind(o['class_id'])][::-1], True
+    cells = np.where(grid <= len(objects), grid, 0)
+    h, w = picture.shape[:2]
+    cells = cv2.resize(cells.astype(np.uint16), (w, h), interpolation=cv2.INTER_NEAREST)
+    mask = use[cells]
+    out = picture.copy()
+    out[mask] = (picture[mask] * (1 - alpha) + lut[cells][mask] * alpha).astype(np.uint8)
+    return out
+
+
 class Trails:
     """YOLO 추적 물체(id t<번호>)가 지나온 박스 중심선. amr 창과 같이 최근 30개 점을 쓴다."""
     def __init__(self, length=30, keep_s=2.0):
@@ -134,8 +193,9 @@ class Trails:
 
 
 # 화면 보기 단축키: 영문·한글 입력 상태 모두 받는다.
-VIEW_KEYS = dict(b='boxes', n='names', w='region', p='path', d='depth', f='far')
-VIEW_KEYS.update({'ㅠ': 'boxes', 'ㅜ': 'names', 'ㅈ': 'region', 'ㅔ': 'path', 'ㅇ': 'depth', 'ㄹ': 'far'})
+VIEW_KEYS = dict(b='boxes', n='names', w='region', p='path', d='depth', f='far', o='box3d', l='segment', t='trails', s='save')
+VIEW_KEYS.update({'ㅠ': 'boxes', 'ㅜ': 'names', 'ㅈ': 'region', 'ㅔ': 'path', 'ㅇ': 'depth', 'ㄹ': 'far', 'ㅐ': 'box3d', 'ㅣ': 'segment',
+                  'ㅅ': 'trails', 'ㄴ': 'save'})
 
 
 def view_key(char):
@@ -154,13 +214,15 @@ def direction(center_x, width):
     return '왼쪽' if ratio < 1 / 3 else ('오른쪽' if ratio > 2 / 3 else '가운데')
 
 
-def object_rows(objects, image_width=512, limit=8):
-    """오른쪽 패널용 문장 목록(가까운 순, 거리 모르면 뒤로)과 전체 수."""
+def object_rows(objects, image_width=512, limit=8, categories=None):
+    """오른쪽 패널용 문장 목록(가까운 순, 거리 모르면 뒤로)과 전체 수. categories: id → 2B 분류 글자(이름 없는 물체에 괄호로)."""
     ordered = sorted(objects, key=lambda o: (distance(o) is None, distance(o) or 0.0))
     rows = []
     for o in ordered[:limit]:
         d = distance(o)
-        rows.append(f"{label(o['class_id'])}{track_tag(o)}  {f'{d:.1f}m' if d is not None else '거리 없음'}  {direction(o['bbox'][0], image_width)}")
+        cat = (categories or {}).get(o.get('id'))
+        name = label(o['class_id']) + (f'({cat})' if cat and kind(o['class_id']) == 'obstacle' else '')
+        rows.append(f"{name}{score_text(o)}{track_tag(o)}  {f'{d:.1f}m' if d is not None else '거리 없음'}  {direction(o['bbox'][0], image_width)}")
     return rows, len(objects)
 
 
