@@ -556,6 +556,11 @@ class Link:
             ko = (self.situation_ko.get(item.get('request_id')) or {}).get(key + '_ko')
         return ko or (item.get('answer') or {}).get(key)
 
+    def sent_png_near(self, stamp, slop_ns=5e8):
+        """stamp(ns)에 가장 가까운 보낸 PNG(slop_ns 안, 최근 40장). 없으면 None. 이벤트 원본 사진용(11/20)."""
+        near = min(self.sent_pngs, key=lambda s: abs(s-stamp), default=None)
+        return self.sent_pngs.get(near) if near is not None and abs(near-stamp) <= slop_ns else None
+
     def walls_snapshot(self):
         """(수신 시각 monotonic, 벽 상자 목록)."""
         with self.lock:
@@ -681,11 +686,17 @@ class Link:
                             folder.mkdir(parents=True)
                             if image:
                                 (folder/'last_frame.png').write_bytes(base64.b64decode(image))
+                            # 원본(11/20, ACS 요청): Jetson 사진은 대상 번호 상자를 그린 것(marked 있을 때). 상자 없는 원본은
+                            # IPC가 Jetson에 보낸 같은 촬영 시각 사진. 상자가 없었으면 Jetson 사진이 곧 원본이라 따로 안 붙임.
+                            original = self.sent_png_near(stamp) if item.get('marked') else None
+                            if original is not None:
+                                (folder/'raw_frame.png').write_bytes(original)
                             answer = item.get('answer') or {}
                             event = dict(schema_version=1, kind='abnormal', time=datetime.now().astimezone().isoformat(timespec='milliseconds'), stamp_ns=stamp,
                                          source_id=self.source, see=answer.get('see'), implication=answer.get('implication'),
                                          situation=answer.get('situation'), expected=answer.get('expected'),
                                          target=item.get('target'), image=str(folder/'last_frame.png') if image else None,
+                                         image_raw=str(folder/'raw_frame.png') if original is not None else None,
                                          block_event_id=blocks.active_block())
                             (folder/'event.json').write_text(json.dumps(dict(event, raw=item), ensure_ascii=False, indent=1))
                             event_pub.publish(String(data=json.dumps(event, ensure_ascii=False)))
@@ -739,18 +750,29 @@ class Link:
                             block_folders.popitem(last=False)
                         import numpy as np
                         # 막힘 판정 시각에 가장 가까운 보낸 사진(0.5초 안). amr 판정 시각은 카메라 촬영 시각이라 보낸 사진과 같은 시계다.
+                        # 사진 고르기(11/20): 1) Jetson에 보낸 사진(4B가 본 것과 같음) 0.5초 안 → 2) 없으면(Jetson 꺼짐·전송 드묾)
+                        # IPC 카메라 버퍼(최근 frame_buffer장, Jetson과 무관)에서 가장 가까운 프레임을 전송과 같은 512 크기로 인코딩.
                         stamp = ev.get('stamp_ns') or 0
-                        near = min(self.sent_pngs, key=lambda s: abs(s-stamp), default=None)
-                        raw = self.sent_pngs.get(near) if near is not None and abs(near-stamp) <= 5e8 else None
+                        raw, ev['image_source'] = self.sent_png_near(stamp), 'sent'
+                        if raw is None:
+                            frames = getattr(self.camera, 'recent_frames', lambda: [])()
+                            near = min(frames, key=lambda f: abs(f[2]-stamp), default=None)
+                            # 2초: IPC가 카메라 토픽을 잠깐 못 받으면(부하) 0.5초 안 프레임이 없다. 막힘은 5초 넘게 버틴 장애물이라 2초 전 사진에도 보인다.
+                            if near is not None and abs(near[2]-stamp) <= 2e9:
+                                raw, ev['image_source'] = encode_image(near[3]), 'camera'
+                            else:
+                                ev['image_source'] = 'none'
                         if raw is not None:
                             picture = cv2.imdecode(np.frombuffer(raw, np.uint8), cv2.IMREAD_COLOR)
-                            boxes = [o.get('bbox') for o in ev.get('objects') or []]
-                            for box in [b for b in boxes if b] if picture is not None else []:
-                                x, y, w, h = box
+                            boxes = [b for b in (o.get('bbox') for o in ev.get('objects') or []) if b] if picture is not None else []
+                            for x, y, w, h in boxes:
                                 cv2.rectangle(picture, (int(x-w/2), int(y-h/2)), (int(x+w/2), int(y+h/2)), (40, 40, 255), 3)
                             if picture is not None:
                                 cv2.imwrite(str(folder/'last_frame.png'), picture)
                                 ev['image'] = str(folder/'last_frame.png')
+                                if boxes:  # 원본(11/20, ACS 요청): 상자를 그렸으면 그리기 전 사진도 붙임
+                                    (folder/'raw_frame.png').write_bytes(raw)
+                                    ev['image_raw'] = str(folder/'raw_frame.png')
                     folder = block_folders.get(eid)
                     if folder is not None:
                         with (folder/'events.jsonl').open('a') as f:

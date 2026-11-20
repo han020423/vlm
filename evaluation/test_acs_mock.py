@@ -120,6 +120,36 @@ class AcsTests(unittest.TestCase):
         self.assertEqual(sent[0]['serial_number'], 'HA-AMR-001')
         self.assertIn('delivery_id', sent[0])
 
+    def test_raw_and_marked_images(self):
+        """사진 두 장(11/20): image = 후처리본 → image_png_b64, image_raw = 원본 → image_raw_png_b64. 가짜 ACS는 따로 저장."""
+        marked, raw = Path(self.tmp.name) / 'last_frame.png', Path(self.tmp.name) / 'raw_frame.png'
+        marked.write_bytes(PNG)
+        raw.write_bytes(PNG + b'raw')
+        body = F.to_acs(dict(kind='abnormal', stamp_ns=9, see='x', image=str(marked), image_raw=str(raw)))
+        self.assertEqual(base64.b64decode(body['image_png_b64']), PNG)
+        self.assertEqual(base64.b64decode(body['image_raw_png_b64']), PNG + b'raw')
+        self.assertNotIn('image_raw', body)
+        self.assertNotIn('image_raw_png_b64', F.to_acs(dict(kind='abnormal', image=str(marked))))  # 원본이 없으면 하나만
+        self.assertEqual(F.post(self.url + '/events', body), 200)
+        page = urllib.request.urlopen(self.url + '/').read().decode('utf-8')
+        self.assertIn('/images/00001.png', page)
+        self.assertIn('/images/00001_raw.png', page)
+        self.assertEqual(urllib.request.urlopen(self.url + '/images/00001_raw.png').read(), PNG + b'raw')
+        row = json.loads((Path(self.tmp.name) / 'acs' / 'events.jsonl').read_text(encoding='utf-8').splitlines()[0])
+        self.assertNotIn('image_raw_png_b64', row['event'])
+
+    def test_sent_png_near(self):
+        """IPC Link.sent_png_near: 0.5초 안 가장 가까운 보낸 사진(이벤트 원본용)."""
+        from collections import OrderedDict
+        from scripts.ipc_vlm import Link
+        link = type('L', (), {})()
+        link.sent_pngs = OrderedDict([(1_000_000_000, b'a'), (1_400_000_000, b'b')])
+        self.assertEqual(Link.sent_png_near(link, 1_350_000_000), b'b')
+        self.assertEqual(Link.sent_png_near(link, 1_000_000_000), b'a')
+        self.assertIsNone(Link.sent_png_near(link, 2_000_000_000))
+        link.sent_pngs = OrderedDict()
+        self.assertIsNone(Link.sent_png_near(link, 1))
+
     def test_bad_request(self):
         req = urllib.request.Request(self.url + '/events', data=b'[1,2]', method='POST')
         with self.assertRaises(urllib.error.HTTPError) as cm:

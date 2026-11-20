@@ -2,7 +2,8 @@
 """IPC 이벤트를 ACS로 넘기는 노드(11/17, ACS 형식 정해지기 전 시험판).
 
 <prefix>/event(std_msgs/String JSON: 막힘 blocked·still_blocked·cleared·blocked_detail, 4B abnormal)를 받아
---acs-url로 HTTP POST(JSON)한다. 이벤트의 image(IPC 결과 폴더의 사진 경로)가 있으면 사진을 image_png_b64로 붙인다.
+--acs-url로 HTTP POST(JSON)한다. 이벤트의 image(IPC 결과 폴더의 사진 경로)가 있으면 사진을 image_png_b64로,
+image_raw(상자 그리기 전 원본, 11/20)가 있으면 image_raw_png_b64로 붙인다.
 
 끊김 대비(11/18): 받은 이벤트는 먼저 --outbox 폴더에 파일 하나로 저장하고, 보내기에 성공하면 지운다.
 실패하면 순서를 지킨 채(앞 이벤트가 갈 때까지 뒤 이벤트는 기다림) 1·2·4…초, 최대 --max-wait-s 간격으로 계속 다시 보낸다.
@@ -45,9 +46,11 @@ def to_acs(event, identity=None):
     out = dict(event, **(identity or {}))
     if 'time' in out:
         out['time'] = with_timezone(out['time'])
-    path = out.pop('image', None)
-    if path and Path(path).is_file():
-        out['image_png_b64'] = base64.b64encode(Path(path).read_bytes()).decode()
+    # 사진(11/20 ACS 요청): image = 후처리본(상자 그린 것, 상자가 없으면 원본), image_raw = 상자 그리기 전 원본(상자를 그렸을 때만)
+    for key, field in (('image', 'image_png_b64'), ('image_raw', 'image_raw_png_b64')):
+        path = out.pop(key, None)
+        if path and Path(path).is_file():
+            out[field] = base64.b64encode(Path(path).read_bytes()).decode()
     return out
 
 

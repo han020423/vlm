@@ -29,12 +29,14 @@ class Store:
     def add(self, event):
         with self.lock:
             n = len(self.rows) + 1
-            image = event.pop('image_png_b64', None)
-            row = dict(n=n, received=datetime.now().isoformat(timespec='milliseconds'), event=event, image=None)
-            if image:
-                name = f'{n:05d}.png'
-                (self.out / 'images' / name).write_bytes(base64.b64decode(image))
-                row['image'] = name
+            row = dict(n=n, received=datetime.now().isoformat(timespec='milliseconds'), event=event, image=None, image_raw=None)
+            # image_png_b64 = 후처리본(상자), image_raw_png_b64 = 원본(11/20). 파일로 빼고 이벤트에는 남기지 않음
+            for field, key, suffix in (('image_png_b64', 'image', ''), ('image_raw_png_b64', 'image_raw', '_raw')):
+                image = event.pop(field, None)
+                if image:
+                    name = f'{n:05d}{suffix}.png'
+                    (self.out / 'images' / name).write_bytes(base64.b64decode(image))
+                    row[key] = name
             self.rows.append(row)
             self.log.write(json.dumps(row, ensure_ascii=False) + '\n')
             return n
@@ -65,7 +67,8 @@ class Store:
             # 한국어(*_ko, 11/20 event_translator)가 있으면 아래에 같이 보임
             judge = '<br>'.join(f'{k}: {e(str(detail.get(k)))}' + (f'<br>&nbsp;&nbsp;→ {e(str(detail[k + "_ko"]))}' if detail.get(k + '_ko') else '')
                                 for k in ('see', 'implication', 'situation') if detail.get(k))
-            img = (f'<a href="/images/{r["image"]}"><img src="/images/{r["image"]}" width="160"></a>' if r['image'] else '')
+            img = ' '.join(f'<a href="/images/{r[k]}"><img src="/images/{r[k]}" width="160" title="{t}"></a>'
+                           for k, t in (('image', '후처리'), ('image_raw', '원본')) if r.get(k))
             robot = ' '.join(str(ev[k]) for k in ('manufacturer', 'serial_number') if ev.get(k)) or '(없음)'
             out.append(f'<tr><td>{r["n"]}</td><td>{e(r["received"][11:])}</td><td>{e(robot)}</td><td>{e(str(ev.get("time") or ""))}</td>'
                        f'<td>{e(KINDS.get(ev.get("kind"), str(ev.get("kind"))))}</td>'
