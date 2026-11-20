@@ -1,0 +1,200 @@
+{"field": "see", "kind": "abnormal", "text": "Puddle on floor near rack", "ko": "랙 근처 바닥에 물웅덩이"}
+{"field": "see", "kind": "abnormal", "text": "Oil spill across aisle, no people nearby", "ko": "통로를 가로질러 기름 쏟아짐, 근처에 사람 없음"}
+{"field": "see", "kind": "abnormal", "text": "Liquid leaking from pallet of drums", "ko": "드럼통 팔레트에서 액체가 새고 있음"}
+{"field": "see", "kind": "abnormal", "text": "Wet floor near loading dock, warning sign present", "ko": "하역장 근처 젖은 바닥, 경고 표지판 있음"}
+{"field": "see", "kind": "abnormal", "text": "Unknown liquid on floor, spreading toward aisle", "ko": "바닥에 알 수 없는 액체, 통로 쪽으로 번지는 중"}
+{"field": "see", "kind": "abnormal", "text": "Spilled water by cart, mop nearby", "ko": "카트 옆에 쏟아진 물, 근처에 걸레"}
+{"field": "see", "kind": "abnormal", "text": "Clear liquid pooling under conveyor", "ko": "컨베이어 아래에 투명한 액체가 고여 있음"}
+{"field": "see", "kind": "abnormal", "text": "Dark oil stain beside forklift", "ko": "지게차 옆에 검은 기름 얼룩"}
+{"field": "see", "kind": "abnormal", "text": "Pipe leaking water onto boxes", "ko": "배관에서 상자 위로 물이 새고 있음"}
+{"field": "see", "kind": "abnormal", "text": "Ceiling leak, water dripping onto floor", "ko": "천장에서 샘, 바닥으로 물이 떨어지는 중"}
+{"field": "see", "kind": "abnormal", "text": "Broken bottle, liquid and shattered glass on floor", "ko": "깨진 병, 바닥에 액체와 깨진 유리"}
+{"field": "see", "kind": "abnormal", "text": "Person lying on floor in aisle", "ko": "통로 바닥에 누워 있는 사람"}
+{"field": "see", "kind": "abnormal", "text": "Worker collapsed beside rack", "ko": "랙 옆에 쓰러진 작업자"}
+{"field": "see", "kind": "abnormal", "text": "Person sitting on floor, holding leg", "ko": "바닥에 앉아 다리를 붙잡고 있는 사람"}
+{"field": "see", "kind": "abnormal", "text": "Fallen worker near ladder, tools scattered", "ko": "사다리 근처에 넘어진 작업자, 흩어진 공구"}
+{"field": "see", "kind": "abnormal", "text": "Person trapped under fallen boxes", "ko": "넘어진 상자 아래에 갇힌 사람"}
+{"field": "see", "kind": "abnormal", "text": "Worker's arm stuck in conveyor", "ko": "컨베이어에 끼인 작업자 팔"}
+{"field": "see", "kind": "abnormal", "text": "Person lying still, not responding", "ko": "가만히 누워 있는 사람, 반응 없음"}
+{"field": "see", "kind": "abnormal", "text": "Target is person on floor; cart nearby", "ko": "대상은 바닥에 있는 사람; 근처에 카트"}
+{"field": "see", "kind": "abnormal", "text": "Smoke rising from electrical panel", "ko": "배전반에서 연기가 피어오름"}
+{"field": "see", "kind": "abnormal", "text": "Small fire near pallet stack", "ko": "팔레트 더미 근처에 작은 불"}
+{"field": "see", "kind": "abnormal", "text": "Sparks from machine, no worker nearby", "ko": "기계에서 불꽃 튐, 근처에 작업자 없음"}
+{"field": "see", "kind": "abnormal", "text": "Flames behind shelves, smoke in aisle", "ko": "선반 뒤에 불꽃, 통로에 연기"}
+{"field": "see", "kind": "abnormal", "text": "Smoking battery on charger", "ko": "충전기 위에 연기가 나는 배터리"}
+{"field": "see", "kind": "abnormal", "text": "Thick smoke filling hallway", "ko": "복도를 채운 짙은 연기"}
+{"field": "see", "kind": "abnormal", "text": "Burning box near wall", "ko": "벽 근처에 타고 있는 상자"}
+{"field": "see", "kind": "abnormal", "text": "Sparks near extension cord on floor", "ko": "바닥의 연장선 근처에 불꽃 튐"}
+{"field": "see", "kind": "abnormal", "text": "Oil leaking from forklift, stain spreading", "ko": "지게차에서 기름이 새고 있음, 얼룩이 번지는 중"}
+{"field": "see", "kind": "abnormal", "text": "Wet floor, no warning sign", "ko": "젖은 바닥, 경고 표지판 없음"}
+{"field": "see", "kind": "abnormal", "text": "Person kneeling beside injured worker", "ko": "다친 작업자 옆에 무릎 꿇은 사람"}
+{"field": "see", "kind": "abnormal", "text": "Worker on floor under pallet jack", "ko": "팔레트 잭 아래 바닥에 있는 작업자"}
+{"field": "see", "kind": "abnormal", "text": "Person slumped against rack", "ko": "랙에 기대어 축 늘어진 사람"}
+{"field": "see", "kind": "abnormal", "text": "Fallen person and spilled liquid near desk", "ko": "책상 근처에 넘어진 사람과 쏟아진 액체"}
+{"field": "see", "kind": "abnormal", "text": "Water spread across aisle, cart stopped", "ko": "통로를 가로질러 퍼진 물, 멈춰 있는 카트"}
+{"field": "see", "kind": "abnormal", "text": "Bucket tipped over, water on floor", "ko": "넘어진 양동이, 바닥에 물"}
+{"field": "see", "kind": "abnormal", "text": "Leaking drum on pallet, floor stained", "ko": "팔레트 위에 새는 드럼통, 바닥에 얼룩"}
+{"field": "see", "kind": "abnormal", "text": "Smoke near conveyor, no flame seen", "ko": "컨베이어 근처에 연기, 불꽃 보이지 않음"}
+{"field": "see", "kind": "abnormal", "text": "Target is forklift; oil spill beneath", "ko": "대상은 지게차; 아래에 기름 쏟아짐"}
+{"field": "see", "kind": "abnormal", "text": "Person stuck between rack and pallet", "ko": "랙과 팔레트 사이에 끼인 사람"}
+{"field": "see", "kind": "abnormal", "text": "Injured worker sitting by forklift", "ko": "지게차 옆에 앉아 있는 다친 작업자"}
+{"field": "see", "kind": "abnormal", "text": "Person lying face down near door", "ko": "문 근처에 엎드려 누워 있는 사람"}
+{"field": "see", "kind": "abnormal", "text": "Office floor wet near water dispenser", "ko": "정수기 근처 사무실 바닥이 젖어 있음"}
+{"field": "see", "kind": "abnormal", "text": "Coffee spilled under desk", "ko": "책상 아래에 커피 쏟아짐"}
+{"field": "see", "kind": "abnormal", "text": "Fire extinguisher on floor, smoke nearby", "ko": "바닥에 소화기, 근처에 연기"}
+{"field": "see", "kind": "abnormal", "text": "Sparks from welding area, no barrier", "ko": "용접 구역에서 불꽃 튐, 차단봉 없음"}
+{"field": "see", "kind": "abnormal", "text": "Person waving arms on floor", "ko": "바닥에서 팔을 흔드는 사람"}
+{"field": "see", "kind": "abnormal", "text": "Caution tape around oil spill", "ko": "기름이 쏟아진 곳 주변에 안전 테이프"}
+{"field": "see", "kind": "normal", "text": "Forklift moving through aisle", "ko": "통로를 따라 움직이는 지게차"}
+{"field": "see", "kind": "normal", "text": "Goods stored on racks, aisle clear", "ko": "랙에 보관된 화물, 통로 비어 있음"}
+{"field": "see", "kind": "normal", "text": "Worker scanning boxes at shelf", "ko": "선반에서 상자를 스캔하는 작업자"}
+{"field": "see", "kind": "normal", "text": "Pallets stacked beside aisle", "ko": "통로 옆에 쌓인 팔레트"}
+{"field": "see", "kind": "normal", "text": "Clear aisle between tall racks", "ko": "높은 랙 사이 비어 있는 통로"}
+{"field": "see", "kind": "normal", "text": "Person walking past rack", "ko": "랙 옆을 지나가는 사람"}
+{"field": "see", "kind": "normal", "text": "Worker pushing cart along aisle", "ko": "통로를 따라 카트를 미는 작업자"}
+{"field": "see", "kind": "normal", "text": "Boxes wrapped in shrink wrap on pallet", "ko": "팔레트 위에 랩으로 감싼 상자"}
+{"field": "see", "kind": "normal", "text": "Conveyor running, packages moving", "ko": "작동 중인 컨베이어, 움직이는 택배 상자"}
+{"field": "see", "kind": "normal", "text": "Worker picking items from shelf", "ko": "선반에서 물건을 꺼내는 작업자"}
+{"field": "see", "kind": "normal", "text": "Target is rack; boxes neatly stored", "ko": "대상은 랙; 상자가 가지런히 보관됨"}
+{"field": "see", "kind": "normal", "text": "Forklift parked at loading dock", "ko": "하역장에 세워진 지게차"}
+{"field": "see", "kind": "normal", "text": "Two workers talking near rack", "ko": "랙 근처에서 이야기하는 작업자 두 명"}
+{"field": "see", "kind": "normal", "text": "Empty pallets stacked near wall", "ko": "벽 근처에 쌓인 빈 팔레트"}
+{"field": "see", "kind": "normal", "text": "Person at desk, monitor on", "ko": "책상에 있는 사람, 모니터 켜져 있음"}
+{"field": "see", "kind": "normal", "text": "Hand truck loaded with boxes beside aisle", "ko": "통로 옆에 상자를 실은 핸드 트럭"}
+{"field": "see", "kind": "normal", "text": "Traffic cones at aisle end, floor dry", "ko": "통로 끝에 라바콘, 바닥 마름"}
+{"field": "see", "kind": "normal", "text": "Worker checking labels on cargo", "ko": "화물 라벨을 확인하는 작업자"}
+{"field": "see", "kind": "normal", "text": "Labeled boxes on lower shelves", "ko": "아래 선반에 라벨이 붙은 상자"}
+{"field": "see", "kind": "normal", "text": "Worker driving forklift with load", "ko": "화물을 싣고 지게차를 운전하는 작업자"}
+{"field": "implication", "kind": "abnormal", "text": "Wet floor may cause slipping", "ko": "젖은 바닥 때문에 미끄러질 수 있음"}
+{"field": "implication", "kind": "abnormal", "text": "Oil spill makes aisle slippery", "ko": "기름이 쏟아져 통로가 미끄러움"}
+{"field": "implication", "kind": "abnormal", "text": "Puddle may cause AMR wheels to slip", "ko": "물웅덩이로 AMR 바퀴가 미끄러질 수 있음"}
+{"field": "implication", "kind": "abnormal", "text": "Leak may damage stored goods", "ko": "샘으로 보관된 화물이 손상될 수 있음"}
+{"field": "implication", "kind": "abnormal", "text": "Unknown liquid may be hazardous", "ko": "알 수 없는 액체가 위험할 수 있음"}
+{"field": "implication", "kind": "abnormal", "text": "Slippery floor, risk of falls", "ko": "미끄러운 바닥, 넘어질 위험"}
+{"field": "implication", "kind": "abnormal", "text": "Spilled liquid blocks path, needs cleanup", "ko": "쏟아진 액체가 경로를 막고 있음, 청소 필요"}
+{"field": "implication", "kind": "abnormal", "text": "Person may be injured, needs help", "ko": "사람이 다쳤을 수 있음, 도움 필요"}
+{"field": "implication", "kind": "abnormal", "text": "Collapsed worker needs immediate help", "ko": "쓰러진 작업자에게 당장 도움 필요"}
+{"field": "implication", "kind": "abnormal", "text": "Person on floor may be unconscious", "ko": "바닥의 사람이 의식이 없을 수 있음"}
+{"field": "implication", "kind": "abnormal", "text": "Fallen person blocks aisle, check now", "ko": "넘어진 사람이 통로를 막고 있음, 바로 확인 필요"}
+{"field": "implication", "kind": "abnormal", "text": "Worker holding leg, possible injury", "ko": "다리를 붙잡은 작업자, 부상 가능성 있음"}
+{"field": "implication", "kind": "abnormal", "text": "Trapped person cannot move, needs help", "ko": "갇힌 사람이 움직일 수 없음, 도움 필요"}
+{"field": "implication", "kind": "abnormal", "text": "No response from person, check now", "ko": "사람에게서 반응 없음, 바로 확인 필요"}
+{"field": "implication", "kind": "abnormal", "text": "Stuck worker may be hurt", "ko": "끼인 작업자가 다쳤을 수 있음"}
+{"field": "implication", "kind": "abnormal", "text": "Smoke suggests possible fire", "ko": "연기로 보아 불이 났을 수 있음"}
+{"field": "implication", "kind": "abnormal", "text": "Fire may spread to nearby racks", "ko": "불이 근처 랙으로 번질 수 있음"}
+{"field": "implication", "kind": "abnormal", "text": "Sparks may ignite cardboard boxes", "ko": "튀는 불꽃으로 종이 상자에 불이 붙을 수 있음"}
+{"field": "implication", "kind": "abnormal", "text": "Smoke limits visibility in aisle", "ko": "연기로 통로 시야가 제한됨"}
+{"field": "implication", "kind": "abnormal", "text": "Burning battery may explode", "ko": "타고 있는 배터리가 폭발할 수 있음"}
+{"field": "implication", "kind": "abnormal", "text": "Electrical fault may cause fire", "ko": "전기 고장으로 불이 날 수 있음"}
+{"field": "implication", "kind": "abnormal", "text": "Flames block path ahead", "ko": "불꽃이 앞쪽 경로를 막고 있음"}
+{"field": "implication", "kind": "abnormal", "text": "Leak near cable may cause short circuit", "ko": "케이블 근처의 샘으로 합선이 생길 수 있음"}
+{"field": "implication", "kind": "abnormal", "text": "Water near outlet, electrical hazard", "ko": "콘센트 근처에 물, 전기 위험"}
+{"field": "implication", "kind": "abnormal", "text": "Oil on floor may make forklift skid", "ko": "바닥의 기름으로 지게차가 미끄러질 수 있음"}
+{"field": "implication", "kind": "abnormal", "text": "Glass and liquid may injure people", "ko": "유리와 액체로 사람이 다칠 수 있음"}
+{"field": "implication", "kind": "abnormal", "text": "Spilled oil not cleared, slipping hazard remains", "ko": "쏟아진 기름 치워지지 않음, 미끄러질 위험 남아 있음"}
+{"field": "implication", "kind": "abnormal", "text": "Person down, area needs attention", "ko": "사람이 쓰러져 있음, 구역 확인 필요"}
+{"field": "implication", "kind": "abnormal", "text": "Injured worker may need medical help", "ko": "다친 작업자에게 의료 도움이 필요할 수 있음"}
+{"field": "implication", "kind": "abnormal", "text": "Path blocked by fallen person", "ko": "넘어진 사람으로 경로가 막힘"}
+{"field": "implication", "kind": "abnormal", "text": "Drum leak may contaminate floor", "ko": "드럼통 샘으로 바닥이 오염될 수 있음"}
+{"field": "implication", "kind": "abnormal", "text": "Spreading liquid may reach conveyor", "ko": "번지는 액체가 컨베이어까지 닿을 수 있음"}
+{"field": "implication", "kind": "abnormal", "text": "Smoke may harm workers nearby", "ko": "연기가 근처 작업자에게 해로울 수 있음"}
+{"field": "implication", "kind": "abnormal", "text": "No warning sign, slipping risk unmarked", "ko": "경고 표지판 없음, 미끄러질 위험이 표시되지 않음"}
+{"field": "implication", "kind": "abnormal", "text": "Wet aisle unsafe for AMR", "ko": "젖은 통로가 AMR에 안전하지 않음"}
+{"field": "implication", "kind": "abnormal", "text": "Fire near exit may block escape", "ko": "출구 근처의 불이 대피를 막을 수 있음"}
+{"field": "implication", "kind": "abnormal", "text": "Sparks near cord, fire hazard", "ko": "전선 근처에 불꽃 튐, 불이 날 위험"}
+{"field": "implication", "kind": "abnormal", "text": "Leaking pipe may flood aisle", "ko": "새는 배관으로 통로가 물에 잠길 수 있음"}
+{"field": "implication", "kind": "abnormal", "text": "Person sitting on floor may need help", "ko": "바닥에 앉아 있는 사람에게 도움이 필요할 수 있음"}
+{"field": "implication", "kind": "abnormal", "text": "Fallen worker and ladder block aisle", "ko": "넘어진 작업자와 사다리가 통로를 막고 있음"}
+{"field": "implication", "kind": "abnormal", "text": "Worker trapped under load, needs help", "ko": "화물 아래에 갇힌 작업자, 도움 필요"}
+{"field": "implication", "kind": "abnormal", "text": "Smoke source unknown, check now", "ko": "연기 출처 알 수 없음, 바로 확인 필요"}
+{"field": "implication", "kind": "abnormal", "text": "Coffee spill may damage cables under desk", "ko": "쏟아진 커피로 책상 아래 케이블이 손상될 수 있음"}
+{"field": "implication", "kind": "abnormal", "text": "Oil leak suggests forklift fault", "ko": "기름 샘으로 보아 지게차 고장일 수 있음"}
+{"field": "implication", "kind": "abnormal", "text": "Floor too slippery for safe travel", "ko": "바닥이 너무 미끄러워 안전하게 주행하기 어려움"}
+{"field": "implication", "kind": "abnormal", "text": "Puddle hides floor markings", "ko": "물웅덩이가 바닥 표시를 가림"}
+{"field": "implication", "kind": "abnormal", "text": "Unresponsive person needs attention", "ko": "반응 없는 사람, 확인 필요"}
+{"field": "implication", "kind": "normal", "text": "No hazards, aisle safe to pass", "ko": "위험 없음, 통로 지나가기 안전함"}
+{"field": "implication", "kind": "normal", "text": "Forklift may cross path ahead", "ko": "지게차가 앞쪽 경로를 가로지를 수 있음"}
+{"field": "implication", "kind": "normal", "text": "Stored goods do not block aisle", "ko": "보관된 화물이 통로를 막지 않음"}
+{"field": "implication", "kind": "normal", "text": "Worker at rack, no obstruction", "ko": "랙에 있는 작업자, 장애물 없음"}
+{"field": "implication", "kind": "normal", "text": "Pallets beside aisle, path still clear", "ko": "통로 옆에 팔레트, 경로 여전히 비어 있음"}
+{"field": "implication", "kind": "normal", "text": "Person walking past may cross path", "ko": "지나가는 사람이 경로를 가로지를 수 있음"}
+{"field": "implication", "kind": "normal", "text": "Cart moving slowly, path remains clear", "ko": "카트가 천천히 움직임, 경로 계속 비어 있음"}
+{"field": "implication", "kind": "normal", "text": "Floor dry, no slipping risk", "ko": "바닥 마름, 미끄러질 위험 없음"}
+{"field": "implication", "kind": "normal", "text": "Normal operation, no immediate hazard", "ko": "정상 작업, 당장 위험 없음"}
+{"field": "implication", "kind": "normal", "text": "Worker scanning boxes, no hazard", "ko": "상자를 스캔하는 작업자, 위험 없음"}
+{"field": "implication", "kind": "normal", "text": "Racks stable, goods secured", "ko": "랙 안정적, 화물 고정됨"}
+{"field": "implication", "kind": "normal", "text": "Clear aisle allows safe passage", "ko": "비어 있는 통로로 안전하게 지나갈 수 있음"}
+{"field": "implication", "kind": "normal", "text": "Forklift traffic may slow travel", "ko": "지게차 통행으로 주행이 느려질 수 있음"}
+{"field": "implication", "kind": "normal", "text": "No obstacles between racks", "ko": "랙 사이에 장애물 없음"}
+{"field": "implication", "kind": "normal", "text": "Loading dock busy but orderly", "ko": "하역장 붐비지만 질서 있음"}
+{"field": "implication", "kind": "normal", "text": "Worker pushing cart may need space", "ko": "카트를 미는 작업자에게 공간이 필요할 수 있음"}
+{"field": "implication", "kind": "normal", "text": "Packages on conveyor, no risk to path", "ko": "컨베이어 위 택배 상자, 경로에 위험 없음"}
+{"field": "implication", "kind": "normal", "text": "Person at desk poses no obstruction", "ko": "책상에 있는 사람은 장애물이 아님"}
+{"field": "implication", "kind": "normal", "text": "No people or vehicles in aisle", "ko": "통로에 사람이나 차량 없음"}
+{"field": "implication", "kind": "normal", "text": "Stacked pallets stable, no tipping risk", "ko": "쌓인 팔레트 안정적, 넘어질 위험 없음"}
+{"field": "situation", "kind": "abnormal", "text": "Liquid spreading slowly, no cleanup yet", "ko": "액체가 천천히 번지는 중, 아직 청소 안 됨"}
+{"field": "situation", "kind": "abnormal", "text": "Leak ongoing, water still dripping", "ko": "샘 계속됨, 물이 계속 떨어지는 중"}
+{"field": "situation", "kind": "abnormal", "text": "Water spill not cleared, area unattended", "ko": "쏟아진 물 치워지지 않음, 구역을 지키는 사람 없음"}
+{"field": "situation", "kind": "abnormal", "text": "Person lying motionless, no one assisting", "ko": "사람이 움직임 없이 누워 있음, 돕는 사람 없음"}
+{"field": "situation", "kind": "abnormal", "text": "Worker fell, trying to stand up", "ko": "작업자 넘어짐, 일어나려는 중"}
+{"field": "situation", "kind": "abnormal", "text": "Person sitting on floor, clutching knee", "ko": "사람이 바닥에 앉아 무릎을 움켜쥐고 있음"}
+{"field": "situation", "kind": "abnormal", "text": "Worker trapped, calling for help", "ko": "작업자 갇힘, 도움을 요청하는 중"}
+{"field": "situation", "kind": "abnormal", "text": "Collapsed person, not responding, needs help", "ko": "쓰러진 사람, 반응 없음, 도움 필요"}
+{"field": "situation", "kind": "abnormal", "text": "Coworker helping fallen worker", "ko": "동료가 넘어진 작업자를 돕는 중"}
+{"field": "situation", "kind": "abnormal", "text": "Smoke increasing, no people nearby", "ko": "연기 늘어나는 중, 근처에 사람 없음"}
+{"field": "situation", "kind": "abnormal", "text": "Fire burning, spreading toward shelves", "ko": "불이 타고 있음, 선반 쪽으로 번지는 중"}
+{"field": "situation", "kind": "abnormal", "text": "Sparks continuing, machine still running", "ko": "불꽃 계속 튐, 기계 계속 작동 중"}
+{"field": "situation", "kind": "abnormal", "text": "Workers evacuating aisle, smoke present", "ko": "작업자들이 통로에서 대피하는 중, 연기 있음"}
+{"field": "situation", "kind": "abnormal", "text": "Worker using fire extinguisher on flames", "ko": "작업자가 불꽃에 소화기를 쓰는 중"}
+{"field": "situation", "kind": "abnormal", "text": "Fire out, smoke still visible", "ko": "불 꺼짐, 연기 아직 보임"}
+{"field": "situation", "kind": "abnormal", "text": "Puddle growing under leaking pipe", "ko": "새는 배관 아래 물웅덩이가 커지는 중"}
+{"field": "situation", "kind": "abnormal", "text": "Forklift stopped beside oil spill", "ko": "쏟아진 기름 옆에 지게차 멈춰 있음"}
+{"field": "situation", "kind": "abnormal", "text": "Worker mopping wet floor", "ko": "작업자가 젖은 바닥을 걸레질하는 중"}
+{"field": "situation", "kind": "abnormal", "text": "Aisle blocked by spilled liquid and caution tape", "ko": "쏟아진 액체와 안전 테이프로 통로 막힘"}
+{"field": "situation", "kind": "abnormal", "text": "Person stuck under shelf, no movement", "ko": "선반 아래 끼인 사람, 움직임 없음"}
+{"field": "situation", "kind": "abnormal", "text": "Injured worker waiting, no help yet", "ko": "다친 작업자가 기다리는 중, 아직 도움 없음"}
+{"field": "situation", "kind": "abnormal", "text": "Person down in aisle, others approaching", "ko": "통로에 사람 쓰러져 있음, 다른 사람들이 다가오는 중"}
+{"field": "situation", "kind": "abnormal", "text": "Smoke drifting from panel, no response", "ko": "배전반에서 연기가 흘러나오는 중, 대응 없음"}
+{"field": "situation", "kind": "abnormal", "text": "Leak stopped, floor still wet", "ko": "샘 멈춤, 바닥 아직 젖어 있음"}
+{"field": "situation", "kind": "abnormal", "text": "Unknown liquid, area not cordoned off", "ko": "알 수 없는 액체, 구역 통제 안 됨"}
+{"field": "situation", "kind": "abnormal", "text": "Fallen person blocking path, not moving", "ko": "넘어진 사람이 경로를 막고 있음, 움직이지 않음"}
+{"field": "situation", "kind": "abnormal", "text": "Oil spill blocking path, not cleared", "ko": "쏟아진 기름이 경로를 막고 있음, 치워지지 않음"}
+{"field": "situation", "kind": "abnormal", "text": "Water dripping from ceiling onto rack", "ko": "천장에서 랙 위로 물이 떨어지는 중"}
+{"field": "situation", "kind": "abnormal", "text": "Worker slipped on wet floor, sitting up", "ko": "작업자가 젖은 바닥에 미끄러짐, 일어나 앉는 중"}
+{"field": "situation", "kind": "abnormal", "text": "Person not moving after fall", "ko": "넘어진 뒤 사람이 움직이지 않음"}
+{"field": "situation", "kind": "abnormal", "text": "Smoke rising, alarm not visible", "ko": "연기가 피어오르는 중, 경보기 보이지 않음"}
+{"field": "situation", "kind": "abnormal", "text": "Sparks from cable, worker stepping back", "ko": "케이블에서 불꽃 튐, 작업자가 뒤로 물러나는 중"}
+{"field": "situation", "kind": "abnormal", "text": "Flames growing near pallet stack", "ko": "팔레트 더미 근처 불꽃이 커지는 중"}
+{"field": "situation", "kind": "abnormal", "text": "Person trapped behind fallen cargo", "ko": "넘어진 화물 뒤에 사람 갇힘"}
+{"field": "situation", "kind": "abnormal", "text": "Worker kneeling, hand pressed to head", "ko": "작업자가 무릎 꿇고 손으로 머리를 누르고 있음"}
+{"field": "situation", "kind": "abnormal", "text": "No movement from person on floor", "ko": "바닥에 있는 사람에게서 움직임 없음"}
+{"field": "situation", "kind": "abnormal", "text": "Liquid leak continues, no one responding", "ko": "액체 샘 계속됨, 대응하는 사람 없음"}
+{"field": "situation", "kind": "abnormal", "text": "Office floor flooded near sink", "ko": "싱크대 근처 사무실 바닥이 물에 잠김"}
+{"field": "situation", "kind": "abnormal", "text": "Person lying under desk, unresponsive", "ko": "책상 아래 누워 있는 사람, 반응 없음"}
+{"field": "situation", "kind": "abnormal", "text": "Smoke in office, people leaving", "ko": "사무실에 연기, 사람들이 나가는 중"}
+{"field": "situation", "kind": "abnormal", "text": "Forklift dripping oil while moving", "ko": "지게차가 움직이며 기름을 흘리는 중"}
+{"field": "situation", "kind": "abnormal", "text": "Spill being cleaned, cones placed", "ko": "쏟아진 곳 청소 중, 라바콘 놓임"}
+{"field": "situation", "kind": "abnormal", "text": "Worker fell near ladder, lying on floor", "ko": "작업자가 사다리 근처에서 넘어짐, 바닥에 누워 있음"}
+{"field": "situation", "kind": "abnormal", "text": "Fire spreading, aisle filling with smoke", "ko": "불이 번지는 중, 통로에 연기가 차는 중"}
+{"field": "situation", "kind": "abnormal", "text": "Person stuck in doorway, struggling to move", "ko": "문간에 끼인 사람, 움직이려 애쓰는 중"}
+{"field": "situation", "kind": "abnormal", "text": "Worker stuck under pallet, coworkers lifting load", "ko": "팔레트 아래 끼인 작업자, 동료들이 화물을 들어 올리는 중"}
+{"field": "situation", "kind": "normal", "text": "Forklift reversing slowly near rack", "ko": "지게차가 랙 근처에서 천천히 후진하는 중"}
+{"field": "situation", "kind": "normal", "text": "Workers loading pallets at dock", "ko": "작업자들이 하역장에서 팔레트를 싣는 중"}
+{"field": "situation", "kind": "normal", "text": "Routine work at racks, steady activity", "ko": "랙에서 일상 작업, 꾸준한 활동"}
+{"field": "situation", "kind": "normal", "text": "Static warehouse scene, no activity", "ko": "정지된 창고 장면, 활동 없음"}
+{"field": "situation", "kind": "normal", "text": "Worker scanning boxes, normal operation", "ko": "작업자가 상자를 스캔하는 중, 정상 작업"}
+{"field": "situation", "kind": "normal", "text": "Person walking past, not stopping", "ko": "사람이 지나가는 중, 멈추지 않음"}
+{"field": "situation", "kind": "normal", "text": "Cart pushed along aisle, slow movement", "ko": "카트가 통로를 따라 밀리는 중, 느린 움직임"}
+{"field": "situation", "kind": "normal", "text": "Conveyor running, no stoppage", "ko": "컨베이어 작동 중, 멈춤 없음"}
+{"field": "situation", "kind": "normal", "text": "Forklift lifting pallet onto rack", "ko": "지게차가 팔레트를 랙 위로 들어 올리는 중"}
+{"field": "situation", "kind": "normal", "text": "Aisle clear, no traffic", "ko": "통로 비어 있음, 통행 없음"}
+{"field": "situation", "kind": "normal", "text": "Goods stored, no handling in progress", "ko": "화물 보관됨, 진행 중인 취급 작업 없음"}
+{"field": "situation", "kind": "normal", "text": "Worker restocking shelves, aisle open", "ko": "작업자가 선반을 채우는 중, 통로 열려 있음"}
+{"field": "situation", "kind": "normal", "text": "Two people chatting, no movement toward path", "ko": "두 사람이 이야기하는 중, 경로 쪽으로 움직임 없음"}
+{"field": "situation", "kind": "normal", "text": "Office quiet, people working at desks", "ko": "사무실 조용함, 사람들이 책상에서 일하는 중"}
+{"field": "situation", "kind": "normal", "text": "Forklift waiting at aisle end", "ko": "지게차가 통로 끝에서 기다리는 중"}
+{"field": "situation", "kind": "normal", "text": "Pallets stacked, no one nearby", "ko": "팔레트 쌓여 있음, 근처에 사람 없음"}
+{"field": "situation", "kind": "normal", "text": "Worker wrapping pallet with shrink wrap", "ko": "작업자가 팔레트를 랩으로 감는 중"}
+{"field": "situation", "kind": "normal", "text": "Normal traffic, carts and people moving", "ko": "정상 통행, 카트와 사람이 움직이는 중"}
+{"field": "situation", "kind": "normal", "text": "Hand truck parked, worker checking list", "ko": "핸드 트럭 세워져 있음, 작업자가 목록을 확인하는 중"}
+{"field": "situation", "kind": "normal", "text": "No hazards or unusual activity", "ko": "위험이나 특이한 활동 없음"}

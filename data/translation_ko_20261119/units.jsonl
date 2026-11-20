@@ -1,0 +1,1332 @@
+{"id": 1, "text": "Black chair, cluttered desk, cables, monitor", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 2, "text": "Cluttered desk, no movement detected", "split": "train", "fields": ["implication", "situation"], "status": ["abnormal", "normal"], "count": 4}
+{"id": 3, "text": "No people or equipment moving", "split": "train", "fields": ["situation"], "status": ["abnormal", "normal"], "count": 67}
+{"id": 4, "text": "Black chair, cluttered desk, cables, computer equipment", "split": "eval", "fields": ["see"], "status": ["abnormal", "normal"], "count": 4}
+{"id": 5, "text": "Cluttered desk with obstacles ahead", "split": "train", "fields": ["implication"], "status": ["abnormal"], "count": 11}
+{"id": 6, "text": "No movement, cluttered workspace", "split": "eval", "fields": ["situation"], "status": ["abnormal", "normal"], "count": 16}
+{"id": 7, "text": "Black office chair, cluttered desk, cables, computer equipment", "split": "eval", "fields": ["see"], "status": ["abnormal"], "count": 4}
+{"id": 8, "text": "Black chair, cluttered desk, cables, computer tower", "split": "train", "fields": ["see"], "status": ["abnormal"], "count": 5}
+{"id": 9, "text": "Cluttered desk, no clear path ahead", "split": "eval", "fields": ["implication"], "status": ["abnormal"], "count": 2}
+{"id": 10, "text": "Black chair and cluttered desk with cables", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 11, "text": "Cluttered desk with cables and chair", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 2}
+{"id": 12, "text": "No movement or activity detected", "split": "train", "fields": ["implication", "situation"], "status": ["abnormal", "normal"], "count": 98}
+{"id": 13, "text": "Black chair and cluttered desk in office", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 14, "text": "No immediate hazards or movement", "split": "train", "fields": ["implication", "situation"], "status": ["normal"], "count": 105}
+{"id": 15, "text": "Static office environment, no activity", "split": "eval", "fields": ["situation"], "status": ["normal"], "count": 26}
+{"id": 16, "text": "Black chair, cluttered desk, cables, computer setup", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 17, "text": "Cluttered workspace, no movement detected", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 18, "text": "Desk clutter, chair, electronics, cables", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 19, "text": "Cluttered desk ahead, no movement", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 20, "text": "Cables and electronics on a cluttered desk", "split": "eval", "fields": ["see"], "status": ["abnormal"], "count": 2}
+{"id": 21, "text": "Work area is messy and disorganized", "split": "eval", "fields": ["implication"], "status": ["abnormal"], "count": 2}
+{"id": 22, "text": "Messy desk with cables, electronics, and papers", "split": "eval", "fields": ["see"], "status": ["abnormal"], "count": 1}
+{"id": 23, "text": "Work area is cluttered and disorganized", "split": "train", "fields": ["implication"], "status": ["abnormal"], "count": 1}
+{"id": 24, "text": "Black chair and cluttered desk with wires", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 25, "text": "Cluttered desk with wires and chair", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 26, "text": "No movement or people present", "split": "train", "fields": ["implication", "situation"], "status": ["normal"], "count": 28}
+{"id": 27, "text": "Cluttered desk with wires ahead", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 28, "text": "Cluttered desk with equipment and cables", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 29, "text": "Black chair, computer, cables, clutter on desk", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 30, "text": "Cluttered desk with electronics", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 31, "text": "Black office chair, cluttered desk, cables, monitor", "split": "train", "fields": ["see"], "status": ["abnormal"], "count": 1}
+{"id": 32, "text": "Desk clutter with cables and office items", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 33, "text": "Static office environment", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 82}
+{"id": 34, "text": "Cables and clutter on desk, ceiling lights visible", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 35, "text": "Clutter on desk, no movement detected", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 36, "text": "Desk clutter, cables, stacks of papers", "split": "train", "fields": ["see"], "status": ["abnormal"], "count": 1}
+{"id": 37, "text": "Obstacle ahead, cluttered workspace", "split": "train", "fields": ["implication"], "status": ["abnormal", "normal"], "count": 3}
+{"id": 38, "text": "No movement, cluttered desk area", "split": "train", "fields": ["situation"], "status": ["abnormal"], "count": 1}
+{"id": 39, "text": "Stack of papers and computer on desk", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 40, "text": "Target is cluttered desk area", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 41, "text": "Black chair, stacks, cables, clutter on desk", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 42, "text": "Stacks of papers and office clutter around target.", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 43, "text": "Target is cluttered with papers and cables.", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 44, "text": "No movement; cluttered desk area.", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 45, "text": "Target is a computer; objects are static", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 46, "text": "No movement detected in scene", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 47, "text": "No activity or movement near target", "split": "eval", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 48, "text": "Target is a server; jacket on rack nearby", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 49, "text": "Server and jacket are stationary", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 50, "text": "Office desk with computer and jacket", "split": "train", "fields": ["see"], "status": ["normal"], "count": 14}
+{"id": 51, "text": "Target is server; clothes on rack nearby", "split": "eval", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 52, "text": "Server and clothes in office space", "split": "eval", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 53, "text": "Target is server; objects nearby, no movement", "split": "train", "fields": ["see"], "status": ["normal"], "count": 72}
+{"id": 54, "text": "Server is stationary, no motion detected", "split": "eval", "fields": ["implication"], "status": ["normal"], "count": 24}
+{"id": 55, "text": "Desk with computer, chair, and jacket on stand", "split": "train", "fields": ["see"], "status": ["normal"], "count": 12}
+{"id": 56, "text": "Static office environment, no motion", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 29}
+{"id": 57, "text": "Target is server; objects nearby on desk", "split": "train", "fields": ["see"], "status": ["normal"], "count": 11}
+{"id": 58, "text": "Server is stationary, no movement", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 18}
+{"id": 59, "text": "Office desk with computer and chair", "split": "train", "fields": ["see"], "status": ["normal"], "count": 33}
+{"id": 60, "text": "No moving objects or people", "split": "eval", "fields": ["implication"], "status": ["normal"], "count": 36}
+{"id": 61, "text": "Target is server; objects nearby on desk and rack", "split": "train", "fields": ["see"], "status": ["normal"], "count": 6}
+{"id": 62, "text": "Server is stationary, no movement detected", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 6}
+{"id": 63, "text": "Target is server; objects 2,3,4 are cluttered desk items", "split": "eval", "fields": ["see"], "status": ["normal"], "count": 3}
+{"id": 64, "text": "Server is stationary, cluttered desk items nearby", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 65, "text": "No movement; items stationary on desk", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 66, "text": "Target is server; clothes rack nearby", "split": "eval", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 67, "text": "Server and rack in office space", "split": "eval", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 68, "text": "Static office setup, no movement", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 6}
+{"id": 69, "text": "No people or equipment moving through", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 8}
+{"id": 70, "text": "No movement or hazard detected", "split": "train", "fields": ["implication", "situation"], "status": ["normal"], "count": 18}
+{"id": 71, "text": "Static office setup, no activity", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 67}
+{"id": 72, "text": "Desk with computer, jacket on stand", "split": "train", "fields": ["see"], "status": ["normal"], "count": 16}
+{"id": 73, "text": "Desk with computer, jacket on stand, stacks of paper", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 74, "text": "Server stationary, no immediate hazard", "split": "eval", "fields": ["implication"], "status": ["normal"], "count": 3}
+{"id": 75, "text": "Server is stationary, no immediate hazard", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 3}
+{"id": 76, "text": "Black chair and server on desk, clothes rack nearby", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 77, "text": "Server on desk, clothes rack nearby", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 78, "text": "Desk with clutter, chair, computer, coat on hanger", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 79, "text": "Desk with clutter, computer, chair, hanging jacket", "split": "train", "fields": ["see"], "status": ["normal"], "count": 8}
+{"id": 80, "text": "Desk with computer, chair, and clothes rack", "split": "train", "fields": ["see"], "status": ["normal"], "count": 6}
+{"id": 81, "text": "Desk with clutter, chair, server, clothes rack", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 82, "text": "Desk with clutter, computer, chair, coat rack", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 83, "text": "Desk with computer, chair, and clutter", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 84, "text": "Static office setup, no motion", "split": "eval", "fields": ["situation"], "status": ["normal"], "count": 4}
+{"id": 85, "text": "Desk with clutter, computer, chair, clothes rack", "split": "eval", "fields": ["see"], "status": ["normal"], "count": 7}
+{"id": 86, "text": "Person at desk, no immediate obstruction", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 87, "text": "No urgent hazards or movement", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 88, "text": "Person working, no blockage", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 2}
+{"id": 89, "text": "Person enters frame, stands near desk", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 90, "text": "Person is entering workspace", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 91, "text": "Person moving through office area", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 92, "text": "Person standing near desk, stacks of papers, computer tower", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 93, "text": "Person working at desk, no immediate hazard", "split": "train", "fields": ["implication", "see"], "status": ["normal"], "count": 6}
+{"id": 94, "text": "Person working, no movement blocking path", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 95, "text": "Person standing near desk, no immediate obstruction", "split": "train", "fields": ["see"], "status": ["normal"], "count": 3}
+{"id": 96, "text": "No urgent hazard or blockage", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 97, "text": "Person stationary, no movement or blockage", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 98, "text": "Person stationary, no activity", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 99, "text": "No immediate hazard to robot path", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 14}
+{"id": 100, "text": "Person stationary, no movement blocking path", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 101, "text": "Desk with clutter, chair, and equipment", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 102, "text": "Target is stationary office equipment", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 3}
+{"id": 103, "text": "No activity, no obstructions", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 10}
+{"id": 104, "text": "Target is server; objects nearby, no people", "split": "train", "fields": ["see"], "status": ["normal"], "count": 6}
+{"id": 105, "text": "Target is server; cluttered desk ahead", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 106, "text": "Server is stationary, cluttered desk ahead", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 107, "text": "No movement, no people or equipment", "split": "train", "fields": ["implication", "situation"], "status": ["abnormal", "normal"], "count": 18}
+{"id": 108, "text": "Desk with clutter, no moving objects", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 109, "text": "No motion detected in scene", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 4}
+{"id": 110, "text": "Desk with computer, chair, and stacks of papers", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 111, "text": "Desk with computer, chair, and cables", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 112, "text": "Desk with clutter, chair, server, coat rack", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 113, "text": "Desk with clutter, computer, chair, coat on rack", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 114, "text": "Desk with clutter, computer, chair, jacket on hanger", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 115, "text": "Target is server; objects nearby, no people or moving equipment", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 116, "text": "No activity; server is fixed in place", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 117, "text": "No activity; no moving people or equipment", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 118, "text": "Red cable on floor, no immediate obstacles", "split": "train", "fields": ["see"], "status": ["abnormal"], "count": 1}
+{"id": 119, "text": "Cable may trip or block path", "split": "train", "fields": ["implication"], "status": ["abnormal", "normal"], "count": 6}
+{"id": 120, "text": "No movement, cable on floor", "split": "eval", "fields": ["situation"], "status": ["abnormal"], "count": 2}
+{"id": 121, "text": "Large screen, table, plants, cables, and a cat.", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 122, "text": "Cat is near equipment, not in aisle.", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 123, "text": "Cat is stationary, not blocking path.", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 124, "text": "Large window with view of cityscape", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 125, "text": "No immediate hazards or obstructions", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 6}
+{"id": 126, "text": "Static scene, no movement or activity", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 127, "text": "Target is table leg, with other objects nearby", "split": "train", "fields": ["see"], "status": ["abnormal"], "count": 1}
+{"id": 128, "text": "Table leg blocks path ahead", "split": "train", "fields": ["implication"], "status": ["abnormal"], "count": 1}
+{"id": 129, "text": "Table leg obstructs forward movement", "split": "train", "fields": ["situation"], "status": ["abnormal"], "count": 1}
+{"id": 130, "text": "Target is kiosk, with cables on floor", "split": "train", "fields": ["see"], "status": ["abnormal"], "count": 1}
+{"id": 131, "text": "Cables on floor may trip people", "split": "train", "fields": ["implication"], "status": ["abnormal"], "count": 1}
+{"id": 132, "text": "Cables on floor, no movement", "split": "eval", "fields": ["situation"], "status": ["abnormal"], "count": 1}
+{"id": 133, "text": "Office chair with bag, nearby tables, boxes", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 134, "text": "Chair is stationary, no movement", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 5}
+{"id": 135, "text": "Gray floor, furniture, stairs, boxes", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 136, "text": "Gray floor, chair, black bag, stairs, furniture", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 137, "text": "Target is low obstacle on floor, others nearby", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 138, "text": "Obstacles close to robot path", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 139, "text": "No movement, static setup", "split": "train", "fields": ["situation"], "status": ["abnormal", "normal"], "count": 7}
+{"id": 140, "text": "Target is chair; objects 2 and 3 are cabinets and fridge.", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 141, "text": "Chair is in foreground, cabinets and fridge in background.", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 142, "text": "No movement or activity detected.", "split": "train", "fields": ["implication", "situation"], "status": ["normal"], "count": 6}
+{"id": 143, "text": "White kiosk and display unit in foreground.", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 144, "text": "No immediate hazards or movement detected.", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 3}
+{"id": 145, "text": "Static setup with no active movement or people.", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 146, "text": "White display unit, cardboard box, green line on floor", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 147, "text": "Display unit is not in use or installed", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 148, "text": "Display unit is stationary, not in use", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 149, "text": "Empty aisle with no immediate obstructions", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 150, "text": "No immediate hazards or activity", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 4}
+{"id": 151, "text": "Aisle clear, no movement or setup", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 152, "text": "Person standing near equipment, facing away.", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 153, "text": "Person not obstructing path ahead.", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 154, "text": "Person stationary, not blocking aisle.", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 3}
+{"id": 155, "text": "Person walking past, clear aisle ahead", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 156, "text": "Aisle clear, no obstructions", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 157, "text": "Person moving through, no equipment", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 158, "text": "White office chair, desk, and air conditioner.", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 159, "text": "Target is office chair, not hazard.", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 160, "text": "Robot on floor, no immediate obstacles", "split": "train", "fields": ["see"], "status": ["normal"], "count": 7}
+{"id": 161, "text": "No immediate hazards detected", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 55}
+{"id": 162, "text": "Clear path ahead, no movement", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 4}
+{"id": 163, "text": "Robot stationary in open space", "split": "train", "fields": ["implication", "situation"], "status": ["normal"], "count": 2}
+{"id": 164, "text": "Black chair near wall, yellow bins behind", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 165, "text": "Chair and bins in static position", "split": "eval", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 166, "text": "Large plant in white pot, near aisle", "split": "train", "fields": ["see"], "status": ["abnormal"], "count": 1}
+{"id": 167, "text": "Plant is stationary, blocking path", "split": "eval", "fields": ["implication"], "status": ["abnormal"], "count": 1}
+{"id": 168, "text": "Plant obstructs forward movement", "split": "train", "fields": ["situation"], "status": ["abnormal"], "count": 1}
+{"id": 169, "text": "Robot on left, table and chair on right", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 170, "text": "Aisle with equipment and furniture", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 171, "text": "Target is small obstacle near robot.", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 172, "text": "Robot close to small obstacle ahead.", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 173, "text": "Person and robot near static object.", "split": "eval", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 174, "text": "Person sitting at desk, working on computer.", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 175, "text": "No immediate hazards or obstructions.", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 176, "text": "Person working, no movement through aisle.", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 177, "text": "Target is desk with chair, nearby boxes and plant", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 178, "text": "Desk and chair near target, no movement", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 179, "text": "Potted plant near table, cardboard box, stairs", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 180, "text": "Plant and box near staircase", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 181, "text": "Black object on white surface, slightly tilted", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 182, "text": "No movement or people visible", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 5}
+{"id": 183, "text": "Still object, no activity detected", "split": "eval", "fields": ["situation"], "status": ["normal"], "count": 2}
+{"id": 184, "text": "Black object on white surface, metal case behind", "split": "train", "fields": ["see"], "status": ["normal"], "count": 3}
+{"id": 185, "text": "Monitor on desk, cluttered workspace", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 186, "text": "Target is a metal rack with hanging jacket.", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 187, "text": "Rack is stationary, no movement detected.", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 188, "text": "No people or equipment in motion.", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 189, "text": "Person sitting at desk, computer monitor, chair", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 190, "text": "Person working at desk", "split": "train", "fields": ["implication", "situation"], "status": ["normal"], "count": 12}
+{"id": 191, "text": "Person working at desk, no immediate obstacles", "split": "train", "fields": ["see"], "status": ["normal"], "count": 3}
+{"id": 192, "text": "No hazards to robot path", "split": "eval", "fields": ["implication"], "status": ["normal"], "count": 5}
+{"id": 193, "text": "Person working, no movement blocking", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 5}
+{"id": 194, "text": "No movement detected in frames", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 2}
+{"id": 195, "text": "Static object blocking path ahead", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 2}
+{"id": 196, "text": "Metal case with lock, black object in foreground", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 197, "text": "Static objects, no movement detected", "split": "eval", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 198, "text": "No people or equipment in motion", "split": "train", "fields": ["implication", "situation"], "status": ["normal"], "count": 20}
+{"id": 199, "text": "Metal case with latch, black object beside it", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 200, "text": "Static objects in aisle", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 201, "text": "No movement or people nearby", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 8}
+{"id": 202, "text": "Person sitting in chair, near floor outlet", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 203, "text": "Person stationary, not obstructing path", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 2}
+{"id": 204, "text": "Person not moving, no immediate hazard", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 205, "text": "Target is small object on floor, person walking past", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 206, "text": "Person near target, no immediate hazard", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 207, "text": "Person walking past, target stationary", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 208, "text": "Black chair and power outlet near target.", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 209, "text": "Chair is stationary, no movement detected.", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 210, "text": "No people or equipment in immediate vicinity.", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 211, "text": "Black chair in foreground, table, cables on floor", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 212, "text": "Chair is stationary, no movement detected", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 4}
+{"id": 213, "text": "Large cardboard barrier, yellow pallets, potted plant", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 214, "text": "Obstacle ahead, no movement detected", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 2}
+{"id": 215, "text": "Static setup, no activity or movement", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 2}
+{"id": 216, "text": "Large plant in foreground, table with items behind", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 217, "text": "Table and items are stationary", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 218, "text": "Black chair near table, no immediate hazards", "split": "eval", "fields": ["see"], "status": ["normal"], "count": 3}
+{"id": 219, "text": "No moving objects or hazards detected", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 220, "text": "Still, no activity or obstructions", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 2}
+{"id": 221, "text": "No people or equipment in immediate vicinity", "split": "eval", "fields": ["situation"], "status": ["normal"], "count": 7}
+{"id": 222, "text": "Black chair near table, orange line on floor", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 223, "text": "Orange laser line on floor, chair, boxes, equipment", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 224, "text": "Laser line indicates path or boundary", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 5}
+{"id": 225, "text": "No movement or activity in area", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 226, "text": "Orange laser line on floor, white stand, boxes, equipment", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 227, "text": "Equipment and boxes in foreground, no movement", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 228, "text": "Office chair in foreground, no immediate obstructions", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 229, "text": "No immediate hazards or movement detected", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 9}
+{"id": 230, "text": "Quiet office space, no active work or movement", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 231, "text": "Office chair in foreground, no obstructions ahead", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 232, "text": "Black object on floor, near chair and table", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 233, "text": "Object 1 is stationary, low-profile", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 234, "text": "Target is black box on floor, with chairs nearby", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 235, "text": "Target is stationary, not moving", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 236, "text": "Office chair in foreground, cart behind it", "split": "eval", "fields": ["see"], "status": ["abnormal"], "count": 1}
+{"id": 237, "text": "Chair blocks path ahead", "split": "eval", "fields": ["implication"], "status": ["abnormal"], "count": 1}
+{"id": 238, "text": "Chair obstructs forward movement", "split": "train", "fields": ["situation"], "status": ["abnormal"], "count": 1}
+{"id": 239, "text": "Office chair in foreground, furniture in background", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 240, "text": "No movement or people detected", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 241, "text": "Still, no activity or obstacles", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 242, "text": "Robot on floor, chairs, stairs, counter", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 243, "text": "Robot moving in open space", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 5}
+{"id": 244, "text": "Furniture and robot on carpeted floor", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 245, "text": "Robot near furniture in lobby", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 246, "text": "Target is small object on floor, near robot.", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 247, "text": "Target is low, close, and on floor.", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 248, "text": "No people or equipment moving.", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 7}
+{"id": 249, "text": "Three white chairs, a screen on stand, cables on floor", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 250, "text": "Aisle with chairs and screen setup", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 251, "text": "Screen on stand, cables, and poles in aisle", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 252, "text": "Aisle with equipment and cables", "split": "eval", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 253, "text": "Equipment stationary, no movement", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 2}
+{"id": 254, "text": "Floor object, chair, and box near aisle", "split": "train", "fields": ["see"], "status": ["abnormal"], "count": 1}
+{"id": 255, "text": "Aisle blocked by furniture and box", "split": "eval", "fields": ["implication"], "status": ["abnormal"], "count": 1}
+{"id": 256, "text": "Furniture and box blocking path", "split": "train", "fields": ["situation"], "status": ["abnormal"], "count": 1}
+{"id": 257, "text": "Cardboard box on floor, green line, white structure", "split": "train", "fields": ["see"], "status": ["abnormal"], "count": 1}
+{"id": 258, "text": "Box on floor blocks path ahead", "split": "eval", "fields": ["implication"], "status": ["abnormal"], "count": 1}
+{"id": 259, "text": "Box blocks path, no movement", "split": "eval", "fields": ["situation"], "status": ["abnormal"], "count": 1}
+{"id": 260, "text": "Potted plants, table, chair, boxes on floor", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 261, "text": "Still, no people or equipment moving", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 13}
+{"id": 262, "text": "Potted plants near table, no immediate hazard", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 263, "text": "Still, no movement or activity", "split": "eval", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 264, "text": "Robot and table with chairs in open space", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 265, "text": "No movement or activity near target", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 16}
+{"id": 266, "text": "Black chair, AMR, and unknown obstacle ahead", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 267, "text": "Target is chair, AMR nearby, obstacle ahead", "split": "eval", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 268, "text": "No movement, objects stationary", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 2}
+{"id": 269, "text": "Empty floor, no obstructions ahead", "split": "train", "fields": ["see"], "status": ["normal"], "count": 14}
+{"id": 270, "text": "Clear path ahead, no activity", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 5}
+{"id": 271, "text": "Large screen, boxes, green line on floor", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 272, "text": "Static setup, no people or equipment moving", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 6}
+{"id": 273, "text": "Cardboard boxes on floor, green line, empty aisle", "split": "eval", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 274, "text": "No immediate hazard to robot", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 27}
+{"id": 275, "text": "Aisle clear, no movement detected", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 276, "text": "White box on shelf, no other objects", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 277, "text": "No movement or disturbance detected", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 278, "text": "Still, no activity or obstruction", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 279, "text": "Box on floor, no other objects nearby", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 280, "text": "Still, no people or equipment present", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 281, "text": "Metal case with latch, 0.3m ahead", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 282, "text": "No movement, static obstacle", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 283, "text": "Static object blocking path", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 2}
+{"id": 284, "text": "Empty aisle with displays and equipment", "split": "train", "fields": ["see"], "status": ["normal"], "count": 6}
+{"id": 285, "text": "No activity or obstructions", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 15}
+{"id": 286, "text": "Large open space with screens and equipment", "split": "train", "fields": ["see"], "status": ["normal"], "count": 3}
+{"id": 287, "text": "Empty with no active work or traffic", "split": "eval", "fields": ["situation"], "status": ["normal"], "count": 3}
+{"id": 288, "text": "Empty floor, no obstructions or people", "split": "train", "fields": ["see"], "status": ["normal"], "count": 3}
+{"id": 289, "text": "Quiet, no movement or equipment in use", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 3}
+{"id": 290, "text": "Empty room with equipment and seating", "split": "train", "fields": ["see"], "status": ["normal"], "count": 3}
+{"id": 291, "text": "Empty room with screens, chair, and cables on floor", "split": "train", "fields": ["see"], "status": ["normal"], "count": 3}
+{"id": 292, "text": "Three screens, plants, and a red cable on floor", "split": "train", "fields": ["see"], "status": ["abnormal"], "count": 3}
+{"id": 293, "text": "A red cable is on the floor", "split": "train", "fields": ["implication"], "status": ["abnormal"], "count": 3}
+{"id": 294, "text": "Cable on floor, no movement", "split": "train", "fields": ["situation"], "status": ["abnormal", "normal"], "count": 18}
+{"id": 295, "text": "Red cable on floor, chairs, tables, screens", "split": "train", "fields": ["see"], "status": ["abnormal", "normal"], "count": 4}
+{"id": 296, "text": "Cable on floor may trip people", "split": "eval", "fields": ["implication"], "status": ["abnormal"], "count": 3}
+{"id": 297, "text": "Leaning board, chairs, cables on floor", "split": "train", "fields": ["see"], "status": ["abnormal"], "count": 3}
+{"id": 298, "text": "Obstacle ahead, cables on floor", "split": "train", "fields": ["implication"], "status": ["abnormal"], "count": 3}
+{"id": 299, "text": "Static clutter in aisle", "split": "train", "fields": ["situation"], "status": ["abnormal"], "count": 3}
+{"id": 300, "text": "Gray box with three obstacles nearby", "split": "train", "fields": ["see"], "status": ["normal"], "count": 3}
+{"id": 301, "text": "Obstacles close to target", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 3}
+{"id": 302, "text": "Kiosk ahead, cables on floor, box under table", "split": "eval", "fields": ["see"], "status": ["abnormal"], "count": 3}
+{"id": 303, "text": "Cables on floor may trip or block", "split": "train", "fields": ["implication"], "status": ["abnormal"], "count": 3}
+{"id": 304, "text": "Kiosk with cables, monitor, and box nearby", "split": "train", "fields": ["see"], "status": ["normal"], "count": 6}
+{"id": 305, "text": "Kiosk ahead, no movement detected", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 3}
+{"id": 306, "text": "Static kiosk, no activity", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 3}
+{"id": 307, "text": "White cabinet with cables and red buttons", "split": "train", "fields": ["see"], "status": ["abnormal"], "count": 3}
+{"id": 308, "text": "Cables on floor near cabinet", "split": "train", "fields": ["implication", "situation"], "status": ["abnormal"], "count": 6}
+{"id": 309, "text": "White cabinet with cables, box on floor", "split": "train", "fields": ["see"], "status": ["abnormal"], "count": 3}
+{"id": 310, "text": "Cables and box near aisle", "split": "train", "fields": ["implication"], "status": ["abnormal"], "count": 3}
+{"id": 311, "text": "Static setup, no movement", "split": "train", "fields": ["situation"], "status": ["abnormal"], "count": 3}
+{"id": 312, "text": "Kiosk setup with cables and box", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 3}
+{"id": 313, "text": "Static setup, no movement or people", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 7}
+{"id": 314, "text": "Kiosk ahead, cables on floor, person far away", "split": "train", "fields": ["see"], "status": ["abnormal"], "count": 3}
+{"id": 315, "text": "Kiosk in way, cables on floor", "split": "train", "fields": ["implication"], "status": ["abnormal"], "count": 3}
+{"id": 316, "text": "Kiosk blocking path, cables on floor", "split": "train", "fields": ["situation"], "status": ["abnormal"], "count": 3}
+{"id": 317, "text": "Blue umbrella on floor, green line, empty aisle", "split": "train", "fields": ["see"], "status": ["normal"], "count": 3}
+{"id": 318, "text": "Aisle clear, no movement or obstacles", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 3}
+{"id": 319, "text": "Chairs in foreground, empty hallway ahead", "split": "train", "fields": ["see"], "status": ["normal"], "count": 3}
+{"id": 320, "text": "Aisle clear, no people or equipment", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 5}
+{"id": 321, "text": "No activity or obstructions in path", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 6}
+{"id": 322, "text": "Empty aisle with equipment and chairs", "split": "train", "fields": ["see"], "status": ["normal"], "count": 3}
+{"id": 323, "text": "Green-lit device on floor, desk, chair, monitor", "split": "train", "fields": ["see"], "status": ["normal"], "count": 3}
+{"id": 324, "text": "Device on floor, no movement", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 3}
+{"id": 325, "text": "Robot on floor, green light, desk, chair, monitor, door", "split": "train", "fields": ["see"], "status": ["normal"], "count": 3}
+{"id": 326, "text": "Robot stationary, no immediate hazards", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 3}
+{"id": 327, "text": "No movement, no people or equipment in aisle", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 3}
+{"id": 328, "text": "Robot ahead, with obstacles nearby", "split": "train", "fields": ["see"], "status": ["normal"], "count": 3}
+{"id": 329, "text": "Robot moving, obstacles in path", "split": "eval", "fields": ["implication"], "status": ["normal"], "count": 3}
+{"id": 330, "text": "Robot navigating through aisle", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 3}
+{"id": 331, "text": "Clear path ahead, no movement or obstructions", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 7}
+{"id": 332, "text": "Green-lit robot on floor, desk, chair, monitor, pillar", "split": "train", "fields": ["see"], "status": ["normal"], "count": 3}
+{"id": 333, "text": "Robot is in open space with no immediate obstruction", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 3}
+{"id": 334, "text": "No people or equipment moving through aisle", "split": "train", "fields": ["situation"], "status": ["abnormal", "normal"], "count": 4}
+{"id": 335, "text": "Robotics setup on floor, potted plants, chairs, tables", "split": "train", "fields": ["see"], "status": ["normal"], "count": 3}
+{"id": 336, "text": "Robotics setup in open space", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 3}
+{"id": 337, "text": "Robot on floor, cables, chairs, potted plants", "split": "train", "fields": ["see"], "status": ["normal"], "count": 3}
+{"id": 338, "text": "Robot is stationary in open space", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 3}
+{"id": 339, "text": "No movement, no people or equipment nearby", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 4}
+{"id": 340, "text": "Robot with open chassis, cables, and tools on floor", "split": "train", "fields": ["see"], "status": ["normal"], "count": 3}
+{"id": 341, "text": "Robot is in maintenance or setup mode", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 3}
+{"id": 342, "text": "Robot stationary, no people or equipment nearby", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 3}
+{"id": 343, "text": "Chairs and table with box, robot on floor", "split": "eval", "fields": ["see"], "status": ["abnormal"], "count": 3}
+{"id": 344, "text": "Box on chair blocks path ahead", "split": "train", "fields": ["implication"], "status": ["abnormal"], "count": 3}
+{"id": 345, "text": "Obstacle on floor blocks robot path", "split": "eval", "fields": ["situation"], "status": ["abnormal"], "count": 3}
+{"id": 346, "text": "Table with black legs, potted plant nearby", "split": "eval", "fields": ["see"], "status": ["normal"], "count": 3}
+{"id": 347, "text": "Table is stationary, no movement detected", "split": "eval", "fields": ["implication"], "status": ["normal"], "count": 3}
+{"id": 348, "text": "Orange light on floor, stairs, potted plant, table, boxes", "split": "train", "fields": ["see"], "status": ["normal"], "count": 3}
+{"id": 349, "text": "Light on floor, no immediate hazard", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 4}
+{"id": 350, "text": "Two potted plants near table with books stacked beside it", "split": "train", "fields": ["see"], "status": ["normal"], "count": 3}
+{"id": 351, "text": "No immediate hazard to movement", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 3}
+{"id": 352, "text": "Still, no one or equipment moving", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 3}
+{"id": 353, "text": "Two large potted plants in foreground, aisle behind", "split": "train", "fields": ["see"], "status": ["normal"], "count": 3}
+{"id": 354, "text": "Aisle clear, plants stationary", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 3}
+{"id": 355, "text": "No movement or obstruction detected", "split": "eval", "fields": ["implication", "situation"], "status": ["normal"], "count": 12}
+{"id": 356, "text": "Two large white planters in foreground, no immediate obstacles", "split": "train", "fields": ["see"], "status": ["normal"], "count": 3}
+{"id": 357, "text": "No movement or hazards detected", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 11}
+{"id": 358, "text": "Static indoor office environment", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 3}
+{"id": 359, "text": "Large plant in white pot, near wall", "split": "train", "fields": ["see"], "status": ["normal"], "count": 3}
+{"id": 360, "text": "Plant is stationary, no movement", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 3}
+{"id": 361, "text": "No people or equipment in vicinity", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 3}
+{"id": 362, "text": "Two potted plants in foreground, table and books behind", "split": "train", "fields": ["see"], "status": ["normal"], "count": 3}
+{"id": 363, "text": "Clear path ahead for movement", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 5}
+{"id": 364, "text": "No activity or obstructions detected", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 7}
+{"id": 365, "text": "Robot with exposed wires and components on floor", "split": "train", "fields": ["see"], "status": ["abnormal"], "count": 6}
+{"id": 366, "text": "Robot setup not in operational position", "split": "train", "fields": ["implication"], "status": ["abnormal"], "count": 3}
+{"id": 367, "text": "Robot equipment left on floor", "split": "eval", "fields": ["situation"], "status": ["abnormal"], "count": 3}
+{"id": 368, "text": "Robot is not in operational position", "split": "train", "fields": ["implication"], "status": ["abnormal"], "count": 3}
+{"id": 369, "text": "Robot is stationary on floor", "split": "train", "fields": ["situation"], "status": ["abnormal"], "count": 3}
+{"id": 370, "text": "Black chair and desk with monitor", "split": "train", "fields": ["see"], "status": ["normal"], "count": 3}
+{"id": 371, "text": "Chair is stationary in aisle", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 3}
+{"id": 372, "text": "No movement or activity near chair", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 3}
+{"id": 373, "text": "Green line on floor, no immediate obstructions", "split": "train", "fields": ["see"], "status": ["normal"], "count": 3}
+{"id": 374, "text": "Clear path ahead, no immediate hazards", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 6}
+{"id": 375, "text": "No movement or obstructions detected", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 3}
+{"id": 376, "text": "Green laser line on floor, chair, table, stairs", "split": "train", "fields": ["see"], "status": ["normal"], "count": 3}
+{"id": 377, "text": "No movement or obstruction in view", "split": "eval", "fields": ["situation"], "status": ["normal"], "count": 3}
+{"id": 378, "text": "Potted plant, staircase, boxes, yellow block", "split": "train", "fields": ["see"], "status": ["normal"], "count": 3}
+{"id": 379, "text": "Plant near aisle, no immediate hazard", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 3}
+{"id": 380, "text": "Still, no movement or obstruction", "split": "eval", "fields": ["situation"], "status": ["normal"], "count": 3}
+{"id": 381, "text": "Green line on floor, cable on floor, no immediate obstacles", "split": "train", "fields": ["see"], "status": ["abnormal"], "count": 3}
+{"id": 382, "text": "Cable on floor may trip or block", "split": "eval", "fields": ["implication"], "status": ["abnormal"], "count": 3}
+{"id": 383, "text": "Cable on floor, no movement or people", "split": "eval", "fields": ["situation"], "status": ["abnormal", "normal"], "count": 6}
+{"id": 384, "text": "Cable on floor near foreground, no other obstructions", "split": "train", "fields": ["see"], "status": ["abnormal"], "count": 6}
+{"id": 385, "text": "Cable may trip or impede movement", "split": "eval", "fields": ["implication"], "status": ["abnormal"], "count": 6}
+{"id": 386, "text": "Cable on floor, no movement or activity", "split": "train", "fields": ["situation"], "status": ["abnormal"], "count": 6}
+{"id": 387, "text": "Person enters frame, walking past", "split": "train", "fields": ["see"], "status": ["normal"], "count": 3}
+{"id": 388, "text": "Person moving through aisle", "split": "train", "fields": ["implication", "situation"], "status": ["normal"], "count": 10}
+{"id": 389, "text": "Person walking past robot path", "split": "eval", "fields": ["situation"], "status": ["normal"], "count": 3}
+{"id": 390, "text": "Person on floor, lying prone, near table", "split": "train", "fields": ["see"], "status": ["abnormal"], "count": 3}
+{"id": 391, "text": "Person on floor, not moving", "split": "eval", "fields": ["implication"], "status": ["abnormal"], "count": 3}
+{"id": 392, "text": "Person lying on floor, not moving", "split": "train", "fields": ["situation"], "status": ["abnormal"], "count": 3}
+{"id": 393, "text": "Person partially visible, standing near aisle", "split": "train", "fields": ["see"], "status": ["normal"], "count": 3}
+{"id": 394, "text": "Person not obstructing path", "split": "train", "fields": ["implication", "situation"], "status": ["normal"], "count": 8}
+{"id": 395, "text": "Person standing, not moving through aisle", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 3}
+{"id": 396, "text": "Cable on floor near right edge", "split": "train", "fields": ["see"], "status": ["abnormal"], "count": 3}
+{"id": 397, "text": "Cable on floor, not cleared", "split": "train", "fields": ["situation"], "status": ["abnormal"], "count": 3}
+{"id": 398, "text": "Person walking away from camera, no obstructions", "split": "train", "fields": ["see"], "status": ["normal"], "count": 3}
+{"id": 399, "text": "Person moving through open space", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 3}
+{"id": 400, "text": "Man pushing cart, bending to adjust it", "split": "train", "fields": ["see"], "status": ["normal"], "count": 3}
+{"id": 401, "text": "Man adjusting cart in aisle", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 3}
+{"id": 402, "text": "Man moving through aisle with cart", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 3}
+{"id": 403, "text": "Person moving a large object across floor", "split": "train", "fields": ["see"], "status": ["normal"], "count": 3}
+{"id": 404, "text": "Person clearing path for robot", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 6}
+{"id": 405, "text": "Person moving object through aisle", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 3}
+{"id": 406, "text": "Cable on floor, no immediate obstacles", "split": "train", "fields": ["see"], "status": ["abnormal"], "count": 6}
+{"id": 407, "text": "Cable may trip or hinder movement", "split": "train", "fields": ["implication"], "status": ["abnormal"], "count": 6}
+{"id": 408, "text": "Person pushing chair, obstacle ahead", "split": "train", "fields": ["see"], "status": ["normal"], "count": 3}
+{"id": 409, "text": "Chair moving, obstacle in path", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 3}
+{"id": 410, "text": "Person clearing path, obstacle present", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 3}
+{"id": 411, "text": "Target 1: chair, 1.7m ahead. Object 2: chair, 1.6m. Object 3: screen, 2.4m. Object 4: box, 3.0m.", "split": "eval", "fields": ["see"], "status": ["normal"], "count": 3}
+{"id": 412, "text": "Target 1 is chair, not obstacle.", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 3}
+{"id": 413, "text": "No movement, no people or equipment.", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 4}
+{"id": 414, "text": "Target is chair, other objects nearby", "split": "train", "fields": ["see"], "status": ["abnormal"], "count": 3}
+{"id": 415, "text": "Chair is in aisle, blocking path", "split": "eval", "fields": ["implication"], "status": ["abnormal"], "count": 3}
+{"id": 416, "text": "Chair blocking path, no movement", "split": "train", "fields": ["situation"], "status": ["abnormal"], "count": 3}
+{"id": 417, "text": "Chair on floor, no other immediate obstructions", "split": "train", "fields": ["see"], "status": ["abnormal"], "count": 3}
+{"id": 418, "text": "Chair is on floor, not in storage", "split": "train", "fields": ["implication"], "status": ["abnormal"], "count": 3}
+{"id": 419, "text": "Chair left on floor, not in use", "split": "train", "fields": ["situation"], "status": ["abnormal"], "count": 3}
+{"id": 420, "text": "Person moving chair across floor", "split": "train", "fields": ["see"], "status": ["normal"], "count": 3}
+{"id": 421, "text": "Person moving chair across aisle", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 3}
+{"id": 422, "text": "Person walking past, no obstructions", "split": "train", "fields": ["see"], "status": ["normal"], "count": 3}
+{"id": 423, "text": "Person moving, no hazards", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 3}
+{"id": 424, "text": "Person walking through aisle", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 3}
+{"id": 425, "text": "Floor, legs of furniture, distant person", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 426, "text": "Clear aisle with minimal obstructions", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 2}
+{"id": 427, "text": "Person sitting at desk, chairs, floor, no obstructions", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 428, "text": "Person working, no traffic or blockage", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 4}
+{"id": 429, "text": "Person sitting at table, no immediate obstruction", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 430, "text": "Person stationary, no traffic or blockage", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 2}
+{"id": 431, "text": "Person sitting at desk, objects nearby", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 432, "text": "Target is desk with person", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 2}
+{"id": 433, "text": "Person working at desk, not moving", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 4}
+{"id": 434, "text": "Target is chair, others are chairs or obstacles", "split": "train", "fields": ["implication", "see"], "status": ["normal"], "count": 4}
+{"id": 435, "text": "No movement, chairs stationary", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 2}
+{"id": 436, "text": "Person sitting at table, chairs nearby", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 437, "text": "Target is stationary, no movement", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 2}
+{"id": 438, "text": "Person working, no traffic", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 2}
+{"id": 439, "text": "Robot with open frame, no immediate obstacles", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 440, "text": "Clear path ahead, no active traffic or obstructions", "split": "eval", "fields": ["situation"], "status": ["normal"], "count": 2}
+{"id": 441, "text": "Robot on floor, moving away from camera", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 442, "text": "Robot moving through open space", "split": "train", "fields": ["implication", "situation"], "status": ["normal"], "count": 9}
+{"id": 443, "text": "Robot moving through empty aisle", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 2}
+{"id": 444, "text": "White pillar, desk, chair, green light on floor", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 445, "text": "Target is pillar, not movable obstacle", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 2}
+{"id": 446, "text": "Green light on floor, fire extinguisher, glass doors", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 447, "text": "Clear path ahead, no immediate hazard", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 12}
+{"id": 448, "text": "Person walking toward glass doors, no obstacles ahead", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 449, "text": "Person moving, no immediate hazard", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 2}
+{"id": 450, "text": "Person approaching entrance, no blockage", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 2}
+{"id": 451, "text": "Person exits through glass doors, no obstruction.", "split": "train", "fields": ["see"], "status": ["normal"], "count": 3}
+{"id": 452, "text": "Person cleared path, no hazard.", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 2}
+{"id": 453, "text": "Person moved through, no blockage.", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 2}
+{"id": 454, "text": "Glass doors and framed certificates on wall", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 455, "text": "Static environment, no activity detected", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 2}
+{"id": 456, "text": "No immediate obstacles or anomalies visible", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 457, "text": "Scene stable, no urgent issues", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 2}
+{"id": 458, "text": "Person bending under table, plants, shelves", "split": "eval", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 459, "text": "Person working under table", "split": "train", "fields": ["implication", "situation"], "status": ["normal"], "count": 4}
+{"id": 460, "text": "Person bent over, near table, in aisle", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 461, "text": "Person working near table, not blocking path", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 2}
+{"id": 462, "text": "Person working, not blocking robot path", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 2}
+{"id": 463, "text": "Target is rack; other objects: rack, person, plants", "split": "train", "fields": ["see"], "status": ["abnormal"], "count": 2}
+{"id": 464, "text": "Rack is in aisle, blocking path", "split": "eval", "fields": ["implication"], "status": ["abnormal"], "count": 2}
+{"id": 465, "text": "Person near rack, plants nearby", "split": "eval", "fields": ["situation"], "status": ["abnormal"], "count": 2}
+{"id": 466, "text": "Metal frame, cables, desk, plant", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 467, "text": "Target is stationary, near desk", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 4}
+{"id": 468, "text": "Robot with wires, desk, plant, yellow bin", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 469, "text": "Robot ahead, desk and plant to right", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 2}
+{"id": 470, "text": "Target is robot; obstacle ahead, right side", "split": "train", "fields": ["see"], "status": ["abnormal"], "count": 2}
+{"id": 471, "text": "Robot moving, obstacle ahead", "split": "train", "fields": ["implication"], "status": ["abnormal"], "count": 2}
+{"id": 472, "text": "Obstacle blocking robot's path", "split": "eval", "fields": ["situation"], "status": ["abnormal"], "count": 2}
+{"id": 473, "text": "Robot moving forward, people and furniture in background", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 474, "text": "Robot navigating open aisle space", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 2}
+{"id": 475, "text": "People and equipment moving through aisles", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 2}
+{"id": 476, "text": "Target is table leg; chairs and table nearby", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 477, "text": "Table leg may block path ahead", "split": "eval", "fields": ["implication"], "status": ["normal"], "count": 2}
+{"id": 478, "text": "Table and chairs stationary, no movement", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 2}
+{"id": 479, "text": "Person at table, boxes on table, chairs in foreground", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 480, "text": "Person working at table, no immediate hazard", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 2}
+{"id": 481, "text": "Person working, no movement through aisle", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 6}
+{"id": 482, "text": "Target is chair; other chairs nearby.", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 483, "text": "Target is stationary, not moving.", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 2}
+{"id": 484, "text": "Blue cable on floor, no immediate obstructions", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 485, "text": "Cable may be tripping hazard or obstruction", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 2}
+{"id": 486, "text": "Cable on floor, no movement or people nearby", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 2}
+{"id": 487, "text": "Large screen on left, orange line on floor", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 488, "text": "Orange line on floor, boxes, stairs, furniture", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 489, "text": "No movement, no obstructions", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 2}
+{"id": 490, "text": "Orange line on floor, chair, plant, boxes", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 491, "text": "Clear path with no movement", "split": "eval", "fields": ["situation"], "status": ["normal"], "count": 2}
+{"id": 492, "text": "Cardboard box, plant, yellow crates, stairs", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 493, "text": "Static setup, no movement detected", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 6}
+{"id": 494, "text": "Large boxes, one labeled UHD display 49\"", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 495, "text": "Boxes blocking aisle, no movement", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 2}
+{"id": 496, "text": "Boxes blocking aisle, no people or equipment", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 2}
+{"id": 497, "text": "Black frame on floor, pillar behind, office space", "split": "eval", "fields": ["see"], "status": ["abnormal"], "count": 2}
+{"id": 498, "text": "Frame obstructs path, not part of setup", "split": "train", "fields": ["implication"], "status": ["abnormal"], "count": 2}
+{"id": 499, "text": "Frame left on floor, blocking path", "split": "train", "fields": ["situation"], "status": ["abnormal"], "count": 2}
+{"id": 500, "text": "Robot on floor, chairs, cart nearby", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 501, "text": "Black box on floor, chairs, tables, pillars", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 502, "text": "Gray carpet, furniture, vending machine, robot platform", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 503, "text": "Cable on floor, no immediate hazards", "split": "train", "fields": ["see"], "status": ["abnormal", "normal"], "count": 4}
+{"id": 504, "text": "Cable may trip a person or robot", "split": "train", "fields": ["implication"], "status": ["abnormal"], "count": 2}
+{"id": 505, "text": "Cable may trip people or robots", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 2}
+{"id": 506, "text": "White kiosk with screen, no immediate obstacles", "split": "train", "fields": ["see"], "status": ["normal"], "count": 6}
+{"id": 507, "text": "Static display unit in open area", "split": "eval", "fields": ["situation"], "status": ["normal"], "count": 10}
+{"id": 508, "text": "White kiosk with screen, no people or moving objects", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 509, "text": "No movement or people near kiosk", "split": "eval", "fields": ["implication"], "status": ["normal"], "count": 2}
+{"id": 510, "text": "White kiosk with screen, no movement", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 511, "text": "Display kiosk and cables on floor", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 512, "text": "No movement or activity near kiosk", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 2}
+{"id": 513, "text": "Red cable on floor, no immediate obstructions", "split": "train", "fields": ["see"], "status": ["normal"], "count": 13}
+{"id": 514, "text": "Cable may trip or be tripped over", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 6}
+{"id": 515, "text": "Red cable on floor, screens displaying data", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 516, "text": "Cable may be tripping hazard", "split": "eval", "fields": ["implication"], "status": ["normal"], "count": 3}
+{"id": 517, "text": "No movement or activity in the area", "split": "eval", "fields": ["situation"], "status": ["normal"], "count": 2}
+{"id": 518, "text": "Black box on floor, white machine to left", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 519, "text": "Gray box on floor, white machine nearby", "split": "train", "fields": ["see"], "status": ["normal"], "count": 4}
+{"id": 520, "text": "Static setup, no activity detected", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 4}
+{"id": 521, "text": "White stand and black box on floor", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 522, "text": "Stationary objects in aisle", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 2}
+{"id": 523, "text": "White stand with cables, orange line on floor", "split": "train", "fields": ["see"], "status": ["abnormal"], "count": 2}
+{"id": 524, "text": "Cables near stand may be tripping hazard", "split": "train", "fields": ["implication"], "status": ["abnormal"], "count": 5}
+{"id": 525, "text": "Stand and cables stationary, no movement", "split": "train", "fields": ["situation"], "status": ["abnormal"], "count": 2}
+{"id": 526, "text": "No immediate obstruction ahead", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 527, "text": "Aisle clear for movement", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 2}
+{"id": 528, "text": "White stand with cables, blue bag on floor", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 529, "text": "Cables and bag on floor near stand", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 2}
+{"id": 530, "text": "Static setup with no movement", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 2}
+{"id": 531, "text": "White stand with cables, no immediate hazard", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 532, "text": "No immediate safety concerns", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 2}
+{"id": 533, "text": "Stationary equipment in aisle", "split": "train", "fields": ["situation"], "status": ["abnormal", "normal"], "count": 3}
+{"id": 534, "text": "Black chair on rug, white pillar, stairs, plant", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 535, "text": "Furniture in foreground, stairs in background", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 536, "text": "Gray platform with logo, vending machine, chair, floor cables", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 537, "text": "Platform moves slowly through aisle", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 2}
+{"id": 538, "text": "Platform moving through aisle", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 2}
+{"id": 539, "text": "Gray floor, no immediate obstructions", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 540, "text": "Floor is clear, no obstructions ahead", "split": "eval", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 541, "text": "Floor clear, no obstructions ahead", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 542, "text": "Clear path ahead, no movement or obstacles", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 3}
+{"id": 543, "text": "Two kiosks on carpeted floor, no people or equipment.", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 544, "text": "Static environment, no activity or obstructions.", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 2}
+{"id": 545, "text": "Gray platform on floor, no immediate obstruction", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 546, "text": "Platform is stationary, no movement detected", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 2}
+{"id": 547, "text": "Black chair on green rug, white pillar, stairs, office area", "split": "eval", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 548, "text": "Office space, no movement or obstructions", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 2}
+{"id": 549, "text": "White stand with cables, blue mop, grey mat", "split": "train", "fields": ["see"], "status": ["abnormal"], "count": 2}
+{"id": 550, "text": "Blue device on floor, orange line, chairs, equipment", "split": "train", "fields": ["see"], "status": ["abnormal"], "count": 2}
+{"id": 551, "text": "Device on floor may block path", "split": "train", "fields": ["implication"], "status": ["abnormal"], "count": 2}
+{"id": 552, "text": "Device on floor, no movement detected", "split": "eval", "fields": ["situation"], "status": ["abnormal"], "count": 2}
+{"id": 553, "text": "Person sitting at desk, cable on floor", "split": "eval", "fields": ["see"], "status": ["abnormal"], "count": 2}
+{"id": 554, "text": "Cable on floor may trip someone", "split": "eval", "fields": ["implication"], "status": ["abnormal", "normal"], "count": 5}
+{"id": 555, "text": "Person working at desk, cable on floor", "split": "train", "fields": ["situation"], "status": ["abnormal"], "count": 2}
+{"id": 556, "text": "Person sitting at desk, chair in foreground", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 557, "text": "Person sitting, chair, floor light, cleaning tool", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 558, "text": "Person working, tool on floor", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 2}
+{"id": 559, "text": "Computer monitor, server, clothes rack, fan, ceiling pipes", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 560, "text": "Office workspace with standard equipment", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 2}
+{"id": 561, "text": "Target is desk; other objects: chair, wall, fan, coat rack", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 562, "text": "Target is desk; no immediate hazard", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 2}
+{"id": 563, "text": "Office chair, desk, coat rack, fan, framed picture", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 564, "text": "Target is wall, with chair and frame", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 565, "text": "Black chair near silver case, clothes rack, wall art", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 566, "text": "No immediate hazards to robot path", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 2}
+{"id": 567, "text": "Black chair with headrest, silver box in front", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 568, "text": "Two monitors, one with Firefox, one with text.", "split": "eval", "fields": ["see"], "status": ["normal"], "count": 4}
+{"id": 569, "text": "Target is computer monitor in front.", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 2}
+{"id": 570, "text": "Target is a monitor, not an obstacle.", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 2}
+{"id": 571, "text": "Target is chair, with person nearby", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 572, "text": "Person seated, not obstructing path", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 3}
+{"id": 573, "text": "No urgent issues detected", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 2}
+{"id": 574, "text": "Ceiling with pipes, fan, and office furniture", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 575, "text": "Office environment, no movement", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 2}
+{"id": 576, "text": "Ceiling lights, person at desk, office setup", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 577, "text": "Person working at desk, no movement", "split": "train", "fields": ["implication", "situation"], "status": ["abnormal", "normal"], "count": 13}
+{"id": 578, "text": "Person in black jacket near glass door", "split": "eval", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 579, "text": "Person near aisle entrance", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 2}
+{"id": 580, "text": "Person standing by door", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 2}
+{"id": 581, "text": "Man at desk, clothes on rack, fan on wall", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 582, "text": "Person working, no obstructions", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 2}
+{"id": 583, "text": "Computer setup with monitor, keyboard, and tower.", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 584, "text": "Target is a computer workstation.", "split": "eval", "fields": ["implication"], "status": ["normal"], "count": 2}
+{"id": 585, "text": "No movement or people present.", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 2}
+{"id": 586, "text": "Desk with monitor, PC, and clutter", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 587, "text": "No moving people or equipment", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 2}
+{"id": 588, "text": "Two obstacles marked, one near, one farther", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 589, "text": "Obstacles ahead, no movement", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 2}
+{"id": 590, "text": "Two monitors, keyboard, mouse on desk", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 591, "text": "Metal cup on table, door in background", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 592, "text": "No activity or obstruction ahead", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 2}
+{"id": 593, "text": "Thermal mug on table, door in background", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 594, "text": "Static office environment, no movement", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 5}
+{"id": 595, "text": "Sturdy table with thermos and computer", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 596, "text": "Two black office chairs, white wall, ceiling pipes, framed picture", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 597, "text": "Person's face and ceiling lights in view", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 598, "text": "Person is close to camera", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 2}
+{"id": 599, "text": "Person is near ceiling lights", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 2}
+{"id": 600, "text": "Person in foreground, painting on wall behind", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 601, "text": "Person stationary, no movement", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 2}
+{"id": 602, "text": "Person in grey sweater, 0.6 m ahead", "split": "train", "fields": ["see"], "status": ["abnormal"], "count": 2}
+{"id": 603, "text": "Person close to robot's path", "split": "train", "fields": ["implication"], "status": ["abnormal"], "count": 2}
+{"id": 604, "text": "Person blocking robot's path", "split": "train", "fields": ["situation"], "status": ["abnormal"], "count": 2}
+{"id": 605, "text": "Person adjusting hair, objects nearby", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 606, "text": "Person near robot path", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 2}
+{"id": 607, "text": "Person present, not moving", "split": "eval", "fields": ["situation"], "status": ["normal"], "count": 2}
+{"id": 608, "text": "Person in foreground, no other objects nearby", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 609, "text": "Person stationary, no movement detected", "split": "train", "fields": ["implication", "situation"], "status": ["normal"], "count": 5}
+{"id": 610, "text": "Person sitting, looking up, near wall.", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 611, "text": "Person not moving, not obstructing path.", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 2}
+{"id": 612, "text": "Person near wall, painting visible", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 613, "text": "Person stationary near wall", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 2}
+{"id": 614, "text": "Person not moving, not blocking path", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 2}
+{"id": 615, "text": "Desk with box, chair, clothes rack", "split": "eval", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 616, "text": "Wall with frame, chair, rack, fan", "split": "eval", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 617, "text": "Desk with electronics and a coat rack", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 618, "text": "Black office chair against white wall", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 619, "text": "Three objects in front of white surface", "split": "eval", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 620, "text": "Objects stationary, no movement detected", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 2}
+{"id": 621, "text": "Desk with monitors, laptop, cables, and a box.", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 622, "text": "Static office setup, no activity.", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 2}
+{"id": 623, "text": "Three monitors and laptop on desk, cables visible", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 624, "text": "No moving people or equipment detected", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 2}
+{"id": 625, "text": "Monitor on desk, cables, and cluttered workspace", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 626, "text": "Static cluttered office environment", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 2}
+{"id": 627, "text": "Monitor with clutter, cables, and boxes nearby", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 628, "text": "Static clutter, no movement detected", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 2}
+{"id": 629, "text": "Person at desk, computer, no immediate hazards", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 630, "text": "Person near desk with computer setup", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 631, "text": "Person stationary, no equipment moving", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 2}
+{"id": 632, "text": "Person at desk, computer, and obstacles nearby", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 633, "text": "Person in striped clothing near desk", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 634, "text": "Person near desk, not in robot's path", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 2}
+{"id": 635, "text": "Person standing still, not blocking path", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 2}
+{"id": 636, "text": "Person at desk, computer monitor, laptop", "split": "eval", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 637, "text": "Laptop and monitor on desk, mouse nearby", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 638, "text": "Laptop and monitor on desk, no movement", "split": "eval", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 639, "text": "Static work setup, no activity", "split": "eval", "fields": ["situation"], "status": ["normal"], "count": 2}
+{"id": 640, "text": "Laptop on desk, office chair, ceiling lights", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 641, "text": "Black chair with silver case on desk", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 642, "text": "Tissue box and metal case on desk", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 643, "text": "Monitor, tissue box, metal case on desk", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 644, "text": "No moving objects or people near target", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 2}
+{"id": 645, "text": "Target is a coat rack with hanging jacket", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 646, "text": "Metal case on desk, jacket on rack", "split": "train", "fields": ["see"], "status": ["normal"], "count": 6}
+{"id": 647, "text": "Target is metal case, with clothes rack behind.", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 648, "text": "Case is stationary, no movement detected.", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 2}
+{"id": 649, "text": "No people or equipment moving through.", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 3}
+{"id": 650, "text": "Jacket on rack, desk, computer, cables", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 651, "text": "Table with jacket on hanger behind it", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 652, "text": "Still, no activity or hazard", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 2}
+{"id": 653, "text": "Server is stationary, cluttered area ahead", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 2}
+{"id": 654, "text": "No movement; cluttered workspace", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 2}
+{"id": 655, "text": "Server ahead, no immediate hazard", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 44}
+{"id": 656, "text": "Desk with clutter, office chair, server, coat rack", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 657, "text": "Desk with clutter, jacket on rack", "split": "train", "fields": ["see"], "status": ["normal"], "count": 8}
+{"id": 658, "text": "Stack of papers near black chair, server, coat rack", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 659, "text": "No movement, static office setup", "split": "train", "fields": ["implication", "situation"], "status": ["normal"], "count": 3}
+{"id": 660, "text": "No activity, objects stationary", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 2}
+{"id": 661, "text": "Target is server; jacket on rack nearby", "split": "eval", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 662, "text": "Server and jacket in way ahead", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 2}
+{"id": 663, "text": "No movement, static objects in aisle", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 2}
+{"id": 664, "text": "Box on desk, monitor, cables, cluttered workspace", "split": "train", "fields": ["see"], "status": ["abnormal"], "count": 2}
+{"id": 665, "text": "Obstacles near robot path", "split": "train", "fields": ["implication"], "status": ["abnormal", "normal"], "count": 3}
+{"id": 666, "text": "Person and box on desk, no movement", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 667, "text": "Person stationary, no hazard", "split": "eval", "fields": ["implication"], "status": ["normal"], "count": 2}
+{"id": 668, "text": "Person not moving, no blockage", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 2}
+{"id": 669, "text": "Person at desk, computer, box in foreground", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 670, "text": "Person stationary at workstation", "split": "eval", "fields": ["situation"], "status": ["normal"], "count": 4}
+{"id": 671, "text": "Person at desk, box in foreground, cables on floor", "split": "train", "fields": ["see"], "status": ["abnormal"], "count": 2}
+{"id": 672, "text": "Box blocks view, cables on floor", "split": "train", "fields": ["implication"], "status": ["abnormal"], "count": 2}
+{"id": 673, "text": "Person working, box and cables present", "split": "eval", "fields": ["situation"], "status": ["abnormal"], "count": 2}
+{"id": 674, "text": "Clothes rack near window, desk clutter, ceiling pipes", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 675, "text": "Jacket on rack, desk clutter, ceiling pipes", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 676, "text": "Office desk with computer, chair, and hanging jacket", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 677, "text": "White pipes and beams on ceiling", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 678, "text": "Target is wall with pipe and art", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 679, "text": "No moving objects or hazards near target", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 2}
+{"id": 680, "text": "Static wall with no activity", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 2}
+{"id": 681, "text": "Target is kiosk; obstacle nearby", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 682, "text": "Kiosk ahead, obstacle close", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 2}
+{"id": 683, "text": "Ceiling with pipes and light fixture", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 684, "text": "Person in sweater, looking up, near computer screen", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 685, "text": "Person stationary, not blocking path", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 2}
+{"id": 686, "text": "Person not moving, not obstructing", "split": "eval", "fields": ["situation"], "status": ["normal"], "count": 2}
+{"id": 687, "text": "Ceiling pipes, fan, monitor, desk, jacket on rack", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 688, "text": "Office environment, no movement or hazards", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 2}
+{"id": 689, "text": "Target is a jacket on rack, others are office items", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 690, "text": "Target is a rack with jacket hanging", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 691, "text": "Jacket is hanging on rack", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 2}
+{"id": 692, "text": "Ceiling with pipes, hanging clothes, computer tower", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 693, "text": "Ceiling with light, pipe, and monitor visible", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 694, "text": "Target is ceiling structure, not obstacle", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 2}
+{"id": 695, "text": "No people or equipment in way", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 2}
+{"id": 696, "text": "Ceiling with light and pipes, no obstacles ahead", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 697, "text": "Ceiling with pipes, white wall, computer setup", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 698, "text": "Ceiling with pipes, computer setup visible", "split": "train", "fields": ["see"], "status": ["normal"], "count": 4}
+{"id": 699, "text": "No movement or obstacles in view", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 2}
+{"id": 700, "text": "White pipe overhead, computer tower nearby", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 701, "text": "Metal object on floor, near robot path", "split": "train", "fields": ["see"], "status": ["abnormal"], "count": 1}
+{"id": 702, "text": "Object may block robot path", "split": "eval", "fields": ["implication"], "status": ["abnormal"], "count": 1}
+{"id": 703, "text": "Object stationary, blocking path", "split": "eval", "fields": ["situation"], "status": ["abnormal"], "count": 1}
+{"id": 704, "text": "Target 1 is a table edge, 0.5m ahead.", "split": "train", "fields": ["see"], "status": ["abnormal"], "count": 1}
+{"id": 705, "text": "Table edge is close to robot path.", "split": "train", "fields": ["implication"], "status": ["abnormal"], "count": 1}
+{"id": 706, "text": "Table edge blocks robot path.", "split": "eval", "fields": ["situation"], "status": ["abnormal"], "count": 1}
+{"id": 707, "text": "Target is low object, others are kiosks and screens", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 708, "text": "Target is low object, others are tall kiosks", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 709, "text": "Target is close, others are distant", "split": "eval", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 710, "text": "Empty floor with display units ahead", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 711, "text": "Display kiosk and potted plant in aisle", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 712, "text": "Static display setup in open space", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 713, "text": "A large screen on a stand, cables on floor", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 714, "text": "Screen is in front of robot path", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 715, "text": "No movement or people near screen", "split": "eval", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 716, "text": "Cable on floor, chair, desk, wires, equipment", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 717, "text": "Cable on floor may trip robot", "split": "train", "fields": ["implication"], "status": ["abnormal", "normal"], "count": 2}
+{"id": 718, "text": "Large machine in foreground, monitor, cables, open space", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 719, "text": "Aisle with equipment and monitor", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 720, "text": "Target is a black tray on floor, with kiosk and monitor nearby", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 721, "text": "No movement or people near target", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 722, "text": "White stand with cables, gray base on floor", "split": "eval", "fields": ["see"], "status": ["abnormal"], "count": 1}
+{"id": 723, "text": "White kiosk, debris, and unknown objects nearby", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 724, "text": "Kiosk is stationary, debris near path", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 725, "text": "White kiosk, tools, and equipment nearby", "split": "train", "fields": ["see"], "status": ["normal"], "count": 3}
+{"id": 726, "text": "Kiosk is set up for use", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 2}
+{"id": 727, "text": "Kiosk with screen, tools, and equipment nearby", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 728, "text": "Kiosk with screen, obstacles nearby", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 729, "text": "Kiosk ahead, obstacles nearby", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 730, "text": "Black chairs, one target, no movement", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 731, "text": "Target is stationary, no immediate hazard", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 732, "text": "Chairs stationary, no people or equipment", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 3}
+{"id": 733, "text": "Three black chairs, one target, one unknown obstacle", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 734, "text": "Chairs and obstacle in aisle", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 735, "text": "Person sitting, coat draped over chair", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 736, "text": "Person seated, not blocking aisle", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 737, "text": "Person sitting at desk, chair in front of them", "split": "train", "fields": ["see"], "status": ["normal"], "count": 3}
+{"id": 738, "text": "Person not blocking robot path", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 739, "text": "Person stationary, not moving through aisle", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 740, "text": "Person sitting, jacket draped over chair", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 741, "text": "Person not moving, chair in way", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 742, "text": "Person seated, not blocking path", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 743, "text": "Blue umbrella on floor, chair to left", "split": "eval", "fields": ["see"], "status": ["abnormal"], "count": 1}
+{"id": 744, "text": "Umbrella on floor may block path", "split": "train", "fields": ["implication"], "status": ["abnormal"], "count": 1}
+{"id": 745, "text": "Umbrella left on floor, no movement", "split": "train", "fields": ["situation"], "status": ["abnormal"], "count": 1}
+{"id": 746, "text": "Empty corridor with no obstructions ahead", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 747, "text": "No immediate hazards or activity detected", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 748, "text": "No people or equipment in immediate path", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 749, "text": "Person walking past robot; green lights on floor", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 750, "text": "Person and robot in same space", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 751, "text": "Pallet jack, unknown obstacle, registered AMR ahead", "split": "eval", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 752, "text": "Person walking past, no blocking", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 753, "text": "Orange box, green light, white pillar, empty floor", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 754, "text": "Aisle clear, no activity or obstructions", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 2}
+{"id": 755, "text": "Green light on floor, white pillar, orange crate", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 756, "text": "Green light on floor, no obstructions ahead", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 757, "text": "Clear path ahead for robot movement", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 4}
+{"id": 758, "text": "No activity or obstructions in front", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 759, "text": "Fire extinguisher near glass doors, no people or equipment", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 760, "text": "No immediate hazard to robot or people", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 761, "text": "Open space with plants, stairs, and equipment in background", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 762, "text": "Clear path with no moving or stationary obstacles", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 763, "text": "Target is table with plants nearby", "split": "train", "fields": ["see"], "status": ["abnormal"], "count": 1}
+{"id": 764, "text": "Table and plants in robot's path", "split": "eval", "fields": ["implication"], "status": ["abnormal"], "count": 1}
+{"id": 765, "text": "Table and plants blocking robot's path", "split": "train", "fields": ["situation"], "status": ["abnormal"], "count": 1}
+{"id": 766, "text": "Black chair near table, yellow bin, other chairs", "split": "eval", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 767, "text": "Chair near table, no movement", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 768, "text": "Robot on floor, with obstacles nearby", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 769, "text": "Obstacles present ahead of robot", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 770, "text": "Black chair and AMR in warehouse aisle", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 771, "text": "AMR near chair in aisle", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 772, "text": "AMR stationary near chair", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 773, "text": "Robot ahead, table left, doors right", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 774, "text": "Robot moving, table blocks left", "split": "eval", "fields": ["implication", "situation"], "status": ["normal"], "count": 2}
+{"id": 775, "text": "Robot on floor, then empty space, then office area", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 776, "text": "Robot moving forward, clearing path", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 777, "text": "Clear path for robot movement", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 778, "text": "Person sitting at desk, robot on floor", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 779, "text": "Person and robot in same area", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 780, "text": "Person working, robot stationary", "split": "train", "fields": ["implication", "situation"], "status": ["normal"], "count": 5}
+{"id": 781, "text": "Person sitting at table with chairs around", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 782, "text": "Person seated, not moving", "split": "train", "fields": ["implication", "situation"], "status": ["normal"], "count": 2}
+{"id": 783, "text": "Person sitting at table with chairs and robot nearby", "split": "eval", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 784, "text": "Person stationary, robot stationary", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 4}
+{"id": 785, "text": "Person and robot not moving", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 786, "text": "Person sitting at table, robot on floor", "split": "train", "fields": ["see"], "status": ["normal"], "count": 7}
+{"id": 787, "text": "Person working, robot idle", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 2}
+{"id": 788, "text": "Robot on floor, table, person, kiosk, and shelves.", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 789, "text": "Robot moving toward table and kiosk.", "split": "eval", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 790, "text": "Person seated at table, robot ahead.", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 791, "text": "Person at desk, box on table, robot on floor", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 792, "text": "Person working, robot idle in aisle", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 2}
+{"id": 793, "text": "Person walking past, no immediate hazard", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 794, "text": "No obstruction to robot path", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 795, "text": "Target is table with chair, other objects nearby", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 796, "text": "Target is table, not robot or equipment", "split": "eval", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 797, "text": "Table and chair in foreground, robot in middle", "split": "eval", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 798, "text": "Person sitting at desk, laser on floor", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 799, "text": "Laser on floor, person seated", "split": "eval", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 800, "text": "Person working at desk, laser on floor", "split": "eval", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 801, "text": "Leaning object near pillar, boxes and stairs in background", "split": "train", "fields": ["see"], "status": ["abnormal"], "count": 1}
+{"id": 802, "text": "Leaning object may block path", "split": "train", "fields": ["implication"], "status": ["abnormal"], "count": 1}
+{"id": 803, "text": "Furniture and pillar in office space", "split": "eval", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 804, "text": "No moving objects or hazards", "split": "eval", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 805, "text": "Gray pallet in foreground, chairs, wall, stairs", "split": "eval", "fields": ["see"], "status": ["abnormal"], "count": 1}
+{"id": 806, "text": "Pallet is in aisle, not stored", "split": "train", "fields": ["implication"], "status": ["abnormal"], "count": 1}
+{"id": 807, "text": "Pallet blocking path, not cleared", "split": "eval", "fields": ["situation"], "status": ["abnormal"], "count": 1}
+{"id": 808, "text": "Black chairs on green mat, floor, stairs", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 809, "text": "Target is a fridge; chairs nearby, no people.", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 810, "text": "Fridge is stationary, no movement detected.", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 811, "text": "No activity; objects stationary.", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 812, "text": "Target is small white object on floor.", "split": "train", "fields": ["see"], "status": ["abnormal"], "count": 1}
+{"id": 813, "text": "Target is likely a dropped item.", "split": "train", "fields": ["implication"], "status": ["abnormal"], "count": 1}
+{"id": 814, "text": "Dropped object on floor, not cleared.", "split": "train", "fields": ["situation"], "status": ["abnormal"], "count": 1}
+{"id": 815, "text": "Furniture in foreground, plant, table, sofa in background", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 816, "text": "Furniture arranged, no people or equipment moving", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 817, "text": "Plant on table, sofa, stairs in background", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 818, "text": "Person ahead, obstacles to right", "split": "eval", "fields": ["implication", "see"], "status": ["normal"], "count": 2}
+{"id": 819, "text": "Person and obstacles in aisle", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 820, "text": "White display stand, red cable on floor", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 821, "text": "Display stand near aisle", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 822, "text": "Cable lies on floor, no movement or people", "split": "eval", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 823, "text": "Office chairs, table, monitor, cables on floor", "split": "eval", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 824, "text": "Cables on floor, no people or moving equipment", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 825, "text": "No activity or movement detected", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 2}
+{"id": 826, "text": "Cardboard box, cables, and equipment on floor", "split": "train", "fields": ["see"], "status": ["abnormal"], "count": 1}
+{"id": 827, "text": "Cables and box on floor may be tripping hazard", "split": "train", "fields": ["implication"], "status": ["abnormal"], "count": 1}
+{"id": 828, "text": "Window with view, wall, cable, baseplate", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 829, "text": "Static environment, no movement", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 2}
+{"id": 830, "text": "Ladder and window with potted plants", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 831, "text": "Static indoor environment", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 2}
+{"id": 832, "text": "Ladder and potted plants near window", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 833, "text": "Static scene, no activity", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 834, "text": "Window with potted plants, ladder visible", "split": "train", "fields": ["see"], "status": ["normal"], "count": 3}
+{"id": 835, "text": "Static indoor environment, no movement", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 836, "text": "Window frame, ladder, potted plant visible", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 837, "text": "Yellow hose coiled on floor, window view, ladder visible", "split": "eval", "fields": ["see"], "status": ["abnormal"], "count": 1}
+{"id": 838, "text": "Hose on floor may be tripping hazard", "split": "train", "fields": ["implication"], "status": ["abnormal"], "count": 1}
+{"id": 839, "text": "Hose left on floor, no one nearby", "split": "train", "fields": ["situation"], "status": ["abnormal"], "count": 1}
+{"id": 840, "text": "Yellow cable coil on floor, glass door, window view", "split": "eval", "fields": ["see"], "status": ["abnormal"], "count": 1}
+{"id": 841, "text": "Yellow cable coiled on floor, chairs, table, whiteboard", "split": "eval", "fields": ["see"], "status": ["abnormal"], "count": 2}
+{"id": 842, "text": "Cable on floor, no one moving", "split": "eval", "fields": ["situation"], "status": ["abnormal"], "count": 2}
+{"id": 843, "text": "Yellow coiled cable on floor near window", "split": "eval", "fields": ["see"], "status": ["abnormal"], "count": 1}
+{"id": 844, "text": "Cable on floor, not in use", "split": "train", "fields": ["situation"], "status": ["abnormal"], "count": 1}
+{"id": 845, "text": "Metal frame, chair, carpet, red cable", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 846, "text": "Aisle with equipment, carpet, and cables.", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 847, "text": "Aisle is clear for movement.", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 848, "text": "No immediate activity or obstructions.", "split": "eval", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 849, "text": "Red cable on floor, chairs, equipment, people working", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 850, "text": "People working, equipment present", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 851, "text": "White machine, gray base, person in background", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 852, "text": "Machine is stationary in aisle", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 853, "text": "Person working at desk in background", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 2}
+{"id": 854, "text": "Target is pillar; objects 2,3,4 nearby", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 855, "text": "Pillar blocks path ahead", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 856, "text": "White pillar, boxes, chair, person at desk", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 857, "text": "Aisle with pillar and boxes", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 858, "text": "White pillar, boxes, person at desk", "split": "train", "fields": ["see"], "status": ["abnormal"], "count": 1}
+{"id": 859, "text": "Aisle blocked by pillar and boxes", "split": "eval", "fields": ["implication"], "status": ["abnormal"], "count": 1}
+{"id": 860, "text": "White pillar, boxes, office chair, person working", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 861, "text": "Person at desk, no immediate hazard", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 862, "text": "Person working, robot ahead", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 863, "text": "White pillar, stairs, potted plant, office chair", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 864, "text": "Target is structural, not movable obstacle", "split": "eval", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 865, "text": "White pillar, stairs, boxes, chair, person", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 866, "text": "Aisle with pillar and stairs", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 867, "text": "White pillar, stairs, boxes, office chairs", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 868, "text": "Aisle with pillar and stairs on left", "split": "eval", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 869, "text": "Black sofa on green rug, staircase behind", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 870, "text": "Gray pallet in foreground, furniture in background", "split": "train", "fields": ["see"], "status": ["abnormal"], "count": 1}
+{"id": 871, "text": "Pallet blocking path ahead", "split": "eval", "fields": ["implication"], "status": ["abnormal"], "count": 1}
+{"id": 872, "text": "Pallet obstructs aisle, not cleared", "split": "train", "fields": ["situation"], "status": ["abnormal"], "count": 1}
+{"id": 873, "text": "Gray platform on floor, no immediate obstacles", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 874, "text": "Platform stationary, no movement detected", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 875, "text": "No activity, platform not blocking path", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 876, "text": "Gray floor, chair, display, equipment", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 877, "text": "Two kiosks, chair, and equipment in room", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 878, "text": "Office chairs and a red cable on floor", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 879, "text": "Chairs and cable in aisle", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 880, "text": "No movement or activity", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 2}
+{"id": 881, "text": "Large machine and platform in foreground", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 882, "text": "Static setup in open workspace", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 2}
+{"id": 883, "text": "Large white machine, gray platform, monitor, boxes", "split": "eval", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 884, "text": "Large white machine and gray platform in foreground", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 885, "text": "No movement or people in vicinity", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 886, "text": "Large white machine and grey scanner on floor", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 887, "text": "No movement or people in immediate vicinity", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 888, "text": "Large machine with monitor and platform", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 889, "text": "Machine setup in aisle area", "split": "eval", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 890, "text": "Equipment stationary in workspace", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 891, "text": "White machine and black platform in foreground", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 892, "text": "White machine with cables, box on floor", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 893, "text": "Machine may be in use or setup", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 894, "text": "Machine stationary, no movement detected", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 895, "text": "Blue mop on floor near black cabinet", "split": "eval", "fields": ["see"], "status": ["abnormal"], "count": 1}
+{"id": 896, "text": "Mop on floor may be hazard", "split": "eval", "fields": ["implication"], "status": ["abnormal"], "count": 1}
+{"id": 897, "text": "Mop left on floor, not cleared", "split": "train", "fields": ["situation"], "status": ["abnormal"], "count": 1}
+{"id": 898, "text": "Blue umbrella and laser on floor, white stand nearby", "split": "train", "fields": ["see"], "status": ["abnormal"], "count": 1}
+{"id": 899, "text": "Laser on floor, stand in way", "split": "eval", "fields": ["implication"], "status": ["abnormal"], "count": 1}
+{"id": 900, "text": "Static obstruction in foreground", "split": "eval", "fields": ["situation"], "status": ["abnormal"], "count": 1}
+{"id": 901, "text": "Umbrella on floor, laser line, chairs, door, screen", "split": "eval", "fields": ["see"], "status": ["abnormal"], "count": 1}
+{"id": 902, "text": "Umbrella blocks path ahead", "split": "train", "fields": ["implication"], "status": ["abnormal"], "count": 1}
+{"id": 903, "text": "Umbrella blocks path, no movement", "split": "eval", "fields": ["situation"], "status": ["abnormal"], "count": 1}
+{"id": 904, "text": "Three chairs in a row, no people or equipment", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 905, "text": "No immediate hazard or movement", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 16}
+{"id": 906, "text": "Empty aisle, no activity detected", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 907, "text": "Person sitting at desk, chairs nearby, empty aisle", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 908, "text": "No immediate hazard or obstruction", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 909, "text": "Person sitting at desk, yellow box nearby", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 910, "text": "Person at desk, chair, yellow box, chairs behind", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 911, "text": "Person working, no movement or blockage", "split": "eval", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 912, "text": "Person sitting at desk, no immediate obstruction", "split": "train", "fields": ["see"], "status": ["normal"], "count": 3}
+{"id": 913, "text": "Person sitting at desk, no immediate hazard", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 914, "text": "Person sitting at desk, mop on floor", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 915, "text": "Person working, mop on floor", "split": "train", "fields": ["implication", "situation"], "status": ["normal"], "count": 2}
+{"id": 916, "text": "Orange light on floor, mop, white stand", "split": "eval", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 917, "text": "Blue rolled-up object on floor, laser line, door, chair, equipment", "split": "eval", "fields": ["see"], "status": ["abnormal"], "count": 1}
+{"id": 918, "text": "Object on floor may block path", "split": "eval", "fields": ["implication"], "status": ["abnormal"], "count": 1}
+{"id": 919, "text": "Object left in way, not cleared", "split": "train", "fields": ["situation"], "status": ["abnormal"], "count": 1}
+{"id": 920, "text": "Two black chairs in foreground, empty space ahead", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 921, "text": "No immediate hazard or movement detected", "split": "eval", "fields": ["implication"], "status": ["normal"], "count": 2}
+{"id": 922, "text": "Aisle clear, no people or equipment moving", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 923, "text": "Two chairs in foreground, aisle clear ahead", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 924, "text": "Aisle clear, no movement or obstructions", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 3}
+{"id": 925, "text": "Two black chairs, one target, one other object.", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 926, "text": "Target is stationary, near other chair.", "split": "eval", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 927, "text": "Black chairs in foreground, empty aisle ahead", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 928, "text": "Aisle clear, no people or equipment present", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 929, "text": "Two black chairs in an open space", "split": "eval", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 930, "text": "Black chairs in foreground, empty aisle", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 931, "text": "Black chair in center, others around", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 932, "text": "No immediate hazards to robot", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 933, "text": "Aisle clear, no moving objects", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 934, "text": "Three black chairs in an open space", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 935, "text": "Black chair in foreground, others around", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 936, "text": "Black chair target, other chairs, unknown objects", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 937, "text": "No movement or obstacles detected", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 938, "text": "Static environment, no activity", "split": "eval", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 939, "text": "Empty aisle with chairs placed", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 940, "text": "Small object near rack, no people or equipment.", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 941, "text": "No immediate hazard to robot path.", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 2}
+{"id": 942, "text": "No activity or obstruction detected.", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 943, "text": "Empty aisle with reflective floor, no obstructions", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 944, "text": "Person walking toward glass doors, no immediate obstruction", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 945, "text": "Person moving away from robot's path", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 946, "text": "Person moving through aisle, not blocking", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 947, "text": "Person moving through entrance, no blockage.", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 948, "text": "Robot stationary, no movement or people nearby", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 949, "text": "Obstacle ahead, marked as target 1.", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 950, "text": "Target 1 is an obstacle ahead.", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 951, "text": "No movement or people nearby.", "split": "eval", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 952, "text": "Robot on floor, moving right, clear path ahead", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 953, "text": "Robot moving, no obstacles detected", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 954, "text": "Clear path, robot moving forward", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 955, "text": "White pillar and desk with monitor", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 956, "text": "Desk and pillar in open space", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 957, "text": "Green light on floor, table, chair, white pillar", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 958, "text": "Robot is moving along floor path", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 959, "text": "Robot moving through open aisle", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 960, "text": "Green light on floor, no immediate obstacles", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 961, "text": "Fire extinguisher, glass doors, empty floor", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 962, "text": "Glass doors, wall with frames, staircase in background", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 963, "text": "Small black object on floor near wall", "split": "train", "fields": ["see"], "status": ["abnormal"], "count": 1}
+{"id": 964, "text": "Object on floor may be hazard", "split": "train", "fields": ["implication"], "status": ["abnormal"], "count": 1}
+{"id": 965, "text": "Object left on floor, not cleared", "split": "eval", "fields": ["situation"], "status": ["abnormal"], "count": 1}
+{"id": 966, "text": "Small black object on floor, near wall", "split": "eval", "fields": ["see"], "status": ["abnormal"], "count": 1}
+{"id": 967, "text": "Object may be dropped or misplaced", "split": "eval", "fields": ["implication"], "status": ["abnormal"], "count": 1}
+{"id": 968, "text": "No movement or activity near object", "split": "eval", "fields": ["situation"], "status": ["abnormal", "normal"], "count": 3}
+{"id": 969, "text": "Potted plants near aisle, no immediate obstruction", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 970, "text": "No activity or obstructions in view", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 971, "text": "Robot on floor, table, plants, office furniture", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 972, "text": "Robot not moving, no immediate hazard", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 973, "text": "Robot on floor, desk, chairs, potted plant", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 974, "text": "Robot in open area, no obstructions", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 975, "text": "Robot on floor, chairs, equipment in background", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 976, "text": "Person at desk, chairs, box on floor", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 977, "text": "Person sitting at table with box", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 978, "text": "Kiosk and display screens in open space", "split": "eval", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 979, "text": "Static display area, no activity", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 980, "text": "Kiosk and display screens in room", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 981, "text": "Static setup in open space", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 982, "text": "Cable is on floor, not in use", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 5}
+{"id": 983, "text": "Chairs and cables on floor, no movement", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 984, "text": "No immediate hazard or motion", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 985, "text": "Static setup, no active work or movement", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 986, "text": "White kiosk and dark table in foreground", "split": "eval", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 987, "text": "Kiosk is stationary, no movement detected", "split": "eval", "fields": ["implication"], "status": ["normal"], "count": 5}
+{"id": 988, "text": "White kiosk, blue tarp, equipment behind", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 989, "text": "Kiosk ahead, no immediate hazard", "split": "eval", "fields": ["implication"], "status": ["normal"], "count": 4}
+{"id": 990, "text": "Stationary kiosk, no movement", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 2}
+{"id": 991, "text": "White kiosk, blue bag, equipment behind", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 992, "text": "No movement, kiosk stationary", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 2}
+{"id": 993, "text": "White kiosk with metal pole nearby", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 994, "text": "Kiosk and pole are stationary, no activity", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 995, "text": "Black chairs and unknown obstacles nearby", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 996, "text": "Chairs are stationary, no movement detected", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 997, "text": "Person in beige jacket sitting on chair, near desk.", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 998, "text": "Person seated, not obstructing path.", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 999, "text": "Person sitting, not moving through aisle.", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 1000, "text": "Person sitting at desk, facing computer.", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1001, "text": "Person is working at desk.", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 1002, "text": "Person stationary at workstation.", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 1003, "text": "Person sitting at desk, jacket draped over chair", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1004, "text": "Person seated, no movement", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 1005, "text": "Two black chairs, one near target, one farther.", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1006, "text": "Chairs in hallway, no movement.", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 1007, "text": "Chairs stationary, no activity.", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 1008, "text": "Person walks past robot; no immediate obstruction", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1009, "text": "Person not impeding robot path", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 1010, "text": "Robot with open top, person near door", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1011, "text": "Robot ahead, person approaching door", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 1012, "text": "Person walking away from robot", "split": "eval", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 1013, "text": "White pillar, orange box, green robot, desk, chair", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1014, "text": "Robot near pillar and box, no movement", "split": "eval", "fields": ["implication"], "status": ["normal"], "count": 2}
+{"id": 1015, "text": "Static scene, no people or equipment moving", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 2}
+{"id": 1016, "text": "Clear floor, no obstructions ahead", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1017, "text": "Path clear for movement", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 1018, "text": "Target is a tall table with items on it.", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1019, "text": "Table is in robot's path.", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 1020, "text": "Table stands still, not moving.", "split": "eval", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 1021, "text": "Black chair near table, other chairs and objects nearby", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1022, "text": "Target is stationary chair in open space", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 1023, "text": "No movement or activity around target", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 1024, "text": "Robot with camera mounted on it, near table.", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1025, "text": "Robot is stationary near work area.", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 1026, "text": "Robot stationary, no movement detected.", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 2}
+{"id": 1027, "text": "Robot with overhead structure, table, and fire extinguisher.", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 1028, "text": "Robot is stationary in open space.", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 2}
+{"id": 1029, "text": "Orange block, desk, chair, equipment", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 1030, "text": "Clear path ahead, no obstructions", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 8}
+{"id": 1031, "text": "Orange cylinder and white chair near desk", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 1032, "text": "Clear path ahead for robot", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 2}
+{"id": 1033, "text": "No movement or obstruction", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 2}
+{"id": 1034, "text": "Orange block, desk, chair, equipment, pillar", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 1035, "text": "No movement, equipment stationary", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 3}
+{"id": 1036, "text": "Person sitting at desk, chairs, and robot in foreground", "split": "eval", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1037, "text": "Person working at desk, robot near", "split": "eval", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 1038, "text": "Person seated, not moving away", "split": "eval", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 1039, "text": "Person standing near black chairs, no immediate hazard.", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1040, "text": "Person is stationary, not obstructing path.", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 1041, "text": "Person not moving, no equipment in way.", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 1042, "text": "Person near glass wall, robot on floor", "split": "train", "fields": ["see"], "status": ["normal"], "count": 3}
+{"id": 1043, "text": "Person moving away from robot", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 3}
+{"id": 1044, "text": "Person walking past robot", "split": "eval", "fields": ["situation"], "status": ["normal"], "count": 3}
+{"id": 1045, "text": "Person sitting at desk, robot in aisle", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 1046, "text": "Person near robot, not obstructing path", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 1047, "text": "Person sitting at desk, box on table, robot on floor", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1048, "text": "Person working at desk, robot stationary", "split": "eval", "fields": ["implication"], "status": ["normal"], "count": 2}
+{"id": 1049, "text": "Person seated, robot idle near desk", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 1050, "text": "Orange laser line on floor, stairs, boxes, plant", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1051, "text": "Laser line indicates path or zone", "split": "eval", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 1052, "text": "No immediate movement or obstruction", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 1053, "text": "White kiosk, power outlet, and chair in view", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1054, "text": "Kiosk and outlet near target", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 1055, "text": "Furniture and kitchen area in background", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1056, "text": "Still and quiet environment", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 1057, "text": "Small white object on floor near cabinet", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 1058, "text": "Object is small and on floor", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 2}
+{"id": 1059, "text": "White cabinet, microwave, water dispenser, mat", "split": "eval", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1060, "text": "Furniture and plant in foreground, blurred motion", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 1061, "text": "Furniture moving or shifting", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 2}
+{"id": 1062, "text": "Furniture in motion, not stationary", "split": "eval", "fields": ["situation"], "status": ["normal"], "count": 2}
+{"id": 1063, "text": "Furniture in a modern office space", "split": "eval", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1064, "text": "Furniture stationary, no people or equipment moving", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 1065, "text": "Plant on white stand, furniture, stairs, person in distance", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1066, "text": "Furniture stationary, no activity", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 3}
+{"id": 1067, "text": "Window with view of buildings, wall, cable", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1068, "text": "Static scene, no people or equipment", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 1069, "text": "Ladder and window view, no movement", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1070, "text": "Static scene, no immediate hazard", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 1071, "text": "No activity, no obstruction", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 1072, "text": "No movement detected", "split": "eval", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 1073, "text": "Static indoor scene", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 1074, "text": "Metal ladder, window, potted plants", "split": "eval", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 1075, "text": "Static indoor environment, no activity", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 5}
+{"id": 1076, "text": "Window frame, potted plants, ladder visible", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1077, "text": "Static indoor scene with no activity", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 1078, "text": "Window with plant, ladder in background", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1079, "text": "Static scene, no activity detected", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 2}
+{"id": 1080, "text": "Target is narrow vertical obstacle, others are distant objects", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1081, "text": "Target is close, others are far away", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 1082, "text": "No movement, static environment", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 1083, "text": "Yellow cable coil on floor near glass wall", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1084, "text": "Cable is coiled, not in use", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 1085, "text": "Office chair in foreground, table legs visible", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1086, "text": "White table leg in foreground, carpeted floor, red cable, chairs, stairs", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1087, "text": "Man walks past white kiosk, no obstruction.", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 1088, "text": "Man moving, kiosk stationary.", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 2}
+{"id": 1089, "text": "Man passing, kiosk in way.", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 2}
+{"id": 1090, "text": "Person bending, white kiosk in foreground", "split": "eval", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1091, "text": "Person near kiosk, no immediate hazard", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 1092, "text": "Person moving, kiosk stationary", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 1093, "text": "Person walking past kiosk, no immediate obstruction", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 1094, "text": "Person walking past equipment", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 2}
+{"id": 1095, "text": "Kiosks and display screens in open space", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1096, "text": "Kiosk and display units in open space", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 1097, "text": "Static display units in open area", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 2}
+{"id": 1098, "text": "Kiosk and display screens in a large room", "split": "train", "fields": ["see"], "status": ["normal"], "count": 3}
+{"id": 1099, "text": "No immediate activity or hazard", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 3}
+{"id": 1100, "text": "Static display setup, no movement", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 3}
+{"id": 1101, "text": "Gray table with open compartment, nearby objects", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1102, "text": "Table is in foreground, objects nearby", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 1103, "text": "Large screen and kiosk in front of robot", "split": "eval", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1104, "text": "Robot approaching screen and kiosk", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 1105, "text": "No activity, kiosk in place", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 1106, "text": "White kiosk, metal pole, blue tarp, equipment behind", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 1107, "text": "Kiosk ahead, equipment nearby", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 2}
+{"id": 1108, "text": "Kiosk and equipment stationary", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 2}
+{"id": 1109, "text": "White stand, blue bag, chairs, orange line", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1110, "text": "Black chairs, one marked as target, in open space", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1111, "text": "Target is stationary, no movement detected", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 1112, "text": "Chairs stationary, no people or equipment present", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 1113, "text": "Person in chair, jacket draped, near black chairs", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1114, "text": "Person seated, not moving, near chairs", "split": "eval", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 1115, "text": "Person sitting, chairs stationary", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 1116, "text": "Person working at computer", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 1117, "text": "Person seated, no movement detected", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 1118, "text": "Person sitting at desk", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 1119, "text": "Two black chairs in a hallway", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1120, "text": "Chairs are stationary in hallway", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 1121, "text": "Robot with open casing, person walking in background", "split": "eval", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1122, "text": "Robot is in open space, person is nearby", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 1123, "text": "Person walking past, robot stationary", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 1124, "text": "Robot on floor, moving through open space", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 1125, "text": "Robot navigating large open area", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 2}
+{"id": 1126, "text": "Robot moving, no obstructions ahead", "split": "eval", "fields": ["situation"], "status": ["normal"], "count": 2}
+{"id": 1127, "text": "Green light on floor, white pillar, orange crate, chair, table", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1128, "text": "Robot moving forward, obstacle ahead", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 2}
+{"id": 1129, "text": "Robot approaching stationary objects", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 1130, "text": "Glass doors, wall with frames, plant, stairs", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 1131, "text": "Robot on floor, desk, plants, stairs", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 1132, "text": "Robot stationary, no immediate hazard", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 2}
+{"id": 1133, "text": "Black chair and table in open space", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1134, "text": "No immediate obstruction to movement", "split": "eval", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 1135, "text": "Robot on floor, table to left, glass doors right", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1136, "text": "Robot moving in open space, no obstructions", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 1137, "text": "Robot on floor, table, chair, fire extinguisher", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1138, "text": "Robot stationary, no movement detected", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 2}
+{"id": 1139, "text": "Robot on floor, moving right, green light visible", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1140, "text": "Robot navigating empty area", "split": "eval", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 1141, "text": "Orange cylinder and green light on floor", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1142, "text": "Floor clear, no movement detected", "split": "eval", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 1143, "text": "Orange box, desk, chair, equipment, pillar", "split": "eval", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 1144, "text": "Robot on floor, near table and chair", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 1145, "text": "Robot navigating near furniture", "split": "eval", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 1146, "text": "Person at table, robot nearby", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 1147, "text": "Person seated, robot stationary", "split": "train", "fields": ["implication", "situation"], "status": ["normal"], "count": 2}
+{"id": 1148, "text": "Person and robot stationary near table", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 2}
+{"id": 1149, "text": "Person seated, robot idle in aisle", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 2}
+{"id": 1150, "text": "Person sitting at desk, robot on floor, no immediate obstruction", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 1151, "text": "Person and robot stationary, no movement detected", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 2}
+{"id": 1152, "text": "Person working, robot idle, no traffic", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 2}
+{"id": 1153, "text": "Person near robot, no immediate hazard", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 1154, "text": "Person on stairs, chair with jacket, laser line", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1155, "text": "Laser line ahead, person ascending stairs", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 1156, "text": "Person moving, chair stationary", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 1157, "text": "Black chair with wooden frame, nearby furniture", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1158, "text": "Chair is stationary, blocking path", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 1159, "text": "Furniture blocking robot's path", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 1160, "text": "Target is furniture, small table with plant", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1161, "text": "Target is stationary, not blocking path", "split": "eval", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 1162, "text": "Kiosk with screens, nearby kiosk, unknown obstacles", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1163, "text": "No movement or activity near cable", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 1164, "text": "Window with view of cityscape and potted plants", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1165, "text": "Static urban window view", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 1166, "text": "Window with potted plants, ladder on left", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1167, "text": "Static indoor scene, no activity", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 4}
+{"id": 1168, "text": "Window with plant, ladder in reflection", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1169, "text": "Yellow coiled cable on floor near glass wall.", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1170, "text": "Cable is on floor, not in use.", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 1171, "text": "Cable lies on floor, no movement.", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 1172, "text": "Chair under table, low to ground", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1173, "text": "Obstacle in narrow aisle", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 1174, "text": "Static furniture in office space", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 1175, "text": "Gray table with open compartment, cables on floor", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 1176, "text": "Table is in foreground, no immediate hazard", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 2}
+{"id": 1177, "text": "Target is a kiosk, with a box nearby.", "split": "eval", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1178, "text": "Kiosk is stationary, no movement detected.", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 1179, "text": "No activity, kiosk and tools stationary", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 1180, "text": "White kiosk, blue tarp, other kiosk, AMR", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1181, "text": "Kiosk ahead, AMR nearby", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 1182, "text": "Kiosk and AMR stationary", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 1183, "text": "Blue object on floor, chairs, door, orange line", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1184, "text": "Object on floor, no movement", "split": "eval", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 1185, "text": "Object on floor, no activity", "split": "eval", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 1186, "text": "Three black chairs, one target, in open space", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1187, "text": "Chairs stationary, no movement detected", "split": "eval", "fields": ["implication", "situation"], "status": ["normal"], "count": 2}
+{"id": 1188, "text": "Person sitting in chair, near desk, with coat draped over back.", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1189, "text": "Person is seated, not moving or obstructing path.", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 1190, "text": "Person is stationary, not blocking or moving.", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 1191, "text": "Person sitting at desk, chair in front of monitor", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1192, "text": "Person seated, no movement or obstruction", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 2}
+{"id": 1193, "text": "Blue rolled-up item on floor, near kiosk", "split": "eval", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1194, "text": "Obstacle on floor, blocking path", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 1195, "text": "Static obstacle, no movement detected", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 1196, "text": "Two black chairs in an empty hallway", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1197, "text": "Chairs are blocking passage", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 1198, "text": "Chairs stationary, not in use", "split": "eval", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 1199, "text": "Person standing near table, orange box, and equipment", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 1200, "text": "Person near equipment, not obstructing path", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 2}
+{"id": 1201, "text": "Person stationary, no movement or obstruction", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 2}
+{"id": 1202, "text": "Person walking away from robot, toward glass doors", "split": "eval", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 1203, "text": "Person passing through aisle", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 2}
+{"id": 1204, "text": "Green robot on floor, white pillar, orange crate, chair, table", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1205, "text": "Target is a desk with chair, other object is a table.", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1206, "text": "Target is a desk, other object is a table.", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 1207, "text": "Both objects are stationary, no movement.", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 1208, "text": "Black chair with person sitting, nearby chair, table, and yellow bin", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1209, "text": "Person seated at desk, no immediate movement", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 1210, "text": "Robot with open box on top, moving forward", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1211, "text": "Robot navigating empty aisle", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 1212, "text": "Robot on floor, table, and glass doors visible", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1213, "text": "Robot moving toward table and doors", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 1214, "text": "Robot stationary near table and doors", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 1215, "text": "Orange block, desk, chair, air units", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1216, "text": "Robot in foreground, table and chairs to left", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1217, "text": "No immediate activity or obstruction", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 1218, "text": "No movement, no obstruction", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 1219, "text": "Target is a machine with wires, near table and chair.", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1220, "text": "Target is stationary, near furniture.", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 1221, "text": "No movement, no people or equipment nearby.", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 1222, "text": "Person walks up stairs; laser line on floor", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1223, "text": "Laser line indicates path ahead", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 1224, "text": "Person moving away from path", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 1225, "text": "Furniture and kiosk in foreground, stairs in background", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1226, "text": "Target is furniture; others are furniture or plants", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1227, "text": "Target is furniture, not hazard", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 1228, "text": "Furniture and plant near target", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 1229, "text": "Target is stationary furniture", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 1230, "text": "Furniture in foreground, hallway behind", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1231, "text": "Furniture blocking path ahead", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 1232, "text": "Furniture stationary, no movement", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 3}
+{"id": 1233, "text": "Cable lying on floor, no movement", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 1234, "text": "Window with glass and frame, wall outlet, cable", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1235, "text": "Static, no people or equipment nearby", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 1236, "text": "Window with ladder and potted plants", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 1237, "text": "Metal ladder near window, no movement", "split": "train", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 1238, "text": "Ladder is stationary, no hazard", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 2}
+{"id": 1239, "text": "No activity, ladder in place", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 2}
+{"id": 1240, "text": "Dark vertical structure, window view, potted plants", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1241, "text": "Static, no people or equipment present", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 1242, "text": "Window frame, potted plant, ladder visible", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1243, "text": "Yellow hose coiled near glass wall, window with bucket and ladder.", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1244, "text": "Hose is on floor, not obstructing path.", "split": "eval", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 1245, "text": "No movement or activity near target.", "split": "eval", "fields": ["situation"], "status": ["normal"], "count": 3}
+{"id": 1246, "text": "Office chair under table, distant stairs, cables on floor", "split": "eval", "fields": ["see"], "status": ["normal"], "count": 2}
+{"id": 1247, "text": "White structural pillar, chair, carpeted floor, red cable", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1248, "text": "Target is a pillar, not an obstacle", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 1249, "text": "Target is a low object near floor, others are kiosks and furniture.", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1250, "text": "Target is low and close, others are distant.", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 1251, "text": "No movement; objects stationary.", "split": "eval", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 1252, "text": "Metal object on floor, near kiosk", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1253, "text": "Obstacle close to path", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 1254, "text": "Target is low object, others are kiosks and furniture", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1255, "text": "Target is low, others are stationary", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 1256, "text": "Target is a low object, 0.4m ahead, 0.2m wide and tall.", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1257, "text": "Target is likely a small item or equipment.", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 1258, "text": "Kiosk and plant near floor, no obstructions", "split": "train", "fields": ["see"], "status": ["normal"], "count": 3}
+{"id": 1259, "text": "Static display setup, no activity", "split": "eval", "fields": ["situation"], "status": ["normal"], "count": 3}
+{"id": 1260, "text": "Large white machine, monitor, gray platform", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1261, "text": "Machine and platform in foreground", "split": "eval", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 1262, "text": "White kiosk, metal pole, blue tarp on floor", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1263, "text": "Black chairs and unknown object near target", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1264, "text": "Target is chair, others are chairs or item", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 1265, "text": "Person in chair, items nearby, chairs in line", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1266, "text": "Person seated, items near path", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 1267, "text": "Person sitting, no movement", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 1268, "text": "Person sitting at desk, chair in front", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1269, "text": "Orange line on floor, potted plants, table, stairs", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1270, "text": "Blue tarp and pole on floor, laser line, chairs, door, monitor", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1271, "text": "Equipment left on floor, no activity", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 1272, "text": "Black chair in foreground, empty hallway", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1273, "text": "No immediate obstruction or hazard", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 1274, "text": "Hallway clear, no movement detected", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 1275, "text": "White pillar, orange box, robot on floor", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1276, "text": "Glass doors, fire extinguisher, wall with frames", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1277, "text": "Black chair and desk with unknown obstacle", "split": "eval", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1278, "text": "Obstacle ahead, robot must navigate", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 1279, "text": "Target is forklift; chairs and unknown obstacles nearby", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1280, "text": "Forklift ahead, chairs and obstacles nearby", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 1281, "text": "Person sitting at desk, forklift stationary", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 1282, "text": "Robot with open box on top, near table.", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1283, "text": "Robot stationary, no immediate hazard.", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 1284, "text": "Orange box, chair, desk, equipment, pillars", "split": "eval", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1285, "text": "Robot on left, open space, no immediate obstructions", "split": "eval", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1286, "text": "No activity, robot stationary in open area", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 1287, "text": "Person sitting at desk, surrounded by chairs and equipment", "split": "eval", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1288, "text": "Person working, not moving through aisle", "split": "eval", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 1289, "text": "Robot stationary near work area", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 1290, "text": "Robot idle near desk and chair", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 1291, "text": "Person at desk with boxes, robot on floor", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1292, "text": "Robot on floor, no immediate obstructions", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1293, "text": "No activity or obstructions near robot", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 1294, "text": "Person sitting at desk, box on table", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1295, "text": "Target is chair, surrounded by other furniture and boxes", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1296, "text": "Chair is in way, needs to be moved", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 1297, "text": "Furniture stationary, no movement detected", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 1298, "text": "Target is furniture obstruction", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 1299, "text": "Furniture and plant near target.", "split": "eval", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1300, "text": "Target is a bed frame, not an obstacle.", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 1301, "text": "Furniture stationary, no movement.", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 1302, "text": "White kiosk, red cable, office furniture", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1303, "text": "Kiosk blocks path, cable on floor", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 1304, "text": "No movement, kiosk and cable in place", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 1305, "text": "Window and wall pillar with cables", "split": "eval", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1306, "text": "Obstacle ahead, no movement", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 1307, "text": "Static, no people or equipment", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 1308, "text": "Window with potted plants, glass door frame", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1309, "text": "Yellow cable coil near glass partition, window view", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1310, "text": "Cable coil obstructs path to glass partition", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 1311, "text": "Cable coil on floor, no movement detected", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 1312, "text": "Aisle with furniture and cables", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 1313, "text": "Metal frame, chair, and cables in office space", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1314, "text": "Target is a structural element, not an obstacle", "split": "eval", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 1315, "text": "Person bending near white kiosk, no immediate obstruction", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1316, "text": "Person adjusting position near kiosk", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 1317, "text": "Person moving slowly past kiosk", "split": "eval", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 1318, "text": "Metal object in foreground, near robot path", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1319, "text": "Obstacle ahead, needs clearance", "split": "eval", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 1320, "text": "Static object, not moving or blocking", "split": "train", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 1321, "text": "Small object on floor, near foreground", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1322, "text": "Object may block path", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 1323, "text": "Object stationary, not moving", "split": "eval", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 1324, "text": "Small object on floor, near robot's path", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1325, "text": "Potential obstruction ahead", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 1326, "text": "Static object on floor, no movement", "split": "eval", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 1327, "text": "Cable may be tripping hazard or temporary setup", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 1328, "text": "Chair with base, cables on floor", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1329, "text": "Chair obstructs path ahead", "split": "eval", "fields": ["implication"], "status": ["normal"], "count": 1}
+{"id": 1330, "text": "Chair blocking access to area", "split": "eval", "fields": ["situation"], "status": ["normal"], "count": 1}
+{"id": 1331, "text": "Target is a dark, flat surface with a cutout.", "split": "train", "fields": ["see"], "status": ["normal"], "count": 1}
+{"id": 1332, "text": "Target is likely a workstation or platform.", "split": "train", "fields": ["implication"], "status": ["normal"], "count": 1}

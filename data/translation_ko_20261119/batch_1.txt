@@ -1,0 +1,333 @@
+1	Black chair, cluttered desk, cables, monitor
+2	Cluttered desk, no movement detected
+3	No people or equipment moving
+4	Black chair, cluttered desk, cables, computer equipment
+5	Cluttered desk with obstacles ahead
+6	No movement, cluttered workspace
+7	Black office chair, cluttered desk, cables, computer equipment
+8	Black chair, cluttered desk, cables, computer tower
+9	Cluttered desk, no clear path ahead
+10	Black chair and cluttered desk with cables
+11	Cluttered desk with cables and chair
+12	No movement or activity detected
+13	Black chair and cluttered desk in office
+14	No immediate hazards or movement
+15	Static office environment, no activity
+16	Black chair, cluttered desk, cables, computer setup
+17	Cluttered workspace, no movement detected
+18	Desk clutter, chair, electronics, cables
+19	Cluttered desk ahead, no movement
+20	Cables and electronics on a cluttered desk
+21	Work area is messy and disorganized
+22	Messy desk with cables, electronics, and papers
+23	Work area is cluttered and disorganized
+24	Black chair and cluttered desk with wires
+25	Cluttered desk with wires and chair
+26	No movement or people present
+27	Cluttered desk with wires ahead
+28	Cluttered desk with equipment and cables
+29	Black chair, computer, cables, clutter on desk
+30	Cluttered desk with electronics
+31	Black office chair, cluttered desk, cables, monitor
+32	Desk clutter with cables and office items
+33	Static office environment
+34	Cables and clutter on desk, ceiling lights visible
+35	Clutter on desk, no movement detected
+36	Desk clutter, cables, stacks of papers
+37	Obstacle ahead, cluttered workspace
+38	No movement, cluttered desk area
+39	Stack of papers and computer on desk
+40	Target is cluttered desk area
+41	Black chair, stacks, cables, clutter on desk
+42	Stacks of papers and office clutter around target.
+43	Target is cluttered with papers and cables.
+44	No movement; cluttered desk area.
+45	Target is a computer; objects are static
+46	No movement detected in scene
+47	No activity or movement near target
+48	Target is a server; jacket on rack nearby
+49	Server and jacket are stationary
+50	Office desk with computer and jacket
+51	Target is server; clothes on rack nearby
+52	Server and clothes in office space
+53	Target is server; objects nearby, no movement
+54	Server is stationary, no motion detected
+55	Desk with computer, chair, and jacket on stand
+56	Static office environment, no motion
+57	Target is server; objects nearby on desk
+58	Server is stationary, no movement
+59	Office desk with computer and chair
+60	No moving objects or people
+61	Target is server; objects nearby on desk and rack
+62	Server is stationary, no movement detected
+63	Target is server; objects 2,3,4 are cluttered desk items
+64	Server is stationary, cluttered desk items nearby
+65	No movement; items stationary on desk
+66	Target is server; clothes rack nearby
+67	Server and rack in office space
+68	Static office setup, no movement
+69	No people or equipment moving through
+70	No movement or hazard detected
+71	Static office setup, no activity
+72	Desk with computer, jacket on stand
+73	Desk with computer, jacket on stand, stacks of paper
+74	Server stationary, no immediate hazard
+75	Server is stationary, no immediate hazard
+76	Black chair and server on desk, clothes rack nearby
+77	Server on desk, clothes rack nearby
+78	Desk with clutter, chair, computer, coat on hanger
+79	Desk with clutter, computer, chair, hanging jacket
+80	Desk with computer, chair, and clothes rack
+81	Desk with clutter, chair, server, clothes rack
+82	Desk with clutter, computer, chair, coat rack
+83	Desk with computer, chair, and clutter
+84	Static office setup, no motion
+85	Desk with clutter, computer, chair, clothes rack
+86	Person at desk, no immediate obstruction
+87	No urgent hazards or movement
+88	Person working, no blockage
+89	Person enters frame, stands near desk
+90	Person is entering workspace
+91	Person moving through office area
+92	Person standing near desk, stacks of papers, computer tower
+93	Person working at desk, no immediate hazard
+94	Person working, no movement blocking path
+95	Person standing near desk, no immediate obstruction
+96	No urgent hazard or blockage
+97	Person stationary, no movement or blockage
+98	Person stationary, no activity
+99	No immediate hazard to robot path
+100	Person stationary, no movement blocking path
+101	Desk with clutter, chair, and equipment
+102	Target is stationary office equipment
+103	No activity, no obstructions
+104	Target is server; objects nearby, no people
+105	Target is server; cluttered desk ahead
+106	Server is stationary, cluttered desk ahead
+107	No movement, no people or equipment
+108	Desk with clutter, no moving objects
+109	No motion detected in scene
+110	Desk with computer, chair, and stacks of papers
+111	Desk with computer, chair, and cables
+112	Desk with clutter, chair, server, coat rack
+113	Desk with clutter, computer, chair, coat on rack
+114	Desk with clutter, computer, chair, jacket on hanger
+115	Target is server; objects nearby, no people or moving equipment
+116	No activity; server is fixed in place
+117	No activity; no moving people or equipment
+118	Red cable on floor, no immediate obstacles
+119	Cable may trip or block path
+120	No movement, cable on floor
+121	Large screen, table, plants, cables, and a cat.
+122	Cat is near equipment, not in aisle.
+123	Cat is stationary, not blocking path.
+124	Large window with view of cityscape
+125	No immediate hazards or obstructions
+126	Static scene, no movement or activity
+127	Target is table leg, with other objects nearby
+128	Table leg blocks path ahead
+129	Table leg obstructs forward movement
+130	Target is kiosk, with cables on floor
+131	Cables on floor may trip people
+132	Cables on floor, no movement
+133	Office chair with bag, nearby tables, boxes
+134	Chair is stationary, no movement
+135	Gray floor, furniture, stairs, boxes
+136	Gray floor, chair, black bag, stairs, furniture
+137	Target is low obstacle on floor, others nearby
+138	Obstacles close to robot path
+139	No movement, static setup
+140	Target is chair; objects 2 and 3 are cabinets and fridge.
+141	Chair is in foreground, cabinets and fridge in background.
+142	No movement or activity detected.
+143	White kiosk and display unit in foreground.
+144	No immediate hazards or movement detected.
+145	Static setup with no active movement or people.
+146	White display unit, cardboard box, green line on floor
+147	Display unit is not in use or installed
+148	Display unit is stationary, not in use
+149	Empty aisle with no immediate obstructions
+150	No immediate hazards or activity
+151	Aisle clear, no movement or setup
+152	Person standing near equipment, facing away.
+153	Person not obstructing path ahead.
+154	Person stationary, not blocking aisle.
+155	Person walking past, clear aisle ahead
+156	Aisle clear, no obstructions
+157	Person moving through, no equipment
+158	White office chair, desk, and air conditioner.
+159	Target is office chair, not hazard.
+160	Robot on floor, no immediate obstacles
+161	No immediate hazards detected
+162	Clear path ahead, no movement
+163	Robot stationary in open space
+164	Black chair near wall, yellow bins behind
+165	Chair and bins in static position
+166	Large plant in white pot, near aisle
+167	Plant is stationary, blocking path
+168	Plant obstructs forward movement
+169	Robot on left, table and chair on right
+170	Aisle with equipment and furniture
+171	Target is small obstacle near robot.
+172	Robot close to small obstacle ahead.
+173	Person and robot near static object.
+174	Person sitting at desk, working on computer.
+175	No immediate hazards or obstructions.
+176	Person working, no movement through aisle.
+177	Target is desk with chair, nearby boxes and plant
+178	Desk and chair near target, no movement
+179	Potted plant near table, cardboard box, stairs
+180	Plant and box near staircase
+181	Black object on white surface, slightly tilted
+182	No movement or people visible
+183	Still object, no activity detected
+184	Black object on white surface, metal case behind
+185	Monitor on desk, cluttered workspace
+186	Target is a metal rack with hanging jacket.
+187	Rack is stationary, no movement detected.
+188	No people or equipment in motion.
+189	Person sitting at desk, computer monitor, chair
+190	Person working at desk
+191	Person working at desk, no immediate obstacles
+192	No hazards to robot path
+193	Person working, no movement blocking
+194	No movement detected in frames
+195	Static object blocking path ahead
+196	Metal case with lock, black object in foreground
+197	Static objects, no movement detected
+198	No people or equipment in motion
+199	Metal case with latch, black object beside it
+200	Static objects in aisle
+201	No movement or people nearby
+202	Person sitting in chair, near floor outlet
+203	Person stationary, not obstructing path
+204	Person not moving, no immediate hazard
+205	Target is small object on floor, person walking past
+206	Person near target, no immediate hazard
+207	Person walking past, target stationary
+208	Black chair and power outlet near target.
+209	Chair is stationary, no movement detected.
+210	No people or equipment in immediate vicinity.
+211	Black chair in foreground, table, cables on floor
+212	Chair is stationary, no movement detected
+213	Large cardboard barrier, yellow pallets, potted plant
+214	Obstacle ahead, no movement detected
+215	Static setup, no activity or movement
+216	Large plant in foreground, table with items behind
+217	Table and items are stationary
+218	Black chair near table, no immediate hazards
+219	No moving objects or hazards detected
+220	Still, no activity or obstructions
+221	No people or equipment in immediate vicinity
+222	Black chair near table, orange line on floor
+223	Orange laser line on floor, chair, boxes, equipment
+224	Laser line indicates path or boundary
+225	No movement or activity in area
+226	Orange laser line on floor, white stand, boxes, equipment
+227	Equipment and boxes in foreground, no movement
+228	Office chair in foreground, no immediate obstructions
+229	No immediate hazards or movement detected
+230	Quiet office space, no active work or movement
+231	Office chair in foreground, no obstructions ahead
+232	Black object on floor, near chair and table
+233	Object 1 is stationary, low-profile
+234	Target is black box on floor, with chairs nearby
+235	Target is stationary, not moving
+236	Office chair in foreground, cart behind it
+237	Chair blocks path ahead
+238	Chair obstructs forward movement
+239	Office chair in foreground, furniture in background
+240	No movement or people detected
+241	Still, no activity or obstacles
+242	Robot on floor, chairs, stairs, counter
+243	Robot moving in open space
+244	Furniture and robot on carpeted floor
+245	Robot near furniture in lobby
+246	Target is small object on floor, near robot.
+247	Target is low, close, and on floor.
+248	No people or equipment moving.
+249	Three white chairs, a screen on stand, cables on floor
+250	Aisle with chairs and screen setup
+251	Screen on stand, cables, and poles in aisle
+252	Aisle with equipment and cables
+253	Equipment stationary, no movement
+254	Floor object, chair, and box near aisle
+255	Aisle blocked by furniture and box
+256	Furniture and box blocking path
+257	Cardboard box on floor, green line, white structure
+258	Box on floor blocks path ahead
+259	Box blocks path, no movement
+260	Potted plants, table, chair, boxes on floor
+261	Still, no people or equipment moving
+262	Potted plants near table, no immediate hazard
+263	Still, no movement or activity
+264	Robot and table with chairs in open space
+265	No movement or activity near target
+266	Black chair, AMR, and unknown obstacle ahead
+267	Target is chair, AMR nearby, obstacle ahead
+268	No movement, objects stationary
+269	Empty floor, no obstructions ahead
+270	Clear path ahead, no activity
+271	Large screen, boxes, green line on floor
+272	Static setup, no people or equipment moving
+273	Cardboard boxes on floor, green line, empty aisle
+274	No immediate hazard to robot
+275	Aisle clear, no movement detected
+276	White box on shelf, no other objects
+277	No movement or disturbance detected
+278	Still, no activity or obstruction
+279	Box on floor, no other objects nearby
+280	Still, no people or equipment present
+281	Metal case with latch, 0.3m ahead
+282	No movement, static obstacle
+283	Static object blocking path
+284	Empty aisle with displays and equipment
+285	No activity or obstructions
+286	Large open space with screens and equipment
+287	Empty with no active work or traffic
+288	Empty floor, no obstructions or people
+289	Quiet, no movement or equipment in use
+290	Empty room with equipment and seating
+291	Empty room with screens, chair, and cables on floor
+292	Three screens, plants, and a red cable on floor
+293	A red cable is on the floor
+294	Cable on floor, no movement
+295	Red cable on floor, chairs, tables, screens
+296	Cable on floor may trip people
+297	Leaning board, chairs, cables on floor
+298	Obstacle ahead, cables on floor
+299	Static clutter in aisle
+300	Gray box with three obstacles nearby
+301	Obstacles close to target
+302	Kiosk ahead, cables on floor, box under table
+303	Cables on floor may trip or block
+304	Kiosk with cables, monitor, and box nearby
+305	Kiosk ahead, no movement detected
+306	Static kiosk, no activity
+307	White cabinet with cables and red buttons
+308	Cables on floor near cabinet
+309	White cabinet with cables, box on floor
+310	Cables and box near aisle
+311	Static setup, no movement
+312	Kiosk setup with cables and box
+313	Static setup, no movement or people
+314	Kiosk ahead, cables on floor, person far away
+315	Kiosk in way, cables on floor
+316	Kiosk blocking path, cables on floor
+317	Blue umbrella on floor, green line, empty aisle
+318	Aisle clear, no movement or obstacles
+319	Chairs in foreground, empty hallway ahead
+320	Aisle clear, no people or equipment
+321	No activity or obstructions in path
+322	Empty aisle with equipment and chairs
+323	Green-lit device on floor, desk, chair, monitor
+324	Device on floor, no movement
+325	Robot on floor, green light, desk, chair, monitor, door
+326	Robot stationary, no immediate hazards
+327	No movement, no people or equipment in aisle
+328	Robot ahead, with obstacles nearby
+329	Robot moving, obstacles in path
+330	Robot navigating through aisle
+331	Clear path ahead, no movement or obstructions
+332	Green-lit robot on floor, desk, chair, monitor, pillar
+333	Robot is in open space with no immediate obstruction

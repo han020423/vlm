@@ -7,6 +7,7 @@
 끊김 대비(11/18): 받은 이벤트는 먼저 --outbox 폴더에 파일 하나로 저장하고, 보내기에 성공하면 지운다.
 실패하면 순서를 지킨 채(앞 이벤트가 갈 때까지 뒤 이벤트는 기다림) 1·2·4…초, 최대 --max-wait-s 간격으로 계속 다시 보낸다.
 노드를 다시 켜도 폴더에 남은 이벤트부터 보낸다. 쌓인 이벤트가 --max-pending을 넘으면 가장 오래된 것부터 버리고 기록한다.
+번역(11/20): launch translate_ko가 켜지면 event_translator가 한국어(*_ko)를 붙인 <prefix>/event_ko를 받는다(--in-topic).
 보낸 결과는 결과 폴더 forward.jsonl에 남기고, 1초마다 <prefix>/acs_status(JSON: 연결·쌓인 수·최근 보낸 이벤트)를 IPC 화면용으로 낸다. ACS 형식이 정해지면 to_acs()만 바꾼다.
 """
 import argparse
@@ -126,6 +127,7 @@ def main():
     parser.add_argument('--acs-url', required=True, help='예: http://127.0.0.1:8080/events')
     parser.add_argument('--config', type=Path, default=ROOT / 'config/ipc_vlm.json')
     parser.add_argument('--topic-prefix')
+    parser.add_argument('--in-topic', default='event', help='받는 토픽(<prefix>/ 뒤). 번역을 켜면 event_ko')
     parser.add_argument('--outbox', type=Path, default=ROOT / 'results/acs_outbox', help='못 보낸 이벤트를 쌓는 폴더(다시 켜도 이어서 보냄)')
     parser.add_argument('--max-wait-s', type=float, default=30.)
     parser.add_argument('--max-pending', type=int, default=5000)
@@ -156,13 +158,13 @@ def main():
             return
         if isinstance(event, dict):
             box.put(event)
-    node.create_subscription(String, prefix + '/event', on_event, QoSProfile(depth=50, reliability=ReliabilityPolicy.RELIABLE))
+    node.create_subscription(String, f'{prefix}/{args.in_topic}', on_event, QoSProfile(depth=50, reliability=ReliabilityPolicy.RELIABLE))
     status_pub = node.create_publisher(String, prefix + '/acs_status', 1)
     node.create_timer(1.0, lambda: status_pub.publish(String(data=json.dumps(box.status(), ensure_ascii=False))))
     thread = threading.Thread(target=box.run, args=(stopped,), daemon=True)
     thread.start()
     left = len(box.pending())
-    print(f'이벤트 전달 | {prefix}/event → {args.acs_url} | 쌓인 이벤트 {left}건부터 | {out}', flush=True)
+    print(f'이벤트 전달 | {prefix}/{args.in_topic} → {args.acs_url} | 쌓인 이벤트 {left}건부터 | {out}', flush=True)
     started = time.monotonic()
     try:
         while not stopped.is_set() and not (args.duration and time.monotonic() - started >= args.duration):

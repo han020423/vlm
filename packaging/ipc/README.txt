@@ -204,6 +204,10 @@ Gemini 335L → Ubuntu IPC → Jetson VLM
 
 파일과 환경
   scripts/ipc_vlm.py: 카메라·통신·화면을 합친 IPC 프로그램
+  scripts/event_translator.py: 4B 영어 문장에 한국어(*_ko)를 붙이는 번역 노드(acs_url을 주면 같이 뜸, translate_ko:=false로 끔)
+  models/quickmt_en_ko_ft2_20261119: 번역 모델. git에는 해시 기록만 있고 파일은 GitHub Release 첨부.
+    setup_ipc.sh가 gh 로그인된 PC에서는 받아 오고, 아니면 .cache/ipc_setup에 복사해 둔 압축 파일을 확인해 설치한다.
+  .pylib/translate: 번역용 파이썬 패키지(ctranslate2·sentencepiece). 시스템 파이썬과 따로 setup_ipc.sh가 설치
   scripts/jetson_vlm.py: ROS 패키지 빌드에 포함되는 기존 Jetson 진입점
   launch/: ros2 launch 실행 설정 (camera.launch.py: 공유용 카메라 드라이버)
   config/ipc_vlm.json: IP·카메라·전송 설정 (camera.source: v4l2 직접 열기 / ros 토픽 구독)

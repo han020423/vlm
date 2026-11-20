@@ -1,0 +1,333 @@
+1000	Person sitting at desk, facing computer.
+1001	Person is working at desk.
+1002	Person stationary at workstation.
+1003	Person sitting at desk, jacket draped over chair
+1004	Person seated, no movement
+1005	Two black chairs, one near target, one farther.
+1006	Chairs in hallway, no movement.
+1007	Chairs stationary, no activity.
+1008	Person walks past robot; no immediate obstruction
+1009	Person not impeding robot path
+1010	Robot with open top, person near door
+1011	Robot ahead, person approaching door
+1012	Person walking away from robot
+1013	White pillar, orange box, green robot, desk, chair
+1014	Robot near pillar and box, no movement
+1015	Static scene, no people or equipment moving
+1016	Clear floor, no obstructions ahead
+1017	Path clear for movement
+1018	Target is a tall table with items on it.
+1019	Table is in robot's path.
+1020	Table stands still, not moving.
+1021	Black chair near table, other chairs and objects nearby
+1022	Target is stationary chair in open space
+1023	No movement or activity around target
+1024	Robot with camera mounted on it, near table.
+1025	Robot is stationary near work area.
+1026	Robot stationary, no movement detected.
+1027	Robot with overhead structure, table, and fire extinguisher.
+1028	Robot is stationary in open space.
+1029	Orange block, desk, chair, equipment
+1030	Clear path ahead, no obstructions
+1031	Orange cylinder and white chair near desk
+1032	Clear path ahead for robot
+1033	No movement or obstruction
+1034	Orange block, desk, chair, equipment, pillar
+1035	No movement, equipment stationary
+1036	Person sitting at desk, chairs, and robot in foreground
+1037	Person working at desk, robot near
+1038	Person seated, not moving away
+1039	Person standing near black chairs, no immediate hazard.
+1040	Person is stationary, not obstructing path.
+1041	Person not moving, no equipment in way.
+1042	Person near glass wall, robot on floor
+1043	Person moving away from robot
+1044	Person walking past robot
+1045	Person sitting at desk, robot in aisle
+1046	Person near robot, not obstructing path
+1047	Person sitting at desk, box on table, robot on floor
+1048	Person working at desk, robot stationary
+1049	Person seated, robot idle near desk
+1050	Orange laser line on floor, stairs, boxes, plant
+1051	Laser line indicates path or zone
+1052	No immediate movement or obstruction
+1053	White kiosk, power outlet, and chair in view
+1054	Kiosk and outlet near target
+1055	Furniture and kitchen area in background
+1056	Still and quiet environment
+1057	Small white object on floor near cabinet
+1058	Object is small and on floor
+1059	White cabinet, microwave, water dispenser, mat
+1060	Furniture and plant in foreground, blurred motion
+1061	Furniture moving or shifting
+1062	Furniture in motion, not stationary
+1063	Furniture in a modern office space
+1064	Furniture stationary, no people or equipment moving
+1065	Plant on white stand, furniture, stairs, person in distance
+1066	Furniture stationary, no activity
+1067	Window with view of buildings, wall, cable
+1068	Static scene, no people or equipment
+1069	Ladder and window view, no movement
+1070	Static scene, no immediate hazard
+1071	No activity, no obstruction
+1072	No movement detected
+1073	Static indoor scene
+1074	Metal ladder, window, potted plants
+1075	Static indoor environment, no activity
+1076	Window frame, potted plants, ladder visible
+1077	Static indoor scene with no activity
+1078	Window with plant, ladder in background
+1079	Static scene, no activity detected
+1080	Target is narrow vertical obstacle, others are distant objects
+1081	Target is close, others are far away
+1082	No movement, static environment
+1083	Yellow cable coil on floor near glass wall
+1084	Cable is coiled, not in use
+1085	Office chair in foreground, table legs visible
+1086	White table leg in foreground, carpeted floor, red cable, chairs, stairs
+1087	Man walks past white kiosk, no obstruction.
+1088	Man moving, kiosk stationary.
+1089	Man passing, kiosk in way.
+1090	Person bending, white kiosk in foreground
+1091	Person near kiosk, no immediate hazard
+1092	Person moving, kiosk stationary
+1093	Person walking past kiosk, no immediate obstruction
+1094	Person walking past equipment
+1095	Kiosks and display screens in open space
+1096	Kiosk and display units in open space
+1097	Static display units in open area
+1098	Kiosk and display screens in a large room
+1099	No immediate activity or hazard
+1100	Static display setup, no movement
+1101	Gray table with open compartment, nearby objects
+1102	Table is in foreground, objects nearby
+1103	Large screen and kiosk in front of robot
+1104	Robot approaching screen and kiosk
+1105	No activity, kiosk in place
+1106	White kiosk, metal pole, blue tarp, equipment behind
+1107	Kiosk ahead, equipment nearby
+1108	Kiosk and equipment stationary
+1109	White stand, blue bag, chairs, orange line
+1110	Black chairs, one marked as target, in open space
+1111	Target is stationary, no movement detected
+1112	Chairs stationary, no people or equipment present
+1113	Person in chair, jacket draped, near black chairs
+1114	Person seated, not moving, near chairs
+1115	Person sitting, chairs stationary
+1116	Person working at computer
+1117	Person seated, no movement detected
+1118	Person sitting at desk
+1119	Two black chairs in a hallway
+1120	Chairs are stationary in hallway
+1121	Robot with open casing, person walking in background
+1122	Robot is in open space, person is nearby
+1123	Person walking past, robot stationary
+1124	Robot on floor, moving through open space
+1125	Robot navigating large open area
+1126	Robot moving, no obstructions ahead
+1127	Green light on floor, white pillar, orange crate, chair, table
+1128	Robot moving forward, obstacle ahead
+1129	Robot approaching stationary objects
+1130	Glass doors, wall with frames, plant, stairs
+1131	Robot on floor, desk, plants, stairs
+1132	Robot stationary, no immediate hazard
+1133	Black chair and table in open space
+1134	No immediate obstruction to movement
+1135	Robot on floor, table to left, glass doors right
+1136	Robot moving in open space, no obstructions
+1137	Robot on floor, table, chair, fire extinguisher
+1138	Robot stationary, no movement detected
+1139	Robot on floor, moving right, green light visible
+1140	Robot navigating empty area
+1141	Orange cylinder and green light on floor
+1142	Floor clear, no movement detected
+1143	Orange box, desk, chair, equipment, pillar
+1144	Robot on floor, near table and chair
+1145	Robot navigating near furniture
+1146	Person at table, robot nearby
+1147	Person seated, robot stationary
+1148	Person and robot stationary near table
+1149	Person seated, robot idle in aisle
+1150	Person sitting at desk, robot on floor, no immediate obstruction
+1151	Person and robot stationary, no movement detected
+1152	Person working, robot idle, no traffic
+1153	Person near robot, no immediate hazard
+1154	Person on stairs, chair with jacket, laser line
+1155	Laser line ahead, person ascending stairs
+1156	Person moving, chair stationary
+1157	Black chair with wooden frame, nearby furniture
+1158	Chair is stationary, blocking path
+1159	Furniture blocking robot's path
+1160	Target is furniture, small table with plant
+1161	Target is stationary, not blocking path
+1162	Kiosk with screens, nearby kiosk, unknown obstacles
+1163	No movement or activity near cable
+1164	Window with view of cityscape and potted plants
+1165	Static urban window view
+1166	Window with potted plants, ladder on left
+1167	Static indoor scene, no activity
+1168	Window with plant, ladder in reflection
+1169	Yellow coiled cable on floor near glass wall.
+1170	Cable is on floor, not in use.
+1171	Cable lies on floor, no movement.
+1172	Chair under table, low to ground
+1173	Obstacle in narrow aisle
+1174	Static furniture in office space
+1175	Gray table with open compartment, cables on floor
+1176	Table is in foreground, no immediate hazard
+1177	Target is a kiosk, with a box nearby.
+1178	Kiosk is stationary, no movement detected.
+1179	No activity, kiosk and tools stationary
+1180	White kiosk, blue tarp, other kiosk, AMR
+1181	Kiosk ahead, AMR nearby
+1182	Kiosk and AMR stationary
+1183	Blue object on floor, chairs, door, orange line
+1184	Object on floor, no movement
+1185	Object on floor, no activity
+1186	Three black chairs, one target, in open space
+1187	Chairs stationary, no movement detected
+1188	Person sitting in chair, near desk, with coat draped over back.
+1189	Person is seated, not moving or obstructing path.
+1190	Person is stationary, not blocking or moving.
+1191	Person sitting at desk, chair in front of monitor
+1192	Person seated, no movement or obstruction
+1193	Blue rolled-up item on floor, near kiosk
+1194	Obstacle on floor, blocking path
+1195	Static obstacle, no movement detected
+1196	Two black chairs in an empty hallway
+1197	Chairs are blocking passage
+1198	Chairs stationary, not in use
+1199	Person standing near table, orange box, and equipment
+1200	Person near equipment, not obstructing path
+1201	Person stationary, no movement or obstruction
+1202	Person walking away from robot, toward glass doors
+1203	Person passing through aisle
+1204	Green robot on floor, white pillar, orange crate, chair, table
+1205	Target is a desk with chair, other object is a table.
+1206	Target is a desk, other object is a table.
+1207	Both objects are stationary, no movement.
+1208	Black chair with person sitting, nearby chair, table, and yellow bin
+1209	Person seated at desk, no immediate movement
+1210	Robot with open box on top, moving forward
+1211	Robot navigating empty aisle
+1212	Robot on floor, table, and glass doors visible
+1213	Robot moving toward table and doors
+1214	Robot stationary near table and doors
+1215	Orange block, desk, chair, air units
+1216	Robot in foreground, table and chairs to left
+1217	No immediate activity or obstruction
+1218	No movement, no obstruction
+1219	Target is a machine with wires, near table and chair.
+1220	Target is stationary, near furniture.
+1221	No movement, no people or equipment nearby.
+1222	Person walks up stairs; laser line on floor
+1223	Laser line indicates path ahead
+1224	Person moving away from path
+1225	Furniture and kiosk in foreground, stairs in background
+1226	Target is furniture; others are furniture or plants
+1227	Target is furniture, not hazard
+1228	Furniture and plant near target
+1229	Target is stationary furniture
+1230	Furniture in foreground, hallway behind
+1231	Furniture blocking path ahead
+1232	Furniture stationary, no movement
+1233	Cable lying on floor, no movement
+1234	Window with glass and frame, wall outlet, cable
+1235	Static, no people or equipment nearby
+1236	Window with ladder and potted plants
+1237	Metal ladder near window, no movement
+1238	Ladder is stationary, no hazard
+1239	No activity, ladder in place
+1240	Dark vertical structure, window view, potted plants
+1241	Static, no people or equipment present
+1242	Window frame, potted plant, ladder visible
+1243	Yellow hose coiled near glass wall, window with bucket and ladder.
+1244	Hose is on floor, not obstructing path.
+1245	No movement or activity near target.
+1246	Office chair under table, distant stairs, cables on floor
+1247	White structural pillar, chair, carpeted floor, red cable
+1248	Target is a pillar, not an obstacle
+1249	Target is a low object near floor, others are kiosks and furniture.
+1250	Target is low and close, others are distant.
+1251	No movement; objects stationary.
+1252	Metal object on floor, near kiosk
+1253	Obstacle close to path
+1254	Target is low object, others are kiosks and furniture
+1255	Target is low, others are stationary
+1256	Target is a low object, 0.4m ahead, 0.2m wide and tall.
+1257	Target is likely a small item or equipment.
+1258	Kiosk and plant near floor, no obstructions
+1259	Static display setup, no activity
+1260	Large white machine, monitor, gray platform
+1261	Machine and platform in foreground
+1262	White kiosk, metal pole, blue tarp on floor
+1263	Black chairs and unknown object near target
+1264	Target is chair, others are chairs or item
+1265	Person in chair, items nearby, chairs in line
+1266	Person seated, items near path
+1267	Person sitting, no movement
+1268	Person sitting at desk, chair in front
+1269	Orange line on floor, potted plants, table, stairs
+1270	Blue tarp and pole on floor, laser line, chairs, door, monitor
+1271	Equipment left on floor, no activity
+1272	Black chair in foreground, empty hallway
+1273	No immediate obstruction or hazard
+1274	Hallway clear, no movement detected
+1275	White pillar, orange box, robot on floor
+1276	Glass doors, fire extinguisher, wall with frames
+1277	Black chair and desk with unknown obstacle
+1278	Obstacle ahead, robot must navigate
+1279	Target is forklift; chairs and unknown obstacles nearby
+1280	Forklift ahead, chairs and obstacles nearby
+1281	Person sitting at desk, forklift stationary
+1282	Robot with open box on top, near table.
+1283	Robot stationary, no immediate hazard.
+1284	Orange box, chair, desk, equipment, pillars
+1285	Robot on left, open space, no immediate obstructions
+1286	No activity, robot stationary in open area
+1287	Person sitting at desk, surrounded by chairs and equipment
+1288	Person working, not moving through aisle
+1289	Robot stationary near work area
+1290	Robot idle near desk and chair
+1291	Person at desk with boxes, robot on floor
+1292	Robot on floor, no immediate obstructions
+1293	No activity or obstructions near robot
+1294	Person sitting at desk, box on table
+1295	Target is chair, surrounded by other furniture and boxes
+1296	Chair is in way, needs to be moved
+1297	Furniture stationary, no movement detected
+1298	Target is furniture obstruction
+1299	Furniture and plant near target.
+1300	Target is a bed frame, not an obstacle.
+1301	Furniture stationary, no movement.
+1302	White kiosk, red cable, office furniture
+1303	Kiosk blocks path, cable on floor
+1304	No movement, kiosk and cable in place
+1305	Window and wall pillar with cables
+1306	Obstacle ahead, no movement
+1307	Static, no people or equipment
+1308	Window with potted plants, glass door frame
+1309	Yellow cable coil near glass partition, window view
+1310	Cable coil obstructs path to glass partition
+1311	Cable coil on floor, no movement detected
+1312	Aisle with furniture and cables
+1313	Metal frame, chair, and cables in office space
+1314	Target is a structural element, not an obstacle
+1315	Person bending near white kiosk, no immediate obstruction
+1316	Person adjusting position near kiosk
+1317	Person moving slowly past kiosk
+1318	Metal object in foreground, near robot path
+1319	Obstacle ahead, needs clearance
+1320	Static object, not moving or blocking
+1321	Small object on floor, near foreground
+1322	Object may block path
+1323	Object stationary, not moving
+1324	Small object on floor, near robot's path
+1325	Potential obstruction ahead
+1326	Static object on floor, no movement
+1327	Cable may be tripping hazard or temporary setup
+1328	Chair with base, cables on floor
+1329	Chair obstructs path ahead
+1330	Chair blocking access to area
+1331	Target is a dark, flat surface with a cutout.
+1332	Target is likely a workstation or platform.

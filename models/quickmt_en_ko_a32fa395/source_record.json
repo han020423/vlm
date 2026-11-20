@@ -1,0 +1,43 @@
+{
+  "model_id": "quickmt/quickmt-en-ko",
+  "revision": "a32fa395ebc7b722a0c021e213ca5fec4065c5df",
+  "license": "CC-BY-4.0",
+  "source": "4B 문장 영→한 번역 시험(11/19). CTranslate2 형식 파일만 받음(eole 학습 파일 제외)",
+  "files": [
+    {
+      "file": "config.json",
+      "sha256": "66edc5d58ceb812a41b4b784497001f815c35400884f40984b19de29e1bc3d69",
+      "bytes": 223
+    },
+    {
+      "file": "model.bin",
+      "sha256": "bb5463eeffda398b93efb809168410a194b94d05628ee976a7ab0b50430c1c79",
+      "bytes": 360796810
+    },
+    {
+      "file": "README.md",
+      "sha256": "8a1d8ee1d743f418263ba3b0db70c9274badc5e458952f0b76d057c18af9dbbc",
+      "bytes": 4370
+    },
+    {
+      "file": "source_vocabulary.json",
+      "sha256": "23a27f7d11e6c0086ffc298962c0dbbf8a3e0082d70db37a5dbb3e7e83d64b1b",
+      "bytes": 332886
+    },
+    {
+      "file": "src.spm.model",
+      "sha256": "ec0fe572b92a529c3fcd8d411f39667ae3cb83ad1a4e41c75f4ad48ea99f5925",
+      "bytes": 583195
+    },
+    {
+      "file": "target_vocabulary.json",
+      "sha256": "221124bae5c4ff8fbfc38ff190cc7bf933fc3e52090f34954e75851194a508c7",
+      "bytes": 410879
+    },
+    {
+      "file": "tgt.spm.model",
+      "sha256": "70eb68076fe5c8ae7d8b7370aee0a8e713d3dd280d0359a4cfae3890313502dd",
+      "bytes": 570981
+    }
+  ]
+}

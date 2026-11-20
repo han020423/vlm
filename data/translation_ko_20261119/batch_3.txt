@@ -1,0 +1,333 @@
+667	Person stationary, no hazard
+668	Person not moving, no blockage
+669	Person at desk, computer, box in foreground
+670	Person stationary at workstation
+671	Person at desk, box in foreground, cables on floor
+672	Box blocks view, cables on floor
+673	Person working, box and cables present
+674	Clothes rack near window, desk clutter, ceiling pipes
+675	Jacket on rack, desk clutter, ceiling pipes
+676	Office desk with computer, chair, and hanging jacket
+677	White pipes and beams on ceiling
+678	Target is wall with pipe and art
+679	No moving objects or hazards near target
+680	Static wall with no activity
+681	Target is kiosk; obstacle nearby
+682	Kiosk ahead, obstacle close
+683	Ceiling with pipes and light fixture
+684	Person in sweater, looking up, near computer screen
+685	Person stationary, not blocking path
+686	Person not moving, not obstructing
+687	Ceiling pipes, fan, monitor, desk, jacket on rack
+688	Office environment, no movement or hazards
+689	Target is a jacket on rack, others are office items
+690	Target is a rack with jacket hanging
+691	Jacket is hanging on rack
+692	Ceiling with pipes, hanging clothes, computer tower
+693	Ceiling with light, pipe, and monitor visible
+694	Target is ceiling structure, not obstacle
+695	No people or equipment in way
+696	Ceiling with light and pipes, no obstacles ahead
+697	Ceiling with pipes, white wall, computer setup
+698	Ceiling with pipes, computer setup visible
+699	No movement or obstacles in view
+700	White pipe overhead, computer tower nearby
+701	Metal object on floor, near robot path
+702	Object may block robot path
+703	Object stationary, blocking path
+704	Target 1 is a table edge, 0.5m ahead.
+705	Table edge is close to robot path.
+706	Table edge blocks robot path.
+707	Target is low object, others are kiosks and screens
+708	Target is low object, others are tall kiosks
+709	Target is close, others are distant
+710	Empty floor with display units ahead
+711	Display kiosk and potted plant in aisle
+712	Static display setup in open space
+713	A large screen on a stand, cables on floor
+714	Screen is in front of robot path
+715	No movement or people near screen
+716	Cable on floor, chair, desk, wires, equipment
+717	Cable on floor may trip robot
+718	Large machine in foreground, monitor, cables, open space
+719	Aisle with equipment and monitor
+720	Target is a black tray on floor, with kiosk and monitor nearby
+721	No movement or people near target
+722	White stand with cables, gray base on floor
+723	White kiosk, debris, and unknown objects nearby
+724	Kiosk is stationary, debris near path
+725	White kiosk, tools, and equipment nearby
+726	Kiosk is set up for use
+727	Kiosk with screen, tools, and equipment nearby
+728	Kiosk with screen, obstacles nearby
+729	Kiosk ahead, obstacles nearby
+730	Black chairs, one target, no movement
+731	Target is stationary, no immediate hazard
+732	Chairs stationary, no people or equipment
+733	Three black chairs, one target, one unknown obstacle
+734	Chairs and obstacle in aisle
+735	Person sitting, coat draped over chair
+736	Person seated, not blocking aisle
+737	Person sitting at desk, chair in front of them
+738	Person not blocking robot path
+739	Person stationary, not moving through aisle
+740	Person sitting, jacket draped over chair
+741	Person not moving, chair in way
+742	Person seated, not blocking path
+743	Blue umbrella on floor, chair to left
+744	Umbrella on floor may block path
+745	Umbrella left on floor, no movement
+746	Empty corridor with no obstructions ahead
+747	No immediate hazards or activity detected
+748	No people or equipment in immediate path
+749	Person walking past robot; green lights on floor
+750	Person and robot in same space
+751	Pallet jack, unknown obstacle, registered AMR ahead
+752	Person walking past, no blocking
+753	Orange box, green light, white pillar, empty floor
+754	Aisle clear, no activity or obstructions
+755	Green light on floor, white pillar, orange crate
+756	Green light on floor, no obstructions ahead
+757	Clear path ahead for robot movement
+758	No activity or obstructions in front
+759	Fire extinguisher near glass doors, no people or equipment
+760	No immediate hazard to robot or people
+761	Open space with plants, stairs, and equipment in background
+762	Clear path with no moving or stationary obstacles
+763	Target is table with plants nearby
+764	Table and plants in robot's path
+765	Table and plants blocking robot's path
+766	Black chair near table, yellow bin, other chairs
+767	Chair near table, no movement
+768	Robot on floor, with obstacles nearby
+769	Obstacles present ahead of robot
+770	Black chair and AMR in warehouse aisle
+771	AMR near chair in aisle
+772	AMR stationary near chair
+773	Robot ahead, table left, doors right
+774	Robot moving, table blocks left
+775	Robot on floor, then empty space, then office area
+776	Robot moving forward, clearing path
+777	Clear path for robot movement
+778	Person sitting at desk, robot on floor
+779	Person and robot in same area
+780	Person working, robot stationary
+781	Person sitting at table with chairs around
+782	Person seated, not moving
+783	Person sitting at table with chairs and robot nearby
+784	Person stationary, robot stationary
+785	Person and robot not moving
+786	Person sitting at table, robot on floor
+787	Person working, robot idle
+788	Robot on floor, table, person, kiosk, and shelves.
+789	Robot moving toward table and kiosk.
+790	Person seated at table, robot ahead.
+791	Person at desk, box on table, robot on floor
+792	Person working, robot idle in aisle
+793	Person walking past, no immediate hazard
+794	No obstruction to robot path
+795	Target is table with chair, other objects nearby
+796	Target is table, not robot or equipment
+797	Table and chair in foreground, robot in middle
+798	Person sitting at desk, laser on floor
+799	Laser on floor, person seated
+800	Person working at desk, laser on floor
+801	Leaning object near pillar, boxes and stairs in background
+802	Leaning object may block path
+803	Furniture and pillar in office space
+804	No moving objects or hazards
+805	Gray pallet in foreground, chairs, wall, stairs
+806	Pallet is in aisle, not stored
+807	Pallet blocking path, not cleared
+808	Black chairs on green mat, floor, stairs
+809	Target is a fridge; chairs nearby, no people.
+810	Fridge is stationary, no movement detected.
+811	No activity; objects stationary.
+812	Target is small white object on floor.
+813	Target is likely a dropped item.
+814	Dropped object on floor, not cleared.
+815	Furniture in foreground, plant, table, sofa in background
+816	Furniture arranged, no people or equipment moving
+817	Plant on table, sofa, stairs in background
+818	Person ahead, obstacles to right
+819	Person and obstacles in aisle
+820	White display stand, red cable on floor
+821	Display stand near aisle
+822	Cable lies on floor, no movement or people
+823	Office chairs, table, monitor, cables on floor
+824	Cables on floor, no people or moving equipment
+825	No activity or movement detected
+826	Cardboard box, cables, and equipment on floor
+827	Cables and box on floor may be tripping hazard
+828	Window with view, wall, cable, baseplate
+829	Static environment, no movement
+830	Ladder and window with potted plants
+831	Static indoor environment
+832	Ladder and potted plants near window
+833	Static scene, no activity
+834	Window with potted plants, ladder visible
+835	Static indoor environment, no movement
+836	Window frame, ladder, potted plant visible
+837	Yellow hose coiled on floor, window view, ladder visible
+838	Hose on floor may be tripping hazard
+839	Hose left on floor, no one nearby
+840	Yellow cable coil on floor, glass door, window view
+841	Yellow cable coiled on floor, chairs, table, whiteboard
+842	Cable on floor, no one moving
+843	Yellow coiled cable on floor near window
+844	Cable on floor, not in use
+845	Metal frame, chair, carpet, red cable
+846	Aisle with equipment, carpet, and cables.
+847	Aisle is clear for movement.
+848	No immediate activity or obstructions.
+849	Red cable on floor, chairs, equipment, people working
+850	People working, equipment present
+851	White machine, gray base, person in background
+852	Machine is stationary in aisle
+853	Person working at desk in background
+854	Target is pillar; objects 2,3,4 nearby
+855	Pillar blocks path ahead
+856	White pillar, boxes, chair, person at desk
+857	Aisle with pillar and boxes
+858	White pillar, boxes, person at desk
+859	Aisle blocked by pillar and boxes
+860	White pillar, boxes, office chair, person working
+861	Person at desk, no immediate hazard
+862	Person working, robot ahead
+863	White pillar, stairs, potted plant, office chair
+864	Target is structural, not movable obstacle
+865	White pillar, stairs, boxes, chair, person
+866	Aisle with pillar and stairs
+867	White pillar, stairs, boxes, office chairs
+868	Aisle with pillar and stairs on left
+869	Black sofa on green rug, staircase behind
+870	Gray pallet in foreground, furniture in background
+871	Pallet blocking path ahead
+872	Pallet obstructs aisle, not cleared
+873	Gray platform on floor, no immediate obstacles
+874	Platform stationary, no movement detected
+875	No activity, platform not blocking path
+876	Gray floor, chair, display, equipment
+877	Two kiosks, chair, and equipment in room
+878	Office chairs and a red cable on floor
+879	Chairs and cable in aisle
+880	No movement or activity
+881	Large machine and platform in foreground
+882	Static setup in open workspace
+883	Large white machine, gray platform, monitor, boxes
+884	Large white machine and gray platform in foreground
+885	No movement or people in vicinity
+886	Large white machine and grey scanner on floor
+887	No movement or people in immediate vicinity
+888	Large machine with monitor and platform
+889	Machine setup in aisle area
+890	Equipment stationary in workspace
+891	White machine and black platform in foreground
+892	White machine with cables, box on floor
+893	Machine may be in use or setup
+894	Machine stationary, no movement detected
+895	Blue mop on floor near black cabinet
+896	Mop on floor may be hazard
+897	Mop left on floor, not cleared
+898	Blue umbrella and laser on floor, white stand nearby
+899	Laser on floor, stand in way
+900	Static obstruction in foreground
+901	Umbrella on floor, laser line, chairs, door, screen
+902	Umbrella blocks path ahead
+903	Umbrella blocks path, no movement
+904	Three chairs in a row, no people or equipment
+905	No immediate hazard or movement
+906	Empty aisle, no activity detected
+907	Person sitting at desk, chairs nearby, empty aisle
+908	No immediate hazard or obstruction
+909	Person sitting at desk, yellow box nearby
+910	Person at desk, chair, yellow box, chairs behind
+911	Person working, no movement or blockage
+912	Person sitting at desk, no immediate obstruction
+913	Person sitting at desk, no immediate hazard
+914	Person sitting at desk, mop on floor
+915	Person working, mop on floor
+916	Orange light on floor, mop, white stand
+917	Blue rolled-up object on floor, laser line, door, chair, equipment
+918	Object on floor may block path
+919	Object left in way, not cleared
+920	Two black chairs in foreground, empty space ahead
+921	No immediate hazard or movement detected
+922	Aisle clear, no people or equipment moving
+923	Two chairs in foreground, aisle clear ahead
+924	Aisle clear, no movement or obstructions
+925	Two black chairs, one target, one other object.
+926	Target is stationary, near other chair.
+927	Black chairs in foreground, empty aisle ahead
+928	Aisle clear, no people or equipment present
+929	Two black chairs in an open space
+930	Black chairs in foreground, empty aisle
+931	Black chair in center, others around
+932	No immediate hazards to robot
+933	Aisle clear, no moving objects
+934	Three black chairs in an open space
+935	Black chair in foreground, others around
+936	Black chair target, other chairs, unknown objects
+937	No movement or obstacles detected
+938	Static environment, no activity
+939	Empty aisle with chairs placed
+940	Small object near rack, no people or equipment.
+941	No immediate hazard to robot path.
+942	No activity or obstruction detected.
+943	Empty aisle with reflective floor, no obstructions
+944	Person walking toward glass doors, no immediate obstruction
+945	Person moving away from robot's path
+946	Person moving through aisle, not blocking
+947	Person moving through entrance, no blockage.
+948	Robot stationary, no movement or people nearby
+949	Obstacle ahead, marked as target 1.
+950	Target 1 is an obstacle ahead.
+951	No movement or people nearby.
+952	Robot on floor, moving right, clear path ahead
+953	Robot moving, no obstacles detected
+954	Clear path, robot moving forward
+955	White pillar and desk with monitor
+956	Desk and pillar in open space
+957	Green light on floor, table, chair, white pillar
+958	Robot is moving along floor path
+959	Robot moving through open aisle
+960	Green light on floor, no immediate obstacles
+961	Fire extinguisher, glass doors, empty floor
+962	Glass doors, wall with frames, staircase in background
+963	Small black object on floor near wall
+964	Object on floor may be hazard
+965	Object left on floor, not cleared
+966	Small black object on floor, near wall
+967	Object may be dropped or misplaced
+968	No movement or activity near object
+969	Potted plants near aisle, no immediate obstruction
+970	No activity or obstructions in view
+971	Robot on floor, table, plants, office furniture
+972	Robot not moving, no immediate hazard
+973	Robot on floor, desk, chairs, potted plant
+974	Robot in open area, no obstructions
+975	Robot on floor, chairs, equipment in background
+976	Person at desk, chairs, box on floor
+977	Person sitting at table with box
+978	Kiosk and display screens in open space
+979	Static display area, no activity
+980	Kiosk and display screens in room
+981	Static setup in open space
+982	Cable is on floor, not in use
+983	Chairs and cables on floor, no movement
+984	No immediate hazard or motion
+985	Static setup, no active work or movement
+986	White kiosk and dark table in foreground
+987	Kiosk is stationary, no movement detected
+988	White kiosk, blue tarp, equipment behind
+989	Kiosk ahead, no immediate hazard
+990	Stationary kiosk, no movement
+991	White kiosk, blue bag, equipment behind
+992	No movement, kiosk stationary
+993	White kiosk with metal pole nearby
+994	Kiosk and pole are stationary, no activity
+995	Black chairs and unknown obstacles nearby
+996	Chairs are stationary, no movement detected
+997	Person in beige jacket sitting on chair, near desk.
+998	Person seated, not obstructing path.
+999	Person sitting, not moving through aisle.

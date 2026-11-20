@@ -61,7 +61,9 @@ class Store:
                                 for o in ev.get('objects') or [])
             if not objects and isinstance(ev.get('target'), dict):
                 objects = str(ev['target'].get('kind') or '')
-            judge = '<br>'.join(f'{k}: {e(str(detail.get(k)))}' for k in ('see', 'implication', 'situation') if detail.get(k))
+            # 한국어(*_ko, 11/20 event_translator)가 있으면 아래에 같이 보임
+            judge = '<br>'.join(f'{k}: {e(str(detail.get(k)))}' + (f'<br>&nbsp;&nbsp;→ {e(str(detail[k + "_ko"]))}' if detail.get(k + '_ko') else '')
+                                for k in ('see', 'implication', 'situation') if detail.get(k))
             img = (f'<a href="/images/{r["image"]}"><img src="/images/{r["image"]}" width="160"></a>' if r['image'] else '')
             out.append(f'<tr><td>{r["n"]}</td><td>{e(r["received"][11:])}</td><td>{e(KINDS.get(ev.get("kind"), str(ev.get("kind"))))}</td>'
                        f'<td>{e(str(ev.get("event_id") or ev.get("stamp_ns") or ""))}</td><td>{e(block)}</td><td>{e(objects)}</td>'

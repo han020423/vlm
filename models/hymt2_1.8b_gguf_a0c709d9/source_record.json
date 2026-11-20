@@ -1,0 +1,23 @@
+{
+  "model_id": "tencent/Hy-MT2-1.8B-GGUF",
+  "revision": "a0c709d9fac510f2c807aa3af52872340dc37a4a",
+  "license": "Apache-2.0 (LICENSE.txt 확인 11/19)",
+  "source": "4B 문장 영→한 번역 시험(11/19), quickmt-en-ko와 비교. Q4_K_M만 받음",
+  "files": [
+    {
+      "file": "Hy-MT2-1.8B-Q4_K_M.gguf",
+      "sha256": "dc5f44fcf1fa496ee7ad725982c0c8c553a4de00259b53af84c4b89fb0c06699",
+      "bytes": 1133080448
+    },
+    {
+      "file": "LICENSE.txt",
+      "sha256": "a1d52d448f81c584a47c583e19dfab2d3851c7c84431b07baee093c1113ed114",
+      "bytes": 11639
+    },
+    {
+      "file": "README.md",
+      "sha256": "6811073b8b3d20a9a4db959c2b3f36e39e66bdb953cfecbdd8223fc20cc9a05b",
+      "bytes": 15305
+    }
+  ]
+}

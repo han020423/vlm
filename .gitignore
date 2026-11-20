@@ -1,5 +1,6 @@
 # 환경·캐시
 .venv*/
+.pylib/
 .cache/
 .pytest_cache/
 __pycache__/
@@ -14,6 +15,8 @@ data/**
 !data/**/
 !data/**/*.json
 !data/**/*.txt
+# 번역 학습 데이터(11/20): 번역 기준 문서도 포함(jsonl 예외는 맨 아래)
+!data/translation_ko_*/*.md
 
 # 모델: 수 GB 단위라 Git 밖에서 관리 (재생성 방법은 README), 출처·해시 기록 json만 포함
 models/**
@@ -53,3 +56,5 @@ tmp/
 *.safetensors
 .bak_*
 *.bak_*
+# 번역 학습 데이터 jsonl(11/20): 위 *.jsonl 제외보다 뒤에 있어야 함
+!data/translation_ko_*/*.jsonl

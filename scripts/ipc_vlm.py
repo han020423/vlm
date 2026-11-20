@@ -462,7 +462,8 @@ class Link:
         self.label_grids = OrderedDict()  # stamp → uint16 칸 번호(값 v = detections[v-1])
         self.amr_status = (0., {})        # amr /amr/vision/status 최신값(수신 시각, 필드)
         self.acs_status = (0., {})        # 이벤트 전달 노드 <prefix>/acs_status 최신값
-        self.recent_events = deque(maxlen=6)  # 화면용 최근 이벤트(time, kind, key, 설명)
+        self.recent_events = deque(maxlen=6)  # 화면용 최근 이벤트(time, kind, key, 설명, 한국어 설명)
+        self.event_ko = {}                    # 화면 기록보다 먼저 온 번역(key → 한국어), 11/20
         self.jetson = {}  # Jetson 물체 노드 진단 최신값
         # 큰 VLM(4B) 상황 판단 최신값·노드 상태·보낸 이벤트(화면용)
         self.situation = dict(at=0., item=None, status={}, status_at=0., events=0, last_event=None)
@@ -508,9 +509,25 @@ class Link:
     def note_event(self, ev):
         """화면 '최근 이벤트'에 남긴다. key = ACS 전송 결과와 맞출 값(kind, event_id 또는 stamp_ns)."""
         key = f"{ev.get('kind')}:{ev.get('event_id') or ev.get('stamp_ns')}"
-        text = ev.get('situation') or (f"앞 {ev['nearest_m']} m" if ev.get('nearest_m') is not None else '')
+        text = (ev.get('situation') or (ev.get('detail') or {}).get('situation')
+                or (f"앞 {ev['nearest_m']} m" if ev.get('nearest_m') is not None else ''))
         with self.lock:
-            self.recent_events.appendleft((time.time(), ev.get('kind'), key, text or ''))
+            self.recent_events.appendleft((time.time(), ev.get('kind'), key, text or '', self.event_ko.pop(key, None)))
+
+    def note_event_ko(self, ev):
+        """번역 노드(<prefix>/event_ko)의 한국어 situation을 같은 이벤트 줄에 붙인다(11/20)."""
+        key = f"{ev.get('kind')}:{ev.get('event_id') or ev.get('stamp_ns')}"
+        ko = ev.get('situation_ko') or (ev.get('detail') or {}).get('situation_ko')
+        if not ko:
+            return
+        with self.lock:
+            for i, row in enumerate(self.recent_events):
+                if row[2] == key:
+                    self.recent_events[i] = row[:4] + (ko,)
+                    return
+            self.event_ko[key] = ko
+            while len(self.event_ko) > 20:
+                self.event_ko.pop(next(iter(self.event_ko)))
 
     def walls_snapshot(self):
         """(수신 시각 monotonic, 벽 상자 목록)."""
@@ -748,6 +765,13 @@ class Link:
                         with self.lock:
                             self.acs_status = (time.monotonic(), item)
                 node.create_subscription(String, prefix+'/acs_status', self.guarded('acs_status', on_acs_status), 1)
+                # 번역 노드 결과(11/20, translate_ko 켰을 때만 옴): 화면 이벤트 줄을 한국어로.
+                def on_event_ko(msg):
+                    item = json.loads(msg.data)
+                    if isinstance(item, dict):
+                        self.note_event_ko(item)
+                node.create_subscription(String, prefix+'/event_ko', self.guarded('event_ko', on_event_ko),
+                                         QoSProfile(depth=50, reliability=ReliabilityPolicy.RELIABLE))
                 detections_on = self.config['ipc'].get('detections_enable', False)
                 if detections_on:
                     from vision_msgs.msg import Detection2D, Detection2DArray
@@ -1158,9 +1182,11 @@ def show_window(args, camera, link, stop, settings):
         acs_on = now-acs_st[0] <= 3
         sent_keys = set(acs_st[1].get('recent') or []) if acs_on else set()
         out += [('', None), ('최근 이벤트', 'title')]
-        for at, kind_, key, text in events[:4]:
+        for at, kind_, key, text, ko in events[:4]:
             mark = ('  ACS ✓' if key in sent_keys else '  ACS 대기') if acs_on else ''
-            out.append((f"  {time.strftime('%H:%M:%S', time.localtime(at))} {KIND_KO.get(kind_, kind_)} {text[:28]}{mark}",
+            # 번역이 오면 한국어(글자 폭이 커서 20자), 아니면 영어 28자
+            shown = ko[:20] if ko else text[:28]
+            out.append((f"  {time.strftime('%H:%M:%S', time.localtime(at))} {KIND_KO.get(kind_, kind_)} {shown}{mark}",
                         'red' if kind_ in ('blocked', 'abnormal') else None))
         if not events:
             out.append(('  없음', 'dim'))

@@ -1,0 +1,75 @@
+{
+  "model_id": "quickmt_en_ko_ft2_20261119",
+  "base": {
+    "model_id": "quickmt/quickmt-en-ko",
+    "revision": "a32fa395ebc7b722a0c021e213ca5fec4065c5df",
+    "license": "CC-BY-4.0",
+    "attribution": "quickmt-en-ko (https://huggingface.co/quickmt/quickmt-en-ko), CC-BY-4.0. 이 모델은 그것을 4B 문장으로 추가 학습한 것"
+  },
+  "training": {
+    "script": "evaluation/finetune_quickmt.py (+ evaluation/eole_train_win.py)",
+    "args": "--steps 300 --save-every 50 --extra synth_train_*.jsonl --synth-test synth_test.jsonl (lr 5e-5, batch 1024 tokens, CPU fp32)",
+    "checkpoint": "step_300",
+    "train_sentences": 1425,
+    "data": {
+      "ko_1.json": "c61744634bc64f40e38b1741f88a8d615d43317c2255429bd65afd2fa94d4a05",
+      "ko_2.json": "5c0f5061613262c1ee02abbf911dc444a945ce7856a3118ae500751240ab0d4a",
+      "ko_3.json": "2d5b87f3718fff61b4608e6fe8bb640f92d98de6bd49c36f9d610c64747fc5ae",
+      "ko_4.json": "f4af2a3c0dd33ee11ab4028cc0abf378f2b9de87f4ac0b7d9560dd3b0a49bf62",
+      "synth_test.jsonl": "e3bf707b382f43ec48fd7a480c262a391e61e67fcee2505cb88971ed4501d1ac",
+      "synth_train_a.jsonl": "475964cb0c04b7c901c4a5c14ddc2428474fd734dcbe11cfd71a1f9007208385",
+      "synth_train_b.jsonl": "d2b7a1a564427476f84cf56a2e8fe4db702d8489d7f291bc776603f9b0321cde",
+      "units.jsonl": "ba5367ed29ad9a82a29d51a57c21be12a43322b2b3a58185474a0aafb8da26d5"
+    }
+  },
+  "eval": {
+    "chrf": 84.04,
+    "chrf_abnormal": 86.16,
+    "exact": 117,
+    "english_left": 0
+  },
+  "synth_test": {
+    "chrf": 59.51,
+    "chrf_abnormal": 59.76,
+    "exact": 26,
+    "english_left": 0
+  },
+  "runtime": "CTranslate2 int8 CPU, beam 2",
+  "files": [
+    {
+      "file": "config.json",
+      "sha256": "1a54f9db201f68d7ffeb8f70f77912e6cd073fd24ea50c86084c3f6a4fee7b07",
+      "bytes": 233
+    },
+    {
+      "file": "model.bin",
+      "sha256": "acdb589a539367d91a544869aefcc16718b68a43b4371a0274b26401ce368385",
+      "bytes": 196710323
+    },
+    {
+      "file": "source_vocabulary.json",
+      "sha256": "2bdcd421d206d5768df603a80ae49d1e579a7e0bd78889aaadc6bc4ef6acc951",
+      "bytes": 352887
+    },
+    {
+      "file": "src.spm.model",
+      "sha256": "ec0fe572b92a529c3fcd8d411f39667ae3cb83ad1a4e41c75f4ad48ea99f5925",
+      "bytes": 583195
+    },
+    {
+      "file": "target_vocabulary.json",
+      "sha256": "e74e41849d93c2e5f4f9aee2380bb87640f655d40f4fdaeb979f81d1a0519200",
+      "bytes": 430880
+    },
+    {
+      "file": "tgt.spm.model",
+      "sha256": "70eb68076fe5c8ae7d8b7370aee0a8e713d3dd280d0359a4cfae3890313502dd",
+      "bytes": 570981
+    },
+    {
+      "file": "train_vocab.txt",
+      "sha256": "78a2ee74d5e82f735badc27b2405cead2bb8d05725b5bd29b9117ec461d65ce0",
+      "bytes": 5446
+    }
+  ]
+}
