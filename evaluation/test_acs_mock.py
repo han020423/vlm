@@ -92,6 +92,34 @@ class AcsTests(unittest.TestCase):
         left = [json.loads(p.read_text(encoding='utf-8'))['event_id'] for p in box.pending()]
         self.assertEqual((left, box.counts['dropped']), (['e2', 'e3'], 2))
 
+    def test_acs_reply_fields(self):
+        """ACS 회신(11/20): 기체 구분·시간대 포함 time·실제 ACS 경로·2xx 성공."""
+        ident = dict(manufacturer='HANA_AI', serial_number='HA-AMR-001')
+        body = F.to_acs(dict(kind='abnormal', time='2026-11-17T13:45:37.847123', see='x'), ident)
+        self.assertEqual((body['manufacturer'], body['serial_number']), ('HANA_AI', 'HA-AMR-001'))
+        self.assertRegex(body['time'], r'^2026-11-17T13:45:37\.847[+-]\d\d:\d\d$')  # 시간대 붙이고 ms까지
+        self.assertEqual(F.to_acs(dict(time='2026-11-17T13:45:37.847+09:00'))['time'], '2026-11-17T13:45:37.847+09:00')
+        self.assertEqual(F.to_acs(dict(time='bad'))['time'], 'bad')
+        self.assertNotIn('manufacturer', F.to_acs(dict(kind='cleared')))
+        self.assertEqual(F.post(self.url + '/api/acs/v1/vlm/events', body), 200)
+        page = urllib.request.urlopen(self.url + '/').read().decode('utf-8')
+        self.assertIn('HANA_AI HA-AMR-001', page)
+        sent = []
+        box = F.Outbox(Path(self.tmp.name) / 'outbox3', 'x', send=lambda url, ev: sent.append(ev) or 201, min_wait_s=.01, identity=ident)
+        box.put(dict(kind='still_blocked', event_id='e1', time='2026-11-17T13:45:37.847'))
+        stop = threading.Event()
+        t = threading.Thread(target=box.run, args=(stop,), kwargs=dict(idle_s=.01))
+        t.start()
+        for _ in range(200):
+            if box.counts['sent']:
+                break
+            stop.wait(.01)
+        stop.set()
+        t.join()
+        self.assertEqual((box.counts['sent'], box.pending()), (1, []))  # 201도 받은 것
+        self.assertEqual(sent[0]['serial_number'], 'HA-AMR-001')
+        self.assertIn('delivery_id', sent[0])
+
     def test_bad_request(self):
         req = urllib.request.Request(self.url + '/events', data=b'[1,2]', method='POST')
         with self.assertRaises(urllib.error.HTTPError) as cm:

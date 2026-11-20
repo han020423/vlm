@@ -1,6 +1,6 @@
 """가짜 ACS 서버(11/17 시험용, 파이썬 기본 라이브러리만). VLM 이벤트를 받아 저장하고 HTML 표로 보여 준다.
 
-POST /events : 이벤트 JSON(scripts/event_forwarder.py가 보냄). image_png_b64는 images/<번호>.png로 따로 저장한다.
+POST /events 또는 /api/acs/v1/vlm/events(실제 개발 ACS와 같은 경로, 11/20) : 이벤트 JSON(scripts/event_forwarder.py가 보냄). image_png_b64는 images/<번호>.png로 따로 저장한다.
 GET  /       : 받은 이벤트 표(최신이 위, 2초마다 새로 고침). 사진은 작게, 누르면 원본.
 GET  /images/<파일> : 저장한 사진.
 실행(개발 PC): python tools/acs_mock/server.py --port 8080 --out results/acs_mock_<날짜>
@@ -14,6 +14,7 @@ import json
 from pathlib import Path
 import threading
 
+POST_PATHS = ('/events', '/api/acs/v1/vlm/events')  # 실제 개발 ACS: POST http://192.168.0.177/api/acs/v1/vlm/events (11/20 회신)
 KINDS = {'blocked': '막힘', 'still_blocked': '계속 막힘', 'cleared': '막힘 해제', 'blocked_detail': '막힘 설명(4B)', 'abnormal': '이상(4B)'}
 
 
@@ -49,7 +50,7 @@ class Store:
                '<title>ACS 이벤트</title></head><body>', f'<h3>ACS 이벤트 수신 ({len(rows)}건)</h3>',
                '<p>' + ' / '.join(f'{e(KINDS.get(k, str(k)))} {v}' for k, v in counts.items()) + '</p>',
                '<table border="1" cellpadding="4" cellspacing="0">',
-               '<tr><th>#</th><th>받은 시각</th><th>종류</th><th>이벤트 번호</th><th>막힘</th><th>물체</th><th>4B 판단</th><th>사진</th></tr>']
+               '<tr><th>#</th><th>받은 시각</th><th>기체</th><th>이벤트 시각(time)</th><th>종류</th><th>이벤트 번호</th><th>막힘</th><th>물체</th><th>4B 판단</th><th>사진</th></tr>']
         for r in reversed(rows):
             ev = r['event']
             detail = ev.get('detail') or ev
@@ -65,7 +66,9 @@ class Store:
             judge = '<br>'.join(f'{k}: {e(str(detail.get(k)))}' + (f'<br>&nbsp;&nbsp;→ {e(str(detail[k + "_ko"]))}' if detail.get(k + '_ko') else '')
                                 for k in ('see', 'implication', 'situation') if detail.get(k))
             img = (f'<a href="/images/{r["image"]}"><img src="/images/{r["image"]}" width="160"></a>' if r['image'] else '')
-            out.append(f'<tr><td>{r["n"]}</td><td>{e(r["received"][11:])}</td><td>{e(KINDS.get(ev.get("kind"), str(ev.get("kind"))))}</td>'
+            robot = ' '.join(str(ev[k]) for k in ('manufacturer', 'serial_number') if ev.get(k)) or '(없음)'
+            out.append(f'<tr><td>{r["n"]}</td><td>{e(r["received"][11:])}</td><td>{e(robot)}</td><td>{e(str(ev.get("time") or ""))}</td>'
+                       f'<td>{e(KINDS.get(ev.get("kind"), str(ev.get("kind"))))}</td>'
                        f'<td>{e(str(ev.get("event_id") or ev.get("stamp_ns") or ""))}</td><td>{e(block)}</td><td>{e(objects)}</td>'
                        f'<td>{judge}</td><td>{img}</td></tr>')
         out.append('</table></body></html>')
@@ -83,7 +86,7 @@ def make_handler(store):
             self.wfile.write(data)
 
         def do_POST(self):
-            if self.path != '/events':
+            if self.path not in POST_PATHS:
                 return self._send(404, 'not found', 'text/plain; charset=utf-8')
             try:
                 event = json.loads(self.rfile.read(int(self.headers.get('Content-Length', 0))).decode('utf-8'))

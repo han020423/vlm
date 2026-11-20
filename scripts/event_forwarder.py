@@ -9,6 +9,8 @@
 노드를 다시 켜도 폴더에 남은 이벤트부터 보낸다. 쌓인 이벤트가 --max-pending을 넘으면 가장 오래된 것부터 버리고 기록한다.
 번역(11/20): launch translate_ko가 켜지면 event_translator가 한국어(*_ko)를 붙인 <prefix>/event_ko를 받는다(--in-topic).
 보낸 결과는 결과 폴더 forward.jsonl에 남기고, 1초마다 <prefix>/acs_status(JSON: 연결·쌓인 수·최근 보낸 이벤트)를 IPC 화면용으로 낸다. ACS 형식이 정해지면 to_acs()만 바꾼다.
+ACS 회신(11/20, 정수ENC): 모든 이벤트에 기체 구분 manufacturer·serial_number(--manufacturer, --serial-number, launch acs_manufacturer·
+acs_serial_number), time은 시간대 포함 ISO 8601(예 2026-11-17T13:45:37.847+09:00), Content-Type application/json, 2xx 응답이면 받은 것으로 본다.
 """
 import argparse
 import base64
@@ -26,9 +28,23 @@ import urllib.request
 ROOT = Path(os.environ.get('VLM_PROJECT_ROOT', Path(__file__).resolve().parents[1])).resolve()
 
 
-def to_acs(event):
-    """IPC 이벤트 dict → ACS로 보낼 dict. 지금은 그대로 두고 사진만 base64로 붙인다(IPC 안 사진 경로 image는 뺌)."""
-    out = dict(event)
+def with_timezone(text):
+    """시간대 없는 ISO 시각(예전 이벤트·쌓인 이벤트)에 IPC 시스템 시간대를 붙인다. 이미 있거나 못 읽으면 그대로."""
+    try:
+        moment = datetime.fromisoformat(text)
+    except (TypeError, ValueError):
+        return text
+    if moment.tzinfo is None:
+        moment = moment.astimezone()
+    return moment.isoformat(timespec='milliseconds')
+
+
+def to_acs(event, identity=None):
+    """IPC 이벤트 dict → ACS로 보낼 dict. 기체 구분(identity: manufacturer·serial_number)을 붙이고 time에 시간대를 넣고,
+    사진은 base64로 붙인다(IPC 안 사진 경로 image는 뺌)."""
+    out = dict(event, **(identity or {}))
+    if 'time' in out:
+        out['time'] = with_timezone(out['time'])
     path = out.pop('image', None)
     if path and Path(path).is_file():
         out['image_png_b64'] = base64.b64encode(Path(path).read_bytes()).decode()
@@ -38,7 +54,7 @@ def to_acs(event):
 def post(url, body, timeout=3.):
     """JSON POST. 반환: HTTP 상태 코드(연결 실패·HTTP 오류는 예외)."""
     req = urllib.request.Request(url, data=json.dumps(body, ensure_ascii=False).encode('utf-8'),
-                                 headers={'Content-Type': 'application/json; charset=utf-8'}, method='POST')
+                                 headers={'Content-Type': 'application/json'}, method='POST')  # ACS 회신(11/20). JSON은 UTF-8
     with urllib.request.urlopen(req, timeout=timeout) as res:
         return res.status
 
@@ -46,8 +62,8 @@ def post(url, body, timeout=3.):
 class Outbox:
     """보낼 이벤트를 폴더에 파일로 쌓고 순서대로 보낸다. 파일 이름 = 받은 시각 ns(정렬 순서 = 받은 순서)."""
 
-    def __init__(self, folder, url, log=None, max_wait_s=30., max_pending=5000, send=post, min_wait_s=1.):
-        self.folder, self.url, self.log = Path(folder), url, log
+    def __init__(self, folder, url, log=None, max_wait_s=30., max_pending=5000, send=post, min_wait_s=1., identity=None):
+        self.folder, self.url, self.log, self.identity = Path(folder), url, log, identity or {}
         self.min_wait_s, self.max_wait_s, self.max_pending, self.send = min_wait_s, max_wait_s, max_pending, send
         self.folder.mkdir(parents=True, exist_ok=True)
         self.lock = threading.Lock()
@@ -59,7 +75,7 @@ class Outbox:
     def put(self, event):
         with self.lock:
             self.last = max(time.time_ns(), self.last + 1)
-            # 응답만 끊기면 ACS가 받은 이벤트를 다시 보낼 수 있다. ACS는 (source_id, delivery_id)로 거른다.
+            # 응답만 끊기면 ACS가 받은 이벤트를 다시 보낼 수 있다. ACS는 (serial_number, delivery_id)로 거른다.
             event = dict(event, delivery_id=str(self.last))
             tmp = self.folder / f'{self.last}.tmp'
             tmp.write_text(json.dumps(event, ensure_ascii=False), encoding='utf-8')
@@ -97,8 +113,8 @@ class Outbox:
                 head.unlink(missing_ok=True)
                 continue
             try:
-                status = self.send(self.url, to_acs(event))
-                error = None if status == 200 else f'HTTP {status}'
+                status = self.send(self.url, to_acs(event, self.identity))
+                error = None if 200 <= status < 300 else f'HTTP {status}'  # 2xx면 받은 것(200·201·202·204)
             except Exception as exc:  # 연결 실패·시간 초과·HTTP 오류 모두 같은 처리
                 error = f'{type(exc).__name__}: {exc}'
             if error is None:
@@ -128,6 +144,8 @@ def main():
     parser.add_argument('--config', type=Path, default=ROOT / 'config/ipc_vlm.json')
     parser.add_argument('--topic-prefix')
     parser.add_argument('--in-topic', default='event', help='받는 토픽(<prefix>/ 뒤). 번역을 켜면 event_ko')
+    parser.add_argument('--manufacturer', default='', help='기체 구분: 제조사(예 HANA_AI). 모든 이벤트에 붙임')
+    parser.add_argument('--serial-number', default='', help='기체 구분: 기체 번호(리프트형 HA-AMR-001, 컨베이어형 HA-AMR-002)')
     parser.add_argument('--outbox', type=Path, default=ROOT / 'results/acs_outbox', help='못 보낸 이벤트를 쌓는 폴더(다시 켜도 이어서 보냄)')
     parser.add_argument('--max-wait-s', type=float, default=30.)
     parser.add_argument('--max-pending', type=int, default=5000)
@@ -149,7 +167,10 @@ def main():
     for sig in (signal.SIGINT, signal.SIGTERM):
         signal.signal(sig, lambda *_: stopped.set())
     log = (out / 'forward.jsonl').open('w', buffering=1)
-    box = Outbox(args.outbox, args.acs_url, log, args.max_wait_s, args.max_pending)
+    identity = {k: v for k, v in (('manufacturer', args.manufacturer), ('serial_number', args.serial_number)) if v}
+    if len(identity) < 2:
+        print('경고: 기체 구분(manufacturer·serial_number)이 비어 있습니다. launch acs_manufacturer·acs_serial_number를 주세요.', flush=True)
+    box = Outbox(args.outbox, args.acs_url, log, args.max_wait_s, args.max_pending, identity=identity)
 
     def on_event(msg):
         try:
@@ -164,7 +185,7 @@ def main():
     thread = threading.Thread(target=box.run, args=(stopped,), daemon=True)
     thread.start()
     left = len(box.pending())
-    print(f'이벤트 전달 | {prefix}/{args.in_topic} → {args.acs_url} | 쌓인 이벤트 {left}건부터 | {out}', flush=True)
+    print(f'이벤트 전달 | {prefix}/{args.in_topic} → {args.acs_url} | 기체 {identity or "없음"} | 쌓인 이벤트 {left}건부터 | {out}', flush=True)
     started = time.monotonic()
     try:
         while not stopped.is_set() and not (args.duration and time.monotonic() - started >= args.duration):

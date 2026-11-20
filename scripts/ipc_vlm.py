@@ -682,7 +682,7 @@ class Link:
                             if image:
                                 (folder/'last_frame.png').write_bytes(base64.b64decode(image))
                             answer = item.get('answer') or {}
-                            event = dict(schema_version=1, kind='abnormal', time=datetime.now().isoformat(), stamp_ns=stamp,
+                            event = dict(schema_version=1, kind='abnormal', time=datetime.now().astimezone().isoformat(timespec='milliseconds'), stamp_ns=stamp,
                                          source_id=self.source, see=answer.get('see'), implication=answer.get('implication'),
                                          situation=answer.get('situation'), expected=answer.get('expected'),
                                          target=item.get('target'), image=str(folder/'last_frame.png') if image else None,
@@ -729,7 +729,7 @@ class Link:
                                         distance_m=round(o['position'][2], 2) if o.get('position') and o['position'][2] is not None else None))
                     return out
                 def emit_block(ev):
-                    ev['time'] = datetime.now().isoformat()
+                    ev['time'] = datetime.now().astimezone().isoformat(timespec='milliseconds')  # ACS 회신(11/20): 시간대 포함
                     eid = ev['event_id']
                     if ev['kind'] == 'blocked':
                         folder = self.output/'events'/f"{datetime.now().strftime('%Y%m%d_%H%M%S')}_{eid}"
