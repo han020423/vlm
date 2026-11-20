@@ -8,6 +8,8 @@ ROS 없음. scores는 {이름: 유사도} 전체(갤러리 물체 모두).
 """
 from collections import deque
 
+NEGATIVE_PREFIX = 'neg_'  # src/objects/core.py와 같음: 오답 등록 물체는 이름으로 정하지 않는다
+
 
 class NameVote:
     def __init__(self, threshold=0.61, clear=0.56, window=3, need=2, switch=2, margin=0.03, forget_s=3.0):
@@ -32,14 +34,14 @@ class NameVote:
         name = track['name']
         if name is None:
             hits = sum(1 for h in history if self.top(h) == best and h[best] >= self.threshold)
-            if hits >= self.need and average[best] - second >= self.margin:
+            if hits >= self.need and average[best] - second >= self.margin and not best.startswith(NEGATIVE_PREFIX):
                 name = best
         elif average.get(name, -1.0) < self.clear:
             name = None
         elif best != name:
             last = history[-self.switch:]
             if len(last) == self.switch and all(self.top(h) == best and h[best] >= self.threshold for h in last):
-                name = best
+                name = None if best.startswith(NEGATIVE_PREFIX) else best  # 오답이 연달아 1위면 이름을 내린다
         track['name'] = name
         track['score'] = average[name] if name else max(scores.values())
         return name, track['score']

@@ -38,6 +38,7 @@ from vision_msgs.msg import Detection2D, Detection2DArray, Detection3DArray, Obj
 from src.objects import core, ipc_mode
 
 AMR_CLASSES = ('obstacle',)
+YOLO_NO_NAME = ('person',)  # 등록 이름으로 덮지 않는 YOLO 클래스(사람은 안전·사람 빼기 기준)
 
 
 def jetson_load():
@@ -97,6 +98,8 @@ class ObjectsNode(Node):
         self.cfg['ipc_split_min_frac'] = float(p('ipc_split_min_frac', 0.25))
         # 여러 프레임 이름 정하기(11/12): 추적 번호(ipc의 o<n>)별 최근 비교 점수로 이름을 붙이고 지운다(src/objects/names.py).
         # depth(A2)의 d<n>은 프레임마다 새 번호라 쓰지 않는다. 기본 설정(jetson_objects.yaml)에서 켬(11/13).
+        # YOLO 물체(추적 번호 t<n>, 사람 제외)도 등록 비교해 이름이 정해지면 등록 이름을 우선한다(11/16, ipc 전용).
+        self.cfg_yolo_names = bool(p('yolo_names', True)) and self.objects_source == 'ipc'
         self.votes = None
         if p('name_vote', False):
             if self.objects_source != 'ipc':
@@ -219,11 +222,16 @@ class ObjectsNode(Node):
             photos, objects = core.photos_from_package(package)
             gallery = core.Gallery(photos, self.sam, self.dino, self.cfg['padding'])
             self.gallery = gallery
-            self.gallery_info = dict(objects=len(gallery.names), photos=len(photos), source=package.get('source', ''),
-                                     version=package['gallery_version'], build_s=round(time.perf_counter() - t, 2))
+            # 화면 "갤러리: N종 M장"은 등록 물체만 센다. 오답 등록(neg_*)은 negative_*로 따로.
+            neg = [p for p in photos if p['name'].startswith(core.NEGATIVE_PREFIX)]
+            self.gallery_info = dict(objects=sum(not n.startswith(core.NEGATIVE_PREFIX) for n in gallery.names), photos=len(photos) - len(neg),
+                                     negative_objects=sum(n.startswith(core.NEGATIVE_PREFIX) for n in gallery.names), negative_photos=len(neg),
+                                     source=package.get('source', ''), version=package['gallery_version'], build_s=round(time.perf_counter() - t, 2))
             self.info_pub.publish(String(data=json.dumps(dict(
                 schema_version=1, gallery_version=package['gallery_version'],
-                embedding_model='DINOv2-S14 fp16 SAM-mask patch mean (jetson_objects)', objects=objects), ensure_ascii=False)))
+                embedding_model='DINOv2-S14 fp16 SAM-mask patch mean (jetson_objects)',
+                # 오답 등록 물체(neg_*)는 비교에만 쓰고 VLM에 알리지 않는다.
+                objects=[o for o in objects if not o['name'].startswith(core.NEGATIVE_PREFIX)]), ensure_ascii=False)))
             self.get_logger().info(f'gallery loaded {self.gallery_info}')
         except Exception as exc:
             self.stats['errors'] += 1
@@ -319,27 +327,35 @@ class ObjectsNode(Node):
         depth = core.decode_depth(depth_msg.format, bytes(depth_msg.data))
         bgr, depth, k, s = core.to_processing(bgr, depth, list(info.k))
         labels = ipc_mode.labels_from_msg(labels_msg.encoding, labels_msg.height, labels_msg.width, labels_msg.step, bytes(labels_msg.data))
-        candidates, passthrough = [], []
+        candidates, passthrough, yolo = [], [], []
         for index, d in enumerate(det_msg.detections):
             if not d.results:
                 continue
             cls = d.results[0].hypothesis.class_id
-            if cls in AMR_CLASSES or cls.startswith('registered:'):
-                cx, cy, w, h = d.bbox.center.position.x, d.bbox.center.position.y, d.bbox.size_x, d.bbox.size_y
-                pos = d.results[0].pose.pose.position
-                candidates.append(dict(id=d.id, index=index, class_id=cls,
-                                       box=[(cx - w / 2) * s, (cy - h / 2) * s, (cx + w / 2) * s, (cy + h / 2) * s],
-                                       position=[pos.x, pos.y, pos.z] if all(map(math.isfinite, (pos.x, pos.y, pos.z))) else None))
+            cx, cy, w, h = d.bbox.center.position.x, d.bbox.center.position.y, d.bbox.size_x, d.bbox.size_y
+            pos = d.results[0].pose.pose.position
+            item = dict(id=d.id, index=index, class_id=cls, box=[(cx - w / 2) * s, (cy - h / 2) * s, (cx + w / 2) * s, (cy + h / 2) * s],
+                        position=[pos.x, pos.y, pos.z] if all(map(math.isfinite, (pos.x, pos.y, pos.z))) else None)
+            # YOLO 항목(t<n>·f<n>)은 amr이 등록 이름을 달아 class_id가 registered:<이름>이어도 YOLO로 다룬다(results[1]이 원래 클래스).
+            if cls in AMR_CLASSES or (cls.startswith('registered:') and d.id[:1] not in ('t', 'f')):
+                candidates.append(item)
             else:
                 passthrough.append(d)
+                # YOLO 물체도 등록 비교(11/16 사용자 결정: 등록 이름이 YOLO 이름보다 우선, 기준값 같음). 사람·추적 전(f<n>)은 제외.
+                # amr이 이름 힌트를 반영하면 다음 프레임부터 class_id가 registered:<이름>으로 오므로 원래 YOLO 클래스는 results[1]에서 찾는다.
+                yolo_cls = d.results[1].hypothesis.class_id if cls.startswith('registered:') and len(d.results) > 1 else cls
+                if self.cfg_yolo_names and yolo_cls not in YOLO_NO_NAME and d.id[:1] == 't' and d.id[1:].isdigit():
+                    yolo.append(dict(item, class_id=yolo_cls))
         t1 = time.perf_counter()
-        objects, hints, seg_t = ipc_mode.judge(bgr, depth, k, floor, candidates, labels, self.sam, self.cfg)
+        objects, hints, seg_t = ipc_mode.judge(bgr, depth, k, floor, candidates, labels, self.sam, self.cfg, extra=yolo)
         reg_t = core.recognize(bgr, objects, self.dino, self.gallery, self.cfg)
         self.decide_names(image.header, objects)
         t2 = time.perf_counter()
         self.publish(image.header, objects, passthrough, s)
         hints = self.keeper.keep(candidates, hints, stamp_ns(image.header) / 1e9)
-        self.publish_hints(image.header, objects, hints, {c['id']: c['class_id'] for c in candidates})
+        classes = {c['id']: c['class_id'] for c in candidates}
+        classes.update({d.id: d.results[0].hypothesis.class_id for d in passthrough})
+        self.publish_hints(image.header, objects, hints, classes)
         t3 = time.perf_counter()
         self.stats['processed'] += 1
         self.times.append(dict(decode_ms=(t1 - t0) * 1e3, total_ms=(t3 - t0) * 1e3, objects=len(objects),
@@ -355,6 +371,9 @@ class ObjectsNode(Node):
                 raw = o['name']
                 if self.votes is not None:
                     o['name'], o['score'] = self.votes.update(o['id'], o['scores'], now)
+                    # 이번 점수는 기준 이상인데 아직 횟수가 모자라 이름을 못 정함 = 판단 보류. 이때는 CLEAR_NAME을 보내지 않아
+                    # amr이 넘겨준 이름(11/16 이름 넘겨주기)이나 이전 이름을 지우지 않는다.
+                    o['pending'] = o['name'] is None and raw is not None
                 logged.append(dict(id=o['id'], scores=o['scores'], frame_name=raw, name=o['name'],
                                    distance_m=o.get('distance_m'), box=[float(v) for v in o['box']]))
             elif self.votes is not None:
@@ -399,11 +418,22 @@ class ObjectsNode(Node):
     def publish(self, header, objects, passthrough, s):
         out = Detection2DArray()
         out.header = header
+        named = {o['id']: o for o in objects if o.get('yolo') and o.get('name')}
         for d in passthrough:
             item = Detection2D()
             item.header, item.id, item.bbox, item.results = header, d.id, d.bbox, d.results
+            o = named.get(d.id)
+            # 등록 이름이 정해진 YOLO 물체: results[0] = registered:<이름>, 그 뒤에 원래 YOLO 가설(amr이 이미 이름을 달았으면 YOLO 가설만)
+            if o is not None:
+                r = ObjectHypothesisWithPose()
+                r.hypothesis.class_id, r.hypothesis.score = f"registered:{o['name']}", float(o['score'])
+                r.pose = d.results[0].pose
+                originals = [x for x in d.results if not x.hypothesis.class_id.startswith('registered:')]
+                item.results = [r] + originals
             out.detections.append(item)
         for o in objects:
+            if o.get('yolo'):
+                continue  # YOLO 물체는 위 passthrough로 나간다
             item = Detection2D()
             item.header, item.id = header, o['id']
             x1, y1, x2, y2 = (v / s for v in o['box'])

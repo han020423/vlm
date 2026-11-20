@@ -84,12 +84,30 @@ class DecideTests(unittest.TestCase):
                          [('name', 'o7', 'kiosk', .7), ('name', 'o9', 'our_amr', .66)])
         self.assertEqual(keeper.name_hints([dict(id='o7')], {}, 21.), [])
 
+    def test_yolo_extra_objects_use_their_cells_without_split(self):
+        h, w = core.H // core.CELL, core.W // core.CELL
+        labels = np.zeros((h, w), np.uint16)
+        labels[10:30, 10:40] = 1   # detections[0] = YOLO cart
+        obst = labels > 0
+        dist = np.where(obst, 2.0, np.nan)
+        v, u = np.mgrid[0:core.H, 0:core.W].astype(np.float32)
+        xyz = ((u - 320) / 300 * 2, (v - 240) / 300 * 2, np.full(u.shape, 2.0, np.float32))
+        extra = [dict(id='t5', index=0, class_id='cart', box=[40, 40, 160, 120], position=None)]
+        objects, hints = ipc_mode.decide(np.zeros((0, h, w), bool), obst, dist, xyz, [], labels, dict(core.DEFAULTS), extra=extra)
+        self.assertEqual(hints, [])
+        self.assertEqual(len(objects), 1)
+        self.assertEqual((objects[0]['id'], objects[0]['yolo']), ('t5', 'cart'))
+        self.assertTrue(objects[0]['cells'][15, 20])
+        self.assertAlmostEqual(objects[0]['distance_m'], 2.0)
+
     def test_keeper_with_name_vote_resends_only_held(self):
         # name_vote가 켜지면 jetson_objects가 name_keep_s 0으로 만든다: 자기 기억 없이 NameVote 유지 이름만 다시 보냄
         keeper = ipc_mode.HintKeeper(forget_s=2., name_keep_s=0.)
         self.assertEqual(keeper.name_hints([dict(id='o7', name='kiosk', score=.7)], {}, 10.), [('name', 'o7', 'kiosk', .7)])
         self.assertEqual(keeper.name_hints([dict(id='o7')], {}, 10.2), [])  # 비교 안 했고 held도 아님 → 안 보냄
         self.assertEqual(keeper.name_hints([dict(id='o7', name='kiosk', score=.68, held=True)], {}, 10.4), [('name', 'o7', 'kiosk', .68)])
+        # NameVote 판단 보류(점수는 기준 이상, 횟수 부족)면 IPC 이름을 지우지 않는다
+        self.assertEqual(keeper.name_hints([dict(id='o7', name=None, score=.65, pending=True)], {'o7': 'registered:kiosk'}, 10.5), [])
         # NameVote가 지우면(비교한 프레임, 이름 없음) IPC가 이름을 달고 있을 때 CLEAR_NAME
         self.assertEqual(keeper.name_hints([dict(id='o7', name=None, score=.5)], {'o7': 'registered:kiosk'}, 10.6), [('clear_name', 'o7', '', .5)])
 

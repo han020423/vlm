@@ -103,5 +103,35 @@ class NameVoteTests(unittest.TestCase):
         self.assertIsNone(v.held('o1', 4.0))
 
 
+class NegativeGalleryTests(unittest.TestCase):
+    def test_vote_never_names_negative(self):
+        from src.objects.names import NameVote
+        v = NameVote(threshold=0.65, clear=0.56)
+        for t in range(3):
+            name, _ = v.update('o1', dict(neg_desk=0.8, black_chair=0.66), t)
+        self.assertIsNone(name)
+        for t in range(3, 6):
+            v.update('o2', dict(neg_desk=0.5, black_chair=0.7), t)
+        self.assertEqual(v.tracks['o2']['name'], 'black_chair')
+        for t in range(6, 8):
+            name, _ = v.update('o2', dict(neg_desk=0.8, black_chair=0.66), t)
+        self.assertIsNone(name)  # 오답이 2번 연달아 1위면 이름을 내린다
+
+    def test_recognize_skips_negative(self):
+        class G:
+            names = ['black_chair', 'neg_desk']
+            def search(self, v):
+                return np.array([[0.66, 0.75]] * len(v))
+        obj = dict(source='box', box=[10, 10, 50, 50], distance_m=1.0, cells=None)
+        original = core.embed
+        core.embed = lambda dino, inputs: np.zeros((len(inputs), 4), np.float32)
+        try:
+            core.recognize(np.zeros((480, 640, 3), np.uint8), [obj], None, G(), dict(core.DEFAULTS, threshold=0.65))
+        finally:
+            core.embed = original
+        self.assertIsNone(obj['name'])
+        self.assertEqual(obj['scores'], {'black_chair': 0.66, 'neg_desk': 0.75})
+
+
 if __name__ == '__main__':
     unittest.main()

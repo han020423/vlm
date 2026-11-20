@@ -8,6 +8,7 @@ vlm_path(2026-11-05 사용자 지시): 물체 결과가 있으면 이름 없는 
   memory(CategoryMemory, 11/13, launch category_once:=on)가 있으면 추적 번호마다 분류를 한 번만 묻는다.
 v2(2026-10-27 사용자 승인): A1 + P(통로를 칠한 사진으로 경로 안 사람 yes/no). 바닥 위험물(C1)은 보류라 넣지 않는다.
 """
+import base64
 import hashlib
 import math
 import time
@@ -152,6 +153,68 @@ def _ask(model, sampling_params, calls, query, uri, prompt, guide, word_bias=Non
     return reply.text
 
 
+def word_probs(steps, words=None):
+    """첫 생성 단계 상위 log 확률 → {단어: 확률}(words 합 1). 토큰이 한 단어의 앞부분이면 그 단어로 센다. 맞는 토큰이 없으면 None."""
+    import math
+    words = words or NAME_WORDS
+    if not steps:
+        return None
+    mass = dict.fromkeys(words, 0.0)
+    for e in steps[0]:
+        piece = e.token.strip().lower()
+        hits = [w for w in words if piece and w.startswith(piece)]
+        if len(hits) == 1:
+            mass[hits[0]] += math.exp(e.logprob)
+    total = sum(mass.values())
+    return {w: v / total for w, v in mass.items()} if total > 0 else None
+
+
+def _nudge_png_uri(uri):
+    """같은 그림을 한 화소 값만 1 바꿔 다시 만든 data URI. Edge-LLM 인코더 캐시(같은 그림이면 ViT 결과 재사용)를 피할 때 쓴다."""
+    import cv2
+    import numpy as np
+    img = cv2.imdecode(np.frombuffer(base64.b64decode(uri.split(',', 1)[1]), np.uint8), cv2.IMREAD_COLOR)
+    img[0, 0, 0] ^= 1
+    ok, encoded = cv2.imencode('.png', img)
+    if not ok:
+        raise RuntimeError('PNG 인코딩 실패')
+    return 'data:image/png;base64,' + base64.b64encode(encoded.tobytes()).decode()
+
+
+def _ask_name(model, sampling_params, calls, uri, prompt):
+    """NAME 질문을 선택지 점수로 묻는다. (단어, 1·2위 확률 차 또는 None). 확률이 안 오면 생성된 글을 그대로 쓴다(차 None).
+    11/17 오후부터 Edge-LLM 인코더 캐시 오류(encoderEmbeddingCache "Invalid encoder cache feature slice" →
+    "Failed to handle generation request")가 약 0.8% 나서, 이 오류면 그림을 한 화소만 바꿔 캐시 없이 한 번 다시 묻는다(11/18)."""
+    tick = time.perf_counter()
+    params = sampling_params(max_tokens=1, temperature=0, top_k=-1, seed=1, reuse_context=False,
+                             guided_decoding=NAME_GUIDE, num_logprobs=NAME_LOGPROBS)
+    def chat(image_uri):
+        return model.chat([{'role': 'user', 'content': [
+            {'type': 'image_url', 'image_url': {'url': image_uri}}, {'type': 'text', 'text': prompt}]}], params)
+    retry = None
+    try:
+        reply = chat(uri)
+    except RuntimeError as exc:
+        if 'Failed to handle generation request' not in str(exc):
+            raise
+        retry = 'encoder_cache'
+        reply = chat(_nudge_png_uri(uri))
+    probs = word_probs(getattr(reply, 'logprobs', None))
+    if probs:
+        ranked = sorted(probs.items(), key=lambda x: -x[1])
+        word, margin = ranked[0][0], ranked[0][1] - ranked[1][1]
+    else:
+        word, margin = reply.text.strip(), None
+    calls.append({'query': 'NAME', 'response': word, 'finish_reason': reply.finish_reason,
+                  'generated_tokens': len(reply.token_ids), 'prompt_tokens': reply.prompt_tokens,
+                  'probs': {w: round(p, 4) for w, p in probs.items()} if probs else None,
+                  'margin': round(margin, 4) if margin is not None else None,
+                  'prompt_sha256': hashlib.sha256(prompt.encode()).hexdigest(),
+                  'image_uri_sha256': hashlib.sha256(uri.encode()).hexdigest(), 'retry': retry,
+                  'inference_ms': (time.perf_counter() - tick) * 1000})
+    return word, margin
+
+
 def corridor_png(frame, floor):
     """512px 프레임(BGR)에 진행 통로를 칠한 PNG 바이트. floor: floor_plane 메시지(dict)."""
     import cv2
@@ -176,6 +239,9 @@ item: boxes, pallets, racks, desks, chairs, monitors, machines or anything else 
 structure: part of the building, such as a wall, door, pillar or fence.
 {FACTS}Use only visible evidence. No other words."""
 NAME_GUIDE = ('regex', '(' + '|'.join(NAME_WORDS) + ')')
+# 11/16 사용자 결정: 글로 답하게 하지 않고 첫 토큰 확률을 네 단어로 묶어 1위를 고른다(답은 글 답과 같고 1회 115→78 ms,
+# results/vlm_score_choice_20261116). 1·2위 차가 NAME_ABSTAIN 미만이면 보류(person은 보류 안 함): named에 넣지 않고 다음에 다시 묻는다.
+NAME_LOGPROBS, NAME_ABSTAIN = 20, 0.1
 # NAME_MAX_M: 11/16 3.0→4.0 m(993프레임 재생: 질문 +15%·프레임당 +9 ms, 3~4 m 새 분류 96개 중 사람 1. 11/13 누운 사람이 2.99 m 경계에 걸렸음)
 NAME_MAX_M, NAME_MIN_PX, NAME_LIMIT, NAME_PAD = 4.0, 32, 3, .2
 
@@ -189,7 +255,7 @@ class CategoryMemory:
         # asks: 최대로 묻는 횟수, agree: 같은 답이 이만큼 모이면 일찍 정한다(기본 asks). 예: asks 3·agree 2 = 두 번 같으면 끝, 다르면 3번째로 다수결.
         self.asks, self.forget_s = max(1, int(asks)), float(forget_s)
         self.agree = max(1, min(self.asks, int(agree or self.asks)))
-        self.answers, self.seen = {}, {}
+        self.answers, self.seen, self.uncertain = {}, {}, {}
 
     @staticmethod
     def stable(obj_id):
@@ -201,6 +267,7 @@ class CategoryMemory:
         for key in [k for k, t in self.seen.items() if (stamp_ns - t) / 1e9 > self.forget_s]:
             self.seen.pop(key, None)
             self.answers.pop(key, None)
+            self.uncertain.pop(key, None)
         if not self.stable(obj_id):
             return None
         self.seen[obj_id] = stamp_ns
@@ -214,6 +281,15 @@ class CategoryMemory:
         if self.stable(obj_id):
             self.answers.setdefault(obj_id, []).append(word)
             self.seen[obj_id] = stamp_ns
+
+    def add_uncertain(self, obj_id, stamp_ns):
+        """보류(11/16, 점수 1·2위 차 NAME_ABSTAIN 미만)도 묻기 횟수로 센다. 보류만 asks번이면 gave_up이 참이 되어 더 묻지 않는다."""
+        if self.stable(obj_id):
+            self.uncertain[obj_id] = self.uncertain.get(obj_id, 0) + 1
+            self.seen[obj_id] = stamp_ns
+
+    def gave_up(self, obj_id):
+        return self.stable(obj_id) and self.uncertain.get(obj_id, 0) >= self.asks
 
 
 def name_targets(objects):
@@ -272,13 +348,22 @@ def infer_path(model, sampling_params, uri, frame=None, objects=None, status='of
         for o in name_targets(objects):
             facts = object_facts(o, floor, w, h)
             word = memory.decided(o['id'], stamp_ns) if memory is not None else None
+            if word is None and memory is not None and memory.gave_up(o['id']):
+                continue  # 보류만 asks번 나온 번호: 더 묻지 않는다(잊을 때까지 분류 없음)
             asked = word is None
             if asked:
                 prompt = NAME_PROMPT.replace('{FACTS}', facts + '\n' if facts else '')
                 png = crop_png(frame, o['bbox'])
-                word = _ask(model, sampling_params, calls, 'NAME', 'data:image/png;base64,' + base64.b64encode(png).decode(), prompt, NAME_GUIDE)
+                word, margin = _ask_name(model, sampling_params, calls, 'data:image/png;base64,' + base64.b64encode(png).decode(), prompt)
                 if word not in NAME_WORDS:
                     raise ValueError('카테고리 응답이 허용 단어가 아닙니다: ' + repr(word))
+                if margin is not None and margin < NAME_ABSTAIN and word != 'person':
+                    # 보류: 분류를 내지 않고 기억하지도 않아 다음 프레임에 다시 묻는다.
+                    entry.setdefault('uncertain', []).append({'id': o['id'], 'top': word, 'margin': round(margin, 4),
+                                                              'distance_m': round(_distance(o), 2), 'bbox': o['bbox']})
+                    if memory is not None:
+                        memory.add_uncertain(o['id'], stamp_ns)
+                    continue
                 if memory is not None:
                     memory.add(o['id'], word, stamp_ns)
             entry['named'].append({'id': o['id'], 'category': word, 'distance_m': round(_distance(o), 2), 'bbox': o['bbox'], 'facts': facts,

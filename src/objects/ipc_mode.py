@@ -71,7 +71,7 @@ def split_parts(cl, masks, overlap, xyz, cfg):
     return keep if len(keep) >= 2 else [cl]
 
 
-def judge(bgr, depth_mm, k, plane, candidates, labels, sam, cfg, merge_cover=.5, merge_gap_m=.3):
+def judge(bgr, depth_mm, k, plane, candidates, labels, sam, cfg, merge_cover=.5, merge_gap_m=.3, extra=()):
     """candidates: [{'id','index','class_id','box'(640 xyxy),'position'(xyz 또는 None)}] — 깊이 장애물·등록 항목(YOLO 제외).
     labels: (H//CELL, W//CELL) uint16, 값 = index + 1.
     반환 (objects, hints, times). objects: core.recognize에 넣을 수 있는 dict(id, source, cells, obst, box, position, distance_m, parent).
@@ -83,13 +83,14 @@ def judge(bgr, depth_mm, k, plane, candidates, labels, sam, cfg, merge_cover=.5,
     t1 = time.perf_counter()
     masks = core.sam_masks(o0, o1, pad[1])
     obst, _, dist, xyz = core.obstacle_cells(depth_mm, k, plane, [], None, cfg)
-    objects, hints = decide(masks, obst, dist, xyz, candidates, labels, cfg, merge_cover, merge_gap_m)
+    objects, hints = decide(masks, obst, dist, xyz, candidates, labels, cfg, merge_cover, merge_gap_m, extra)
     t2 = time.perf_counter()
     return objects, hints, dict(sam_ms=(t1 - t0) * 1e3, judge_ms=(t2 - t1) * 1e3, sam_masks=int(len(masks)))
 
 
-def decide(masks, obst, dist, xyz, candidates, labels, cfg, merge_cover=.5, merge_gap_m=.3):
-    """judge의 판단 부분(FastSAM 실행 뒤). masks: (N, 120, 160) bool, obst·dist·xyz: core.obstacle_cells 결과."""
+def decide(masks, obst, dist, xyz, candidates, labels, cfg, merge_cover=.5, merge_gap_m=.3, extra=()):
+    """judge의 판단 부분(FastSAM 실행 뒤). masks: (N, 120, 160) bool, obst·dist·xyz: core.obstacle_cells 결과.
+    extra: 등록 비교만 할 YOLO 후보(같은 dict 형식 + class_id). 나누기·합치기 없이 칸 그대로 물체를 만들고 'yolo'=클래스를 붙인다."""
     if labels.shape != obst.shape:
         raise ValueError(f'칸 번호 영상 크기 {labels.shape}가 처리 칸 {obst.shape}와 다릅니다.')
     objects, hints = [], []
@@ -116,6 +117,18 @@ def decide(masks, obst, dist, xyz, candidates, labels, cfg, merge_cover=.5, merg
                 pos, d = list(c['position']), float(c['position'][2])
             o['position'], o['distance_m'] = pos, d
             objects.append(o)
+    # YOLO 후보(11/16: 등록 이름이 YOLO 이름보다 우선): amr label_grid에 YOLO 점도 들어 있다(objects3d.yolo_points).
+    for c in extra:
+        cl = labels == c['index'] + 1
+        if not cl.any():
+            continue
+        o = dict(id=c['id'], parent=c['id'], source='depth', cells=cl, obst=cl & obst, box=[int(round(v)) for v in c['box']],
+                 yolo=c['class_id'])
+        pos, d = core.nearest_point(o['obst'], dist, xyz) if o['obst'].any() else (None, float('nan'))
+        if pos is None and c.get('position'):
+            pos, d = list(c['position']), float(c['position'][2])
+        o['position'], o['distance_m'] = pos, d
+        objects.append(o)
     # 합치기: 나누지 않은 후보끼리만 본다.
     split_ids = {h['id'] for h in hints}
     value = {c['id']: c['index'] + 1 for c in candidates}
@@ -194,7 +207,7 @@ class HintKeeper:
                     out.append(('name', oid, o['name'], float(o['score'])))
                 else:
                     self.names.pop(oid, None)
-                    if str(classes.get(oid, '')).startswith('registered:'):
+                    if str(classes.get(oid, '')).startswith('registered:') and not o.get('pending'):
                         out.append(('clear_name', oid, '', float(o['score'])))
             elif o.get('held') and o.get('name'):
                 out.append(('name', oid, o['name'], float(o['score'])))

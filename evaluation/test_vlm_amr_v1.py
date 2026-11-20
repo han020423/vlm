@@ -173,18 +173,18 @@ class V2Tests(unittest.TestCase):
         objs = [dict(id='o5', class_id='obstacle', bbox=[200, 200, 60, 80], position=[0, 0, 1.0], score=1),
                 dict(id='o7-1', class_id='obstacle', bbox=[300, 200, 60, 80], position=[0, 0, 1.2], score=1)]
         answers = iter(['item', 'vehicle', 'structure', 'person', 'item'])
-        def fake_ask(model, sampling_params, calls, query, uri, prompt, guide, word_bias=None):
-            calls.append({'query': query})
-            return next(answers)
+        def fake_ask(model, sampling_params, calls, uri, prompt):
+            calls.append({'query': 'NAME'})
+            return next(answers), 0.9
         memory = V.CategoryMemory()
-        original = V._ask
-        V._ask = fake_ask
+        original = V._ask_name
+        V._ask_name = fake_ask
         try:
             e1, c1 = V.infer_path(None, None, 'data:x', frame, objs, 'ok', FLOOR, memory=memory, stamp_ns=0)
             e2, c2 = V.infer_path(None, None, 'data:x', frame, objs, 'ok', FLOOR, memory=memory, stamp_ns=int(1e9))
             e3, c3 = V.infer_path(None, None, 'data:x', frame, objs[:1], 'ok', FLOOR, memory=memory, stamp_ns=int(20e9))
         finally:
-            V._ask = original
+            V._ask_name = original
         # o5는 처음 한 번만 묻고, 조각(o7-1)은 매번 묻는다. 10초 넘게 안 보이면 잊고 다시 묻는다.
         self.assertEqual([(n['id'], n['category'], n['asked']) for n in e1['named']], [('o5', 'item', True), ('o7-1', 'vehicle', True)])
         self.assertEqual([(n['id'], n['category'], n['asked']) for n in e2['named']], [('o5', 'item', False), ('o7-1', 'structure', True)])
@@ -207,20 +207,83 @@ class V2Tests(unittest.TestCase):
         early.add('o3', 'item', 0)
         self.assertEqual(early.decided('o3', 0), 'item')
 
+    def test_name_scores_and_abstain(self):
+        import numpy as np
+        from types import SimpleNamespace as NS
+        frame = np.zeros((384, 512, 3), np.uint8)
+        objs = [dict(id=f'o{i}', class_id='obstacle', bbox=[200, 200, 60, 80], position=[0, 0, 1.0 + i / 10], score=1) for i in range(3)]
+        steps = iter([[[NS(token='item', logprob=-0.1), NS(token='structure', logprob=-2.5)]],          # 차 큼 → item
+                      [[NS(token='item', logprob=-0.69), NS(token='structure', logprob=-0.72)]],        # 차 작음 → 보류
+                      [[NS(token='person', logprob=-0.69), NS(token='item', logprob=-0.70)]]])          # 사람은 보류 안 함
+        class M:
+            def chat(self, messages, params):
+                assert params['max_tokens'] == 1 and params['num_logprobs'] == V.NAME_LOGPROBS
+                return NS(text='', finish_reason='length', token_ids=[1], prompt_tokens=10, logprobs=next(steps))
+        memory = V.CategoryMemory(asks=3, agree=2)
+        entry, calls = V.infer_path(M(), lambda **kw: kw, 'data:x', frame, objs, 'ok', FLOOR, memory=memory, stamp_ns=0)
+        self.assertEqual([(n['id'], n['category']) for n in entry['named']], [('o0', 'item'), ('o2', 'person')])
+        self.assertEqual([(u['id'], u['top']) for u in entry['uncertain']], [('o1', 'item')])
+        self.assertIsNone(memory.decided('o1', 0))       # 보류한 번호는 기억하지 않아 다음에 다시 묻는다
+        self.assertFalse(memory.gave_up('o1'))
+        memory.add_uncertain('o1', 0)
+        memory.add_uncertain('o1', 0)                     # 기본 asks 3번 모두 보류 → 더 묻지 않음
+        self.assertTrue(memory.gave_up('o1'))
+        self.assertEqual(memory.answers['o0'], ['item'])   # 확신한 답만 기억(asks 3·agree 2라 아직 정해지지는 않음)
+        self.assertEqual(len(calls), 3)
+        self.assertGreater(calls[0]['margin'], 0.5)
+        item = dict(schema_version=3, query_set='vlm_path', path_mode='path512_v2', stamp_ns=7, input_sha256='abc',
+                    success=True, states={'path': None}, amr_queries=entry)
+        self.assertEqual(check_result(item, {'stamp_ns': 7, 'input_sha256': 'abc'}), 'states')
+
+    def test_name_retries_once_on_encoder_cache_error(self):
+        # 11/18: Edge-LLM 인코더 캐시 오류면 한 화소만 바꾼 그림으로 한 번 다시 묻는다. 다른 오류는 그대로 올린다.
+        import numpy as np
+        import cv2
+        from types import SimpleNamespace as NS
+        frame = np.full((384, 512, 3), 80, np.uint8)
+        objs = [dict(id='o1', class_id='obstacle', bbox=[200, 200, 60, 80], position=[0, 0, 1.0], score=1)]
+        seen = []
+        class M:
+            def __init__(self, error):
+                self.error = error
+            def chat(self, messages, params):
+                seen.append(messages[0]['content'][0]['image_url']['url'])
+                if len(seen) == 1:
+                    raise RuntimeError(self.error)
+                return NS(text='', finish_reason='length', token_ids=[1], prompt_tokens=10,
+                          logprobs=[[NS(token='item', logprob=-0.1), NS(token='structure', logprob=-2.5)]])
+        entry, calls = V.infer_path(M('./edgellm_pybind.cpp:275: Failed to handle generation request'), lambda **kw: kw,
+                                    'data:x', frame, objs, 'ok', FLOOR)
+        self.assertEqual([n['category'] for n in entry['named']], ['item'])
+        self.assertEqual(calls[0]['retry'], 'encoder_cache')
+        self.assertNotEqual(seen[0], seen[1])  # 다른 그림 바이트(캐시를 피함)
+        a, b = (cv2.imdecode(np.frombuffer(__import__('base64').b64decode(u.split(',', 1)[1]), np.uint8), cv2.IMREAD_COLOR) for u in seen)
+        self.assertEqual(int(np.abs(a.astype(int) - b.astype(int)).sum()), 1)  # 한 화소의 한 값만 1 차이
+        seen.clear()
+        with self.assertRaises(RuntimeError):
+            V.infer_path(M('CUDA out of memory'), lambda **kw: kw, 'data:x', frame, objs, 'ok', FLOOR)
+        self.assertEqual(len(seen), 1)
+
+    def test_word_probs(self):
+        from types import SimpleNamespace as NS
+        p = V.word_probs([[NS(token='item', logprob=0.0), NS(token=' struct', logprob=0.0), NS(token='xyz', logprob=0.0)]])
+        self.assertEqual((round(p['item'], 2), round(p['structure'], 2), p['person']), (0.5, 0.5, 0.0))
+        self.assertIsNone(V.word_probs([]))
+
     def test_name_only(self):
         import numpy as np
         frame = np.zeros((384, 512, 3), np.uint8)
         near = [dict(id='n0', class_id='obstacle', bbox=[200, 200, 60, 80], position=[0, 0, 1.0], score=1)]
-        def fake_ask(model, sampling_params, calls, query, uri, prompt, guide, word_bias=None):
-            calls.append({'query': query})
-            return 'item'
-        original = V._ask
-        V._ask = fake_ask
+        def fake_ask(model, sampling_params, calls, uri, prompt):
+            calls.append({'query': 'NAME'})
+            return 'item', 0.9
+        original = V._ask_name
+        V._ask_name = fake_ask
         try:
             empty, none_calls = V.infer_path(None, None, 'data:x')
             entry, calls = V.infer_path(None, None, 'data:x', frame, near, 'ok', FLOOR)
         finally:
-            V._ask = original
+            V._ask_name = original
         self.assertEqual((empty['path'], none_calls), (None, []))
         self.assertEqual([c['query'] for c in calls], ['NAME'])
         self.assertEqual(V.response_text(entry), 'path=off;categories=item')
@@ -241,16 +304,16 @@ class V2Tests(unittest.TestCase):
         self.assertIsNone(V.object_facts(near[3], None, 512, 384))
         prompts = []
 
-        def fake_ask(model, sampling_params, calls, query, uri, prompt, guide, word_bias=None):
-            calls.append({'query': query})
+        def fake_ask(model, sampling_params, calls, uri, prompt):
+            calls.append({'query': 'NAME'})
             prompts.append(prompt)
-            return 'item'
-        original = V._ask
-        V._ask = fake_ask
+            return 'item', 0.9
+        original = V._ask_name
+        V._ask_name = fake_ask
         try:
             entry, calls = V.infer_path(None, None, 'data:x', frame, near, 'ok', FLOOR)
         finally:
-            V._ask = original
+            V._ask_name = original
         self.assertEqual([c['query'] for c in calls], ['NAME', 'NAME', 'NAME'])
         self.assertEqual([n['category'] for n in entry['named']], ['item'] * 3)
         self.assertIn(facts, prompts[0])

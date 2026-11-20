@@ -20,6 +20,9 @@ SAM_SIZE, SAM_CONF, SAM_IOU, SAM_MAX = 640, 0.4, 0.9, 100
 DINO_SIZE, PATCH = 224, 14
 MEAN = np.array([0.485, 0.456, 0.406], np.float32).reshape(3, 1, 1)
 STD = np.array([0.229, 0.224, 0.225], np.float32).reshape(3, 1, 1)
+# 오답 등록(11/17): 갤러리 물체 이름이 이것으로 시작하면 헷갈리는 물체다. 1위가 오답이면 이름을 붙이지 않는다.
+NEGATIVE_PREFIX = 'neg_'
+
 DEFAULTS = dict(min_range_m=0.3, max_range_m=5.0, min_height_m=0.05, max_height_m=1.0, obj_min_cells=10, obj_min_frac=0.5,
                 leftover_min_frac=0.3, person_iou=0.5, padding=0.1, max_compare=4, threshold=0.61,
                 wall_keep_in_amr_boxes=True,
@@ -748,6 +751,6 @@ def recognize(bgr, objects, dino, gallery, cfg=DEFAULTS):
         for o, s in zip(near, scores):
             j = int(s.argmax())
             o['score'] = float(s[j])
-            o['name'] = gallery.names[j] if s[j] >= cfg['threshold'] else None
+            o['name'] = gallery.names[j] if s[j] >= cfg['threshold'] and not gallery.names[j].startswith(NEGATIVE_PREFIX) else None
             o['scores'] = {n: float(v) for n, v in zip(gallery.names, s)}  # 여러 프레임 이름 정하기·점수 기록용
     return dict(registry_ms=(time.perf_counter() - t0) * 1e3, compared=len(near))
