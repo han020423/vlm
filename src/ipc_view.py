@@ -111,12 +111,15 @@ def amr_colors(objects):
     return out
 
 
-def amr_label(o):
+def amr_label(o, category=None):
     """amr 창 글씨(preview.entry_label과 같음). YOLO = "종류 점수 [(원래 YOLO 종류 점수)] ID:번호 거리",
-    등록 이름 = "registered:<이름> 유사도 거리", 장애물 = 거리만. 거리는 원점에서 위치까지(m)."""
+    등록 이름 = "registered:<이름> 유사도 거리", 장애물 = 거리만. 거리는 원점에서 위치까지(m).
+    category(11/20): 이름 없는 장애물의 2B 분류(item·structure·vehicle·person, 보류면 끝에 ?)를 거리 앞에 붙인다(VLM 창만)."""
     p = o.get('position') or []
     dist = math.sqrt(sum(v * v for v in p)) if len(p) == 3 and all(v is not None and math.isfinite(v) for v in p) else None
     k, name = amr_kind(o), ''
+    if k == 'obstacle' and category:
+        name = category
     if k != 'obstacle':
         name = f"{o.get('class_id')} {float(o.get('score') or 0.):.2f}"
         if k == 'yolo':
@@ -139,7 +142,7 @@ def amr_text(draw, x, y, text, color, font):
     draw.text((x + 3, y + 1), text, fill=color, font=font)
 
 
-def overlay(image, objects, scale, names=True, far=False, near_m=3.0, font=None, korean=True, colors=None):
+def overlay(image, objects, scale, names=True, far=False, near_m=3.0, font=None, korean=True, colors=None, cats=None):
     """PIL RGB 영상에 물체 박스를 그린다(제자리). far가 거짓이면 near_m 밖 박스는 그리지 않는다. 그린 수를 돌려준다.
     색·글씨는 amr 창과 같다(colors: amr_colors 결과, 없으면 이 목록으로 만듦)."""
     draw = ImageDraw.Draw(image)
@@ -157,7 +160,7 @@ def overlay(image, objects, scale, names=True, far=False, near_m=3.0, font=None,
         draw.rectangle(box, outline=color, width=2 if is_near or d is None else 1)
         count += 1
         if names:
-            amr_text(draw, max(0, box[0]), max(0, box[1]), amr_label(o), color, font)
+            amr_text(draw, max(0, box[0]), max(0, box[1]), amr_label(o, (cats or {}).get(o.get('id'))), color, font)
     return count
 
 
@@ -175,7 +178,8 @@ def box_corners(box, k, scale=1.):
     return np.stack([corners[:, 0] * k[0] / corners[:, 2] + k[2], corners[:, 1] * k[4] / corners[:, 2] + k[5]], 1) * scale
 
 
-def overlay3d(image, objects, boxes, k, scale3d, scale2d, names=True, far=False, near_m=3.0, font=None, korean=True, colors=None):
+def overlay3d(image, objects, boxes, k, scale3d, scale2d, names=True, far=False, near_m=3.0, font=None, korean=True, colors=None,
+              cats=None):
     """3D 상자가 있는 물체는 12모서리로, 없는 물체(점 부족·너무 가까움)는 overlay처럼 사각형으로 그린다(11/18).
     objects bbox는 전송 영상 좌표(scale2d로 화면), 3D 상자는 원본 카메라 K 기준(scale3d로 화면)."""
     draw = ImageDraw.Draw(image)
@@ -197,8 +201,8 @@ def overlay3d(image, objects, boxes, k, scale3d, scale2d, names=True, far=False,
         if names:
             # amr 창처럼 글씨는 2D 상자 왼쪽 위
             cx, cy, w, h = (v * scale2d for v in o['bbox'])
-            amr_text(draw, max(0, cx - w / 2), max(0, cy - h / 2), amr_label(o), color, font)
-    return count + overlay(image, flat, scale2d, names=names, far=far, near_m=near_m, font=font, korean=korean, colors=colors)
+            amr_text(draw, max(0, cx - w / 2), max(0, cy - h / 2), amr_label(o, (cats or {}).get(o.get('id'))), color, font)
+    return count + overlay(image, flat, scale2d, names=names, far=far, near_m=near_m, font=font, korean=korean, colors=colors, cats=cats)
 
 
 def segment_blend(picture, grid, objects, far=False, near_m=3.0, alpha=.45):
@@ -247,9 +251,9 @@ class Trails:
 
 
 # 화면 보기 단축키: 영문·한글 입력 상태 모두 받는다.
-VIEW_KEYS = dict(b='boxes', n='names', w='region', p='path', d='depth', f='far', o='box3d', l='segment', t='trails', s='save')
+VIEW_KEYS = dict(b='boxes', n='names', w='region', p='path', d='depth', f='far', o='box3d', l='segment', t='trails', s='save', c='cats')
 VIEW_KEYS.update({'ㅠ': 'boxes', 'ㅜ': 'names', 'ㅈ': 'region', 'ㅔ': 'path', 'ㅇ': 'depth', 'ㄹ': 'far', 'ㅐ': 'box3d', 'ㅣ': 'segment',
-                  'ㅅ': 'trails', 'ㄴ': 'save'})
+                  'ㅅ': 'trails', 'ㄴ': 'save', 'ㅊ': 'cats'})
 
 
 def view_key(char):

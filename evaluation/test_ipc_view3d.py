@@ -62,6 +62,9 @@ class View3dTests(unittest.TestCase):
         self.assertEqual([V.amr_label(o) for o in objs],
                          ['person 0.87 ID:3 2.0m', 'registered:kiosk 0.66 1.5m', 'registered:our_amr 0.71 (forklift 0.80) ID:5 2.0m',
                           '1.2m', '', 'cart 0.50 3.0m'])
+        # 11/20: 이름 없는 장애물에만 2B 분류(보류는 ?)를 거리 앞에, 이름 있는 물체는 그대로
+        self.assertEqual([V.amr_label(objs[3], 'item'), V.amr_label(objs[3], 'structure?'), V.amr_label(objs[1], 'item')],
+                         ['item 1.2m', 'structure? 1.2m', 'registered:kiosk 0.66 1.5m'])
         c = V.amr_colors(objs)
         # 11/20: 등록 이름은 YOLO 물체(t5)라도 보라, 이름 없는 YOLO 초록
         self.assertEqual((c['t3'], c['o5'], c['t5'], c['f2']), (V.AMR_YOLO, V.AMR_REGISTERED, V.AMR_REGISTERED, V.AMR_YOLO))

@@ -1168,11 +1168,11 @@ def show_window(args, camera, link, stop, settings):
     toggles.pack(fill='x',pady=(6,0))
     # 3m 밖(F)은 11/10부터 기본으로 켬: 물체 노드가 5m까지 계산하고 A2로 박스가 줄어 다 보여도 복잡하지 않다. 3m 밖 박스는 가는 선.
     # 11/18 화면 정리: 기본은 상자(3D)·이름·분할 색칠·바닥·벽(사용자 요청). 통로·깊이·지나온 선은 키로 켠다. S = 지금 화면·결과 저장.
-    show_boxes, show_names, show_region, show_path, show_depth, show_far, show_3d, show_seg, show_trails = (
-        tk.BooleanVar(value=v) for v in (True,True,True,False,False,True,True,True,False))
+    show_boxes, show_names, show_region, show_path, show_depth, show_far, show_3d, show_seg, show_trails, show_cats = (
+        tk.BooleanVar(value=v) for v in (True,True,True,False,False,True,True,True,False,True))
     view_vars = dict(boxes=show_boxes, names=show_names, region=show_region, path=show_path, depth=show_depth, far=show_far,
-                     box3d=show_3d, segment=show_seg, trails=show_trails)
-    for text,var in (('박스(B)',show_boxes),('3D(O)',show_3d),('분할(L)',show_seg),('이름(N)',show_names),('3m 밖(F)',show_far),
+                     box3d=show_3d, segment=show_seg, trails=show_trails, cats=show_cats)
+    for text,var in (('박스(B)',show_boxes),('3D(O)',show_3d),('분할(L)',show_seg),('이름(N)',show_names),('2B(C)',show_cats),('3m 밖(F)',show_far),
                      ('바닥·벽(W)',show_region),('통로(P)',show_path),('깊이(D)',show_depth),('지나온 선(T)',show_trails)):
         tk.Checkbutton(toggles,text=text,variable=var,bg='white',fg='black',selectcolor='white',activebackground='white',bd=0).pack(side='left',padx=(0,8))
     save_request = []
@@ -1211,6 +1211,8 @@ def show_window(args, camera, link, stop, settings):
     ipc_objects = settings['ipc'].get('objects_source', 'depth') == 'ipc'  # amr 박스(깊이 물체·등록 이름 포함)만 그림
     send_width = 512.0  # 물체 좌표 기준(전송 영상 너비)
     trails = ipc_view.Trails()
+    cat_cache = {}  # 번호 → (2B 분류 글자, 받은 시각). 화면 글씨용
+    cat_seen_s = settings['ipc'].get('category_show_s', 5.0)
     # display_sync amr(11/17, amr 창과 같은 방식): amr 결과가 올 때마다 그 결과의 촬영 시각(header.stamp) 사진에 그 결과를 그린다.
     # amr 결과가 sync_stale_s 넘게 없으면 최신 사진만 보이고 'amr 결과 없음'을 표시한다.
     display_sync = (settings['ipc'].get('display_sync', 'amr') == 'amr' and isinstance(camera, RosCamera)
@@ -1379,21 +1381,31 @@ def show_window(args, camera, link, stop, settings):
                 amr_now, yolo_fresh = synced, synced is not None
                 objects_now = None
             yolo = ipc_view.rescale(amr_now, send_width/w) if yolo_fresh else None
+            # 2B 분류(11/20): 최근 2B 결과의 named(확정)·uncertain(보류, ?)을 번호별로 cat_seen초 동안 상자 글씨에 붙인다.
+            result_now = link.snapshot()[0]
+            entry_now = (result_now or {}).get('amr_queries') or {}
+            if result_now and result_now.get('frame_index') != cat_cache.get('_frame'):
+                cat_cache['_frame'] = result_now.get('frame_index')
+                for n in entry_now.get('named') or []:
+                    cat_cache[n['id']] = (n['category'], now)
+                for u in entry_now.get('uncertain') or []:
+                    cat_cache[u['id']] = (f"{u.get('top')}?", now)
+            cats = {k_: v[0] for k_, v in cat_cache.items() if k_ != '_frame' and now-v[1] <= cat_seen_s} if show_cats.get() else None
             trails.update(yolo if yolo_fresh else objects_now, amr_at if yolo_fresh else objects_at)
             if show_boxes.get() and show_trails.get():
                 trails.draw(shown_image, width/send_width)
             if show_boxes.get() and objects_now and now-objects_at <= objects_stale_s and not (ipc_objects and yolo_fresh):
                 depth_only = [o for o in objects_now if not ipc_view.is_yolo(o['class_id'], o.get('id'))] if yolo_fresh else objects_now
                 ipc_view.overlay(shown_image, depth_only, width/send_width, names=show_names.get(), far=show_far.get(),
-                                 font=label_font, korean=korean)
+                                 font=label_font, korean=korean, cats=cats)
             k_info = getattr(camera, 'info', None)
             if show_boxes.get() and yolo_fresh and show_3d.get() and boxes3d and k_info is not None:
                 # amr 3D 상자(원본 카메라 K 기준)를 같은 사진에 투영. 3D 상자가 없는 물체는 사각형.
                 ipc_view.overlay3d(shown_image, yolo, boxes3d, list(k_info.k), width/w, width/send_width, names=show_names.get(),
-                                   far=show_far.get(), font=label_font, korean=korean)
+                                   far=show_far.get(), font=label_font, korean=korean, cats=cats)
             elif show_boxes.get() and yolo_fresh:
                 ipc_view.overlay(shown_image, yolo, width/send_width, names=show_names.get(), far=show_far.get(),
-                                 font=label_font, korean=korean)
+                                 font=label_font, korean=korean, cats=cats)
             blk = link.block_snapshot()
             if show_boxes.get() and blk['item'] and now-blk['at'] <= objects_stale_s and blk['item'].get('state') in ('caution', 'suspect', 'blocked'):
                 # 깊이 막힘 대상: 의심은 노랑, 막힘은 빨강 굵은 상자
