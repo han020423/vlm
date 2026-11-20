@@ -143,7 +143,9 @@ class AcsTests(unittest.TestCase):
         from collections import OrderedDict
         from scripts.ipc_vlm import Link
         link = type('L', (), {})()
+        link.sent_png_at = Link.sent_png_at.__get__(link)
         link.sent_pngs = OrderedDict([(1_000_000_000, b'a'), (1_400_000_000, b'b')])
+        self.assertEqual(Link.sent_png_at(link, 1_350_000_000), (1_400_000_000, b'b'))  # 사진 촬영 stamp도 함께
         self.assertEqual(Link.sent_png_near(link, 1_350_000_000), b'b')
         self.assertEqual(Link.sent_png_near(link, 1_000_000_000), b'a')
         self.assertIsNone(Link.sent_png_near(link, 2_000_000_000))

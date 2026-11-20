@@ -556,10 +556,57 @@ class Link:
             ko = (self.situation_ko.get(item.get('request_id')) or {}).get(key + '_ko')
         return ko or (item.get('answer') or {}).get(key)
 
-    def sent_png_near(self, stamp, slop_ns=5e8):
-        """stamp(ns)에 가장 가까운 보낸 PNG(slop_ns 안, 최근 40장). 없으면 None. 이벤트 원본 사진용(11/20)."""
+    def sent_png_at(self, stamp, slop_ns=5e8):
+        """(보낸 사진 촬영 stamp, PNG): stamp(ns)에 가장 가까운 보낸 PNG(slop_ns 안, 최근 40장). 없으면 (None, None)."""
         near = min(self.sent_pngs, key=lambda s: abs(s-stamp), default=None)
-        return self.sent_pngs.get(near) if near is not None and abs(near-stamp) <= slop_ns else None
+        return (near, self.sent_pngs.get(near)) if near is not None and abs(near-stamp) <= slop_ns else (None, None)
+
+    def sent_png_near(self, stamp, slop_ns=5e8):
+        """stamp(ns)에 가장 가까운 보낸 PNG(slop_ns 안). 없으면 None. 이벤트 원본 사진용(11/20)."""
+        return self.sent_png_at(stamp, slop_ns)[1]
+
+    def amr_at(self, stamp):
+        """(amr 결과 촬영 stamp, 박스 목록): 사진 stamp와 같은 시각(display_sync_slop_ms 안)의 amr 결과. 없으면 (None, None)."""
+        slop = int(self.config['ipc'].get('display_sync_slop_ms', 50)*1e6)
+        with self.lock:
+            near = min(self.amr_history, key=lambda s: abs(s-stamp), default=None)
+            if near is None or abs(near-stamp) > slop:
+                return None, None
+            return near, self.amr_history[near][1]
+
+    def event_picture(self, raw, stamp, block_item=None, marked=None):
+        """ACS 후처리 사진(11/20): 원본 PNG(전송 512 기준) 위에 IPC 화면과 같은 그림(ipc_view.render_scene: 분할 색칠·3D 상자·이름·2B·거리,
+        바닥·벽 칠하기만 뺌)을 사진과 같은 촬영 시각 amr 결과로 그리고, 막힘 빨간 상자(block_item)·4B 대상 번호 상자(marked)를 얹는다.
+        이벤트가 날 때만 부른다(화면 그리기에 비용을 더하지 않음). 돌려줌: (PNG 또는 None, 'amr' 같은 시각 결과로 그림 / 'none' 결과 없음)."""
+        import cv2
+        import numpy as np
+        from src import ipc_view, situation
+        picture = cv2.imdecode(np.frombuffer(raw, np.uint8), cv2.IMREAD_COLOR)
+        if picture is None:
+            return None, 'none'
+        width = picture.shape[1]
+        near, items = self.amr_at(stamp)
+        boxes3d, grid = self.view3d(near) if near is not None else (None, None)
+        with self.lock:
+            result = self.last_result
+        entry = (result or {}).get('amr_queries') or {}
+        cats = {n['id']: n['category'] for n in entry.get('named') or []}
+        cats.update({u['id']: f"{u.get('top')}?" for u in entry.get('uncertain') or []})
+        src_w = float((getattr(self.camera, 'actual', None) or {}).get('width') or 640)
+        k_info = getattr(self.camera, 'info', None)
+        if getattr(self, 'event_font', None) is None:
+            self.event_font = ipc_view.load_font(12)
+        font, korean = self.event_font
+        # 화면 기본 보기와 같게: 상자·3D·분할·이름·3m 밖·2B 켬, 통로·깊이·지나온 선 끔(기본 꺼짐), 바닥·벽은 뺌.
+        image = ipc_view.render_scene(picture, objects=ipc_view.rescale(items, width/src_w) if items is not None else None, scale2d=1.,
+                                      font=font, korean=korean, names=True, far=True, segment=True, box3d=True, seg_objects=items,
+                                      grid=grid, boxes3d=boxes3d, k=list(k_info.k) if k_info is not None else None, scale3d=width/src_w,
+                                      cats=cats, block_item=block_item, block_scale=width/512.)
+        out = cv2.cvtColor(np.asarray(image), cv2.COLOR_RGB2BGR)
+        if marked:
+            out = situation.draw_marks(out, [dict(o, bbox=[v*width/512. for v in o['bbox']]) for o in marked])
+        ok, png = cv2.imencode('.png', out, [cv2.IMWRITE_PNG_COMPRESSION, 1])
+        return (png.tobytes() if ok else None), ('amr' if items is not None else 'none')
 
     def walls_snapshot(self):
         """(수신 시각 monotonic, 벽 상자 목록)."""
@@ -684,19 +731,26 @@ class Link:
                             stamp = item['stamps_ns'][-1]
                             folder = self.output/'events'/f"{datetime.now().strftime('%Y%m%d_%H%M%S')}_{stamp}"
                             folder.mkdir(parents=True)
-                            if image:
-                                (folder/'last_frame.png').write_bytes(base64.b64decode(image))
-                            # 원본(11/20, ACS 요청 "항상 두 장"): Jetson 사진은 대상 번호 상자를 그린 것(marked 있을 때) → 원본은
-                            # IPC가 Jetson에 보낸 같은 촬영 시각 사진. 상자가 없었으면 Jetson 사진이 곧 원본이라 같은 사진을 두 장 다 붙임.
+                            # 사진 두 장(11/20, ACS 요청): 원본 = IPC가 Jetson에 보낸 같은 촬영 시각 사진(대상이 없으면 Jetson 사진이 곧 원본),
+                            # 후처리본 = 원본에 IPC 화면과 같은 그림(바닥·벽 빼고) + 4B 대상 번호 상자. 원본을 못 찾으면 Jetson 사진(번호 상자)을 두 장 다.
                             original = self.sent_png_near(stamp) if item.get('marked') else (base64.b64decode(image) if image else None)
+                            overlay = 'none'
                             if original is not None:
                                 (folder/'raw_frame.png').write_bytes(original)
+                                post, overlay = self.event_picture(original, stamp, marked=item.get('marked'))
+                                (folder/'last_frame.png').write_bytes(post or original)
+                            elif image:
+                                (folder/'last_frame.png').write_bytes(base64.b64decode(image))
+                                (folder/'raw_frame.png').write_bytes(base64.b64decode(image))
+                                overlay = 'jetson'
                             answer = item.get('answer') or {}
                             event = dict(schema_version=1, kind='abnormal', time=datetime.now().astimezone().isoformat(timespec='milliseconds'), stamp_ns=stamp,
                                          source_id=self.source, see=answer.get('see'), implication=answer.get('implication'),
                                          situation=answer.get('situation'), expected=answer.get('expected'),
-                                         target=item.get('target'), image=str(folder/'last_frame.png') if image else None,
-                                         image_raw=str(folder/'raw_frame.png') if original is not None else None,
+                                         target=item.get('target'),
+                                         image=str(folder/'last_frame.png') if (folder/'last_frame.png').exists() else None,
+                                         image_raw=str(folder/'raw_frame.png') if (folder/'raw_frame.png').exists() else None,
+                                         image_overlay=overlay,
                                          block_event_id=blocks.active_block())
                             (folder/'event.json').write_text(json.dumps(dict(event, raw=item), ensure_ascii=False, indent=1))
                             event_pub.publish(String(data=json.dumps(event, ensure_ascii=False)))
@@ -753,24 +807,26 @@ class Link:
                         # 사진 고르기(11/20): 1) Jetson에 보낸 사진(4B가 본 것과 같음) 0.5초 안 → 2) 없으면(Jetson 꺼짐·전송 드묾)
                         # IPC 카메라 버퍼(최근 frame_buffer장, Jetson과 무관)에서 가장 가까운 프레임을 전송과 같은 512 크기로 인코딩.
                         stamp = ev.get('stamp_ns') or 0
-                        raw, ev['image_source'] = self.sent_png_near(stamp), 'sent'
-                        if raw is None:
-                            frames = getattr(self.camera, 'recent_frames', lambda: [])()
-                            near = min(frames, key=lambda f: abs(f[2]-stamp), default=None)
-                            # 2초: IPC가 카메라 토픽을 잠깐 못 받으면(부하) 0.5초 안 프레임이 없다. 막힘은 5초 넘게 버틴 장애물이라 2초 전 사진에도 보인다.
-                            if near is not None and abs(near[2]-stamp) <= 2e9:
-                                raw, ev['image_source'] = encode_image(near[3]), 'camera'
-                            else:
-                                ev['image_source'] = 'none'
-                        if raw is not None:
-                            picture = cv2.imdecode(np.frombuffer(raw, np.uint8), cv2.IMREAD_COLOR)
-                            boxes = [b for b in (o.get('bbox') for o in ev.get('objects') or []) if b] if picture is not None else []
-                            for x, y, w, h in boxes:
-                                cv2.rectangle(picture, (int(x-w/2), int(y-h/2)), (int(x+w/2), int(y+h/2)), (40, 40, 255), 3)
-                            if picture is not None:
-                                cv2.imwrite(str(folder/'last_frame.png'), picture)
+                        candidates = []  # (출처, 사진 촬영 stamp, PNG 만들기)
+                        sent_stamp, sent = self.sent_png_at(stamp)
+                        if sent is not None:
+                            candidates.append(('sent', sent_stamp, lambda: sent))
+                        frames = getattr(self.camera, 'recent_frames', lambda: [])()
+                        near = min(frames, key=lambda f: abs(f[2]-stamp), default=None)
+                        # 2초: IPC가 카메라 토픽을 잠깐 못 받으면(부하) 0.5초 안 프레임이 없다. 막힘은 5초 넘게 버틴 장애물이라 2초 전 사진에도 보인다.
+                        if near is not None and abs(near[2]-stamp) <= 2e9:
+                            candidates.append(('camera', near[2], lambda: encode_image(near[3])))
+                        # 후처리 그림은 사진과 같은 촬영 시각 amr 결과로 그린다(11/20): 같은 시각 결과가 있는 사진을 먼저 고른다.
+                        pick = next((c for c in candidates if self.amr_at(c[1])[0] is not None), candidates[0] if candidates else None)
+                        ev['image_source'] = pick[0] if pick else 'none'
+                        if pick:
+                            raw = pick[2]()
+                            block_item = dict(state='blocked', held_s=ev.get('blocked_s') or 0, objects=ev.get('objects') or [])
+                            post, ev['image_overlay'] = self.event_picture(raw, pick[1], block_item=block_item)
+                            if post:
+                                # 사진 두 장(11/20, ACS 요청): 후처리본 = IPC 화면과 같은 그림(바닥·벽 빼고) + 막은 물체 빨간 상자, 원본 = 그리기 전
+                                (folder/'last_frame.png').write_bytes(post)
                                 ev['image'] = str(folder/'last_frame.png')
-                                # 원본(11/20, ACS 요청 "항상 두 장"): 그리기 전 사진. 상자가 없으면 후처리본과 같은 사진
                                 (folder/'raw_frame.png').write_bytes(raw)
                                 ev['image_raw'] = str(folder/'raw_frame.png')
                     folder = block_folders.get(eid)
@@ -860,7 +916,7 @@ class Link:
                             self.amr_boxes = dict(at=now, items=items if ipc_objects else [o for o in items if is_yolo(o['class_id'], o['id'])], delay_ms=delay,
                                                   stamp=stamp)
                             self.amr_history[stamp] = (now, self.amr_boxes['items'])
-                            while len(self.amr_history) > 10:
+                            while len(self.amr_history) > 60:  # 이벤트 후처리 사진(4B는 3~6초 늦음)용, 11/20 10 → 60
                                 self.amr_history.popitem(last=False)
                         if delay is not None:
                             self.box_delays['yolo'].append(delay)
@@ -1367,10 +1423,6 @@ def show_window(args, camera, link, stop, settings):
                 if floor is not None and now-floor_at <= floor_stale_s and valid_plane(floor):
                     # Jetson이 VLM에 보내는 것과 같은 통로(src/corridor.py)를 같은 바닥 평면으로 화면에 겹친다.
                     picture = draw_corridor(picture, corridor_polygon(floor['camera_k'], floor), width/float(floor['image_width']))
-            if synced is not None and show_boxes.get() and show_seg.get() and grid is not None:
-                # amr 칸 번호(값 v = detections[v-1])로 물체 영역을 종류 색으로 칠한다(amr 창 3D 분할 색칠과 같은 뜻).
-                picture = ipc_view.segment_blend(picture, grid, synced, far=show_far.get())
-            shown_image = Image.fromarray(cv2.cvtColor(picture,cv2.COLOR_BGR2RGB))
             objects_at, objects_now, _, _ = link.objects_snapshot()
             # amr YOLO 박스(사람·차량 등)는 amr 결과가 오는 대로 바로 그리고, Jetson 결과에서는 깊이 물체·등록 이름만 그린다.
             # amr 박스가 없으면(detections 꺼짐·끊김) 예전처럼 Jetson 결과 전부를 그린다. 좌표는 전송 영상(512) 기준으로 맞춘다.
@@ -1392,24 +1444,22 @@ def show_window(args, camera, link, stop, settings):
                     cat_cache[u['id']] = (f"{u.get('top')}?", now)
             cats = {k_: v[0] for k_, v in cat_cache.items() if k_ != '_frame' and now-v[1] <= cat_seen_s} if show_cats.get() else None
             trails.update(yolo if yolo_fresh else objects_now, amr_at if yolo_fresh else objects_at)
-            if show_boxes.get() and show_trails.get():
-                trails.draw(shown_image, width/send_width)
+            depth_only = None
             if show_boxes.get() and objects_now and now-objects_at <= objects_stale_s and not (ipc_objects and yolo_fresh):
                 depth_only = [o for o in objects_now if not ipc_view.is_yolo(o['class_id'], o.get('id'))] if yolo_fresh else objects_now
-                ipc_view.overlay(shown_image, depth_only, width/send_width, names=show_names.get(), far=show_far.get(),
-                                 font=label_font, korean=korean, cats=cats)
             k_info = getattr(camera, 'info', None)
-            if show_boxes.get() and yolo_fresh and show_3d.get() and boxes3d and k_info is not None:
-                # amr 3D 상자(원본 카메라 K 기준)를 같은 사진에 투영. 3D 상자가 없는 물체는 사각형.
-                ipc_view.overlay3d(shown_image, yolo, boxes3d, list(k_info.k), width/w, width/send_width, names=show_names.get(),
-                                   far=show_far.get(), font=label_font, korean=korean, cats=cats)
-            elif show_boxes.get() and yolo_fresh:
-                ipc_view.overlay(shown_image, yolo, width/send_width, names=show_names.get(), far=show_far.get(),
-                                 font=label_font, korean=korean, cats=cats)
             blk = link.block_snapshot()
-            if show_boxes.get() and blk['item'] and now-blk['at'] <= objects_stale_s and blk['item'].get('state') in ('caution', 'suspect', 'blocked'):
-                # 깊이 막힘 대상: 의심은 노랑, 막힘은 빨강 굵은 상자
-                ipc_view.block_box(shown_image, blk['item'], width/send_width, font=label_font)
+            # 깊이 막힘 대상: 의심은 노랑, 막힘은 빨강 굵은 상자
+            block_now = (blk['item'] if show_boxes.get() and blk['item'] and now-blk['at'] <= objects_stale_s
+                         and blk['item'].get('state') in ('caution', 'suspect', 'blocked') else None)
+            # 분할 색칠(amr 칸 번호로 물체 영역을 종류 색) → 지나온 선 → 깊이 물체 → amr 상자(3D 또는 사각형) → 막힘 상자.
+            # ACS 후처리 사진(Link.event_picture)도 같은 ipc_view.render_scene으로 그린다(11/20, 바닥·벽만 뺌).
+            shown_image = ipc_view.render_scene(
+                picture, objects=yolo if show_boxes.get() and yolo_fresh else None, scale2d=width/send_width, font=label_font,
+                korean=korean, names=show_names.get(), far=show_far.get(), segment=show_boxes.get() and show_seg.get(),
+                box3d=show_3d.get(), seg_objects=synced, grid=grid, boxes3d=boxes3d,
+                k=list(k_info.k) if k_info is not None else None, scale3d=width/w, cats=cats, depth_objects=depth_only,
+                trails=trails if show_boxes.get() and show_trails.get() else None, block_item=block_now)
             if display_sync and sync_note:
                 ImageDraw.Draw(shown_image).text((8, 6), sync_note, fill=(255, 220, 0), font=label_font, stroke_width=2, stroke_fill=(0, 0, 0))
             view.image = ImageTk.PhotoImage(shown_image)

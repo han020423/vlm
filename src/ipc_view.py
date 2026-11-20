@@ -11,7 +11,7 @@ import zlib
 
 import cv2
 import numpy as np
-from PIL import ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont
 
 FONT_PATHS = ('/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc', '/usr/share/fonts/truetype/noto/NotoSansCJK-Regular.ttc',
               '/usr/share/fonts/truetype/nanum/NanumGothic.ttf', 'C:/Windows/Fonts/malgun.ttf')
@@ -369,3 +369,27 @@ def block_box(image, item, scale, font=None):
         x, y, w, h = (v * scale for v in box)
         draw.rectangle([x - w / 2, y - h / 2, x + w / 2, y + h / 2], outline=color, width=5)
         draw.text((x - w / 2 + 6, max(0, y - h / 2 - 24)), label, fill=color, font=font)
+
+
+def render_scene(picture, objects=None, scale2d=1., font=None, korean=True, names=True, far=False, segment=True, box3d=True,
+                 seg_objects=None, grid=None, boxes3d=None, k=None, scale3d=1., cats=None, depth_objects=None, trails=None,
+                 block_item=None, block_scale=None):
+    """IPC 화면 영상 위 그림(11/20): 분할 색칠 → 지나온 선 → 깊이 물체 상자 → amr 상자(3D 또는 사각형, 이름·2B 글씨) → 막힘 상자.
+    화면(show_window)과 ACS 후처리 사진이 같이 쓴다. picture는 BGR(바닥·벽·깊이·통로는 부르는 쪽이 먼저 칠함, ACS 사진은 안 칠함).
+    objects: 화면 좌표로 쓸 amr 상자(bbox는 scale2d를 곱하면 picture 화소), seg_objects: 칸 번호(grid)와 같은 순서의 amr 결과.
+    boxes3d·k: amr 3D 상자와 원본 카메라 K(scale3d로 picture 화소). block_item: block_box 입력(scale은 block_scale, 기본 scale2d).
+    돌려줌: PIL RGB 영상."""
+    if segment and grid is not None and seg_objects:
+        picture = segment_blend(picture, grid, seg_objects, far=far)
+    image = Image.fromarray(cv2.cvtColor(picture, cv2.COLOR_BGR2RGB))
+    if trails is not None:
+        trails.draw(image, scale2d)
+    if depth_objects:
+        overlay(image, depth_objects, scale2d, names=names, far=far, font=font, korean=korean, cats=cats)
+    if objects and box3d and boxes3d and k is not None:
+        overlay3d(image, objects, boxes3d, k, scale3d, scale2d, names=names, far=far, font=font, korean=korean, cats=cats)
+    elif objects:
+        overlay(image, objects, scale2d, names=names, far=far, font=font, korean=korean, cats=cats)
+    if block_item:
+        block_box(image, block_item, scale2d if block_scale is None else block_scale, font=font)
+    return image
