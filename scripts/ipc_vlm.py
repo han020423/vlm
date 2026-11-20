@@ -686,9 +686,9 @@ class Link:
                             folder.mkdir(parents=True)
                             if image:
                                 (folder/'last_frame.png').write_bytes(base64.b64decode(image))
-                            # 원본(11/20, ACS 요청): Jetson 사진은 대상 번호 상자를 그린 것(marked 있을 때). 상자 없는 원본은
-                            # IPC가 Jetson에 보낸 같은 촬영 시각 사진. 상자가 없었으면 Jetson 사진이 곧 원본이라 따로 안 붙임.
-                            original = self.sent_png_near(stamp) if item.get('marked') else None
+                            # 원본(11/20, ACS 요청 "항상 두 장"): Jetson 사진은 대상 번호 상자를 그린 것(marked 있을 때) → 원본은
+                            # IPC가 Jetson에 보낸 같은 촬영 시각 사진. 상자가 없었으면 Jetson 사진이 곧 원본이라 같은 사진을 두 장 다 붙임.
+                            original = self.sent_png_near(stamp) if item.get('marked') else (base64.b64decode(image) if image else None)
                             if original is not None:
                                 (folder/'raw_frame.png').write_bytes(original)
                             answer = item.get('answer') or {}
@@ -770,9 +770,9 @@ class Link:
                             if picture is not None:
                                 cv2.imwrite(str(folder/'last_frame.png'), picture)
                                 ev['image'] = str(folder/'last_frame.png')
-                                if boxes:  # 원본(11/20, ACS 요청): 상자를 그렸으면 그리기 전 사진도 붙임
-                                    (folder/'raw_frame.png').write_bytes(raw)
-                                    ev['image_raw'] = str(folder/'raw_frame.png')
+                                # 원본(11/20, ACS 요청 "항상 두 장"): 그리기 전 사진. 상자가 없으면 후처리본과 같은 사진
+                                (folder/'raw_frame.png').write_bytes(raw)
+                                ev['image_raw'] = str(folder/'raw_frame.png')
                     folder = block_folders.get(eid)
                     if folder is not None:
                         with (folder/'events.jsonl').open('a') as f:

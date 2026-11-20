@@ -46,7 +46,7 @@ def to_acs(event, identity=None):
     out = dict(event, **(identity or {}))
     if 'time' in out:
         out['time'] = with_timezone(out['time'])
-    # 사진(11/20 ACS 요청): image = 후처리본(상자 그린 것, 상자가 없으면 원본), image_raw = 상자 그리기 전 원본(상자를 그렸을 때만)
+    # 사진(11/20 ACS 요청 "항상 두 장"): image = 후처리본(상자 그린 것), image_raw = 상자 그리기 전 원본. 상자가 없으면 같은 사진 두 장
     for key, field in (('image', 'image_png_b64'), ('image_raw', 'image_raw_png_b64')):
         path = out.pop(key, None)
         if path and Path(path).is_file():
