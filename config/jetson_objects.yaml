@@ -15,7 +15,7 @@ jetson_objects:
     min_range_m: 0.3
     max_range_m: 5.0
     min_height_m: 0.05        # amr obstacle_config와 같음
-    max_height_m: 1.0
+    max_height_m: 1.5         # amr obstacle_box_max_height_m과 같음(11/17 amr 1a12c06: 장애물 상자 1.0→1.5m)
     obj_min_cells: 10         # 4×4 화소 칸 수
     obj_min_frac: 0.5         # SAM 조각 안 깊이 칸 중 장애물 비율
     leftover_min_frac: 0.3    # amr 박스에서 SAM이 못 덮고 남은 칸이 이 비율 이상일 때만 남김
@@ -36,7 +36,7 @@ jetson_objects:
     # 등록 비교 (SAM 모양 안 patch 평균)
     padding: 0.1
     max_compare: 4            # 가까운 물체 몇 개를 비교할지(amr 등록 비교와 같음)
-    threshold: 0.61           # 10/30 기록 오매칭 1% 기준값(0.608). 로봇 카메라 갤러리로 다시 정해야 함
+    threshold: 0.67           # 11/18 재생 12개 판정(사용자 확인) 0.65→0.67: 이름 붙은 것 정확도 근사 67→73%(results/replay_20261118)
     # 여러 프레임 이름 정하기(src/objects/names.py, objects_source ipc 전용). 11/13 노트북 시험: 이름 바뀜 100번당 10.4→3.7,
     # 다른 이름으로 바뀜 14→1, 첫 이름 평균 1.2초 늦음(results/name_vote_20261113). 켜면 이름 유지 시간은 name_forget_s 하나.
     name_vote: true

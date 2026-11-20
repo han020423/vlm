@@ -7,6 +7,7 @@ from collections import deque
 import math
 from pathlib import Path
 import time
+import zlib
 
 import cv2
 import numpy as np
@@ -85,8 +86,9 @@ def score_text(obj, korean=True):
 
 # amr 창과 같은 색·글씨(11/18 사용자 요청, amr_vision/preview.py). 색은 RGB(amr은 BGR이지만 아래 두 색은 같음).
 AMR_YOLO, AMR_REGISTERED = (0, 230, 0), (255, 0, 255)
-AMR_PALETTE = [c[::-1] for c in ((255, 170, 90), (90, 150, 255), (80, 200, 240), (200, 130, 255), (230, 220, 90),
-                                 (150, 160, 255), (230, 230, 90), (60, 110, 230))]  # 장애물마다 돌려 씀(amr BGR → RGB)
+# 장애물 색(amr BGR → RGB). 11/20 사용자: 등록 이름 보라와 헷갈리는 분홍(200,130,255)은 뺐다.
+AMR_PALETTE = [c[::-1] for c in ((255, 170, 90), (90, 150, 255), (80, 200, 240), (230, 220, 90),
+                                 (150, 160, 255), (230, 230, 90), (60, 110, 230))]
 
 
 def amr_kind(o):
@@ -96,15 +98,16 @@ def amr_kind(o):
 
 
 def amr_colors(objects):
-    """id → RGB. amr 창과 같이 YOLO 초록, 등록 이름 보라, 장애물은 목록 순서대로 팔레트를 돌린다(분할 색칠과 상자가 같은 색)."""
-    out, n = {}, 0
+    """id → RGB(분할 색칠과 상자가 같은 색). 11/20 사용자 규칙: 등록 이름은 YOLO 물체라도 보라, 이름 없는 YOLO는 초록,
+    장애물은 번호마다 고정된 팔레트 색(프레임마다 목록 순서가 바뀌어도 같은 물체는 같은 색)."""
+    out = {}
     for o in objects:
-        k = amr_kind(o)
-        if k == 'obstacle':
-            out[o.get('id')] = AMR_PALETTE[n % len(AMR_PALETTE)]
-            n += 1
+        if str(o.get('class_id')).startswith('registered:'):
+            out[o.get('id')] = AMR_REGISTERED
+        elif amr_kind(o) == 'yolo':
+            out[o.get('id')] = AMR_YOLO
         else:
-            out[o.get('id')] = AMR_YOLO if k == 'yolo' else AMR_REGISTERED
+            out[o.get('id')] = AMR_PALETTE[zlib.crc32(str(o.get('id')).encode()) % len(AMR_PALETTE)]
     return out
 
 

@@ -63,8 +63,14 @@ class View3dTests(unittest.TestCase):
                          ['person 0.87 ID:3 2.0m', 'registered:kiosk 0.66 1.5m', 'registered:our_amr 0.71 (forklift 0.80) ID:5 2.0m',
                           '1.2m', '', 'cart 0.50 3.0m'])
         c = V.amr_colors(objs)
-        self.assertEqual((c['t3'], c['o5'], c['t5'], c['f2']), (V.AMR_YOLO, V.AMR_REGISTERED, V.AMR_YOLO, V.AMR_YOLO))
-        self.assertEqual((c['o7'], c['o8']), (V.AMR_PALETTE[0], V.AMR_PALETTE[1]))  # 장애물은 순서대로 팔레트
+        # 11/20: 등록 이름은 YOLO 물체(t5)라도 보라, 이름 없는 YOLO 초록
+        self.assertEqual((c['t3'], c['o5'], c['t5'], c['f2']), (V.AMR_YOLO, V.AMR_REGISTERED, V.AMR_REGISTERED, V.AMR_YOLO))
+        # 장애물은 번호마다 고정 색: 목록 순서를 바꿔도 같고, 등록 보라·YOLO 초록은 쓰지 않음
+        again = V.amr_colors(list(reversed(objs)))
+        self.assertEqual((c['o7'], c['o8']), (again['o7'], again['o8']))
+        self.assertTrue(all(v in V.AMR_PALETTE for v in (c['o7'], c['o8'])))
+        self.assertNotIn(V.AMR_REGISTERED, V.AMR_PALETTE)
+        self.assertNotIn((255, 130, 200), V.AMR_PALETTE)  # 분홍 뺌
 
 
 if __name__ == '__main__':

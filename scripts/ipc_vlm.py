@@ -455,6 +455,7 @@ class Link:
         self.objects = dict(at=0., items=None, delay_ms=None)  # Jetson 물체 결과 최신값(화면용)
         # amr YOLO 박스 최신값(화면용, 카메라 화소 좌표). Jetson을 기다리지 않고 먼저 그린다.
         self.amr_boxes = dict(at=0., items=None, delay_ms=None, stamp=None)
+        self.amr_history = OrderedDict()  # 화면 3D용 최근 amr 결과 stamp → (수신 시각, 박스 목록), 11/20
         self.box_delays = dict(yolo=deque(maxlen=5000), objects=deque(maxlen=5000), name=deque(maxlen=5000), display=deque(maxlen=5000), render=deque(maxlen=5000))  # 촬영 → IPC 도착(ms), name = 추적 첫 등장 → 등록 이름, display = 촬영 → 화면
         self.walls = (0., [])  # amr 벽 상자 최신값(화면용)
         # 화면 3D(11/18): amr 3D 상자(/amr/vision/objects3d)와 칸 번호 영상(object_labels)을 촬영 stamp별로 최근 것만 둔다.
@@ -464,6 +465,7 @@ class Link:
         self.acs_status = (0., {})        # 이벤트 전달 노드 <prefix>/acs_status 최신값
         self.recent_events = deque(maxlen=6)  # 화면용 최근 이벤트(time, kind, key, 설명, 한국어 설명)
         self.event_ko = {}                    # 화면 기록보다 먼저 온 번역(key → 한국어), 11/20
+        self.situation_ko = OrderedDict()     # 4B 결과 request_id → 한국어 문장 dict(번역 노드 <prefix>/situation_ko), 11/20
         self.jetson = {}  # Jetson 물체 노드 진단 최신값
         # 큰 VLM(4B) 상황 판단 최신값·노드 상태·보낸 이벤트(화면용)
         self.situation = dict(at=0., item=None, status={}, status_at=0., events=0, last_event=None)
@@ -491,10 +493,20 @@ class Link:
         with self.lock:
             return self.amr_boxes['at'], self.amr_boxes['items'], self.amr_boxes['delay_ms']
 
-    def amr_frame(self):
-        """(수신 시각 monotonic, 원본 컬러 촬영 stamp ns 또는 None, amr 박스 목록 또는 None). 화면 display_sync amr용."""
+    def amr_frame(self, prefer_3d=False, wait_s=.3):
+        """(수신 시각 monotonic, 원본 컬러 촬영 stamp ns 또는 None, amr 박스 목록 또는 None). 화면 display_sync amr용.
+        prefer_3d(11/20): amr은 3D 상자(objects3d)·칸 번호를 detections보다 조금 늦게 낸다. 최신 결과만 그리면 다음 결과가 먼저 와서
+        3D가 붙을 틈이 없으므로, 최신 결과에 3D가 아직 없으면 3D가 온 가장 최근 결과를 쓴다. 최신 결과가 wait_s 넘게 3D 없이
+        남아 있으면(amr이 3D를 안 냄) 최신 결과를 그대로 쓴다(사각형)."""
         with self.lock:
-            return self.amr_boxes['at'], self.amr_boxes['stamp'], self.amr_boxes['items']
+            latest = (self.amr_boxes['at'], self.amr_boxes['stamp'], self.amr_boxes['items'])
+            if not prefer_3d or latest[1] is None or latest[1] in self.boxes3d or time.monotonic()-latest[0] > wait_s:
+                return latest
+            for stamp in reversed(self.amr_history):
+                if stamp in self.boxes3d:
+                    at, items = self.amr_history[stamp]
+                    return at, stamp, items
+            return latest
 
     def view3d(self, stamp):
         """(3D 상자 dict 또는 None, 칸 번호 영상 또는 None): 같은 촬영 stamp의 것만."""
@@ -528,6 +540,21 @@ class Link:
             self.event_ko[key] = ko
             while len(self.event_ko) > 20:
                 self.event_ko.pop(next(iter(self.event_ko)))
+
+    def note_situation_ko(self, item):
+        """번역 노드의 4B 칸 한국어(<prefix>/situation_ko)를 request_id로 둔다(11/20). 최근 20개만."""
+        if item.get('source_id') not in (None, self.source) or not item.get('request_id'):
+            return
+        with self.lock:
+            self.situation_ko[item['request_id']] = item
+            while len(self.situation_ko) > 20:
+                self.situation_ko.popitem(last=False)
+
+    def situation_text(self, item, key):
+        """4B 결과의 문장 하나: 같은 request_id 번역이 있으면 한국어, 없으면 영어 원문."""
+        with self.lock:
+            ko = (self.situation_ko.get(item.get('request_id')) or {}).get(key + '_ko')
+        return ko or (item.get('answer') or {}).get(key)
 
     def walls_snapshot(self):
         """(수신 시각 monotonic, 벽 상자 목록)."""
@@ -772,6 +799,13 @@ class Link:
                         self.note_event_ko(item)
                 node.create_subscription(String, prefix+'/event_ko', self.guarded('event_ko', on_event_ko),
                                          QoSProfile(depth=50, reliability=ReliabilityPolicy.RELIABLE))
+                # 4B 칸 한국어(11/20): 번역 노드가 4B 결과마다 내는 see·situation 번역.
+                def on_situation_ko(msg):
+                    item = json.loads(msg.data)
+                    if isinstance(item, dict):
+                        self.note_situation_ko(item)
+                node.create_subscription(String, prefix+'/situation_ko', self.guarded('situation_ko', on_situation_ko),
+                                         QoSProfile(depth=5, reliability=ReliabilityPolicy.RELIABLE))
                 detections_on = self.config['ipc'].get('detections_enable', False)
                 if detections_on:
                     from vision_msgs.msg import Detection2D, Detection2DArray
@@ -803,6 +837,9 @@ class Link:
                         with self.lock:
                             self.amr_boxes = dict(at=now, items=items if ipc_objects else [o for o in items if is_yolo(o['class_id'], o['id'])], delay_ms=delay,
                                                   stamp=stamp)
+                            self.amr_history[stamp] = (now, self.amr_boxes['items'])
+                            while len(self.amr_history) > 10:
+                                self.amr_history.popitem(last=False)
                         if delay is not None:
                             self.box_delays['yolo'].append(delay)
                         while len(pending) > 20:
@@ -1204,8 +1241,9 @@ def show_window(args, camera, link, stop, settings):
             verdict = '이상' if abnormal else '정상' if sit_item.get('status') == 'normal' else '판단 실패'
             out.append((f'  {verdict} ({when})', 'red' if abnormal else 'green'))
             for key in ('see', 'situation'):
-                if answer.get(key):
-                    out.append((f'  {answer[key]}', None))
+                text = link.situation_text(sit_item, key) if answer.get(key) else None
+                if text:
+                    out.append((f'  {text}', None))
         amr_at, _, amr_items = link.amr_frame()
         objects_at, objects_now, _, jetson = link.objects_snapshot()
         named = {n['id']: CATEGORY_LABELS[n['category']] for n in ((result or {}).get('amr_queries') or {}).get('named') or []
@@ -1266,7 +1304,7 @@ def show_window(args, camera, link, stop, settings):
         synced = None  # display_sync: 그릴 amr 박스(같은 촬영 시각 사진을 찾았을 때)
         sync_stamp = None
         if display_sync and packet is not None:
-            amr_at, amr_stamp, amr_items = link.amr_frame()
+            amr_at, amr_stamp, amr_items = link.amr_frame(prefer_3d=show_boxes.get() and show_3d.get())
             if amr_items is not None and amr_stamp and now-amr_at <= sync_stale_s:
                 frame = min(camera.recent_frames(), key=lambda f: abs(f[2]-amr_stamp), default=None)
                 if frame is not None and abs(frame[2]-amr_stamp) <= sync_slop_ns:
@@ -1437,7 +1475,7 @@ def show_window(args, camera, link, stop, settings):
                 lines.append(f"  {verdict} (촬영 {age:.1f}초 전 사진, 추론 {item.get('inference_ms', 0)/1000:.1f}초)" if age is not None and 0 <= age < 600
                              else f"  {verdict} ({now-item['received_monotonic']:.0f}초 전, {item.get('inference_ms', 0)/1000:.1f}초)")
                 if answer.get('situation'):
-                    lines.append(f"  {answer['situation']}")
+                    lines.append(f"  {link.situation_text(item, 'situation')}")
             if sit['events']:
                 lines.append(f"  이벤트 {sit['events']}건, 마지막 {now-sit['last_event']['at']:.0f}초 전")
         blk = link.block_snapshot()

@@ -2,6 +2,7 @@
 """IPC 이벤트의 4B 영어 문장을 한국어로 바꿔 붙이는 노드(11/20).
 
 <prefix>/event(std_msgs/String JSON)를 받아 4B 문장(see·implication·situation)에 *_ko를 붙여 <prefix>/event_ko로 낸다.
+화면 4B 칸용(11/20): <prefix>/situation(3초마다 4B 결과)도 받아 answer의 문장 번역만 <prefix>/situation_ko로 낸다(사진은 빼고 request_id로 맞춤).
 abnormal은 이벤트 바로 아래, blocked·blocked_detail은 detail 안의 문장을 바꾼다. 영어 원문은 그대로 둔다.
 번역 모델: quickmt-en-ko를 4B 문장으로 추가 학습한 CTranslate2 int8(models/quickmt_en_ko_ft2_20261119, CPU, 문장당 약 20 ms).
 모델이 없거나 번역이 실패해도 이벤트는 *_ko 없이(null) 그대로 낸다. ACS 전달은 막지 않는다.
@@ -92,12 +93,26 @@ def translate_event(event, translator, name=None):
     return event, rows
 
 
+def translate_situation(item, translator, name=None):
+    """4B 결과(dict, answer 안에 see·implication·situation) → 화면용 작은 dict(request_id·source_id·stamps_ns·*_ko·translation). 문장이 없으면 None."""
+    answer = item.get('answer') if isinstance(item.get('answer'), dict) else {}
+    # abnormal 이벤트와 같은 자리로 옮겨 translate_event를 그대로 쓴다.
+    new, rows = translate_event(dict(kind='abnormal', **{k: answer.get(k) for k in KEYS}), translator, name)
+    if not rows:
+        return None, []
+    out = dict(request_id=item.get('request_id'), source_id=item.get('source_id'), stamps_ns=item.get('stamps_ns'),
+               status=item.get('status'), translation=new['translation'], **{k + '_ko': new.get(k + '_ko') for k in KEYS})
+    return out, rows
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--config', type=Path, default=ROOT / 'config/ipc_vlm.json')
     parser.add_argument('--topic-prefix')
     parser.add_argument('--in-topic', default='event', help='받는 토픽(<prefix>/ 뒤)')
     parser.add_argument('--out-topic', default='event_ko', help='내는 토픽(<prefix>/ 뒤)')
+    parser.add_argument('--situation-in', default='situation', help='4B 결과 토픽(<prefix>/ 뒤). 비우면 4B 칸 번역 안 함')
+    parser.add_argument('--situation-out', default='situation_ko', help='4B 칸 번역을 내는 토픽(<prefix>/ 뒤)')
     parser.add_argument('--model', type=Path, default=MODEL)
     parser.add_argument('--threads', type=int, default=4)
     parser.add_argument('--duration', type=float, default=0)
@@ -156,13 +171,35 @@ def main():
               + (f" | 실패 {new['translation']['error']}" if 'error' in new['translation'] else ''), flush=True)
 
     node.create_subscription(String, f'{prefix}/{args.in_topic}', on_event, qos)
+    if args.situation_in:
+        # 화면 4B 칸(11/20): 3초마다 오는 4B 결과의 문장을 번역해 작은 메시지로 낸다. 기록은 translate.jsonl에 kind situation으로.
+        sit_pub = node.create_publisher(String, f'{prefix}/{args.situation_out}', qos)
+
+        def on_situation(msg):
+            try:
+                item = json.loads(msg.data)
+            except ValueError:
+                return
+            if not isinstance(item, dict):
+                return
+            out_item, rows = translate_situation(item, translator, args.model.name)
+            if out_item is None:
+                return
+            sit_pub.publish(String(data=json.dumps(out_item, ensure_ascii=False)))
+            counts['situations'] = counts.get('situations', 0) + 1
+            log.write(json.dumps(dict(time=datetime.now().isoformat(timespec='milliseconds'), kind='situation',
+                                      request_id=out_item['request_id'], **out_item['translation'], rows=rows), ensure_ascii=False) + '\n')
+
+        node.create_subscription(String, f'{prefix}/{args.situation_in}', on_situation, QoSProfile(depth=5, reliability=ReliabilityPolicy.RELIABLE))
+        print(f'4B 칸 번역 | {prefix}/{args.situation_in} → {prefix}/{args.situation_out}', flush=True)
     print(f'이벤트 번역 | {prefix}/{args.in_topic} → {prefix}/{args.out_topic} | {out}', flush=True)
     started = time.monotonic()
     try:
         while not stopping and not (args.duration and time.monotonic() - started >= args.duration):
             rclpy.spin_once(node, timeout_sec=.1)
     finally:
-        print(f"이벤트 번역 끝 | 이벤트 {counts['events']} / 번역 {counts['translated']} / 모르는 단어 문장 {counts['unknown']}", flush=True)
+        print(f"이벤트 번역 끝 | 이벤트 {counts['events']} / 번역 {counts['translated']} / 모르는 단어 문장 {counts['unknown']}"
+              f" / 4B 칸 {counts.get('situations', 0)}", flush=True)
         log.close()
         unknown_log.close()
         node.destroy_node()

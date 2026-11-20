@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import sys
 import unittest
+from collections import OrderedDict
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
@@ -116,6 +117,35 @@ class ScreenKoTests(unittest.TestCase):
         self.note(dict(kind='blocked', event_id='path-r-3', nearest_m=.4))
         self.note_ko(dict(kind='blocked', event_id='path-r-3', nearest_m=.4))
         self.assertEqual(self.link.recent_events[0][3:], ('앞 0.4 m', None))
+
+
+class SituationKoTests(unittest.TestCase):
+    """화면 4B 칸 번역(11/20): translate_situation과 Link.note_situation_ko·situation_text."""
+
+    def test_translate_situation(self):
+        item = dict(request_id='cam:7', source_id='cam', stamps_ns=[1, 2, 7], status='normal', image_png='xx',
+                    answer=dict(see='Kiosk ahead', implication='Nothing', situation='Kiosk stays', expected='stays', status='normal'))
+        out, rows = T.translate_situation(item, Fake())
+        self.assertEqual((out['request_id'], out['see_ko'], out['situation_ko']), ('cam:7', '한국어 Kiosk ahead', '한국어 Kiosk stays'))
+        self.assertNotIn('image_png', out)
+        self.assertEqual(len(rows), 3)
+        self.assertEqual(T.translate_situation(dict(request_id='cam:8', answer={}), Fake()), (None, []))
+        failed, _ = T.translate_situation(item, Broken())
+        self.assertIsNone(failed['situation_ko'])
+
+    def test_screen_text(self):
+        import threading
+        sys.path.insert(0, str(ROOT))
+        from scripts.ipc_vlm import Link
+        link = type('L', (), {})()
+        link.lock, link.source, link.situation_ko = threading.Lock(), 'cam', OrderedDict()
+        item = dict(request_id='cam:7', answer=dict(see='Kiosk ahead', situation='Kiosk stays'))
+        self.assertEqual(Link.situation_text(link, item, 'situation'), 'Kiosk stays')  # 번역 전에는 영어
+        Link.note_situation_ko(link, dict(request_id='cam:7', source_id='cam', situation_ko='키오스크가 그대로 있음', see_ko=None))
+        Link.note_situation_ko(link, dict(request_id='cam:9', source_id='other', situation_ko='다른 카메라'))
+        self.assertEqual(Link.situation_text(link, item, 'situation'), '키오스크가 그대로 있음')
+        self.assertEqual(Link.situation_text(link, item, 'see'), 'Kiosk ahead')  # 번역 실패(None)면 영어
+        self.assertEqual(list(link.situation_ko), ['cam:7'])
 
 
 @unittest.skipUnless((T.MODEL / 'model.bin').is_file(), '번역 모델 없음')
