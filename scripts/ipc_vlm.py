@@ -456,6 +456,8 @@ class Link:
         # amr YOLO 박스 최신값(화면용, 카메라 화소 좌표). Jetson을 기다리지 않고 먼저 그린다.
         self.amr_boxes = dict(at=0., items=None, delay_ms=None, stamp=None)
         self.amr_history = OrderedDict()  # 화면 3D용 최근 amr 결과 stamp → (수신 시각, 박스 목록), 11/20
+        # 이벤트 사진용 amr 결과 촬영 시각 사진(11/20): amr stamp → 전송 크기(512) BGR. 카메라 버퍼(약 2초)보다 오래(최근 60장, 약 15초).
+        self.amr_frames = OrderedDict()
         self.box_delays = dict(yolo=deque(maxlen=5000), objects=deque(maxlen=5000), name=deque(maxlen=5000), display=deque(maxlen=5000), render=deque(maxlen=5000))  # 촬영 → IPC 도착(ms), name = 추적 첫 등장 → 등록 이름, display = 촬영 → 화면
         self.walls = (0., [])  # amr 벽 상자 최신값(화면용)
         # 화면 3D(11/18): amr 3D 상자(/amr/vision/objects3d)와 칸 번호 영상(object_labels)을 촬영 stamp별로 최근 것만 둔다.
@@ -564,6 +566,35 @@ class Link:
     def sent_png_near(self, stamp, slop_ns=5e8):
         """stamp(ns)에 가장 가까운 보낸 PNG(slop_ns 안). 없으면 None. 이벤트 원본 사진용(11/20)."""
         return self.sent_png_at(stamp, slop_ns)[1]
+
+    def keep_amr_frame(self, stamp):
+        """amr 결과가 온 촬영 시각의 카메라 프레임을 전송 크기(512)로 줄여 둔다(이벤트 사진용, 11/20). amr 결과마다 1~2 ms, 화면과 무관."""
+        import cv2
+        frame = next((f for f in reversed(getattr(self.camera, 'recent_frames', lambda: [])()) if f[2] == stamp), None)
+        if frame is None:
+            return
+        h, w = frame[3].shape[:2]
+        ratio = send_ratio(frame[3])
+        small = cv2.resize(frame[3], (max(1, round(w*ratio)), max(1, round(h*ratio))), interpolation=cv2.INTER_AREA) if ratio < 1 else frame[3]
+        with self.lock:
+            self.amr_frames[stamp] = small
+            while len(self.amr_frames) > 60:
+                self.amr_frames.popitem(last=False)
+
+    def amr_photo(self, stamp, window_ns=1e9, before=False):
+        """(amr stamp, PNG): stamp에 가장 가까운(before면 stamp 이전 우선) amr 결과 시각 사진(window_ns 안). 없으면 (None, None).
+        화면(display_sync amr)처럼 amr 결과를 먼저 고르고 그 결과의 사진을 쓴다. 그 결과로 그리면 상자가 사진과 맞는다."""
+        import cv2
+        with self.lock:
+            keys = [s for s in self.amr_frames if abs(s-stamp) <= window_ns]
+            if before and any(s <= stamp for s in keys):
+                keys = [s for s in keys if s <= stamp]
+            near = min(keys, key=lambda s: abs(s-stamp), default=None)
+            small = self.amr_frames.get(near) if near is not None else None
+        if small is None:
+            return None, None
+        ok, png = cv2.imencode('.png', small, [cv2.IMWRITE_PNG_COMPRESSION, 1])
+        return (near, png.tobytes()) if ok else (None, None)
 
     def amr_at(self, stamp):
         """(amr 결과 촬영 stamp, 박스 목록): 사진 stamp와 같은 시각(display_sync_slop_ms 안)의 amr 결과. 없으면 (None, None)."""
@@ -733,11 +764,17 @@ class Link:
                             folder.mkdir(parents=True)
                             # 사진 두 장(11/20, ACS 요청): 원본 = IPC가 Jetson에 보낸 같은 촬영 시각 사진(대상이 없으면 Jetson 사진이 곧 원본),
                             # 후처리본 = 원본에 IPC 화면과 같은 그림(바닥·벽 빼고) + 4B 대상 번호 상자. 원본을 못 찾으면 Jetson 사진(번호 상자)을 두 장 다.
-                            original = self.sent_png_near(stamp) if item.get('marked') else (base64.b64decode(image) if image else None)
+                            # 11/20 종합 시험: Jetson에 보낸 사진은 붙인 amr 결과보다 늘 0.2~0.6초 새것이라(amr_box_mode latest) 같은 시각 결과가 없다.
+                            # 그래서 4B가 본 사진 직전의 amr 결과 시각 사진을 두 장(원본·후처리)으로 쓴다. 대상 번호 상자는 그 결과 기준 좌표라 맞는다.
+                            photo_stamp, original = self.amr_photo(stamp, before=True)
+                            source = 'amr'
+                            if original is None:
+                                photo_stamp, source = stamp, 'sent'
+                                original = self.sent_png_near(stamp) if item.get('marked') else (base64.b64decode(image) if image else None)
                             overlay = 'none'
                             if original is not None:
                                 (folder/'raw_frame.png').write_bytes(original)
-                                post, overlay = self.event_picture(original, stamp, marked=item.get('marked'))
+                                post, overlay = self.event_picture(original, photo_stamp, marked=item.get('marked'))
                                 (folder/'last_frame.png').write_bytes(post or original)
                             elif image:
                                 (folder/'last_frame.png').write_bytes(base64.b64decode(image))
@@ -750,7 +787,7 @@ class Link:
                                          target=item.get('target'),
                                          image=str(folder/'last_frame.png') if (folder/'last_frame.png').exists() else None,
                                          image_raw=str(folder/'raw_frame.png') if (folder/'raw_frame.png').exists() else None,
-                                         image_overlay=overlay,
+                                         image_overlay=overlay, image_source=source if original is not None else ('jetson' if image else 'none'),
                                          block_event_id=blocks.active_block())
                             (folder/'event.json').write_text(json.dumps(dict(event, raw=item), ensure_ascii=False, indent=1))
                             event_pub.publish(String(data=json.dumps(event, ensure_ascii=False)))
@@ -808,6 +845,11 @@ class Link:
                         # IPC 카메라 버퍼(최근 frame_buffer장, Jetson과 무관)에서 가장 가까운 프레임을 전송과 같은 512 크기로 인코딩.
                         stamp = ev.get('stamp_ns') or 0
                         candidates = []  # (출처, 사진 촬영 stamp, PNG 만들기)
+                        # 11/20 종합 시험: amr 막힘 판정(점구름 작업, 프레임마다)과 물체 결과(장면 작업, 초당 3~4장)는 촬영 시각이 거의 안 겹친다.
+                        # 화면처럼 막힘 시각에 가장 가까운 amr 결과를 먼저 고르고, 그 결과 시각 사진을 쓴다(1초 안).
+                        amr_stamp, amr_png = self.amr_photo(stamp)
+                        if amr_png is not None:
+                            candidates.append(('amr', amr_stamp, lambda: amr_png))
                         sent_stamp, sent = self.sent_png_at(stamp)
                         if sent is not None:
                             candidates.append(('sent', sent_stamp, lambda: sent))
@@ -918,6 +960,7 @@ class Link:
                             self.amr_history[stamp] = (now, self.amr_boxes['items'])
                             while len(self.amr_history) > 60:  # 이벤트 후처리 사진(4B는 3~6초 늦음)용, 11/20 10 → 60
                                 self.amr_history.popitem(last=False)
+                        self.keep_amr_frame(stamp)
                         if delay is not None:
                             self.box_delays['yolo'].append(delay)
                         while len(pending) > 20:

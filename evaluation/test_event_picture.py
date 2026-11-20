@@ -65,6 +65,25 @@ class EventPictureTests(unittest.TestCase):
         a = decode(post)
         self.assertGreater(a[200, 270, 2], 200)  # 4B 대상 번호 상자(빨강) 왼쪽 변
 
+    def test_amr_frames_and_photo(self):
+        """amr 결과가 온 촬영 시각 프레임을 512로 줄여 두고(keep_amr_frame), 이벤트 때 가까운 amr 결과 사진을 고른다(amr_photo)."""
+        frames = [(i, 0., STAMP + i*100_000_000, np.full((800, 1280, 3), i*20, np.uint8)) for i in range(5)]
+        link = fake_link({})
+        link.amr_frames = OrderedDict()
+        link.camera.recent_frames = lambda: frames
+        for name in ('keep_amr_frame', 'amr_photo'):
+            setattr(link, name, getattr(Link, name).__get__(link))
+        link.keep_amr_frame(STAMP + 100_000_000)
+        link.keep_amr_frame(STAMP + 300_000_000)
+        link.keep_amr_frame(STAMP + 999)  # 같은 stamp 프레임 없음 → 안 둠
+        self.assertEqual(list(link.amr_frames), [STAMP + 100_000_000, STAMP + 300_000_000])
+        self.assertEqual(link.amr_frames[STAMP + 100_000_000].shape, (320, 512, 3))  # 전송 크기
+        near, png = link.amr_photo(STAMP + 250_000_000)
+        self.assertEqual(near, STAMP + 300_000_000)
+        self.assertEqual(decode(png)[0, 0, 0], 60)
+        self.assertEqual(link.amr_photo(STAMP + 250_000_000, before=True)[0], STAMP + 100_000_000)  # 4B: 본 사진 이전 결과
+        self.assertEqual(link.amr_photo(STAMP + 5_000_000_000), (None, None))  # 1초 밖
+
     def test_render_scene_size_and_no_objects(self):
         picture = np.full((384, 512, 3), 128, np.uint8)
         image = ipc_view.render_scene(picture)
