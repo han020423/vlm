@@ -1,0 +1,43 @@
+{
+ "schema_version": 2,
+ "kind": "blocked_detail",
+ "event_id": "path-30469711-12",
+ "source": "amr_path_block",
+ "level": "warning",
+ "manufacturer": "HANA_AI",
+ "serial_number": "HA-AMR-001",
+ "time": "2026-11-23T13:34:16.344+09:00",
+ "stamp_ns": 1795408452603681694,
+ "delivery_id": "1795408456489500504",
+ "source_id": "gemini335l_e4b87031767e4e0888885d35098836b7_color_optical_frame",
+ "description": {
+  "see": "White kiosk, blue mop, floor, equipment",
+  "implication": "Kiosk blocking path, mop on floor",
+  "situation": "Kiosk and mop blocking aisle",
+  "see_ko": "흰색 키오스크, 파란색 걸레, 바닥, 장비",
+  "implication_ko": "키오스크가 경로를 막고 있음, 바닥에 걸레",
+  "situation_ko": "키오스크와 걸레가 통로를 막고 있음",
+  "expected": "stays",
+  "status": "abnormal",
+  "translation": {
+   "model": "quickmt_en_ko_ft2_20261119",
+   "ms": 67.7,
+   "unknown_words": []
+  }
+ },
+ "objects": [],
+ "block": {
+  "block_id": 12,
+  "blocked_s": null,
+  "nearest_m": null,
+  "widest_gap_m": null,
+  "visible_half_m": null,
+  "blind_m": null,
+  "blind_hold": null,
+  "wall": null,
+  "points": null,
+  "stop_reason": null
+ },
+ "related_event_id": null,
+ "image": null
+}

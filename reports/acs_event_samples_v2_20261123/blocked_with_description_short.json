@@ -1,0 +1,63 @@
+{
+ "schema_version": 2,
+ "kind": "blocked",
+ "event_id": "path-30469711-11",
+ "source": "amr_path_block",
+ "level": "warning",
+ "manufacturer": "HANA_AI",
+ "serial_number": "HA-AMR-001",
+ "time": "2026-11-23T13:33:44.052+09:00",
+ "stamp_ns": 1795408423928005431,
+ "delivery_id": "1795408424156021394",
+ "source_id": "gemini335l_e4b87031767e4e0888885d35098836b7_color_optical_frame",
+ "description": {
+  "see": "Small object on floor, near foreground",
+  "implication": "Object may block path",
+  "situation": "Object stationary, not moving",
+  "see_ko": "바닥에 작은 물체, 앞쪽 근처",
+  "implication_ko": "물체가 경로를 막을 수 있음",
+  "situation_ko": "물체가 정지해 있음, 움직이지 않음",
+  "expected": "stays",
+  "status": "normal",
+  "translation": {
+   "model": "quickmt_en_ko_ft2_20261119",
+   "ms": 48.4,
+   "unknown_words": []
+  }
+ },
+ "objects": [
+  {
+   "id": "o684",
+   "role": "blocking",
+   "class_id": "obstacle",
+   "kind": null,
+   "category": "item",
+   "distance_m": 0.45,
+   "bbox": [
+    409.6,
+    328.8,
+    128.0,
+    110.39999999999998
+   ]
+  }
+ ],
+ "block": {
+  "block_id": 11,
+  "blocked_s": 5.0,
+  "nearest_m": 0.42,
+  "widest_gap_m": 0.85,
+  "visible_half_m": 0.69,
+  "blind_m": 0.6,
+  "blind_hold": false,
+  "wall": false,
+  "points": 42,
+  "stop_reason": null
+ },
+ "related_event_id": null,
+ "image": {
+  "post_png_b64": "iVBORw0KGgoA…(base64 389296자)",
+  "raw_png_b64": "iVBORw0KGgoA…(base64 394976자)",
+  "source": "amr",
+  "overlay": "amr"
+ }
+}

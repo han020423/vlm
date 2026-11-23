@@ -2,8 +2,8 @@
 """IPC 이벤트를 ACS로 넘기는 노드(11/17, ACS 형식 정해지기 전 시험판).
 
 <prefix>/event(std_msgs/String JSON: 막힘 blocked·still_blocked·cleared·blocked_detail, 4B abnormal)를 받아
---acs-url로 HTTP POST(JSON)한다. 이벤트의 image(IPC 결과 폴더의 사진 경로)가 있으면 사진을 image_png_b64로,
-image_raw(상자 그리기 전 원본, 11/20)가 있으면 image_raw_png_b64로 붙인다.
+--acs-url로 HTTP POST(JSON)한다. 11/23부터 ACS로는 v2 통합 형식(to_acs)으로 바꿔 보낸다(내부 이벤트 모양은 그대로).
+이벤트의 image(IPC 결과 폴더의 사진 경로)·image_raw(상자 그리기 전 원본)는 image.post_png_b64·raw_png_b64로 붙인다.
 
 끊김 대비(11/18): 받은 이벤트는 먼저 --outbox 폴더에 파일 하나로 저장하고, 보내기에 성공하면 지운다.
 실패하면 순서를 지킨 채(앞 이벤트가 갈 때까지 뒤 이벤트는 기다림) 1·2·4…초, 최대 --max-wait-s 간격으로 계속 다시 보낸다.
@@ -19,6 +19,7 @@ from collections import deque
 from datetime import datetime
 import json
 import os
+import re
 from pathlib import Path
 import signal
 import sys
@@ -40,18 +41,58 @@ def with_timezone(text):
     return moment.isoformat(timespec='milliseconds')
 
 
+# ACS 이벤트 v2(11/23 통합 형식): 모든 kind가 같은 모양. 없는 묶음은 null, 물체는 빈 목록. 계약서 reports/ACS_이벤트_필드_2026-11-18.md v2.0
+SCHEMA_VERSION = 2
+LEVELS = dict(blocked='warning', still_blocked='warning', blocked_detail='warning', cleared='info', abnormal='critical')
+DESCRIPTION_KEYS = ('see', 'implication', 'situation', 'see_ko', 'implication_ko', 'situation_ko', 'expected', 'status')
+OBJECT_KEYS = ('id', 'role', 'class_id', 'kind', 'category', 'distance_m', 'bbox')
+BLOCK_KEYS = ('block_id', 'blocked_s', 'nearest_m', 'widest_gap_m', 'visible_half_m', 'blind_m', 'blind_hold', 'wall', 'points',
+              'stop_reason')
+PHOTO_KINDS = ('blocked', 'abnormal')  # 사진이 붙는 종류: 사진이 없어도 image 묶음(source none)을 둔다
+
+
+def b64_file(path):
+    return base64.b64encode(Path(path).read_bytes()).decode() if path and Path(path).is_file() else None
+
+
+def abnormal_event_id(event):
+    """abnormal 고유 번호: abn-<IPC 실행 번호>-<판단 사진 stamp_ns>. 실행 번호는 source_id(gemini335l_<실행마다 바뀌는 hex>_...)의 앞 8자.
+    같은 이벤트를 다시 보내도 같은 값(막힘 path-<실행 번호>-<block_id>와 같은 방식)."""
+    m = re.search(r'_([0-9a-f]{8})[0-9a-f]*_', str(event.get('source_id') or ''))
+    return f"abn-{m.group(1) if m else 'x'}-{event.get('stamp_ns')}"
+
+
 def to_acs(event, identity=None):
-    """IPC 이벤트 dict → ACS로 보낼 dict. 기체 구분(identity: manufacturer·serial_number)을 붙이고 time에 시간대를 넣고,
-    사진은 base64로 붙인다(IPC 안 사진 경로 image는 뺌)."""
-    out = dict(event, **(identity or {}))
-    if 'time' in out:
-        out['time'] = with_timezone(out['time'])
-    # 사진(11/20 ACS 요청 "항상 두 장"): image = 후처리본(상자 그린 것), image_raw = 상자 그리기 전 원본. 상자가 없으면 같은 사진 두 장
-    for key, field in (('image', 'image_png_b64'), ('image_raw', 'image_raw_png_b64')):
-        path = out.pop(key, None)
-        if path and Path(path).is_file():
-            out[field] = base64.b64encode(Path(path).read_bytes()).decode()
-    return out
+    """IPC 이벤트 dict(내부 v1 모양) → ACS로 보낼 v2 dict. 기체 구분(identity: manufacturer·serial_number)을 붙이고 time에 시간대를 넣고,
+    사진은 base64로 image 묶음에 넣는다(IPC 안 사진 경로 image·image_raw는 뺌). 막힘 detail과 abnormal 문장은 description으로,
+    막힘 objects·object_ids와 abnormal target은 objects(role blocking / target)로, 막힘 값은 block으로 모은다."""
+    ev = dict(event, **(identity or {}))
+    kind = ev.get('kind')
+    abnormal = kind == 'abnormal'
+    words = ev if abnormal else ev.get('detail')
+    description = None
+    if isinstance(words, dict) and any(words.get(k) for k in ('see', 'implication', 'situation')):
+        description = {k: words.get(k) for k in DESCRIPTION_KEYS}
+        if abnormal and description['status'] is None:
+            description['status'] = 'abnormal'  # 내부 abnormal에는 status가 없다(4B가 abnormal이라 이벤트가 됨)
+        description['translation'] = ev.get('translation')
+    objects = [dict({k: o.get(k) for k in OBJECT_KEYS}, role='blocking') for o in ev.get('objects') or [] if isinstance(o, dict)]
+    known = {o['id'] for o in objects}
+    objects += [dict({k: None for k in OBJECT_KEYS}, id=i, role='blocking') for i in ev.get('object_ids') or [] if i not in known]
+    if isinstance(ev.get('target'), dict):
+        objects.append(dict({k: ev['target'].get(k) for k in OBJECT_KEYS}, role='target'))
+    image = None
+    if kind in PHOTO_KINDS or ev.get('image') or ev.get('image_raw'):
+        image = dict(post_png_b64=b64_file(ev.get('image')), raw_png_b64=b64_file(ev.get('image_raw')),
+                     source=ev.get('image_source') or ('none' if not ev.get('image') else None), overlay=ev.get('image_overlay'))
+    return dict(schema_version=SCHEMA_VERSION, kind=kind, event_id=ev.get('event_id') or (abnormal_event_id(ev) if abnormal else None),
+                source='jetson_4b' if abnormal else ev.get('source'), level=LEVELS.get(kind, 'info'),
+                manufacturer=ev.get('manufacturer'), serial_number=ev.get('serial_number'),
+                time=with_timezone(ev['time']) if 'time' in ev else None, stamp_ns=ev.get('stamp_ns'),
+                delivery_id=ev.get('delivery_id'), source_id=ev.get('source_id'),
+                description=description, objects=objects,
+                block=None if abnormal or ev.get('block_id') is None else {k: ev.get(k) for k in BLOCK_KEYS},
+                related_event_id=ev.get('block_event_id') if abnormal else None, image=image)
 
 
 def post(url, body, timeout=3.):

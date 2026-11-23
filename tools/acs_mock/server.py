@@ -30,9 +30,10 @@ class Store:
         with self.lock:
             n = len(self.rows) + 1
             row = dict(n=n, received=datetime.now().isoformat(timespec='milliseconds'), event=event, image=None, image_raw=None)
-            # image_png_b64 = 후처리본(상자), image_raw_png_b64 = 원본(11/20). 파일로 빼고 이벤트에는 남기지 않음
-            for field, key, suffix in (('image_png_b64', 'image', ''), ('image_raw_png_b64', 'image_raw', '_raw')):
-                image = event.pop(field, None)
+            # 사진은 파일로 빼고 이벤트에는 남기지 않음. v2(11/23): image.post_png_b64·raw_png_b64, v1: image_png_b64·image_raw_png_b64
+            photo = event.get('image') if isinstance(event.get('image'), dict) else {}
+            for field, v2, key, suffix in (('image_png_b64', 'post_png_b64', 'image', ''), ('image_raw_png_b64', 'raw_png_b64', 'image_raw', '_raw')):
+                image = event.pop(field, None) or photo.pop(v2, None)
                 if image:
                     name = f'{n:05d}{suffix}.png'
                     (self.out / 'images' / name).write_bytes(base64.b64decode(image))
@@ -55,15 +56,22 @@ class Store:
                '<tr><th>#</th><th>받은 시각</th><th>기체</th><th>이벤트 시각(time)</th><th>종류</th><th>이벤트 번호</th><th>막힘</th><th>물체</th><th>4B 판단</th><th>사진</th></tr>']
         for r in reversed(rows):
             ev = r['event']
-            detail = ev.get('detail') or ev
+            v2 = ev.get('schema_version') == 2  # 11/23 통합 형식: description·block·objects(role)·image 묶음
+            detail = (ev.get('description') if v2 else ev.get('detail') or ev) or {}
+            b = (ev.get('block') or {}) if v2 else ev
             block = ' / '.join(t for t in (
-                f"앞 {ev['nearest_m']} m" if ev.get('nearest_m') is not None else None,
-                f"틈 {ev['widest_gap_m']} m" if ev.get('widest_gap_m') is not None else None,
-                f"{ev['blocked_s']}초" if ev.get('blocked_s') is not None else None) if t)
-            objects = ', '.join(str(o.get('class_id') or o.get('id')) + (f" ({o['category']})" if o.get('category') else '')
-                                for o in ev.get('objects') or [])
+                f"앞 {b['nearest_m']} m" if b.get('nearest_m') is not None else None,
+                f"틈 {b['widest_gap_m']} m" if b.get('widest_gap_m') is not None else None,
+                f"{b['blocked_s']}초" if b.get('blocked_s') is not None else None) if t)
+            objects = ', '.join(('대상 ' if o.get('role') == 'target' else '') + str(o.get('class_id') or o.get('kind') or o.get('id'))
+                                + (f" ({o['category']})" if o.get('category') else '') for o in ev.get('objects') or [])
             if not objects and isinstance(ev.get('target'), dict):
                 objects = str(ev['target'].get('kind') or '')
+            if v2:
+                photo = ev.get('image') or {}
+                extra = [ev.get('level'), f"사진 {photo.get('source')}/{photo.get('overlay')}" if photo else None,
+                         f"막힘 중 {ev['related_event_id']}" if ev.get('related_event_id') else None]
+                block = ' / '.join(t for t in [block] + extra if t)
             # 한국어(*_ko, 11/20 event_translator)가 있으면 아래에 같이 보임
             judge = '<br>'.join(f'{k}: {e(str(detail.get(k)))}' + (f'<br>&nbsp;&nbsp;→ {e(str(detail[k + "_ko"]))}' if detail.get(k + '_ko') else '')
                                 for k in ('see', 'implication', 'situation') if detail.get(k))

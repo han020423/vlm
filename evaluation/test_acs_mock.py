@@ -34,13 +34,13 @@ class AcsTests(unittest.TestCase):
     def test_events_with_image_reach_page(self):
         img = Path(self.tmp.name) / 'last_frame.png'
         img.write_bytes(PNG)
-        blocked = dict(schema_version=1, kind='blocked', event_id='path-r-3', nearest_m=.42, widest_gap_m=.3, blocked_s=5.2,
+        blocked = dict(schema_version=1, kind='blocked', event_id='path-r-3', block_id=3, nearest_m=.42, widest_gap_m=.3, blocked_s=5.2,
                        objects=[dict(id='o5', class_id='registered:kiosk')], image=str(img))
         detail = dict(kind='blocked_detail', event_id='path-r-3', detail=dict(see='Kiosk ahead', implication='x', situation='Kiosk stays'))
         abnormal = dict(kind='abnormal', stamp_ns=7, see='Person lying on floor', situation='Person not moving', target=dict(kind='person'))
         body = F.to_acs(blocked)
-        self.assertEqual(base64.b64decode(body['image_png_b64']), PNG)
-        self.assertNotIn('image_png_b64', F.to_acs(abnormal))  # 사진 경로 없으면 붙이지 않음
+        self.assertEqual(base64.b64decode(body['image']['post_png_b64']), PNG)
+        self.assertIsNone(F.to_acs(abnormal)['image']['post_png_b64'])  # 사진 경로 없으면 붙이지 않음(v2: image.source none)
         for ev in (blocked, detail, abnormal):
             self.assertEqual(F.post(self.url + '/events', F.to_acs(ev)), 200)
         page = urllib.request.urlopen(self.url + '/').read().decode('utf-8')
@@ -53,7 +53,7 @@ class AcsTests(unittest.TestCase):
         self.assertEqual(urllib.request.urlopen(self.url + '/images/00001.png').read(), PNG)
         rows = [json.loads(l) for l in (Path(self.tmp.name) / 'acs' / 'events.jsonl').open(encoding='utf-8')]
         self.assertEqual([r['event']['kind'] for r in rows], ['blocked', 'blocked_detail', 'abnormal'])
-        self.assertNotIn('image_png_b64', rows[0]['event'])
+        self.assertNotIn('post_png_b64', rows[0]['event']['image'])
 
     def test_outbox_keeps_order_through_outage_and_restart(self):
         box_dir = Path(self.tmp.name) / 'outbox'
@@ -100,7 +100,7 @@ class AcsTests(unittest.TestCase):
         self.assertRegex(body['time'], r'^2026-11-17T13:45:37\.847[+-]\d\d:\d\d$')  # 시간대 붙이고 ms까지
         self.assertEqual(F.to_acs(dict(time='2026-11-17T13:45:37.847+09:00'))['time'], '2026-11-17T13:45:37.847+09:00')
         self.assertEqual(F.to_acs(dict(time='bad'))['time'], 'bad')
-        self.assertNotIn('manufacturer', F.to_acs(dict(kind='cleared')))
+        self.assertIsNone(F.to_acs(dict(kind='cleared'))['manufacturer'])  # v2: 키는 늘 있고 값이 없으면 null
         self.assertEqual(F.post(self.url + '/api/acs/v1/vlm/events', body), 200)
         page = urllib.request.urlopen(self.url + '/').read().decode('utf-8')
         self.assertIn('HANA_AI HA-AMR-001', page)
@@ -121,22 +121,22 @@ class AcsTests(unittest.TestCase):
         self.assertIn('delivery_id', sent[0])
 
     def test_raw_and_marked_images(self):
-        """사진 두 장(11/20): image = 후처리본 → image_png_b64, image_raw = 원본 → image_raw_png_b64. 가짜 ACS는 따로 저장."""
+        """사진 두 장(11/20): image = 후처리본, image_raw = 원본 → v2 image.post_png_b64·raw_png_b64. 가짜 ACS는 따로 저장."""
         marked, raw = Path(self.tmp.name) / 'last_frame.png', Path(self.tmp.name) / 'raw_frame.png'
         marked.write_bytes(PNG)
         raw.write_bytes(PNG + b'raw')
         body = F.to_acs(dict(kind='abnormal', stamp_ns=9, see='x', image=str(marked), image_raw=str(raw)))
-        self.assertEqual(base64.b64decode(body['image_png_b64']), PNG)
-        self.assertEqual(base64.b64decode(body['image_raw_png_b64']), PNG + b'raw')
+        self.assertEqual(base64.b64decode(body['image']['post_png_b64']), PNG)
+        self.assertEqual(base64.b64decode(body['image']['raw_png_b64']), PNG + b'raw')
         self.assertNotIn('image_raw', body)
-        self.assertNotIn('image_raw_png_b64', F.to_acs(dict(kind='abnormal', image=str(marked))))  # 원본이 없으면 하나만
+        self.assertIsNone(F.to_acs(dict(kind='abnormal', image=str(marked)))['image']['raw_png_b64'])  # 원본이 없으면 하나만
         self.assertEqual(F.post(self.url + '/events', body), 200)
         page = urllib.request.urlopen(self.url + '/').read().decode('utf-8')
         self.assertIn('/images/00001.png', page)
         self.assertIn('/images/00001_raw.png', page)
         self.assertEqual(urllib.request.urlopen(self.url + '/images/00001_raw.png').read(), PNG + b'raw')
         row = json.loads((Path(self.tmp.name) / 'acs' / 'events.jsonl').read_text(encoding='utf-8').splitlines()[0])
-        self.assertNotIn('image_raw_png_b64', row['event'])
+        self.assertEqual(row['event']['image'], dict(source=None, overlay=None))  # 사진은 파일로 빠지고 출처만 남음
 
     def test_sent_png_near(self):
         """IPC Link.sent_png_near: 0.5초 안 가장 가까운 보낸 사진(이벤트 원본용)."""
