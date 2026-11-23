@@ -48,6 +48,32 @@ class PathBlockEventTests(unittest.TestCase):
         out = self.run_seq(ev, [(0., 'blocked', 1, 5.), (1., 'blocked', 2, 0.)])
         self.assertEqual([(k, e) for _, k, e in out], [('blocked', 'path-r-1'), ('cleared', 'path-r-1')])
 
+    def test_detail_after_cleared(self):
+        """11/23: 설명 없이 blocked를 보낸 막힘이 먼저 풀려도 4B 답은 blocked_detail로 감(blocked → cleared → blocked_detail)."""
+        ev = B.PathBlockEvents(run_id='r')
+        self.run_seq(ev, [(0., 'blocked', 2, 0.), (5.2, 'blocked', 2, 5.2)])
+        self.assertEqual(self.run_seq(ev, [(7., 'clear', 0, 0.)]), [(7., 'cleared', 'path-r-2')])
+        out = ev.on_situation(dict(block_id=2, status='normal', answer=dict(see='box', situation='Box stays'), stamps_ns=[5], source_id='cam'))
+        self.assertEqual([(e['kind'], e['event_id'], e['detail']['see'], e['stamp_ns']) for e in out], [('blocked_detail', 'path-r-2', 'box', 5)])
+        self.assertEqual(ev.on_situation(dict(block_id=2, status='normal', answer=dict(see='again'))), [])  # 한 번만
+
+    def test_no_detail_for_unsent_or_described_block(self):
+        ev = B.PathBlockEvents(run_id='r')
+        self.run_seq(ev, [(0., 'blocked', 4, 0.), (2., 'clear', 0, 0.)])  # 5초 안 된 막힘: blocked 안 보냄
+        self.assertEqual(ev.on_situation(dict(block_id=4, status='normal', answer=dict(see='x'))), [])
+        ev.on_situation(dict(block_id=5, status='normal', answer=dict(see='first')))  # 막힘 이벤트 전에 온 답 → blocked에 들어감
+        out = self.run_seq(ev, [(10., 'blocked', 5, 0.), (15.1, 'blocked', 5, 5.1), (16., 'clear', 0, 0.)])
+        self.assertEqual([k for _, k, _ in out], ['blocked', 'cleared'])
+        self.assertNotIn('path-r-5', ev.waiting)  # 이미 설명이 간 막힘은 기다리지 않음
+
+    def test_waiting_limit(self):
+        ev = B.PathBlockEvents(run_id='r')
+        for bid in range(1, 26):
+            t = bid * 10.
+            self.run_seq(ev, [(t, 'blocked', bid, 0.), (t + 5.1, 'blocked', bid, 5.1), (t + 6., 'clear', 0, 0.)])
+        self.assertEqual(len(ev.waiting), 20)
+        self.assertEqual(ev.on_situation(dict(block_id=1, status='normal', answer=dict(see='old'))), [])  # 오래된 것은 버림
+
     def test_situation_detail_before_and_after(self):
         ev = B.PathBlockEvents(run_id='r')
         ev.on_block(self.item(0., 'blocked', 3, 1.))

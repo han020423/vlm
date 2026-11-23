@@ -11,6 +11,8 @@ class PathBlockEvents:
     막힘 구간마다 block_id를 낸다. VLM은 그 상태로 이벤트만 만든다(파일·토픽 쓰기는 부르는 쪽).
     blocked: BLOCKED가 event_s 이어지면 구간마다 1번(ACS용, 지나가는 사람 1초 막힘은 거름). still_blocked: 그 뒤 BLOCKED 중 repeat_s마다.
     cleared: 이벤트를 보낸 구간이 끝나면(CLEAR 또는 번호가 바뀜). blocked_detail: 그 구간 4B 답(설명용).
+    11/23: blocked를 설명 없이 보낸 구간은 끝난 뒤에 4B 답이 와도 blocked_detail로 보낸다(blocked → cleared → blocked_detail 가능).
+    Jetson은 BLOCKED가 된 순간의 사진으로 묻지만 답이 3~7초 걸려, 짧은 막힘은 답보다 cleared가 먼저 났다(11/23 종합 시험 8건 중 3건).
     item: dict(state 'clear'|'caution'|'blocked', block_id, held_s, stamp_ns, 그 밖 amr 값·설명)."""
 
     def __init__(self, event_s=5., repeat_s=30., run_id=None):
@@ -20,6 +22,8 @@ class PathBlockEvents:
         self.run_id = run_id or uuid.uuid4().hex[:8]
         self.cur = None       # 지금 구간: block_id, 처음 시각, BLOCKED 시작 시각, 보냄 여부·시각, 마지막 시각
         self.answers = {}     # event_id → 4B 답(막힘 이벤트 전에 온 것)
+        self.waiting = {}     # event_id → 설명 없이 blocked를 보내고 끝난 구간(4B 답을 기다림), 최근 max_waiting개
+        self.max_waiting = 20
         self.latest = None    # 최신 상태(화면용)
 
     def event_id(self, block_id):
@@ -32,11 +36,15 @@ class PathBlockEvents:
         if self.cur is not None and (item['state'] == 'clear' or bid != self.cur['block_id']):
             if self.cur['sent']:
                 out.append(self._event('cleared', self.cur['block_id'], item, blocked_s=round(self.cur['last'] - self.cur['blocked_since0'], 1)))
+                if not self.cur['described']:
+                    self.waiting[self.event_id(self.cur['block_id'])] = True
+                    while len(self.waiting) > self.max_waiting:
+                        self.waiting.pop(next(iter(self.waiting)))
             self.cur = None
         if item['state'] == 'clear' or not bid:
             return out
         if self.cur is None:
-            self.cur = dict(block_id=bid, blocked_since=None, blocked_since0=None, sent=False, sent_at=None, last=t)
+            self.cur = dict(block_id=bid, blocked_since=None, blocked_since0=None, sent=False, sent_at=None, last=t, described=False)
         cur = self.cur
         cur['last'] = t
         if item['state'] != 'blocked':
@@ -50,6 +58,7 @@ class PathBlockEvents:
         if not cur['sent'] and held >= self.event_s:
             cur['sent'], cur['sent_at'] = True, t
             answer = self.answers.pop(self.event_id(bid), None)
+            cur['described'] = answer is not None
             out.append(self._event('blocked', bid, item, blocked_s=round(held, 1), detail=_detail(answer) if answer else None,
                                    **{k: item.get(k) for k in ('nearest_m', 'widest_gap_m', 'visible_half_m', 'blind_m', 'blind_hold',
                                                                 'wall', 'points', 'object_ids', 'objects')}))
@@ -69,7 +78,11 @@ class PathBlockEvents:
             return []
         eid = self.event_id(bid)
         answer = dict(item.get('answer') or {}, status=item.get('status'))
-        if self.cur is not None and self.cur['block_id'] == bid and self.cur['sent']:
+        if (self.cur is not None and self.cur['block_id'] == bid and self.cur['sent']) or eid in self.waiting:
+            # 진행 중인 구간이거나, 설명 없이 blocked를 보내고 끝난 구간(cleared 뒤에 설명이 감)
+            if self.cur is not None and self.cur['block_id'] == bid:
+                self.cur['described'] = True
+            self.waiting.pop(eid, None)
             return [dict(schema_version=1, kind='blocked_detail', source='amr_path_block', event_id=eid, block_id=bid,
                          stamp_ns=(item.get('stamps_ns') or [None])[-1], source_id=item.get('source_id'), detail=_detail(answer))]
         self.answers[eid] = answer
