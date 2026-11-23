@@ -8,6 +8,7 @@ GET  /images/<파일> : 저장한 사진.
 import argparse
 import base64
 from datetime import datetime
+import hmac
 import html
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
@@ -86,7 +87,7 @@ class Store:
         return '\n'.join(out)
 
 
-def make_handler(store):
+def make_handler(store, token=None):
     class Handler(BaseHTTPRequestHandler):
         def _send(self, code, body, ctype):
             data = body if isinstance(body, bytes) else body.encode('utf-8')
@@ -99,8 +100,12 @@ def make_handler(store):
         def do_POST(self):
             if self.path not in POST_PATHS:
                 return self._send(404, 'not found', 'text/plain; charset=utf-8')
+            body = self.rfile.read(int(self.headers.get('Content-Length', 0)))  # 401이어도 본문은 다 읽어야 연결이 끊기지 않음
+            if token and not hmac.compare_digest((self.headers.get('Authorization') or '').encode('utf-8', 'replace'), f'Bearer {token}'.encode()):
+                print('인증 실패(401)', flush=True)  # 받은 헤더 값은 찍지 않음
+                return self._send(401, 'unauthorized', 'text/plain; charset=utf-8')
             try:
-                event = json.loads(self.rfile.read(int(self.headers.get('Content-Length', 0))).decode('utf-8'))
+                event = json.loads(body.decode('utf-8'))
                 if not isinstance(event, dict):
                     raise ValueError('JSON 객체가 아님')
             except (ValueError, UnicodeDecodeError) as exc:
@@ -123,9 +128,9 @@ def make_handler(store):
     return Handler
 
 
-def serve(port, out, host='127.0.0.1'):
+def serve(port, out, host='127.0.0.1', token=None):
     store = Store(out)
-    server = ThreadingHTTPServer((host, port), make_handler(store))
+    server = ThreadingHTTPServer((host, port), make_handler(store, token))
     return server, store
 
 
@@ -134,9 +139,13 @@ def main():
     ap.add_argument('--port', type=int, default=8080)
     ap.add_argument('--host', default='127.0.0.1')
     ap.add_argument('--out', type=Path, default=Path('results') / ('acs_mock_' + datetime.now().strftime('%Y%m%d_%H%M%S')))
+    ap.add_argument('--token-file', type=Path, help='시험용 키 파일: 주면 Authorization: Bearer <키>를 검사해 다르면 401(11/23). 안 주면 검사 안 함')
     a = ap.parse_args()
-    server, _ = serve(a.port, a.out, a.host)
-    print(f'가짜 ACS: http://{a.host}:{a.port}/ | 저장 {a.out.resolve()}', flush=True)
+    token = a.token_file.expanduser().read_text(encoding='utf-8').strip() if a.token_file else None
+    if a.token_file and not token:
+        ap.error('--token-file이 비어 있습니다')
+    server, _ = serve(a.port, a.out, a.host, token)
+    print(f'가짜 ACS: http://{a.host}:{a.port}/ | 인증 검사 {"켬" if token else "끔"} | 저장 {a.out.resolve()}', flush=True)
     try:
         server.serve_forever()
     except KeyboardInterrupt:

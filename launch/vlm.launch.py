@@ -247,7 +247,8 @@ def start(context):
         # IPC 이벤트(<prefix>/event)를 ACS로 HTTP POST(JSON)하는 노드(11/17, ACS 형식 정해지기 전 시험판).
         acs_args=['--acs-url',value('acs_url'),'--config',str(config),'--duration',value('duration'),
                   '--in-topic','event_ko' if translate=='true' else 'event',
-                  '--manufacturer',value('acs_manufacturer'),'--serial-number',value('acs_serial_number')]
+                  '--manufacturer',value('acs_manufacturer'),'--serial-number',value('acs_serial_number'),
+                  '--acs-token-file',value('acs_token_file')]
         if value('topic_prefix'):
             acs_args += ['--topic-prefix',value('topic_prefix')]
         nodes.append(Node(package='vlm_bridge',executable='event_forwarder.py',name='event_forwarder',arguments=acs_args,
@@ -290,6 +291,8 @@ def generate_launch_description():
         'acs_manufacturer':('HANA_AI','IPC: ACS 기체 구분 제조사(모든 이벤트의 manufacturer)'),
         'acs_serial_number':('','IPC: ACS 기체 구분 번호(모든 이벤트의 serial_number). 리프트형 HA-AMR-001 / 컨베이어형 HA-AMR-002. '
                              'acs_url을 쓸 때 기체마다 지정'),
+        'acs_token_file':('','IPC: ACS 인증 키 파일 경로(저장소 밖, 예 ~/.config/vlm/acs_token, chmod 600). 키 값이 아니라 경로만 준다. '
+                          '비우면 환경변수 ACS_TOKEN, 그것도 없으면 인증 헤더 없이 보냄'),
         'translate_ko':('','IPC: 4B 문장 한국어 번역 노드(event_translator) true / false. 비우면 IPC에서 true(화면 4B 칸·이벤트 한국어). '
                         '켜면 ACS에는 한국어(*_ko)가 붙은 <prefix>/event_ko를 보냄'),
         'display_sync':('','IPC 화면: amr(amr 결과와 같은 촬영 시각 사진에 그 결과를 그림, 상자가 영상과 맞고 약 0.5초 늦음, 설정 기본) / latest(최신 사진에 가장 최근 결과). 비우면 설정 파일 사용'),

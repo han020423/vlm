@@ -25,6 +25,7 @@ import signal
 import sys
 import threading
 import time
+import urllib.error
 import urllib.request
 
 ROOT = Path(os.environ.get('VLM_PROJECT_ROOT', Path(__file__).resolve().parents[1])).resolve()
@@ -95,10 +96,52 @@ def to_acs(event, identity=None):
                 related_event_id=ev.get('block_event_id') if abnormal else None, image=image)
 
 
-def post(url, body, timeout=3.):
+# ACS 인증(11/23): Authorization: Bearer <키>. 키는 파일(--acs-token-file, 저장소 밖) 또는 환경변수 ACS_TOKEN에서만 읽는다.
+# 명령행 인자로 값을 받지 않고(프로세스 목록에 보임), 로그·status 토픽·예외 문구·outbox 파일에 쓰지 않는다.
+def read_token(path='', environ=None):
+    """(키 또는 None, 출처 설명, 경고 목록). 파일을 주면 파일만, 안 주면 환경변수 ACS_TOKEN. 앞뒤 공백·줄바꿈은 뺀다.
+    없거나 못 쓰는 키면 None(헤더 없이 보냄). 설명·경고에는 키 내용을 넣지 않는다."""
+    warnings = []
+    if path:
+        file = Path(path).expanduser()
+        source = f'파일 {file}'
+        try:
+            raw = file.read_text(encoding='utf-8')
+            if os.name == 'posix' and file.stat().st_mode & 0o077:
+                warnings.append(f'ACS 키 파일이 다른 사용자에게 열려 있습니다: {file} (chmod 600 {file})')
+        except (OSError, UnicodeDecodeError) as exc:
+            # 예외 문구에는 파일 내용이 들어갈 수 있어(디코딩 오류) 종류만 적는다
+            return None, '없음', [f'ACS 키 파일을 읽지 못했습니다: {file} ({type(exc).__name__}). 인증 헤더 없이 보냅니다.']
+    else:
+        raw, source = (os.environ if environ is None else environ).get('ACS_TOKEN', ''), '환경변수 ACS_TOKEN'
+    token = raw.strip()
+    if not token:
+        if path:
+            warnings.append(f'ACS 키가 비어 있습니다({source}). 인증 헤더 없이 보냅니다.')
+        return None, '없음', warnings
+    if not re.fullmatch(r'[\x21-\x7e]+', token):
+        # 헤더에 못 쓰는 글자를 그대로 넘기면 http.client 예외 문구에 헤더 값(키)이 그대로 들어간다
+        warnings.append(f'ACS 키에 헤더에 쓸 수 없는 글자(공백·줄바꿈·한글 등)가 있습니다({source}). 인증 헤더 없이 보냅니다.')
+        return None, '없음', warnings
+    return token, source, warnings
+
+
+def redact(text, token):
+    """문구에 키가 들어 있으면 가린다(서버가 되돌려 준 응답, 예상 못 한 예외 문구)."""
+    return str(text).replace(token, '***') if token else str(text)
+
+
+def make_request(url, data, token=None):
+    """POST 요청. 인증 헤더는 처음 주소에만 붙는다(리다이렉트된 다른 주소로 따라가지 않게 add_unredirected_header)."""
+    req = urllib.request.Request(url, data=data, headers={'Content-Type': 'application/json'}, method='POST')  # ACS 회신(11/20). JSON은 UTF-8
+    if token:
+        req.add_unredirected_header('Authorization', f'Bearer {token}')
+    return req
+
+
+def post(url, body, timeout=3., token=None):
     """JSON POST. 반환: HTTP 상태 코드(연결 실패·HTTP 오류는 예외)."""
-    req = urllib.request.Request(url, data=json.dumps(body, ensure_ascii=False).encode('utf-8'),
-                                 headers={'Content-Type': 'application/json'}, method='POST')  # ACS 회신(11/20). JSON은 UTF-8
+    req = make_request(url, json.dumps(body, ensure_ascii=False).encode('utf-8'), token)
     with urllib.request.urlopen(req, timeout=timeout) as res:
         return res.status
 
@@ -106,8 +149,10 @@ def post(url, body, timeout=3.):
 class Outbox:
     """보낼 이벤트를 폴더에 파일로 쌓고 순서대로 보낸다. 파일 이름 = 받은 시각 ns(정렬 순서 = 받은 순서)."""
 
-    def __init__(self, folder, url, log=None, max_wait_s=30., max_pending=5000, send=post, min_wait_s=1., identity=None):
+    def __init__(self, folder, url, log=None, max_wait_s=30., max_pending=5000, send=post, min_wait_s=1., identity=None,
+                 token=None):
         self.folder, self.url, self.log, self.identity = Path(folder), url, log, identity or {}
+        self._token = token  # 오류 문구에서 가릴 때만 쓴다(파일·토픽에 쓰지 않음)
         self.min_wait_s, self.max_wait_s, self.max_pending, self.send = min_wait_s, max_wait_s, max_pending, send
         self.folder.mkdir(parents=True, exist_ok=True)
         self.lock = threading.Lock()
@@ -144,7 +189,7 @@ class Outbox:
 
     def run(self, stopped, idle_s=.2):
         """stopped(threading.Event)가 켜질 때까지 보낸다. 실패 중에는 대기 간격을 두 배씩(최대 max_wait_s) 늘린다."""
-        wait, fail_since = self.min_wait_s, None
+        wait, fail_since, auth_shown = self.min_wait_s, None, False
         while not stopped.is_set():
             with self.lock:
                 head = next(iter(self.pending()), None)
@@ -160,7 +205,11 @@ class Outbox:
                 status = self.send(self.url, to_acs(event, self.identity))
                 error = None if 200 <= status < 300 else f'HTTP {status}'  # 2xx면 받은 것(200·201·202·204)
             except Exception as exc:  # 연결 실패·시간 초과·HTTP 오류 모두 같은 처리
-                error = f'{type(exc).__name__}: {exc}'
+                status = exc.code if isinstance(exc, urllib.error.HTTPError) else None
+                error = redact(f'{type(exc).__name__}: {exc}', self._token)
+            auth_failed = status in (401, 403)
+            if auth_failed:  # 다시 보내는 방식은 다른 오류와 같고, 기록에서만 구분한다(11/23)
+                error = f'인증 실패: HTTP {status}'
             if error is None:
                 head.unlink(missing_ok=True)
                 self.counts['sent'] += 1
@@ -170,13 +219,17 @@ class Outbox:
                 print(f"ACS OK {event.get('kind')} {event.get('event_id') or ''} {late}s", flush=True)
                 if fail_since is not None:
                     print(f'ACS 다시 연결됨 ({time.monotonic() - fail_since:.0f}초 끊김, 남은 이벤트 {len(self.pending())}건)', flush=True)
-                wait, fail_since = self.min_wait_s, None
+                wait, fail_since, auth_shown = self.min_wait_s, None, False
                 self.failing_since = None
                 continue
             self.counts['failed_tries'] += 1
             if fail_since is None:
                 fail_since = self.failing_since = time.monotonic()
                 print(f'ACS 보내기 실패, 쌓아 두고 다시 보냄: {error}', flush=True)
+                auth_shown = auth_failed
+            elif auth_failed and not auth_shown:  # 연결 실패로 시작했다가 인증 실패로 바뀐 경우도 한 번 알림
+                print(f'ACS {error}. 키(--acs-token-file 또는 ACS_TOKEN)를 확인하세요. 쌓아 두고 다시 보냄', flush=True)
+                auth_shown = True
             self._write(dict(event_id=event.get('event_id'), kind=event.get('kind'), result='retry', error=error, wait_s=wait))
             stopped.wait(wait)
             wait = min(wait * 2, self.max_wait_s)
@@ -190,6 +243,7 @@ def main():
     parser.add_argument('--in-topic', default='event', help='받는 토픽(<prefix>/ 뒤). 번역을 켜면 event_ko')
     parser.add_argument('--manufacturer', default='', help='기체 구분: 제조사(예 HANA_AI). 모든 이벤트에 붙임')
     parser.add_argument('--serial-number', default='', help='기체 구분: 기체 번호(리프트형 HA-AMR-001, 컨베이어형 HA-AMR-002)')
+    parser.add_argument('--acs-token-file', default='', help='ACS 인증 키 파일(저장소 밖, 예 ~/.config/vlm/acs_token). 비우면 환경변수 ACS_TOKEN')
     parser.add_argument('--outbox', type=Path, default=ROOT / 'results/acs_outbox', help='못 보낸 이벤트를 쌓는 폴더(다시 켜도 이어서 보냄)')
     parser.add_argument('--max-wait-s', type=float, default=30.)
     parser.add_argument('--max-pending', type=int, default=5000)
@@ -214,7 +268,11 @@ def main():
     identity = {k: v for k, v in (('manufacturer', args.manufacturer), ('serial_number', args.serial_number)) if v}
     if len(identity) < 2:
         print('경고: 기체 구분(manufacturer·serial_number)이 비어 있습니다. launch acs_manufacturer·acs_serial_number를 주세요.', flush=True)
-    box = Outbox(args.outbox, args.acs_url, log, args.max_wait_s, args.max_pending, identity=identity)
+    token, token_source, warnings = read_token(args.acs_token_file)
+    for text in warnings:
+        print('경고: ' + text, flush=True)
+    box = Outbox(args.outbox, args.acs_url, log, args.max_wait_s, args.max_pending, identity=identity, token=token,
+                 send=lambda url, body: post(url, body, token=token))
 
     def on_event(msg):
         try:
@@ -229,7 +287,7 @@ def main():
     thread = threading.Thread(target=box.run, args=(stopped,), daemon=True)
     thread.start()
     left = len(box.pending())
-    print(f'이벤트 전달 | {prefix}/{args.in_topic} → {args.acs_url} | 기체 {identity or "없음"} | 쌓인 이벤트 {left}건부터 | {out}', flush=True)
+    print(f'이벤트 전달 | {prefix}/{args.in_topic} → {args.acs_url} | 기체 {identity or "없음"} | 인증 {token_source} | 쌓인 이벤트 {left}건부터 | {out}', flush=True)
     started = time.monotonic()
     try:
         while not stopped.is_set() and not (args.duration and time.monotonic() - started >= args.duration):
