@@ -1,9 +1,9 @@
-# VLM → ACS 이벤트 JSON 샘플 flat (2026-11-23) — ACS 확인 대기
+# VLM → ACS 이벤트 JSON 샘플 flat (2026-11-23, 기본 전송 형식)
 
-> **ACS 확인 대기.** 아직 실제 ACS에 보내 보지 않았다. 실제 ACS에서 확인된 것은 v1 최소판 이상(abnormal) 1건(HTTP 201)뿐이다.
+> 11/23 확정. 실제 ACS에 이 값의 예시 네 건(F1~F4, `delivery_id`만 다름)을 포함해 16건이 저장됐다(총괄 확인). still_blocked는 그 16건에 없다.
 
-계약서: `reports/ACS_이벤트_필드_2026-11-18.md`의 "flat 형식". 실제 ACS가 받은 v1 최소판에 `event_id`와 `image_raw_png_b64`(원본 사진) 두 필드를 더한 모양이다.
-모든 kind가 같은 15개 키이고, 값이 없으면 null이다(키는 빠지지 않는다). 변환은 `scripts/event_forwarder.to_acs_flat`(`--schema flat`, launch `acs_schema:=flat`).
+계약서: `reports/ACS_이벤트_필드_2026-11-18.md`의 "flat 형식". 처음에 실제 ACS가 받은 v1 최소판에 `event_id`와 `image_raw_png_b64`(원본 사진) 두 필드를 더한 모양이다.
+모든 kind가 같은 15개 키이고, 값이 없으면 null이다(키는 빠지지 않는다). 변환은 `scripts/event_forwarder.to_acs_flat`(`--schema flat`, launch `acs_schema:=flat`, 기본).
 
 ## 출처
 

@@ -291,7 +291,7 @@ def generate_launch_description():
         'acs_manufacturer':('HANA_AI','IPC: ACS 기체 구분 제조사(모든 이벤트의 manufacturer)'),
         'acs_serial_number':('','IPC: ACS 기체 구분 번호(모든 이벤트의 serial_number). 리프트형 HA-AMR-001 / 컨베이어형 HA-AMR-002. '
                              'acs_url을 쓸 때 기체마다 지정'),
-        'acs_schema':('2','IPC: ACS로 보내는 이벤트 형식 2(통합 형식) / 1(11/23 통합 전 형식) / flat(모든 kind가 같은 15개 키, ACS 확인 대기)'),
+        'acs_schema':('flat','IPC: ACS로 보내는 이벤트 형식 flat(기본, 모든 kind가 같은 15개 키, 11/23 실제 ACS 저장 확인) / 2(통합 형식) / 1(통합 전 형식)'),
         'acs_token_file':('','IPC: ACS 인증 키 파일 경로(저장소 밖, 예 ~/.config/vlm/acs_token, chmod 600). 키 값이 아니라 경로만 준다. '
                           '비우면 환경변수 ACS_TOKEN, 그것도 없으면 인증 헤더 없이 보냄'),
         'translate_ko':('','IPC: 4B 문장 한국어 번역 노드(event_translator) true / false. 비우면 IPC에서 true(화면 4B 칸·이벤트 한국어). '

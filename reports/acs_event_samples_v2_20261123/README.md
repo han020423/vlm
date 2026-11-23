@@ -1,5 +1,7 @@
 # VLM → ACS 이벤트 JSON 샘플 v2 (2026-11-23)
 
+> 지금 기본 전송 형식은 flat이다(`reports/acs_event_samples_flat_20261123/`). v2는 `acs_schema:=2`일 때의 형식이고 실제 ACS 저장을 확인한 16건에 없다.
+
 계약서: `reports/ACS_이벤트_필드_2026-11-18.md`(v2.0). v2는 모든 kind가 같은 모양이다(없는 묶음은 null, 물체는 빈 목록).
 이 폴더의 본문은 VLM이 실제로 보낸 이벤트를 v2 변환(`scripts/event_forwarder.to_acs`)으로 바꾼 것이다(사진 포함, 실제 전송 크기).
 ACS 개발자는 아래 curl로 그대로 POST해서 받기 시험을 할 수 있다. v1 샘플(`reports/acs_event_samples_20261123/`)은 대체됐다.

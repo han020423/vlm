@@ -4,6 +4,8 @@
 git 기록이 없어도 돌아가는 고정값 검사와 outbox 재전송(형식을 바꿔 다시 켜도 같은 delivery_id)을 함께 본다.
 """
 import base64
+import contextlib
+import io
 import json
 from pathlib import Path
 import subprocess
@@ -11,6 +13,7 @@ import sys
 import tempfile
 import threading
 import unittest
+import urllib.error
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
@@ -134,13 +137,49 @@ class AcsSchemaTests(unittest.TestCase):
         self.assertIsNone(F.to_acs_flat(dict(blocked, image=None, image_raw=None), IDENT)['image_png_b64'])
         self.assertIsNone(F.to_acs_flat(dict(self.events()[2], image=blocked['image']), IDENT)['image_png_b64'])
 
-    def test_default_is_v2(self):
+    def test_default_is_flat(self):
         self.assertIs(F.SCHEMAS['2'], F.to_acs)
-        self.assertIs(F.Outbox(self.dir / 'o', 'x').convert, F.to_acs)
+        self.assertIs(F.Outbox(self.dir / 'o', 'x').convert, F.to_acs_flat)
+        self.assertIs(F.Outbox(self.dir / 'o', 'x', schema='2').convert, F.to_acs)
         self.assertIs(F.Outbox(self.dir / 'o', 'x', schema='1').convert, F.to_acs_v1)
         self.assertIs(F.Outbox(self.dir / 'o', 'x', schema='flat').convert, F.to_acs_flat)
         with self.assertRaises(KeyError):
             F.Outbox(self.dir / 'o', 'x', schema='3')
+
+    def test_forward_log_has_delivery_id_status_and_sent_event_id(self):
+        """전송 기록(11/23): 성공·실패 모두 delivery_id·HTTP 상태, abnormal event_id는 보낸 값, 재시도 때 같은 delivery_id."""
+        log, out, bodies = io.StringIO(), io.StringIO(), []
+        answers = iter([ConnectionError('꺼짐'), urllib.error.HTTPError('x', 500, 'err', {}, None), 204, 201])
+
+        def send(_, body):
+            bodies.append(body)
+            answer = next(answers)
+            if isinstance(answer, Exception):
+                raise answer
+            return answer
+        box = F.Outbox(self.dir / 'outbox', 'x', log=log, send=send, min_wait_s=.01, max_wait_s=.02, identity=IDENT)
+        for event in (self.events()[4], self.events()[2]):  # abnormal, cleared
+            box.put({k: v for k, v in event.items() if k != 'delivery_id'})
+        stop = threading.Event()
+        t = threading.Thread(target=box.run, args=(stop,), kwargs=dict(idle_s=.01))
+        with contextlib.redirect_stdout(out):
+            t.start()
+            for _ in range(500):
+                if box.counts['sent'] == 2:
+                    break
+                stop.wait(.01)
+            stop.set()
+            t.join()
+        rows = [json.loads(l) for l in log.getvalue().splitlines()]
+        self.assertEqual([(r['result'], r['kind'], r['status']) for r in rows],
+                         [('retry', 'abnormal', None), ('retry', 'abnormal', 500), ('sent', 'abnormal', 204), ('sent', 'cleared', 201)])
+        self.assertEqual([r['event_id'] for r in rows], ['abn-30469711-1795408452603681694'] * 3 + ['path-30469711-12'])
+        self.assertEqual([r['delivery_id'] for r in rows], [b['delivery_id'] for b in bodies])
+        self.assertEqual(len({r['delivery_id'] for r in rows[:3]}), 1)
+        self.assertNotEqual(rows[2]['delivery_id'], rows[3]['delivery_id'])
+        self.assertIn(f"ACS OK abnormal abn-30469711-1795408452603681694 | HTTP 204 | delivery_id {rows[0]['delivery_id']}", out.getvalue())
+        # IPC 화면이 맞추는 key는 내부 이벤트 값 그대로(abnormal은 stamp_ns)
+        self.assertEqual(list(box.recent), ['abnormal:1795408452603681694', 'cleared:path-30469711-12'])
 
     def test_outbox_keeps_delivery_id_across_retry_and_schema_change(self):
         bodies = []

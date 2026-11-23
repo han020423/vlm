@@ -2,10 +2,10 @@
 """IPC 이벤트를 ACS로 넘기는 노드(11/17, ACS 형식 정해지기 전 시험판).
 
 <prefix>/event(std_msgs/String JSON: 막힘 blocked·still_blocked·cleared·blocked_detail, 4B abnormal)를 받아
---acs-url로 HTTP POST(JSON)한다. 11/23부터 ACS로는 v2 통합 형식(to_acs)으로 바꿔 보낸다(내부 이벤트 모양은 그대로).
-이벤트의 image(IPC 결과 폴더의 사진 경로)·image_raw(상자 그리기 전 원본)는 image.post_png_b64·raw_png_b64로 붙인다.
+--acs-url로 HTTP POST(JSON)한다. 내부 이벤트 모양은 그대로 두고 보내기 직전에 ACS 형식으로 바꾼다.
+2(v2 통합 형식, to_acs)에서는 이벤트의 image(IPC 결과 폴더의 사진 경로)·image_raw(상자 그리기 전 원본)는 image.post_png_b64·raw_png_b64로 붙인다.
 --schema(launch acs_schema) 1이면 그 전 v1 형식(to_acs_v1, 사진은 image_png_b64·image_raw_png_b64), flat이면 모든 kind가 같은 15개 키인
-한 겹 형식(to_acs_flat, ACS 확인 대기)으로 보낸다. 기본 2.
+한 겹 형식(to_acs_flat)으로 보낸다. 기본 flat(11/23 실제 ACS에서 저장 확인).
 
 끊김 대비(11/18): 받은 이벤트는 먼저 --outbox 폴더에 파일 하나로 저장하고, 보내기에 성공하면 지운다.
 실패하면 순서를 지킨 채(앞 이벤트가 갈 때까지 뒤 이벤트는 기다림) 1·2·4…초, 최대 --max-wait-s 간격으로 계속 다시 보낸다.
@@ -113,7 +113,7 @@ def to_acs(event, identity=None):
 
 
 def to_acs_flat(event, identity=None):
-    """flat 형식(11/23, ACS 확인 대기): 실제 ACS가 받은 v1 최소판에 event_id·원본 사진을 더한 한 겹 모양. 모든 kind가 같은 15개 키, 없으면 null.
+    """flat 형식(11/23, 기본): 실제 ACS가 받은 v1 최소판에 event_id·원본 사진을 더한 한 겹 모양. 모든 kind가 같은 15개 키, 없으면 null.
     문장은 한국어(번역이 없으면 같은 이름의 영어). target은 이상이면 4B 대상, 막힘이면 거리 있는 막은 물체 중 가장 가까운 것. 사진은 blocked·abnormal만."""
     v2 = to_acs(event, identity)
     words = v2['description'] or {}
@@ -128,6 +128,7 @@ def to_acs_flat(event, identity=None):
                 image_png_b64=photo.get('post_png_b64'), image_raw_png_b64=photo.get('raw_png_b64'))
 
 
+DEFAULT_SCHEMA = 'flat'
 SCHEMAS = {'1': to_acs_v1, '2': to_acs, 'flat': to_acs_flat}  # --schema. outbox에는 내부 이벤트를 쌓고 보낼 때 바꾸므로 형식을 바꿔 다시 켜도 delivery_id는 같다
 
 
@@ -185,7 +186,7 @@ class Outbox:
     """보낼 이벤트를 폴더에 파일로 쌓고 순서대로 보낸다. 파일 이름 = 받은 시각 ns(정렬 순서 = 받은 순서)."""
 
     def __init__(self, folder, url, log=None, max_wait_s=30., max_pending=5000, send=post, min_wait_s=1., identity=None,
-                 token=None, schema='2'):
+                 token=None, schema=DEFAULT_SCHEMA):
         self.folder, self.url, self.log, self.identity = Path(folder), url, log, identity or {}
         self.convert = SCHEMAS[schema]
         self._token = token  # 오류 문구에서 가릴 때만 쓴다(파일·토픽에 쓰지 않음)
@@ -209,7 +210,7 @@ class Outbox:
             for old in pending[:max(0, len(pending) - self.max_pending)]:
                 old.unlink(missing_ok=True)
                 self.counts['dropped'] += 1
-                self._write(dict(file=old.name, result='dropped'))
+                self._write(dict(delivery_id=old.stem, file=old.name, result='dropped'))
 
     def status(self):
         """화면용 상태 dict(<prefix>/acs_status로 냄)."""
@@ -237,12 +238,16 @@ class Outbox:
             except (OSError, ValueError):
                 head.unlink(missing_ok=True)
                 continue
+            status, body = None, {}
             try:
-                status = self.send(self.url, self.convert(event, self.identity))
+                body = self.convert(event, self.identity)
+                status = self.send(self.url, body)
                 error = None if 200 <= status < 300 else f'HTTP {status}'  # 2xx면 받은 것(200·201·202·204)
             except Exception as exc:  # 연결 실패·시간 초과·HTTP 오류 모두 같은 처리
                 status = exc.code if isinstance(exc, urllib.error.HTTPError) else None
                 error = redact(f'{type(exc).__name__}: {exc}', self._token)
+            # 기록은 보낸 본문의 값(abnormal event_id는 보낼 때 만든다). 같은 이벤트를 다시 보내면 delivery_id가 같다
+            sent = dict(event_id=body.get('event_id') or event.get('event_id'), kind=event.get('kind'), delivery_id=event.get('delivery_id'), status=status)
             auth_failed = status in (401, 403)
             if auth_failed:  # 다시 보내는 방식은 다른 오류와 같고, 기록에서만 구분한다(11/23)
                 error = f'인증 실패: HTTP {status}'
@@ -251,8 +256,8 @@ class Outbox:
                 self.counts['sent'] += 1
                 self.recent.append(f"{event.get('kind')}:{event.get('event_id') or event.get('stamp_ns')}")
                 late = round((time.time_ns() - int(head.stem)) / 1e9, 3)
-                self._write(dict(event_id=event.get('event_id'), kind=event.get('kind'), result='sent', late_s=late))
-                print(f"ACS OK {event.get('kind')} {event.get('event_id') or ''} {late}s", flush=True)
+                self._write(dict(sent, result='sent', late_s=late))
+                print(f"ACS OK {sent['kind']} {sent['event_id'] or ''} | HTTP {status} | delivery_id {sent['delivery_id']} | {late}s", flush=True)
                 if fail_since is not None:
                     print(f'ACS 다시 연결됨 ({time.monotonic() - fail_since:.0f}초 끊김, 남은 이벤트 {len(self.pending())}건)', flush=True)
                 wait, fail_since, auth_shown = self.min_wait_s, None, False
@@ -261,12 +266,12 @@ class Outbox:
             self.counts['failed_tries'] += 1
             if fail_since is None:
                 fail_since = self.failing_since = time.monotonic()
-                print(f'ACS 보내기 실패, 쌓아 두고 다시 보냄: {error}', flush=True)
+                print(f"ACS 보내기 실패, 쌓아 두고 다시 보냄: {error} | {sent['kind']} {sent['event_id'] or ''} | delivery_id {sent['delivery_id']}", flush=True)
                 auth_shown = auth_failed
             elif auth_failed and not auth_shown:  # 연결 실패로 시작했다가 인증 실패로 바뀐 경우도 한 번 알림
                 print(f'ACS {error}. 키(--acs-token-file 또는 ACS_TOKEN)를 확인하세요. 쌓아 두고 다시 보냄', flush=True)
                 auth_shown = True
-            self._write(dict(event_id=event.get('event_id'), kind=event.get('kind'), result='retry', error=error, wait_s=wait))
+            self._write(dict(sent, result='retry', error=error, wait_s=wait))
             stopped.wait(wait)
             wait = min(wait * 2, self.max_wait_s)
 
@@ -280,7 +285,7 @@ def main():
     parser.add_argument('--manufacturer', default='', help='기체 구분: 제조사(예 HANA_AI). 모든 이벤트에 붙임')
     parser.add_argument('--serial-number', default='', help='기체 구분: 기체 번호(리프트형 HA-AMR-001, 컨베이어형 HA-AMR-002)')
     parser.add_argument('--acs-token-file', default='', help='ACS 인증 키 파일(저장소 밖, 예 ~/.config/vlm/acs_token). 비우면 환경변수 ACS_TOKEN')
-    parser.add_argument('--schema', choices=list(SCHEMAS), default='2', help='ACS로 보내는 형식: 2 통합 형식(기본) / 1 그 전 형식 / flat 한 겹 15개 키')
+    parser.add_argument('--schema', choices=list(SCHEMAS), default=DEFAULT_SCHEMA, help='ACS로 보내는 형식: flat 한 겹 15개 키(기본) / 2 통합 형식 / 1 그 전 형식')
     parser.add_argument('--outbox', type=Path, default=ROOT / 'results/acs_outbox', help='못 보낸 이벤트를 쌓는 폴더(다시 켜도 이어서 보냄)')
     parser.add_argument('--max-wait-s', type=float, default=30.)
     parser.add_argument('--max-pending', type=int, default=5000)
