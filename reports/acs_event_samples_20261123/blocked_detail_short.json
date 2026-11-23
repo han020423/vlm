@@ -1,0 +1,28 @@
+{
+ "schema_version": 1,
+ "kind": "blocked_detail",
+ "source": "amr_path_block",
+ "event_id": "path-2a3dad03-11",
+ "block_id": 11,
+ "stamp_ns": 1795392019515186153,
+ "source_id": "gemini335l_c0f79384bd4345bc84c30ba735609a88_color_optical_frame",
+ "detail": {
+  "see": "Metal object near foreground, others in distance",
+  "implication": "Target is stationary, no movement detected",
+  "situation": "No activity, object stationary",
+  "expected": "stays",
+  "status": "normal",
+  "see_ko": "앞쪽 근처에 금속 물체, 멀리 있는 다른 물체",
+  "implication_ko": "대상이 정지해 있음, 움직임 감지 안 됨",
+  "situation_ko": "활동 없음, 물체가 정지해 있음"
+ },
+ "time": "2026-11-23T09:00:25.086+09:00",
+ "translation": {
+  "model": "quickmt_en_ko_ft2_20261119",
+  "ms": 48.4,
+  "unknown_words": []
+ },
+ "delivery_id": "1795392025196769115",
+ "manufacturer": "HANA_AI",
+ "serial_number": "HA-AMR-001"
+}

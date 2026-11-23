@@ -1,0 +1,70 @@
+{
+ "schema_version": 1,
+ "kind": "blocked",
+ "source": "amr_path_block",
+ "event_id": "path-2a3dad03-3",
+ "block_id": 3,
+ "stamp_ns": 1795391853615800215,
+ "source_id": "gemini335l_c0f79384bd4345bc84c30ba735609a88_color_optical_frame",
+ "blocked_s": 5.1,
+ "detail": {
+  "see": "White kiosk, tools, and equipment nearby",
+  "implication": "Kiosk is stationary, no movement detected",
+  "situation": "No activity, kiosk and tools stationary",
+  "expected": "stays",
+  "status": "normal",
+  "see_ko": "흰색 키오스크, 근처의 공구와 장비",
+  "implication_ko": "키오스크가 정지해 있음, 움직임 감지 안 됨",
+  "situation_ko": "활동 없음, 키오스크와 공구가 정지해 있음"
+ },
+ "nearest_m": 0.7,
+ "widest_gap_m": 0.6,
+ "visible_half_m": 0.69,
+ "blind_m": 0.56,
+ "blind_hold": false,
+ "wall": false,
+ "points": 77,
+ "object_ids": [
+  "o36-2",
+  "o36-1"
+ ],
+ "objects": [
+  {
+   "id": "o36-2",
+   "class_id": "registered:kiosk",
+   "bbox": [
+    276.0,
+    62.4,
+    171.20000000000002,
+    102.39999999999999
+   ],
+   "category": null,
+   "distance_m": 0.68
+  },
+  {
+   "id": "o36-1",
+   "class_id": "registered:kiosk",
+   "bbox": [
+    308.0,
+    196.0,
+    164.79999999999998,
+    216.0
+   ],
+   "category": null,
+   "distance_m": 0.78
+  }
+ ],
+ "time": "2026-11-23T08:57:33.757+09:00",
+ "image_source": "amr",
+ "image_overlay": "amr",
+ "translation": {
+  "model": "quickmt_en_ko_ft2_20261119",
+  "ms": 84.2,
+  "unknown_words": []
+ },
+ "delivery_id": "1795391853902689547",
+ "manufacturer": "HANA_AI",
+ "serial_number": "HA-AMR-001",
+ "image_png_b64": "iVBORw0KGgoA…(base64 349548자)",
+ "image_raw_png_b64": "iVBORw0KGgoA…(base64 368320자)"
+}

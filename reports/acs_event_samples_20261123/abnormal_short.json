@@ -1,0 +1,39 @@
+{
+ "schema_version": 1,
+ "kind": "abnormal",
+ "time": "2026-11-23T09:12:41.492+09:00",
+ "stamp_ns": 1795392755390473870,
+ "source_id": "gemini335l_d9b2254474b744409b35b6f9800a0c07_color_optical_frame",
+ "see": "Chair on its side, near floor laser line",
+ "implication": "Chair blocking path ahead",
+ "situation": "Chair lying on side, not cleared",
+ "expected": "stays",
+ "target": {
+  "class_id": "obstacle",
+  "kind": "unknown obstacle (possibly an item)",
+  "category": "item",
+  "distance_m": 1.77,
+  "bbox": [
+   208.8,
+   265.6,
+   97.60000000000002,
+   89.59999999999997
+  ]
+ },
+ "image_overlay": "amr",
+ "image_source": "amr",
+ "block_event_id": null,
+ "see_ko": "옆으로 넘어진 의자, 바닥 레이저 선 근처",
+ "implication_ko": "의자가 앞쪽 경로를 막고 있음",
+ "situation_ko": "옆으로 누워 있는 의자, 치워지지 않음",
+ "translation": {
+  "model": "quickmt_en_ko_ft2_20261119",
+  "ms": 59.1,
+  "unknown_words": []
+ },
+ "delivery_id": "1795392761553165829",
+ "manufacturer": "HANA_AI",
+ "serial_number": "HA-AMR-001",
+ "image_png_b64": "iVBORw0KGgoA…(base64 365516자)",
+ "image_raw_png_b64": "iVBORw0KGgoA…(base64 383284자)"
+}

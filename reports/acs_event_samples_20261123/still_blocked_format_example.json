@@ -1,0 +1,15 @@
+{
+ "schema_version": 1,
+ "kind": "still_blocked",
+ "source": "amr_path_block",
+ "event_id": "path-2a3dad03-3",
+ "block_id": 3,
+ "stamp_ns": 1795391883615800215,
+ "source_id": "gemini335l_c0f79384bd4345bc84c30ba735609a88_color_optical_frame",
+ "blocked_s": 35.1,
+ "nearest_m": 0.7,
+ "time": "2026-11-23T08:58:03.757+09:00",
+ "delivery_id": "1795391883902689547",
+ "manufacturer": "HANA_AI",
+ "serial_number": "HA-AMR-001"
+}
