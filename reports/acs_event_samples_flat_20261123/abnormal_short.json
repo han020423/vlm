@@ -1,0 +1,20 @@
+{
+ "schema_version": 1,
+ "manufacturer": "HANA_AI",
+ "serial_number": "HA-AMR-001",
+ "kind": "abnormal",
+ "event_id": "abn-212497f4-1795410799926230560",
+ "time": "2026-11-23T14:13:27.321+09:00",
+ "stamp_ns": 1795410799926230560,
+ "delivery_id": "1795410807376792528",
+ "see_ko": "대상은 램프가 있는 의자; 바닥에 케이블",
+ "implication_ko": "의자와 램프가 앞쪽 경로를 막고 있음",
+ "situation_ko": "장애물이 경로를 막고 있음, 움직임 없음",
+ "expected": "stays",
+ "target": {
+  "class_id": "obstacle",
+  "distance_m": 2.22
+ },
+ "image_png_b64": "iVBORw0KGgoA…(base64 360080자)",
+ "image_raw_png_b64": "iVBORw0KGgoA…(base64 384592자)"
+}

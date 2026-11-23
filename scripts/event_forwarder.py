@@ -4,7 +4,8 @@
 <prefix>/event(std_msgs/String JSON: 막힘 blocked·still_blocked·cleared·blocked_detail, 4B abnormal)를 받아
 --acs-url로 HTTP POST(JSON)한다. 11/23부터 ACS로는 v2 통합 형식(to_acs)으로 바꿔 보낸다(내부 이벤트 모양은 그대로).
 이벤트의 image(IPC 결과 폴더의 사진 경로)·image_raw(상자 그리기 전 원본)는 image.post_png_b64·raw_png_b64로 붙인다.
---schema 1(launch acs_schema)이면 그 전 v1 형식(to_acs_v1, 사진은 image_png_b64·image_raw_png_b64)으로 보낸다. 기본 2.
+--schema(launch acs_schema) 1이면 그 전 v1 형식(to_acs_v1, 사진은 image_png_b64·image_raw_png_b64), flat이면 모든 kind가 같은 15개 키인
+한 겹 형식(to_acs_flat, ACS 확인 대기)으로 보낸다. 기본 2.
 
 끊김 대비(11/18): 받은 이벤트는 먼저 --outbox 폴더에 파일 하나로 저장하고, 보내기에 성공하면 지운다.
 실패하면 순서를 지킨 채(앞 이벤트가 갈 때까지 뒤 이벤트는 기다림) 1·2·4…초, 최대 --max-wait-s 간격으로 계속 다시 보낸다.
@@ -111,7 +112,23 @@ def to_acs(event, identity=None):
                 related_event_id=ev.get('block_event_id') if abnormal else None, image=image)
 
 
-SCHEMAS = {1: to_acs_v1, 2: to_acs}  # --schema. outbox에는 내부 이벤트를 쌓고 보낼 때 바꾸므로 형식을 바꿔 다시 켜도 delivery_id는 같다
+def to_acs_flat(event, identity=None):
+    """flat 형식(11/23, ACS 확인 대기): 실제 ACS가 받은 v1 최소판에 event_id·원본 사진을 더한 한 겹 모양. 모든 kind가 같은 15개 키, 없으면 null.
+    문장은 한국어(번역이 없으면 같은 이름의 영어). target은 이상이면 4B 대상, 막힘이면 거리 있는 막은 물체 중 가장 가까운 것. 사진은 blocked·abnormal만."""
+    v2 = to_acs(event, identity)
+    words = v2['description'] or {}
+    if v2['kind'] == 'abnormal':
+        target = next((o for o in v2['objects'] if o['role'] == 'target'), None)
+    else:
+        target = min((o for o in v2['objects'] if o['distance_m'] is not None), key=lambda o: o['distance_m'], default=None)
+    photo = (v2['image'] or {}) if v2['kind'] in PHOTO_KINDS else {}
+    return dict(schema_version=1, **{k: v2[k] for k in ('manufacturer', 'serial_number', 'kind', 'event_id', 'time', 'stamp_ns', 'delivery_id')},
+                **{k + '_ko': words.get(k + '_ko') or words.get(k) or None for k in ('see', 'implication', 'situation')},
+                expected=words.get('expected'), target=target and {k: target[k] for k in ('class_id', 'distance_m')},
+                image_png_b64=photo.get('post_png_b64'), image_raw_png_b64=photo.get('raw_png_b64'))
+
+
+SCHEMAS = {'1': to_acs_v1, '2': to_acs, 'flat': to_acs_flat}  # --schema. outbox에는 내부 이벤트를 쌓고 보낼 때 바꾸므로 형식을 바꿔 다시 켜도 delivery_id는 같다
 
 
 # ACS 인증(11/23): Authorization: Bearer <키>. 키는 파일(--acs-token-file, 저장소 밖) 또는 환경변수 ACS_TOKEN에서만 읽는다.
@@ -168,7 +185,7 @@ class Outbox:
     """보낼 이벤트를 폴더에 파일로 쌓고 순서대로 보낸다. 파일 이름 = 받은 시각 ns(정렬 순서 = 받은 순서)."""
 
     def __init__(self, folder, url, log=None, max_wait_s=30., max_pending=5000, send=post, min_wait_s=1., identity=None,
-                 token=None, schema=SCHEMA_VERSION):
+                 token=None, schema='2'):
         self.folder, self.url, self.log, self.identity = Path(folder), url, log, identity or {}
         self.convert = SCHEMAS[schema]
         self._token = token  # 오류 문구에서 가릴 때만 쓴다(파일·토픽에 쓰지 않음)
@@ -263,7 +280,7 @@ def main():
     parser.add_argument('--manufacturer', default='', help='기체 구분: 제조사(예 HANA_AI). 모든 이벤트에 붙임')
     parser.add_argument('--serial-number', default='', help='기체 구분: 기체 번호(리프트형 HA-AMR-001, 컨베이어형 HA-AMR-002)')
     parser.add_argument('--acs-token-file', default='', help='ACS 인증 키 파일(저장소 밖, 예 ~/.config/vlm/acs_token). 비우면 환경변수 ACS_TOKEN')
-    parser.add_argument('--schema', type=int, choices=sorted(SCHEMAS), default=SCHEMA_VERSION, help='ACS로 보내는 형식: 2 통합 형식(기본) / 1 그 전 형식')
+    parser.add_argument('--schema', choices=list(SCHEMAS), default='2', help='ACS로 보내는 형식: 2 통합 형식(기본) / 1 그 전 형식 / flat 한 겹 15개 키')
     parser.add_argument('--outbox', type=Path, default=ROOT / 'results/acs_outbox', help='못 보낸 이벤트를 쌓는 폴더(다시 켜도 이어서 보냄)')
     parser.add_argument('--max-wait-s', type=float, default=30.)
     parser.add_argument('--max-pending', type=int, default=5000)
@@ -307,7 +324,7 @@ def main():
     thread = threading.Thread(target=box.run, args=(stopped,), daemon=True)
     thread.start()
     left = len(box.pending())
-    print(f'이벤트 전달 | {prefix}/{args.in_topic} → {args.acs_url} | 형식 v{args.schema} | 기체 {identity or "없음"} | 인증 {token_source} | 쌓인 이벤트 {left}건부터 | {out}', flush=True)
+    print(f'이벤트 전달 | {prefix}/{args.in_topic} → {args.acs_url} | 형식 {args.schema if args.schema == "flat" else "v" + args.schema} | 기체 {identity or "없음"} | 인증 {token_source} | 쌓인 이벤트 {left}건부터 | {out}', flush=True)
     started = time.monotonic()
     try:
         while not stopped.is_set() and not (args.duration and time.monotonic() - started >= args.duration):

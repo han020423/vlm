@@ -1,0 +1,17 @@
+{
+ "schema_version": 1,
+ "manufacturer": "HANA_AI",
+ "serial_number": "HA-AMR-001",
+ "kind": "still_blocked",
+ "event_id": "path-2872cc6d-2",
+ "time": "2026-11-23T13:54:04.452+09:00",
+ "stamp_ns": 1795409644295418085,
+ "delivery_id": "1795409644501893678",
+ "see_ko": null,
+ "implication_ko": null,
+ "situation_ko": null,
+ "expected": null,
+ "target": null,
+ "image_png_b64": null,
+ "image_raw_png_b64": null
+}

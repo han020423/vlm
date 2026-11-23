@@ -1,0 +1,17 @@
+{
+ "schema_version": 1,
+ "manufacturer": "HANA_AI",
+ "serial_number": "HA-AMR-001",
+ "kind": "blocked_detail",
+ "event_id": "path-2872cc6d-2",
+ "time": "2026-11-23T13:53:38.624+09:00",
+ "stamp_ns": 1795409611295307016,
+ "delivery_id": "1795409618708861266",
+ "see_ko": "큰 흰색 기계, 케이블, 근처에 모니터",
+ "implication_ko": "앞쪽에 장애물, 탐색 계획이 필요",
+ "situation_ko": "정지된 배치, 움직임 감지 안 됨",
+ "expected": "stays",
+ "target": null,
+ "image_png_b64": null,
+ "image_raw_png_b64": null
+}

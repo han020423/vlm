@@ -67,15 +67,18 @@ class Store:
             objects = ', '.join(('대상 ' if o.get('role') == 'target' else '') + str(o.get('class_id') or o.get('kind') or o.get('id'))
                                 + (f" ({o['category']})" if o.get('category') else '') for o in ev.get('objects') or [])
             if not objects and isinstance(ev.get('target'), dict):
-                objects = str(ev['target'].get('kind') or '')
+                t = ev['target']
+                objects = str(t.get('kind') or t.get('class_id') or '') + (f" {t['distance_m']} m" if t.get('distance_m') is not None else '')
             if v2:
                 photo = ev.get('image') or {}
                 extra = [ev.get('level'), f"사진 {photo.get('source')}/{photo.get('overlay')}" if photo else None,
                          f"막힘 중 {ev['related_event_id']}" if ev.get('related_event_id') else None]
                 block = ' / '.join(t for t in [block] + extra if t)
             # 한국어(*_ko, 11/20 event_translator)가 있으면 아래에 같이 보임
-            judge = '<br>'.join(f'{k}: {e(str(detail.get(k)))}' + (f'<br>&nbsp;&nbsp;→ {e(str(detail[k + "_ko"]))}' if detail.get(k + '_ko') else '')
-                                for k in ('see', 'implication', 'situation') if detail.get(k))
+            # flat(11/23)은 *_ko만 온다
+            judge = '<br>'.join(f'{k}: {e(str(detail.get(k) or detail.get(k + "_ko")))}'
+                                + (f'<br>&nbsp;&nbsp;→ {e(str(detail[k + "_ko"]))}' if detail.get(k) and detail.get(k + '_ko') else '')
+                                for k in ('see', 'implication', 'situation') if detail.get(k) or detail.get(k + '_ko'))
             img = ' '.join(f'<a href="/images/{r[k]}"><img src="/images/{r[k]}" width="160" title="{t}"></a>'
                            for k, t in (('image', '후처리'), ('image_raw', '원본')) if r.get(k))
             robot = ' '.join(str(ev[k]) for k in ('manufacturer', 'serial_number') if ev.get(k)) or '(없음)'

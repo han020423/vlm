@@ -1,4 +1,4 @@
-"""ACS 전송 형식 선택(scripts/event_forwarder --schema 1|2, 11/23)의 ROS 없는 단위 검사.
+"""ACS 전송 형식 선택(scripts/event_forwarder --schema 1|2|flat, 11/23)의 ROS 없는 단위 검사.
 
 5종 이벤트로 v1 결과가 345109c의 to_acs와, v2 결과가 948054b의 to_acs와 JSON 글자까지 같은지(git에서 그 커밋 코드를 꺼내 실행) 보고,
 git 기록이 없어도 돌아가는 고정값 검사와 outbox 재전송(형식을 바꿔 다시 켜도 같은 delivery_id)을 함께 본다.
@@ -76,10 +76,10 @@ class AcsSchemaTests(unittest.TestCase):
                 self.assertEqual(json.dumps(convert(event, identity), ensure_ascii=False), json.dumps(old(event, identity), ensure_ascii=False))
 
     def test_v1_same_as_345109c(self):
-        self.same_as('345109c', F.SCHEMAS[1])
+        self.same_as('345109c', F.SCHEMAS['1'])
 
     def test_v2_same_as_948054b(self):
-        self.same_as('948054b', F.SCHEMAS[2])
+        self.same_as('948054b', F.SCHEMAS['2'])
 
     def test_v1_fixed_values(self):
         events = self.events()
@@ -93,12 +93,54 @@ class AcsSchemaTests(unittest.TestCase):
             self.assertEqual(body, {**{k: v for k, v in event.items() if k not in ('time', 'image', 'image_raw')}, **IDENT, **photo})
         self.assertEqual([e['kind'] for e in events[:5]], ['blocked', 'still_blocked', 'cleared', 'blocked_detail', 'abnormal'])
 
+    def test_flat_same_15_keys_for_every_kind(self):
+        keys = ['schema_version', 'manufacturer', 'serial_number', 'kind', 'event_id', 'time', 'stamp_ns', 'delivery_id', 'see_ko',
+                'implication_ko', 'situation_ko', 'expected', 'target', 'image_png_b64', 'image_raw_png_b64']
+        got = {}
+        for event in self.events():
+            body = F.to_acs_flat(event, IDENT)
+            self.assertEqual(list(body), keys)
+            self.assertEqual((body['schema_version'], body['serial_number'], body['stamp_ns']), (1, 'HA-AMR-001', event['stamp_ns']))
+            self.assertEqual(body['time'], F.to_acs(event, IDENT)['time'])
+            got.setdefault(body['kind'], body)
+        post, raw = (base64.b64encode(b).decode() for b in (b'POST', b'RAW'))
+        ko = dict(see_ko=DETAIL['see_ko'], implication_ko=DETAIL['implication_ko'], situation_ko=DETAIL['situation_ko'], expected='stays')
+        none = dict.fromkeys(['see_ko', 'implication_ko', 'situation_ko', 'expected', 'target', 'image_png_b64', 'image_raw_png_b64'])
+        want = dict(blocked=dict(ko, event_id='path-30469711-12', target=dict(class_id='registered:kiosk', distance_m=.68),
+                                 image_png_b64=post, image_raw_png_b64=raw),
+                    still_blocked=dict(none, event_id='path-30469711-12'), cleared=dict(none, event_id='path-30469711-12'),
+                    blocked_detail=dict(none, **ko, event_id='path-30469711-12'),
+                    abnormal=dict(see_ko='옆으로 넘어진 의자', expected='stays', event_id='abn-30469711-1795408452603681694',
+                                  target=dict(class_id='obstacle', distance_m=1.77), image_png_b64=post, image_raw_png_b64=raw))
+        self.assertEqual(set(got), set(want))
+        for kind, values in want.items():
+            self.assertEqual({k: got[kind][k] for k in values}, values)
+
+    def test_flat_edge_values(self):
+        blocked, abnormal = self.events()[0], self.events()[4]
+        # 번역이 비면 같은 이름의 영어, 설명이 없으면 모두 null
+        body = F.to_acs_flat(dict(blocked, detail=dict(DETAIL, see_ko='', implication_ko=None)), IDENT)
+        self.assertEqual((body['see_ko'], body['implication_ko'], body['situation_ko']), ('Kiosk ahead', 'Kiosk blocks path', DETAIL['situation_ko']))
+        body = F.to_acs_flat(dict(blocked, detail=None), IDENT)
+        self.assertEqual([body[k] for k in ('see_ko', 'implication_ko', 'situation_ko', 'expected')], [None] * 4)
+        # 막힘 target: 거리 있는 것 중 가장 가까운 것(번호만 있는 물체·거리 없는 물체는 빼고), 없으면 null
+        far, near, unknown = dict(id='a', class_id='x', distance_m=.8), dict(id='b', class_id='y', distance_m=.39), dict(id='c', class_id='z')
+        self.assertEqual(F.to_acs_flat(dict(blocked, objects=[far, unknown, near]), IDENT)['target'], dict(class_id='y', distance_m=.39))
+        self.assertIsNone(F.to_acs_flat(dict(blocked, objects=[unknown]), IDENT)['target'])
+        # 이상 target: 4B 대상이 없으면 null, 거리를 모르면 distance_m만 null
+        self.assertIsNone(F.to_acs_flat(dict(abnormal, target=None), IDENT)['target'])
+        self.assertEqual(F.to_acs_flat(dict(abnormal, target=dict(class_id='person')), IDENT)['target'], dict(class_id='person', distance_m=None))
+        # 사진이 없거나 사진이 붙지 않는 종류면 null
+        self.assertIsNone(F.to_acs_flat(dict(blocked, image=None, image_raw=None), IDENT)['image_png_b64'])
+        self.assertIsNone(F.to_acs_flat(dict(self.events()[2], image=blocked['image']), IDENT)['image_png_b64'])
+
     def test_default_is_v2(self):
-        self.assertIs(F.SCHEMAS[2], F.to_acs)
+        self.assertIs(F.SCHEMAS['2'], F.to_acs)
         self.assertIs(F.Outbox(self.dir / 'o', 'x').convert, F.to_acs)
-        self.assertIs(F.Outbox(self.dir / 'o', 'x', schema=1).convert, F.to_acs_v1)
+        self.assertIs(F.Outbox(self.dir / 'o', 'x', schema='1').convert, F.to_acs_v1)
+        self.assertIs(F.Outbox(self.dir / 'o', 'x', schema='flat').convert, F.to_acs_flat)
         with self.assertRaises(KeyError):
-            F.Outbox(self.dir / 'o', 'x', schema=3)
+            F.Outbox(self.dir / 'o', 'x', schema='3')
 
     def test_outbox_keeps_delivery_id_across_retry_and_schema_change(self):
         bodies = []
@@ -110,7 +152,7 @@ class AcsSchemaTests(unittest.TestCase):
                     raise ConnectionError('꺼짐')
                 return 200
             box = F.Outbox(self.dir / 'outbox', 'x', send=send, min_wait_s=.01, max_wait_s=.02, identity=IDENT, schema=schema)
-            if schema == 1:
+            if schema == '1':
                 box.put({k: v for k, v in self.events()[0].items() if k != 'delivery_id'})
             stop, start = threading.Event(), len(bodies)
             t = threading.Thread(target=box.run, args=(stop,), kwargs=dict(idle_s=.01))
@@ -122,8 +164,8 @@ class AcsSchemaTests(unittest.TestCase):
             stop.set()
             t.join()
             return box
-        run(1, True, 3)  # v1로 보내다 계속 실패
-        waiting = run(2, False, 1)  # 노드를 다시 켜며 v2로 바꿈 → 쌓인 이벤트가 v2로 감
+        run('1', True, 3)  # v1로 보내다 계속 실패
+        waiting = run('2', False, 1)  # 노드를 다시 켜며 v2로 바꿈 → 쌓인 이벤트가 v2로 감
         self.assertEqual(waiting.pending(), [])
         self.assertTrue(all('image_png_b64' in b and 'detail' in b and b['schema_version'] == 1 for b in bodies[:-1]))
         self.assertEqual((bodies[-1]['schema_version'], bodies[-1]['image']['post_png_b64']), (2, base64.b64encode(b'POST').decode()))

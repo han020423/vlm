@@ -1,0 +1,20 @@
+{
+ "schema_version": 1,
+ "manufacturer": "HANA_AI",
+ "serial_number": "HA-AMR-001",
+ "kind": "blocked",
+ "event_id": "path-2872cc6d-2",
+ "time": "2026-11-23T13:53:34.452+09:00",
+ "stamp_ns": 1795409614295418085,
+ "delivery_id": "1795409614501893678",
+ "see_ko": null,
+ "implication_ko": null,
+ "situation_ko": null,
+ "expected": null,
+ "target": {
+  "class_id": "obstacle",
+  "distance_m": 0.39
+ },
+ "image_png_b64": "iVBORw0KGgoA…(base64 381124자)",
+ "image_raw_png_b64": "iVBORw0KGgoA…(base64 396968자)"
+}
