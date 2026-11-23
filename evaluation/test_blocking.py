@@ -86,5 +86,122 @@ class PathBlockEventTests(unittest.TestCase):
         self.assertEqual((later[0]['kind'], later[0]['detail']['see']), ('blocked_detail', 'tray'))
 
 
+class AmrRestartTests(unittest.TestCase):
+    """amr 재시작(11/23): block_id가 1부터 다시 시작해도 event_id가 안 겹치고, 예전 4B 답이 새 막힘에 안 붙음."""
+
+    def setUp(self):
+        self.ev = B.PathBlockEvents(run_id='r')
+        self.assertEqual(self.ev.on_session('s1'), [])  # 처음 받은 값은 재시작이 아님
+        self.assertEqual(self.ev.run_id, 'r')
+
+    def feed(self, *seq):
+        return [(e['kind'], e['event_id']) for t, state, bid, held in seq
+                for e in self.ev.on_block(dict(state=state, block_id=bid, held_s=held, stamp_ns=int(t * S)))]
+
+    def restart(self, session='s2'):
+        out = [(e['kind'], e['event_id']) for e in self.ev.on_session(session)]
+        self.new = self.ev.run_id
+        self.assertNotEqual(self.new, 'r')
+        return out
+
+    def answer(self, bid, last_t, see='box', **kw):
+        item = dict(block_id=bid, status='normal', answer=dict(see=see), stamps_ns=[int((last_t - b) * S) for b in (2, 1, 0)], **kw)
+        return [(e['kind'], e['event_id'], e['detail']['see']) for e in self.ev.on_situation(item)]
+
+    def test_ids_do_not_repeat(self):
+        self.assertEqual(self.feed((0, 'blocked', 1, 0), (5.1, 'blocked', 1, 5.1), (7, 'clear', 1, 0)),
+                         [('blocked', 'path-r-1'), ('cleared', 'path-r-1')])
+        self.assertEqual(self.restart(), [])  # 이미 풀린 막힘은 다시 cleared를 내지 않음
+        self.assertEqual(self.feed((20, 'blocked', 1, 0), (25.1, 'blocked', 1, 5.1), (27, 'clear', 1, 0)),
+                         [('blocked', f'path-{self.new}-1'), ('cleared', f'path-{self.new}-1')])
+
+    def test_same_number_restart_while_blocked(self):
+        """막힘 중 재시작, 번호도 같음(1→1): 예전 번호로 cleared, 새 막힘은 새 번호(번호가 줄지 않아도 알아챔)."""
+        self.feed((0, 'blocked', 1, 0), (5.1, 'blocked', 1, 5.1), (8, 'blocked', 1, 8))
+        self.assertEqual(self.restart(), [('cleared', 'path-r-1')])
+        self.assertIsNone(self.ev.active_block())  # 새 amr의 막힘 판정이 오기 전에는 없는 번호를 붙이지 않음
+        self.assertEqual(self.feed((20, 'caution', 1, 0), (21, 'blocked', 1, 0)), [])
+        self.assertEqual(self.ev.active_block(), f'path-{self.new}-1')
+        self.assertEqual(self.feed((26.1, 'blocked', 1, 5.1), (28, 'clear', 1, 0)),
+                         [('blocked', f'path-{self.new}-1'), ('cleared', f'path-{self.new}-1')])
+
+    def test_new_amr_block_before_status(self):
+        """새 amr의 막힘 판정이 실행 번호(1초마다)보다 먼저 옴: 이벤트 전(5초 안)이라 새 번호로 나가고 막힌 시간은 amr 값으로 잇는다."""
+        self.feed((0, 'blocked', 1, 0), (2, 'blocked', 1, 2))  # 5초가 안 돼 안 보낸 막힘
+        self.feed((20, 'caution', 1, 0), (21, 'blocked', 1, 0), (21.8, 'blocked', 1, .8))
+        self.assertEqual(self.restart(), [])
+        out = self.ev.on_block(dict(state='blocked', block_id=1, held_s=5.1, stamp_ns=int(26.1 * S)))
+        self.assertEqual([(e['kind'], e['event_id'], e['blocked_s']) for e in out], [('blocked', f'path-{self.new}-1', 5.1)])
+        self.assertEqual(self.answer(1, 21.2), [('blocked_detail', f'path-{self.new}-1', 'box')])
+
+    def test_late_old_answer_goes_to_old_id(self):
+        """막힘 중 재시작 뒤 늦게 온 예전 답: 사진이 새 막힘보다 앞서므로 예전 번호로, 새 막힘에는 안 붙음."""
+        self.feed((0, 'blocked', 1, 0), (5.1, 'blocked', 1, 5.1))
+        self.restart()
+        self.feed((20, 'blocked', 1, 0), (25.1, 'blocked', 1, 5.1))
+        self.assertEqual(self.answer(1, 4., 'old'), [('blocked_detail', 'path-r-1', 'old')])
+        self.assertEqual(self.answer(1, 4., 'old'), [])  # 한 번만
+        self.assertEqual(self.answer(1, 21., 'new'), [('blocked_detail', f'path-{self.new}-1', 'new')])
+
+    def test_late_old_answer_before_new_block(self):
+        """예전 답이 새 막힘보다 먼저 옴: 예전 번호로만 가고, 같은 번호의 새 blocked 설명으로 쓰이지 않음."""
+        self.feed((0, 'blocked', 1, 0), (5.1, 'blocked', 1, 5.1))
+        self.restart()
+        self.assertEqual(self.answer(1, 4., 'old'), [('blocked_detail', 'path-r-1', 'old')])
+        out = self.ev.on_block(dict(state='blocked', block_id=1, held_s=5.1, stamp_ns=int(25.1 * S)))
+        self.assertEqual((out[0]['event_id'], out[0]['detail']), (f'path-{self.new}-1', None))
+
+    def test_old_answer_of_unsent_block_is_dropped(self):
+        self.feed((0, 'blocked', 1, 0), (2, 'blocked', 1, 2))  # 5초가 안 돼 안 보낸 막힘
+        self.restart()
+        self.assertEqual(self.answer(1, 2., 'old'), [])
+        out = self.ev.on_block(dict(state='blocked', block_id=1, held_s=5.1, stamp_ns=int(25.1 * S)))
+        self.assertIsNone(out[0]['detail'])
+
+    def test_answer_stored_before_restart_not_used(self):
+        self.feed((0, 'blocked', 1, 0))
+        self.answer(1, 1., 'old')  # blocked 전에 온 답(보관)
+        self.restart()
+        out = self.ev.on_block(dict(state='blocked', block_id=1, held_s=5.1, stamp_ns=int(25.1 * S)))
+        self.assertIsNone(out[0]['detail'])
+
+    def test_new_answer_before_blocked_is_used(self):
+        self.feed((0, 'blocked', 1, 0), (5.1, 'blocked', 1, 5.1))
+        self.restart()
+        self.feed((20, 'blocked', 1, 0))
+        self.assertEqual(self.answer(1, 20.3, 'new'), [])
+        out = self.ev.on_block(dict(state='blocked', block_id=1, held_s=5.1, stamp_ns=int(25.1 * S)))
+        self.assertEqual(out[0]['detail']['see'], 'new')
+
+    def test_ambiguous_or_unknown_answer_is_not_attached(self):
+        self.feed((0, 'blocked', 1, 0), (5.1, 'blocked', 1, 5.1))
+        self.restart()
+        self.feed((20, 'blocked', 1, 0), (25.1, 'blocked', 1, 5.1))
+        self.assertEqual(self.answer(1, 19.5, '?'), [])  # 새 막힘 직전 사진 + 예전 답도 아직: 구별 못 함
+        self.assertEqual(self.ev.on_situation(dict(block_id=1, status='normal', answer=dict(see='?'))), [])  # 사진 시각 없음
+        self.assertEqual(self.answer(9, 21., '?'), [])  # 두 실행 모두 본 적 없는 번호
+        self.assertEqual(self.answer(1, 4., 'old')[0][1], 'path-r-1')
+        self.assertEqual(self.answer(1, 19.5, 'new')[0][1], f'path-{self.new}-1')  # 예전 답이 이미 왔으면 새 막힘 것
+
+    def test_two_restarts(self):
+        self.feed((0, 'blocked', 1, 0), (5.1, 'blocked', 1, 5.1))
+        self.restart()
+        middle = self.new
+        self.feed((20, 'blocked', 1, 0), (25.1, 'blocked', 1, 5.1))
+        self.assertEqual(self.restart('s3'), [('cleared', f'path-{middle}-1')])
+        self.feed((40, 'blocked', 1, 0), (45.1, 'blocked', 1, 5.1))
+        self.assertEqual(len({'r', middle, self.new}), 3)
+        self.assertEqual([self.answer(1, t)[0][1] for t in (41., 21., 4.)], [f'path-{self.new}-1', f'path-{middle}-1', 'path-r-1'])
+
+    def test_no_or_repeated_session_keeps_number(self):
+        for session in ('', None, 's1', 's1'):
+            self.assertEqual(self.ev.on_session(session), [])
+        self.assertEqual(self.ev.run_id, 'r')
+        self.restart()
+        for session in ('s1', 's2', 's1', 's2'):  # amr 두 개가 번갈아 와도 번호는 한 번만 바뀜
+            self.ev.on_session(session)
+        self.assertEqual(self.ev.run_id, self.new)
+
+
 if __name__ == '__main__':
     unittest.main()

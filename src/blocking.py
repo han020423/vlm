@@ -2,7 +2,12 @@
 
 예전 Jetson 물체 상자 방식 막힘(D, BlockTracker·jetson_block.py)은 11/16 지웠다(git 053b72b까지 있음).
 """
+from collections import deque
 import math
+import uuid
+
+# 4B가 본 마지막 사진이 그 막힘이 BLOCKED가 된 때보다 이만큼 앞설 수 있다(사진 전송 간격·막힘 판정 지연 여유)
+ANSWER_SLOP_NS = 1_000_000_000
 
 
 class PathBlockEvents:
@@ -13,34 +18,80 @@ class PathBlockEvents:
     cleared: 이벤트를 보낸 구간이 끝나면(CLEAR 또는 번호가 바뀜). blocked_detail: 그 구간 4B 답(설명용).
     11/23: blocked를 설명 없이 보낸 구간은 끝난 뒤에 4B 답이 와도 blocked_detail로 보낸다(blocked → cleared → blocked_detail 가능).
     Jetson은 BLOCKED가 된 순간의 사진으로 묻지만 답이 3~7초 걸려, 짧은 막힘은 답보다 cleared가 먼저 났다(11/23 종합 시험 8건 중 3건).
+    amr 재시작(11/23): amr을 다시 켜면 block_id가 1부터 다시 시작해 event_id가 겹치므로, on_session이 amr 실행 번호(session)가 바뀐 것을 알면
+    번호 앞머리(run_id)를 새로 한다. 보낸 막힘이 있으면 예전 번호로 cleared를 내고, 예전 실행의 4B 답은 사진 시각으로 가려 예전 번호로 보낸다.
     item: dict(state 'clear'|'caution'|'blocked', block_id, held_s, stamp_ns, 그 밖 amr 값·설명)."""
 
     def __init__(self, event_s=5., repeat_s=30., run_id=None):
-        import uuid
         self.event_s, self.repeat_s = float(event_s), float(repeat_s)
-        # amr을 다시 켜면 block_id가 1부터 다시 시작하므로 IPC 실행마다 다른 앞머리를 붙인다.
-        self.run_id = run_id or uuid.uuid4().hex[:8]
+        # amr을 다시 켜면 block_id가 1부터 다시 시작하므로 IPC 실행마다, amr 실행마다(on_session) 다른 앞머리를 붙인다.
+        self.runs = [self._new_run(run_id)]  # 최근 3개, 마지막이 지금 실행
+        self.sessions = deque(maxlen=20)     # 본 amr 실행 번호
         self.cur = None       # 지금 구간: block_id, 처음 시각, BLOCKED 시작 시각, 보냄 여부·시각, 마지막 시각
         self.answers = {}     # event_id → 4B 답(막힘 이벤트 전에 온 것)
         self.waiting = {}     # event_id → 설명 없이 blocked를 보내고 끝난 구간(4B 답을 기다림), 최근 max_waiting개
         self.max_waiting = 20
         self.latest = None    # 최신 상태(화면용)
 
-    def event_id(self, block_id):
-        return f'path-{self.run_id}-{block_id}'
+    @staticmethod
+    def _new_run(run_id=None):
+        # first: block_id → 처음 BLOCKED가 된 시각 ns(amr 시계), answered: 4B 답이 온 block_id
+        return dict(run_id=run_id or uuid.uuid4().hex[:8], first={}, answered=set())
+
+    @property
+    def run_id(self):
+        return self.runs[-1]['run_id']
+
+    def event_id(self, block_id, run=None):
+        return f"path-{(run or self.runs[-1])['run_id']}-{block_id}"
+
+    def on_session(self, session):
+        """amr 실행 번호(/amr/vision/status hardware_id, amr을 켤 때마다 새 값). 처음 보는 값으로 바뀌면 amr 재시작.
+        반환: 보낼 이벤트(재시작 전에 보낸 막힘이 안 끝났으면 예전 번호의 cleared). 못 받으면 예전과 같이 동작한다."""
+        if not session or session in self.sessions:  # 이미 본 값이면 무시(amr 두 개가 번갈아 와도 번호가 계속 바뀌지 않게)
+            return []
+        first = not self.sessions
+        self.sessions.append(session)
+        if first:
+            return []
+        out = self._end(self.latest)
+        self.latest = None
+        self.runs = self.runs[-2:] + [self._new_run()]
+        return out
+
+    def _end(self, item):
+        """지금 구간을 끝낸다. 반환: 이벤트를 보낸 구간이면 [cleared]."""
+        cur, self.cur = self.cur, None
+        if cur is None or not cur['sent']:
+            return []
+        if not cur['described']:
+            self.waiting[self.event_id(cur['block_id'])] = True
+            while len(self.waiting) > self.max_waiting:
+                self.waiting.pop(next(iter(self.waiting)))
+        return [self._event('cleared', cur['block_id'], item, blocked_s=round(cur['last'] - cur['blocked_since0'], 1))]
+
+    def _answer_run(self, bid, item):
+        """4B 답이 어느 amr 실행의 막힘 것인지(답에는 block_id만 있다). 재시작이 없었으면 지금 실행. 구별할 수 없으면 None.
+        Jetson은 그 구간이 BLOCKED가 된 뒤에 묻고 그때 가장 새 사진을 쓰므로, 마지막 사진 시각을 구간의 첫 BLOCKED 시각과 비교한다."""
+        if len(self.runs) == 1:
+            return self.runs[0]
+        last = (item.get('stamps_ns') or [None])[-1]
+        if last is None:
+            return None
+        found = [r for r in reversed(self.runs) if bid in r['first'] and r['first'][bid] - ANSWER_SLOP_NS <= last]
+        if not found:
+            return None
+        start = found[0]['first'][bid]
+        if last < start and any(bid not in r['answered'] and r['first'][bid] < start - ANSWER_SLOP_NS for r in found[1:]):
+            return None  # 막힘 직전 사진인데 예전 실행의 같은 번호도 답을 아직 못 받음: 어느 쪽인지 모름
+        return found[0]
 
     def on_block(self, item):
         """반환: 보낼 이벤트 dict 목록."""
         self.latest = item
         out, t, bid = [], item['stamp_ns'] / 1e9, item['block_id']
         if self.cur is not None and (item['state'] == 'clear' or bid != self.cur['block_id']):
-            if self.cur['sent']:
-                out.append(self._event('cleared', self.cur['block_id'], item, blocked_s=round(self.cur['last'] - self.cur['blocked_since0'], 1)))
-                if not self.cur['described']:
-                    self.waiting[self.event_id(self.cur['block_id'])] = True
-                    while len(self.waiting) > self.max_waiting:
-                        self.waiting.pop(next(iter(self.waiting)))
-            self.cur = None
+            out += self._end(item)
         if item['state'] == 'clear' or not bid:
             return out
         if self.cur is None:
@@ -54,6 +105,10 @@ class PathBlockEvents:
             cur['blocked_since'] = t - float(item.get('held_s') or 0.)  # amr이 센 BLOCKED 시간(앞 메시지를 놓쳐도 맞게)
             if cur['blocked_since0'] is None:
                 cur['blocked_since0'] = cur['blocked_since']
+                first = self.runs[-1]['first']
+                first.setdefault(bid, int(item['stamp_ns'] - float(item.get('held_s') or 0.) * 1e9))
+                while len(first) > 50:
+                    first.pop(next(iter(first)))
         held = t - cur['blocked_since']
         if not cur['sent'] and held >= self.event_s:
             cur['sent'], cur['sent_at'] = True, t
@@ -76,15 +131,22 @@ class PathBlockEvents:
         bid = item.get('block_id')
         if bid is None:
             return []
-        eid = self.event_id(bid)
+        run = self._answer_run(bid, item)
+        if run is None:
+            return []
+        run['answered'].add(bid)
+        eid = self.event_id(bid, run)
         answer = dict(item.get('answer') or {}, status=item.get('status'))
-        if (self.cur is not None and self.cur['block_id'] == bid and self.cur['sent']) or eid in self.waiting:
-            # 진행 중인 구간이거나, 설명 없이 blocked를 보내고 끝난 구간(cleared 뒤에 설명이 감)
-            if self.cur is not None and self.cur['block_id'] == bid:
+        current = run is self.runs[-1] and self.cur is not None and self.cur['block_id'] == bid  # 진행 중인 구간의 답
+        if (current and self.cur['sent']) or eid in self.waiting:
+            # 진행 중인 구간이거나, 설명 없이 blocked를 보내고 끝난 구간(cleared 뒤에 설명이 감, amr 재시작 전 구간이면 예전 번호로 감)
+            if current:
                 self.cur['described'] = True
             self.waiting.pop(eid, None)
             return [dict(schema_version=1, kind='blocked_detail', source='amr_path_block', event_id=eid, block_id=bid,
                          stamp_ns=(item.get('stamps_ns') or [None])[-1], source_id=item.get('source_id'), detail=_detail(answer))]
+        if run is not self.runs[-1]:
+            return []  # 재시작 전 구간인데 blocked를 안 보냈거나 설명이 이미 감
         self.answers[eid] = answer
         while len(self.answers) > 20:
             self.answers.pop(next(iter(self.answers)))

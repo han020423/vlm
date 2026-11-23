@@ -995,6 +995,13 @@ class Link:
                                 fields.update(level=int.from_bytes(s.level, 'little') if isinstance(s.level, bytes) else int(s.level), message=s.message)
                                 with self.lock:
                                     self.amr_status = (time.monotonic(), fields)
+                                # amr을 다시 켜면 block_id가 1부터 다시 시작한다(11/23): 실행 번호가 바뀌면 막힘 event_id 앞머리도 새로.
+                                before = blocks.run_id
+                                ended = blocks.on_session(s.hardware_id)
+                                if blocks.run_id != before:
+                                    print(f'amr 재시작: 막힘 번호 path-{before}-* → path-{blocks.run_id}-*', flush=True)
+                                for ev in ended:
+                                    emit_block(ev)
                     node.create_subscription(DiagnosticArray, self.config['network'].get('amr_status_topic', '/amr/vision/status'),
                                              self.guarded('amr_status', on_amr_status), 5)
                     # amr 벽(Detection3DArray, 광학 좌표 3D 상자, detections 바로 다음 같은 stamp)을 박스와 함께 중계한다.
