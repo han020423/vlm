@@ -6,8 +6,9 @@ from collections import deque
 import math
 import uuid
 
-# 4B가 본 마지막 사진이 그 막힘이 BLOCKED가 된 때보다 이만큼 앞설 수 있다(사진 전송 간격·막힘 판정 지연 여유)
+# 예전 Jetson(답에 block_since_ns가 없음): 4B가 본 마지막 사진이 그 막힘이 BLOCKED가 된 때보다 이만큼 앞설 수 있다(전송 간격·판정 지연 여유)
 ANSWER_SLOP_NS = 1_000_000_000
+HELD_SLOP_NS = 20_000_000  # item held_s는 0.01초로 반올림돼 있다(path_block_item)
 
 
 class PathBlockEvents:
@@ -17,9 +18,11 @@ class PathBlockEvents:
     blocked: BLOCKED가 event_s 이어지면 구간마다 1번(ACS용, 지나가는 사람 1초 막힘은 거름). still_blocked: 그 뒤 BLOCKED 중 repeat_s마다.
     cleared: 이벤트를 보낸 구간이 끝나면(CLEAR 또는 번호가 바뀜). blocked_detail: 그 구간 4B 답(설명용).
     11/23: blocked를 설명 없이 보낸 구간은 끝난 뒤에 4B 답이 와도 blocked_detail로 보낸다(blocked → cleared → blocked_detail 가능).
-    Jetson은 BLOCKED가 된 순간의 사진으로 묻지만 답이 3~7초 걸려, 짧은 막힘은 답보다 cleared가 먼저 났다(11/23 종합 시험 8건 중 3건).
+    Jetson은 BLOCKED가 된 순간의 사진을 잡아 두고 묻지만(11/23, jetson_situation.BlockQuestions) 차례를 기다리고 답이 3~7초 걸려,
+    짧은 막힘은 답보다 cleared가 먼저 났다(11/23 종합 시험 8건 중 3건).
     amr 재시작(11/23): amr을 다시 켜면 block_id가 1부터 다시 시작해 event_id가 겹치므로, on_session이 amr 실행 번호(session)가 바뀐 것을 알면
-    번호 앞머리(run_id)를 새로 한다. 보낸 막힘이 있으면 예전 번호로 cleared를 내고, 예전 실행의 4B 답은 사진 시각으로 가려 예전 번호로 보낸다.
+    번호 앞머리(run_id)를 새로 한다. 보낸 막힘이 있으면 예전 번호로 cleared를 내고, 예전 실행의 4B 답은 예전 번호로 보낸다.
+    4B 답이 어느 막힘의 것인지는 답의 block_stamp_ns(Jetson이 질문을 예약한 막힘 판정 메시지의 stamp)가 든 구간(segments)으로 찾는다.
     item: dict(state 'clear'|'caution'|'blocked', block_id, held_s, stamp_ns, 그 밖 amr 값·설명)."""
 
     def __init__(self, event_s=5., repeat_s=30., run_id=None):
@@ -27,6 +30,7 @@ class PathBlockEvents:
         # amr을 다시 켜면 block_id가 1부터 다시 시작하므로 IPC 실행마다, amr 실행마다(on_session) 다른 앞머리를 붙인다.
         self.runs = [self._new_run(run_id)]  # 최근 3개, 마지막이 지금 실행
         self.sessions = deque(maxlen=20)     # 본 amr 실행 번호
+        self.segments = deque(maxlen=50)     # BLOCKED가 된 최근 구간: block_id, run, start·end(그 구간 판정 stamp 범위 ns)
         self.cur = None       # 지금 구간: block_id, 처음 시각, BLOCKED 시작 시각, 보냄 여부·시각, 마지막 시각
         self.answers = {}     # event_id → 4B 답(막힘 이벤트 전에 온 것)
         self.waiting = {}     # event_id → 설명 없이 blocked를 보내고 끝난 구간(4B 답을 기다림), 최근 max_waiting개
@@ -72,7 +76,12 @@ class PathBlockEvents:
 
     def _answer_run(self, bid, item):
         """4B 답이 어느 amr 실행의 막힘 것인지(답에는 block_id만 있다). 재시작이 없었으면 지금 실행. 구별할 수 없으면 None.
-        Jetson은 그 구간이 BLOCKED가 된 뒤에 묻고 그때 가장 새 사진을 쓰므로, 마지막 사진 시각을 구간의 첫 BLOCKED 시각과 비교한다."""
+        답에 block_stamp_ns(11/23, Jetson이 질문을 예약한 판정 메시지의 stamp)가 있으면 같은 번호이고 그 stamp가 든 구간을 찾는다(없으면 None).
+        IPC는 판정을 header까지 그대로 중계하므로 Jetson이 본 메시지는 모두 IPC도 본 것이고, 처음 본 BLOCKED 메시지가 서로 달라도 구간 안에 든다.
+        block_stamp_ns가 없는 예전 Jetson은 BLOCKED 뒤 가장 새 사진으로 물으므로 마지막 사진 시각으로 가린다."""
+        tag = item.get('block_stamp_ns')
+        if tag is not None:
+            return next((s['run'] for s in reversed(self.segments) if s['block_id'] == bid and s['start'] <= tag <= s['end']), None)
         if len(self.runs) == 1:
             return self.runs[0]
         last = (item.get('stamps_ns') or [None])[-1]
@@ -95,9 +104,17 @@ class PathBlockEvents:
         if item['state'] == 'clear' or not bid:
             return out
         if self.cur is None:
-            self.cur = dict(block_id=bid, blocked_since=None, blocked_since0=None, sent=False, sent_at=None, last=t, described=False)
+            self.cur = dict(block_id=bid, blocked_since=None, blocked_since0=None, sent=False, sent_at=None, last=t, described=False,
+                            segment=None)
         cur = self.cur
         cur['last'] = t
+        if cur['segment'] is None and item['state'] == 'blocked':
+            # 시작은 BLOCKED가 된 시각까지 늘린다: amr 재시작을 실행 번호로 알기 전에 온 새 막힘의 판정도 새 구간에 들게
+            start = item['stamp_ns'] - int(float(item.get('held_s') or 0.) * 1e9) - HELD_SLOP_NS
+            cur['segment'] = dict(block_id=bid, run=self.runs[-1], start=start, end=item['stamp_ns'])
+            self.segments.append(cur['segment'])
+        elif cur['segment'] is not None:
+            cur['segment']['end'] = item['stamp_ns']
         if item['state'] != 'blocked':
             cur['blocked_since'] = None  # 주의로 내려가면 막힘 시간을 다시 센다
             return out

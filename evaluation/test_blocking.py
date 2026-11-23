@@ -183,6 +183,62 @@ class AmrRestartTests(unittest.TestCase):
         self.assertEqual(self.answer(1, 4., 'old')[0][1], 'path-r-1')
         self.assertEqual(self.answer(1, 19.5, 'new')[0][1], f'path-{self.new}-1')  # 예전 답이 이미 왔으면 새 막힘 것
 
+    def test_block_moment_answers(self):
+        """막힌 순간 사진(11/23): 마지막 사진이 BLOCKED 시각 근처(앞일 수도 있음)여도 막힘 신호 시각(block_stamp_ns)으로 정확히 가린다."""
+        def moment(bid, stamp, last_t, see):
+            return self.answer(bid, last_t, see, block_stamp_ns=int(stamp * S), photo_moment='block')
+        self.feed((0, 'blocked', 1, 0), (5.1, 'blocked', 1, 5.1))
+        self.restart()
+        self.feed((20, 'blocked', 1, 0), (25.1, 'blocked', 1, 5.1))
+        # 새 막힘 직전 0.4초 사진 + 예전 같은 번호의 답이 아직 안 옴: 정상 답을 버리지 않음
+        self.assertEqual(moment(1, 20., 19.6, 'new'), [('blocked_detail', f'path-{self.new}-1', 'new')])
+        self.assertEqual(moment(1, 0., -.4, 'old'), [('blocked_detail', 'path-r-1', 'old')])  # 늦게 온 예전 답은 예전 번호
+
+    def test_tag_from_other_message_of_the_block(self):
+        """Jetson이 처음 본 BLOCKED 메시지가 IPC의 첫 메시지와 다른 경우(신호를 놓침): 그 구간 안이면 그 막힘, 밖이면 붙이지 않음."""
+        self.feed((0, 'blocked', 1, 0), (5.1, 'blocked', 1, 5.1))
+        self.restart()
+        self.feed((20, 'blocked', 1, 0), (20.2, 'blocked', 1, .2), (25.1, 'blocked', 1, 5.1))
+        self.assertEqual(self.answer(1, 20.1, 'new', block_stamp_ns=int(20.2 * S)), [('blocked_detail', f'path-{self.new}-1', 'new')])
+        # 예전 막힘을 재시작 뒤에 최신 사진으로 물은 경우(사진을 못 잡음): 사진은 새 막힘 뒤지만 예전 막힘의 답
+        self.assertEqual(self.answer(1, 26., 'old', block_stamp_ns=int(.4 * S), photo_moment='now'), [('blocked_detail', 'path-r-1', 'old')])
+        for bid, t in ((9, 20.), (1, 12.), (1, 30.)):  # 본 적 없는 번호, 두 구간 사이, 구간 뒤
+            self.assertEqual(self.answer(bid, 26., '?', block_stamp_ns=int(t * S)), [])
+
+    def test_tag_seen_before_restart_was_known(self):
+        """새 amr의 BLOCKED 신호가 실행 번호(status)보다 먼저 옴: 그 신호로 예약한 답도 새 막힘에 붙는다(held_s로 구간 시작을 되짚음)."""
+        self.feed((0, 'blocked', 1, 0), (5.1, 'blocked', 1, 5.1), (20, 'caution', 1, 0), (21, 'blocked', 1, 0), (21.4, 'blocked', 1, .4))
+        self.assertEqual(self.restart(), [('cleared', 'path-r-1')])
+        self.feed((21.6, 'blocked', 1, .6), (26.1, 'blocked', 1, 5.1))
+        self.assertEqual(self.answer(1, 20.9, 'new', block_stamp_ns=21 * S), [('blocked_detail', f'path-{self.new}-1', 'new')])
+        self.assertEqual(self.answer(1, .2, 'old', block_stamp_ns=0), [('blocked_detail', 'path-r-1', 'old')])
+
+    def test_tag_flicker_and_many_restarts(self):
+        self.feed((0, 'blocked', 1, 0), (2, 'caution', 1, 0), (4, 'blocked', 1, 0), (9.1, 'blocked', 1, 5.1))  # 깜빡임: 같은 구간
+        ids = []
+        for n in range(2, 7):  # 재시작 5번
+            self.restart(f's{n}')
+            ids.append(self.new)
+        self.assertEqual(self.answer(1, .2, 'old', block_stamp_ns=0), [('blocked_detail', 'path-r-1', 'old')])  # 첫 BLOCKED 신호로 예약한 답
+
+    def test_tag_without_restart(self):
+        ev = B.PathBlockEvents(run_id='r')  # 실행 번호를 못 받아도 같은 규칙
+        item = lambda t, bid, held: dict(state='blocked', block_id=bid, held_s=held, stamp_ns=int(t * S))
+        for t, bid, held in ((0, 1, 0), (5.1, 1, 5.1), (6, 2, 0), (11.1, 2, 5.1)):  # 연속 막힘
+            ev.on_block(item(t, bid, held))
+        def answer(bid, t):
+            return [e['event_id'] for e in ev.on_situation(dict(block_id=bid, status='normal', answer=dict(see='x'), stamps_ns=[1], block_stamp_ns=int(t * S)))]
+        self.assertEqual((answer(2, 6), answer(1, 0), answer(2, 0)), (['path-r-2'], ['path-r-1'], []))
+
+    def test_block_moment_before_blocked_event(self):
+        """재시작 뒤 blocked(5초)보다 먼저 온 새 막힘의 답은 그 blocked 설명이 된다."""
+        self.feed((0, 'blocked', 1, 0), (5.1, 'blocked', 1, 5.1))
+        self.restart()
+        self.feed((20, 'blocked', 1, 0))
+        self.assertEqual(self.answer(1, 19.7, 'new', block_stamp_ns=20 * S), [])
+        out = self.ev.on_block(dict(state='blocked', block_id=1, held_s=5.1, stamp_ns=int(25.1 * S)))
+        self.assertEqual((out[0]['event_id'], out[0]['detail']['see']), (f'path-{self.new}-1', 'new'))
+
     def test_two_restarts(self):
         self.feed((0, 'blocked', 1, 0), (5.1, 'blocked', 1, 5.1))
         self.restart()

@@ -58,6 +58,152 @@ class FrameTests(unittest.TestCase):
         self.assertIsNone(choose_frames(frames, set(), 104.0))
 
 
+class BlockQuestionTests(unittest.TestCase):
+    """막힘 질문(11/23): 4B가 바빠 늦게 물어도 막힌 순간 사진, 부족하면 최신 사진, 연속 막힘, 재시작."""
+    S = 1_000_000_000
+
+    def setUp(self):
+        from scripts.jetson_situation import BlockQuestions
+        self.q = BlockQuestions()
+        self.frames, self.pngs, self.objects = [], {}, {}
+
+    def image(self, t, now=None, objects=True):
+        """t초에 찍은 사진(0.2초 뒤 받음). 4초 지난 사진은 노드처럼 지운다."""
+        now = t + .2 if now is None else now
+        key = f'c:{t:.1f}'
+        self.frames.append((int(round(t * self.S)), now, key))
+        self.pngs[key] = f'png{t:.1f}'
+        if objects:
+            self.objects[key] = [dict(id=key)]
+        self.q.on_image(self.frames[-1], self.pngs[key])
+        while self.frames and now - self.frames[0][1] > 4:
+            self.pngs.pop(self.frames.pop(0)[2], None)
+        self.update(now)
+
+    def update(self, now):
+        self.q.update(now, self.frames[-1][0] if self.frames else 0, self.objects, [(1, ['n'])], dict(camera_k=[1]))
+
+    def block(self, bid, since, now=None, blocked=True, held=0.):
+        stamp = since + held
+        return self.q.on_block(bid, blocked, int(round(stamp * self.S)), held, stamp + .2 if now is None else now, self.frames, self.pngs)
+
+    def images(self, a, b, **kw):
+        for n in range(round((b - a) / .2) + 1):
+            self.image(round(a + n * .2, 1), **kw)
+
+    def test_late_question_uses_block_moment(self):
+        self.images(0, 10)
+        self.assertTrue(self.block(4, 10.))
+        self.update(10.2)
+        self.images(10.2, 16)  # 4B가 6초 동안 바쁨: 노드의 사진은 4초가 지나 지워짐
+        self.assertNotIn('c:10.0', self.pngs)
+        cap = self.q.turn()
+        self.assertEqual([p[2] for p in cap['picks']], ['c:8.0', 'c:9.0', 'c:10.0'])
+        self.assertEqual([cap['pngs'][p[2]] for p in cap['picks']], ['png8.0', 'png9.0', 'png10.0'])
+        self.assertEqual((cap['objects'], cap['floor'], cap['named']), ([dict(id='c:10.0')], dict(camera_k=[1]), [(1, ['n'])]))
+        self.assertFalse(self.block(4, 10., held=1.8))  # 같은 막힘은 한 번만
+        self.assertEqual(cap['tag_ns'], 10 * self.S)
+        self.q.asked_question(cap)
+        self.assertIsNone(self.q.turn())
+
+    def test_waits_for_objects_of_nearest_frame(self):
+        self.images(0, 9.8)
+        self.image(10., objects=False)
+        self.block(1, 10.)
+        self.update(10.3)
+        self.assertFalse(self.q.turn()['done'])  # 가장 가까운 장의 물체 결과를 기다림(차례를 미룸)
+        self.objects['c:10.0'] = [dict(id='late')]
+        self.update(10.5)
+        self.assertEqual((self.q.turn()['done'], self.q.turn()['objects']), (True, [dict(id='late')]))
+
+    def test_objects_never_come(self):
+        self.images(0, 10, objects=False)
+        self.objects['c:9.8'] = [dict(id='near')]
+        self.block(1, 10.)
+        self.update(11.1)
+        self.assertFalse(self.q.turn()['done'])
+        self.update(11.21)  # 1초 기다린 뒤: 범위 안에서 물체 결과가 있는 장
+        self.assertEqual([p[2] for p in self.q.turn()['picks']][-1], 'c:9.8')
+        self.q.asked_question(self.q.turn())
+        self.q.asked_question()
+        self.objects.clear()
+        self.images(10.2, 20, objects=False)
+        self.block(2, 20.)
+        self.update(21.3)
+        cap = self.q.turn()
+        self.assertEqual(([p[2] for p in cap['picks']], cap['objects']), (['c:18.0', 'c:19.0', 'c:20.0'], None))  # 사진만
+
+    def test_image_arrives_after_block_message(self):
+        self.images(0, 9.6)
+        self.block(1, 10., now=10.05)
+        self.update(10.05)
+        self.assertFalse(self.q.turn()['done'])
+        self.images(9.8, 10.2)
+        self.assertEqual([p[2] for p in self.q.turn()['picks']], ['c:8.0', 'c:9.0', 'c:10.0'])
+
+    def test_not_enough_photos_falls_back(self):
+        self.images(9., 10.)  # 시작 직후: 앞 두 장이 없음
+        self.block(1, 10.)
+        self.update(11.3)
+        cap = self.q.turn()
+        self.assertEqual((cap['done'], cap['picks'], cap['pngs']), (True, None, {}))
+        self.images(10.2, 20.)
+        self.block(2, 12., held=8.)  # 막힘 중간에 연결돼 막힌 순간 사진이 이미 없음(held_s가 김)
+        self.update(21.3)
+        self.q.asked_question(cap)
+        self.q.asked_question()
+        self.assertIsNone(self.q.turn()['picks'])
+
+    def test_blocks_in_a_row_keep_each_moment(self):
+        self.images(0, 10)
+        self.block(1, 10.)
+        self.update(10.2)
+        self.images(10.2, 13)
+        self.block(2, 13.)
+        self.update(13.2)
+        self.images(13.2, 20)
+        first = self.q.turn()
+        self.assertEqual((first['block_id'], first['picks'][-1][2]), (1, 'c:10.0'))
+        self.q.asked_question(first)
+        self.assertIsNone(self.q.turn())  # 막힘 질문을 연달아 하지 않음: 다음은 지금 장면
+        self.q.asked_question()
+        second = self.q.turn()
+        self.assertEqual((second['block_id'], second['picks'][-1][2]), (2, 'c:13.0'))
+
+    def test_queue_limit_and_age(self):
+        self.images(0, 10)
+        for bid in (1, 2, 3):
+            self.block(bid, 10.)
+        self.assertEqual(([c['block_id'] for c in self.q.items], self.q.dropped), ([2, 3], 1))
+        self.update(41.)
+        self.assertEqual((len(self.q.items), self.q.dropped), (0, 3))
+
+    def test_amr_restart(self):
+        self.images(0, 10)
+        self.block(3, 10.)
+        self.assertFalse(self.block(0, 12., blocked=False))  # 새 amr: CLEAR, 번호 0
+        self.images(10.2, 20)
+        self.assertTrue(self.block(3, 20.))  # 같은 번호라도 다시 잡음(예전 것과 since로 구별)
+        self.update(20.2)
+        self.assertEqual([(c['block_id'], c['tag_ns']) for c in self.q.items], [(3, 10 * self.S), (3, 20 * self.S)])
+        self.assertFalse(self.block(0, 22.))  # 번호 0은 구간 아님
+
+    def feed(self, *seq):
+        """(stamp, block_id, blocked, held_s) 판정을 넣어 새로 물은 (번호, stamp) 목록."""
+        return [(bid, t) for t, bid, blocked, held in seq if self.q.on_block(bid, blocked, int(round(t * self.S)), held, t + .2, [], {})]
+
+    def test_same_number_restart_is_asked_again(self):
+        """1→1 재시작(CLEAR·0 없이 바로 1): 판정이 끊긴 뒤 시작 시각이 다르면 새 막힘."""
+        self.assertEqual(self.feed((10, 1, True, 0), (10.2, 1, True, .2)), [(1, 10)])
+        self.assertEqual(self.feed((16, 1, False, 0), (17, 1, True, 0), (17.2, 1, True, .2)), [(1, 17)])
+        self.assertEqual(self.feed((23, 1, True, .1)), [(1, 23)])  # 또 재시작, 첫 판정부터 BLOCKED
+
+    def test_flicker_or_short_stall_is_not_asked_again(self):
+        seq = [(10, 1, True, 0)] + [(10.2 + n * .2, 1, n % 10 < 5, n % 5 * .2) for n in range(40)]  # 한 막힘 안 깜빡임
+        self.assertEqual(self.feed(*seq), [(1, 10)])
+        self.assertEqual(self.feed((20, 2, True, 0), (23.2, 2, True, 3.2), (27, 2, True, 7.), (33, 2, True, 13.)), [(2, 20)])  # 끊겨도 이어진 막힘
+
+
 class ParseTests(unittest.TestCase):
     def test_parse(self):
         ok = '{"see":"a","implication":"b","situation":"c","expected":"stays","status":"abnormal"}'

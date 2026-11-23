@@ -4,7 +4,8 @@
 jetson_vlm.py(2B)와 따로 도는 프로세스다. IPC가 보내는 사진(<prefix>/image/compressed)과
 Jetson 물체 노드 결과(<prefix>/objects), 바닥 평면(<prefix>/floor_plane, 카메라 K)을 받아 쓰고,
 결과를 <prefix>/situation(JSON)으로 낸다. 이전 질문이 안 끝났으면 그 차례는 건너뛴다.
-amr 앞길 막힘(IPC가 중계한 <prefix>/path_block)이 새로 BLOCKED가 되면 다음 질문을 바로 당기고, 그 답에 block_id를 붙인다(설명용).
+amr 앞길 막힘(IPC가 중계한 <prefix>/path_block)이 새로 BLOCKED가 되면 그 순간의 사진 3장을 잡아 두고(BlockQuestions) 다음 질문을 바로 당겨
+그 사진으로 묻는다(11/23). 그 답에 block_id를 붙인다(설명용). 4B가 바빠 몇 초 뒤에 물어도 막힌 때의 장면을 설명한다.
 프롬프트·대상 고르기는 src/situation.py. 5번 status 줄은 설정 jetson.situation_status(11/17 기본 amr_strict4 = 사람이 지금 조치할 위험만 이상 / amr_cable = 11/16판). 시스템 Python은 ROS만, 자식 프로세스는 VLM 가상환경만 쓴다.
 """
 import argparse
@@ -33,12 +34,8 @@ GAP_S = 1.0       # 사진 3장 간격
 GAP_SLOP_S = .45  # 원하는 시각과 실제 사진 시각의 허용 차이
 
 
-def choose_frames(frames, objects_ready, now, gap_s=GAP_S, slop_s=GAP_SLOP_S):
-    """frames: 시각 순 [(stamp_ns, received_at, request_id)]. 끝 장은 물체 결과가 온 가장 새 사진(1초 이내),
-    없으면 가장 새 사진. 앞 두 장은 끝 장보다 gap_s·2·gap_s 앞에 가장 가까운 사진. 모자라면 None."""
-    if not frames or now - frames[-1][1] > 1:
-        return None
-    last = next((f for f in reversed(frames) if f[2] in objects_ready and now - f[1] <= 1), frames[-1])
+def earlier_frames(frames, last, gap_s=GAP_S, slop_s=GAP_SLOP_S):
+    """끝 장 last보다 2·gap_s, gap_s 앞에 가장 가까운 사진 두 장. 모자라면 None."""
     picks = []
     for back in (2, 1):
         want = last[0] - back * gap_s * 1e9
@@ -46,7 +43,105 @@ def choose_frames(frames, objects_ready, now, gap_s=GAP_S, slop_s=GAP_SLOP_S):
         if abs(best[0] - want) > slop_s * 1e9 or best[0] >= last[0] or (picks and best[0] <= picks[-1][0]):
             return None
         picks.append(best)
-    return picks + [last]
+    return picks
+
+
+def choose_frames(frames, objects_ready, now, gap_s=GAP_S, slop_s=GAP_SLOP_S):
+    """frames: 시각 순 [(stamp_ns, received_at, request_id)]. 끝 장은 물체 결과가 온 가장 새 사진(1초 이내),
+    없으면 가장 새 사진. 앞 두 장은 끝 장보다 gap_s·2·gap_s 앞에 가장 가까운 사진. 모자라면 None."""
+    if not frames or now - frames[-1][1] > 1:
+        return None
+    last = next((f for f in reversed(frames) if f[2] in objects_ready and now - f[1] <= 1), frames[-1])
+    earlier = earlier_frames(frames, last, gap_s, slop_s)
+    return earlier + [last] if earlier else None
+
+
+class BlockQuestions:
+    """막힘 질문 대기열(11/23, ROS 없음). 새 block_id가 BLOCKED가 되면 그 순간(since = 막힘 판정 stamp - held_s)의 사진 3장·마지막 장의
+    물체 결과·카메라 값·2B 분류를 잡아 두고, 차례가 되면 그것으로 묻는다.
+    - 마지막 장: since에 가장 가까운 사진(slop_s 안) 중 물체 결과가 온 것. 앞 두 장은 choose_frames와 같은 1초 간격.
+    - 물체 결과는 막힘 판정을 받은 뒤 wait_s까지 기다린다. 근거: 11/23 17:07 실측 64건에서 사진을 받고 물체 결과까지 갖춰 묻는 데(queue_ms)
+      중앙 0.29초·95% 0.5초·최대 0.76초. 그때까지 안 오면 물체 결과 없이(사진만) 묻는다.
+    - 사진이 모자라면 picks가 None이고, 부르는 쪽이 예전처럼 최신 사진으로 묻는다(결과 photo_moment 'now').
+    - 질문을 예약한 판정 메시지의 stamp(tag_ns)를 답에 그대로 돌려준다(block_stamp_ns). IPC가 그것으로 막힘을 찾는다.
+    - 같은 번호는 한 번만 묻는다. 한 막힘 안에서 BLOCKED가 풀렸다 다시 되는 깜빡임(실측 196구간 중 14개)도 같은 막힘이다.
+      판정이 gap_new_s 넘게 끊긴 뒤(amr 재시작은 실측 5.4초) 같은 번호가 다른 시각에 BLOCKED가 되면 새 막힘으로 묻는다.
+    - 최근 keep개만 두고(넘치면 오래된 것을 버림) max_age_s가 지나면 버린다. 막힘 질문을 연달아 하지 않는다(사이에 지금 장면을 한 번 묻는다).
+    PNG는 frames가 4초 뒤 지워지므로 따로 들고 있는다."""
+
+    def __init__(self, keep=2, wait_s=1., max_age_s=30., gap_s=GAP_S, slop_s=GAP_SLOP_S, gap_new_s=2.):
+        self.gap_new_s = gap_new_s
+        self.keep, self.wait_s, self.max_age_s, self.gap_s, self.slop_s = keep, wait_s, max_age_s, gap_s, slop_s
+        self.asked = {}          # 물은 block_id → 마지막 BLOCKED 시작 시각 ns
+        self.before_gap = {}     # 판정이 끊기기 전의 asked
+        self.last = self.last_ns = 0
+        self.items = deque()     # 잡아 둔 막힘, 먼저 막힌 순서
+        self.served = False      # 바로 앞 질문이 막힘 질문이었나
+        self.dropped = 0
+
+    def on_block(self, block_id, blocked, stamp_ns, held_s, now, frames, pngs):
+        """막힘 판정 하나. 새로 BLOCKED가 된 구간이면 잡아 두기를 시작하고 True."""
+        since_ns = stamp_ns - int(held_s * 1e9)
+        if block_id < self.last:  # amr을 다시 켜 번호가 처음부터 다시 시작함
+            self.asked, self.before_gap = {}, {}
+        elif stamp_ns - self.last_ns > self.gap_new_s * 1e9:  # 판정이 끊김: 번호가 같아도 amr을 다시 켠 것일 수 있음
+            self.before_gap, self.asked = {**self.before_gap, **self.asked}, {}
+        self.last, self.last_ns = block_id, stamp_ns
+        if not blocked or not block_id:
+            return False
+        known = block_id in self.asked or (block_id in self.before_gap and abs(since_ns - self.before_gap[block_id]) <= 5e8)
+        self.asked[block_id] = since_ns
+        if known:
+            return False
+        cap = dict(block_id=block_id, tag_ns=stamp_ns, since_ns=since_ns, at=now, frames=[], pngs={}, done=False, picks=None, objects=None, floor=None, named=[])
+        self.items.append(cap)
+        while len(self.items) > self.keep:
+            self.items.popleft()
+            self.dropped += 1
+        for frame in frames:
+            self._keep(cap, frame, pngs.get(frame[2]))
+        return True
+
+    def _keep(self, cap, frame, png):
+        around = (2 * self.gap_s + self.slop_s) * 1e9, self.slop_s * 1e9
+        if png is not None and cap['since_ns'] - around[0] <= frame[0] <= cap['since_ns'] + around[1]:
+            cap['frames'].append(frame)
+            cap['pngs'][frame[2]] = png
+
+    def on_image(self, frame, png):
+        for cap in self.items:
+            if not cap['done']:
+                self._keep(cap, frame, png)
+
+    def update(self, now, newest_ns, objects, named, floor):
+        """사진·물체 결과가 갖춰졌거나 wait_s가 지난 막힘을 확정한다. objects: request_id → 물체 목록, named: 2B 분류, floor: 카메라 값 또는 None."""
+        while self.items and now - self.items[0]['at'] > self.max_age_s:
+            self.items.popleft()
+            self.dropped += 1
+        for cap in self.items:
+            if cap['done']:
+                continue
+            near = sorted((f for f in cap['frames'] if abs(f[0] - cap['since_ns']) <= self.slop_s * 1e9), key=lambda f: abs(f[0] - cap['since_ns']))
+            # since보다 새 사진까지 왔으면 가장 가까운 장이 정해진다. 그 장의 물체 결과가 오면 바로 확정
+            settled = bool(near) and newest_ns >= cap['since_ns'] and near[0][2] in objects
+            if not settled and now - cap['at'] < self.wait_s:
+                continue
+            last = next((f for f in near if f[2] in objects), near[0] if near else None)
+            earlier = earlier_frames(cap['frames'], last, self.gap_s, self.slop_s) if last else None
+            picks = earlier + [last] if earlier else None
+            cap.update(done=True, picks=picks, objects=objects.get(last[2]) if picks else None, floor=floor, named=list(named))
+            cap['pngs'] = {f[2]: cap['pngs'][f[2]] for f in picks} if picks else {}
+            cap['frames'] = []
+
+    def turn(self):
+        """이번 차례에 물을 막힘(없거나 바로 앞이 막힘 질문이면 None). done이 아니면 확정될 때까지 질문을 잠깐 미룬다."""
+        return self.items[0] if self.items and not self.served else None
+
+    def asked_question(self, cap=None):
+        """질문을 보냈다(cap: 막힘 질문이면 그 막힘)."""
+        self.served = cap is not None
+        if cap is not None:
+            self.items.remove(cap)
 
 
 def model_worker(args, config):
@@ -154,9 +249,11 @@ def serve(args, settings):
     pngs = {}                   # request_id -> base64 PNG
     objects = OrderedDict()     # request_id -> 물체 목록
     named = deque()             # (stamp_ns, 2B가 분류한 물체 목록), <prefix>/result
-    block = {'pending': None}  # amr 막힘: 다음 질문을 당길 block_id
+    blocks = BlockQuestions()   # amr 막힘: 막힌 순간 사진을 잡아 둔 질문
+    retry_at = 0.               # 당긴 질문의 사진이 모자라 다시 시도할 시각
     floor = {'info': None, 'at': 0.}
-    counts = dict(received=0, asked=0, answered=0, failures=0, skipped_busy=0, skipped_frames=0, abnormal=0, invalid=0, block_pulls=0)
+    counts = dict(received=0, asked=0, answered=0, failures=0, skipped_busy=0, skipped_frames=0, abnormal=0, invalid=0, block_pulls=0, block_moment=0,
+                  block_dropped=0)
     source_orders = {}
     stopped = threading.Event()
     messages = queue.Queue()
@@ -186,6 +283,7 @@ def serve(args, settings):
             now = time.monotonic()
             frames.append((stamp, now, key))
             pngs[key] = base64.b64encode(raw).decode()
+            blocks.on_image(frames[-1], pngs[key])
             counts['received'] += 1
             while frames and (now - frames[0][1] > 4 or frames[0][0] < stamp - 4e9):
                 pngs.pop(frames.popleft()[2], None)
@@ -222,16 +320,11 @@ def serve(args, settings):
             named.append((stamp, [n for n in found if isinstance(n, dict) and n.get('bbox') and n.get('category')]))
         while named and named[0][0] < stamp - 10e9:
             named.popleft()
-    # amr 막힘 판정(11/13 A안): IPC가 /amr/vision/path_block을 <prefix>/path_block으로 중계한다. BLOCKED가 된 새 구간에서 질문을 당긴다.
-    amr_block = {'asked': set(), 'last': 0}
+    # amr 막힘 판정(11/13 A안): IPC가 /amr/vision/path_block을 <prefix>/path_block으로 중계한다. BLOCKED가 된 새 구간에서
+    # 그 순간(stamp - held_s, 카메라 시계라 사진 stamp와 같은 시계)의 사진을 잡아 두고 질문을 당긴다(11/23).
     def on_path_block(msg):
-        bid = int(msg.block_id)
-        if bid < amr_block['last']:
-            amr_block['asked'].clear()  # amr을 다시 켜 번호가 처음부터 다시 시작함
-        amr_block['last'] = bid
-        if msg.state == msg.BLOCKED and bid and bid not in amr_block['asked']:
-            amr_block['asked'].add(bid)
-            block['pending'] = bid
+        stamp = msg.header.stamp.sec*1_000_000_000 + msg.header.stamp.nanosec
+        blocks.on_block(int(msg.block_id), msg.state == msg.BLOCKED, stamp, float(msg.held_s), time.monotonic(), frames, pngs)
     try:
         from amr_vision_msgs.msg import PathBlock
         node.create_subscription(PathBlock, prefix+'/path_block', on_path_block, QoSProfile(depth=10, reliability=ReliabilityPolicy.RELIABLE))
@@ -291,6 +384,7 @@ def serve(args, settings):
                         done = time.monotonic()
                         item.update(schema_version=1, worker_id=worker_id, source_id=active['source_id'], block_id=active.get('block_id'),
                                     stamps_ns=active['stamps_ns'], gap_s=active['gap_s'], objects_status=active['objects_status'],
+                                    photo_moment=active['photo_moment'], block_stamp_ns=active.get('block_stamp_ns'),
                                     queue_ms=(active_at-active['received_at'])*1000, jetson_total_ms=(done-active['received_at'])*1000)
                         item.pop('kind')
                         result_pub.publish(String(data=json.dumps(item, ensure_ascii=False)))
@@ -307,35 +401,49 @@ def serve(args, settings):
                     raise TimeoutError('모델 로딩 시간 초과')
                 if active and now-active_at > config['inference_timeout']:
                     raise TimeoutError('추론 응답 시간 초과')
-                pull = ready and active is None and block['pending'] is not None and now >= block.get('retry_at', 0.)
-                if schedule == 'continuous' and ready and active is None and now >= block.get('retry_at', 0.):
-                    pull = True  # 쉬는 즉시 다음 질문(사진이 모자라면 0.2초 뒤 다시)
-                if pull or (ready and now >= next_at):
+                info = floor['info'] if floor['info'] is not None and now-floor['at'] <= 5 else None
+                blocks.update(now, frames[-1][0] if frames else 0, objects, named, info)
+                counts['block_dropped'] = blocks.dropped
+                cap = blocks.turn()
+                # 막힘 질문을 당기거나(continuous면 쉬는 즉시) 묻는다. 사진이 모자라면 0.2초 뒤 다시.
+                pull = ready and active is None and now >= retry_at and (cap is not None or schedule == 'continuous')
+                holding = active is None and cap is not None and not cap['done']  # 막힌 순간 사진을 잡는 중(길어야 wait_s): 차례를 잠깐 미룸
+                if not holding and (pull or (ready and now >= next_at)):
                     next_at += interval
                     if next_at < now or pull:
                         next_at = now + interval
                     if active is not None:
                         counts['skipped_busy'] += 1
                     else:
-                        picks = choose_frames(list(frames), objects, now)
+                        moment = cap is not None and cap['picks'] is not None  # 막힌 순간 사진으로 묻는다(못 잡았으면 최신 사진)
+                        picks = cap['picks'] if moment else choose_frames(list(frames), objects, now)
                         if picks is None:
                             counts['skipped_frames'] += 1
-                            block['retry_at'] = now + .2  # 당긴 질문은 사진이 모일 때까지 0.2초마다 다시 시도
+                            retry_at = now + .2  # 당긴 질문은 사진이 모일 때까지 0.2초마다 다시 시도
                         else:
                             key = picks[-1][2]
-                            info = floor['info'] if floor['info'] is not None and now-floor['at'] <= 5 else None
-                            width = png_dimensions(base64.b64decode(pngs[key]))[0]
-                            active = dict(request_id=key, source_id=key.rsplit(':', 1)[0], pngs=[pngs[p[2]] for p in picks],
+                            photos = cap['pngs'] if moment else pngs
+                            found = cap['objects'] if moment else objects.get(key)
+                            hints = list(named)
+                            if moment:  # 잡아 둘 때의 값 + 그 뒤에 온 2B 분류(같은 사진 것은 막힘 확정 뒤에 올 수 있음)
+                                info = cap['floor']
+                                known = {n[0] for n in hints}
+                                hints += [n for n in cap['named'] if n[0] not in known]
+                            width = png_dimensions(base64.b64decode(photos[key]))[0]
+                            active = dict(request_id=key, source_id=key.rsplit(':', 1)[0], pngs=[photos[p[2]] for p in picks],
                                           stamps_ns=[p[0] for p in picks], gap_s=round((picks[-1][0]-picks[0][0])/2e9, 1),
                                           received_at=picks[-1][1],
-                                          objects=situation.attach_categories(objects.get(key), list(named), picks[-1][0])
-                                          if use_named and key in objects else objects.get(key),
-                                          objects_status='ok' if key in objects else 'unavailable',
+                                          objects=situation.attach_categories(found, hints, picks[-1][0])
+                                          if use_named and found is not None else found,
+                                          objects_status='ok' if found is not None else 'unavailable',
                                           camera_k=info['camera_k'] if info else None,
-                                          k_scale=float(info['image_width'])/width if info else 1.)
-                            if block['pending'] is not None:
-                                active['block_id'], block['pending'] = block['pending'], None
+                                          k_scale=float(info['image_width'])/width if info else 1.,
+                                          photo_moment='block' if moment else 'now')
+                            if cap is not None:
+                                active.update(block_id=cap['block_id'], block_stamp_ns=cap['tag_ns'])
                                 counts['block_pulls'] += 1
+                                counts['block_moment'] += moment
+                            blocks.asked_question(cap)
                             active_at = time.monotonic()
                             worker.stdin.write(json.dumps(active)+'\n')
                             worker.stdin.flush()
