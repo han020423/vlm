@@ -56,6 +56,16 @@ IPC가 깊이와 amr 박스를 보내야 물체 노드가 돈다(`ipc.launch.py`
 4B 판단 기준(11/17): `jetson.situation_status: amr_strict4`. 사람이 지금 와서 조치해야 할 때만 이상(쓰러진 사람, 흩어진 짐, 바닥의 액체, 넘어진 의자·가구, 연기·불, 기운 적재, 길을 가로지른 차단물)이고 바닥의 작은 물건 하나·전선·받침대·기둥·제자리 장비·서 있는 로봇·지나가는 사람은 정상. 11/13·11/16·11/17 시험 207장면에서 이상 32→7(누운 사람·넘어진 의자는 잡음), 쓰러짐 10·위험 14장면은 사람 모두 맞음, 차단물 2장면을 '안전용'으로 보고 놓침(길 막힘은 amr 판정이 잡음). 비교 `evaluation/run_status_compare.py`, 결과 `results/status_cmp_20261117`. 예전 기준은 설정에서 `amr_cable`로 되돌린다.
 4B 설정(11/16): 판단 기준 `amr_cable`(11/17에 amr_strict4로 바뀜, 바닥에 평평하게 깔린 전선은 정상. 11/13 시험 61장면에서 전선 이상 8→4, 넘어진 사람·의자·막힘은 그대로), 묻는 방식 `jetson.situation_schedule: continuous`(앞 질문이 끝나면 바로 다음, 예전 `tick`은 3초 차례마다·바쁘면 건너뜀이라 실제 약 6초). launch `situation_schedule:=tick`으로 되돌린다.
 Jetson 온도는 launch와 함께 자동 기록한다(`scripts/jetson_thermal.py`, 결과 폴더 `thermal_<시각>/thermal.jsonl`, 2초마다 온도·팬·전력, `/diagnostics` jetson_thermal, tj 95°C 경고·99°C 오류). 끄려면 `thermal_enable:=false`.
+막힘 이벤트의 시작 신호는 고른다(11/25): `block_trigger` stop(기본) / path_block. launch `block_trigger:=path_block`, 환경변수 `VLM_BLOCK_TRIGGER`, 설정 `ipc.block_trigger`(launch > 환경변수 > 설정).
+**정지 신호가 없는 곳(노트북·리프트형·재생 시험)은 path_block으로 켜야 막힘 이벤트가 나간다.** 10초 동안 신호를 못 받으면 경고를 한 번 낸다.
+- stop: 제어의 정지 완료 신호 `/amr/safety/deceleration_stopped`·`/amr/safety/emergency_stopped`(std_msgs/Bool 10Hz, True = 실제로 멈춤, False = 다시 운전 준비됨)를 받는다(`src/blocking.StopBlockEvents`).
+  - blocked: 둘 중 하나 False → True면 바로(사진 두 장). still_blocked: True가 이어지면 30초마다. cleared: 둘 다 False가 1초(`ipc.stop_clear_s`) 이어지면. 감속 → 긴급 전환이 그 1초 안이면 같은 막힘.
+  - 1초(`ipc.stop_stale_s`) 넘게 안 오는 신호는 모름. 아는 True가 없고 하나라도 모름이면 새 이벤트를 내지 않는다(막힘 중이면 그대로 붙잡음). 다시 와서 True면 같은 막힘, 둘 다 False면 1초 뒤 cleared. 막힘이 아니던 중 끊겼다가 True로 돌아오면 새 막힘.
+  - 켤 때 이미 멈춰 있으면 그 정지는 이벤트를 내지 않는다.
+  - 거리·막은 물체는 1초 안에 온 amr 막힘 판정(CLEAR 아님)에서 가져온다. 감속·긴급 구분(stop_type)은 IPC 기록(`events/…/events.jsonl`, `stop.jsonl`)에만 남는다. 후진·센서 끊김으로 멈춘 것도 막힘으로 나간다.
+  - Jetson에는 amr 메시지 대신 정지 상태로 만든 PathBlock을 `/vlm_live/path_block`으로 5Hz 보낸다(모름일 때는 마지막으로 아는 상태). Jetson 코드는 같다.
+- path_block: 아래 amr 판정 방식(예전 그대로). 화면의 주의·막힘 색과 상자는 두 방식 모두 amr 판정이다.
+
 앞길 막힘(11/13 A안, VLM·amr 합의)은 amr이 점구름으로 판정한 `/amr/vision/path_block`(amr_vision_msgs/PathBlock, 5Hz)을 IPC가 받아 이벤트로 만든다.
 - amr 판정: 통로(앞 0.8 m·폭 0.9 m) 안 장애물 점 5개 이상이면 CAUTION, 그중 보이는 빈 틈 0.9 m 미만이 1초면 BLOCKED, 장애물이 카메라 사각 근처에서 사라지면 3초까지 BLOCKED 유지. 막힘 구간마다 block_id.
 - IPC: 화면에 주의(노랑)·막힘(빨강)과 막은 물체(object_ids) 상자를 그리고, BLOCKED가 `ipc.block_event_s`(5초) 이어지면 `/vlm_live/event`로 blocked(사진·막은 물체 이름·2B 분류), 그 뒤 30초마다 still_blocked, 구간이 끝나면 cleared를 낸다(`src/blocking.PathBlockEvents`). 이벤트 번호는 `path-<IPC 실행 번호>-<block_id>`.
@@ -117,9 +127,9 @@ domain 61, 접두사 `/vlm_live`를 쓴다.
 | `/vlm_live/depth/compressed`, `/vlm_live/camera_info`, `/vlm_live/walls` | IPC → Jetson | 깊이·카메라 정보·amr 벽 중계 (물체 노드) |
 | `/vlm_live/objects` | Jetson → IPC | 물체 노드 결과 (깊이 물체·등록 이름) |
 | `/vlm_live/situation`, `/vlm_live/situation_status` | Jetson → IPC | 큰 VLM 상황 판단 결과·상태 |
-| `/vlm_live/path_block` | IPC → Jetson | amr 앞길 막힘 판정 중계 (amr_vision_msgs/PathBlock) |
+| `/vlm_live/path_block` | IPC → Jetson | 막힘 상태 (amr_vision_msgs/PathBlock): 정지 신호로 만든 것, block_trigger path_block이면 amr 판정 중계 |
 | `/vlm_live/block` | Jetson → IPC | 예전 깊이 막힘 D 상태 (JSON, 기본 꺼짐) |
-| `/vlm_live/event` | IPC 발행 | 4B 이상 이벤트(같은 이상은 한 번, 내용이 바뀌면 다시)와 깊이 막힘 이벤트(blocked·blocked_detail·still_blocked·cleared) |
+| `/vlm_live/event` | IPC 발행 | 4B 이상 이벤트(같은 이상은 한 번, 내용이 바뀌면 다시)와 막힘 이벤트(blocked·blocked_detail·still_blocked·cleared) |
 
 결과의 `success=true`는 처리가 끝났다는 뜻이다. 판단이 맞았다는 뜻은 아니다.
 

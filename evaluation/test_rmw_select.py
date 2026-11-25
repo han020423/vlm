@@ -188,7 +188,7 @@ class LaunchTests(unittest.TestCase):
                 else:  # 주소 제한만 빠지고 나머지(공유 메모리 16MB, userTransports 등)는 같음
                     self.assertEqual(whitelist(profile.read_bytes()), [])
                     self.assertEqual(without_whitelist(text), without_whitelist(profile.read_bytes()))
-                self.assertEqual((args_after.pop('rmw'), args_after.pop('dds_whitelist')), ('fastrtps', 'false'))
+                self.assertEqual((args_after.pop('rmw'), args_after.pop('dds_whitelist'), args_after.pop('block_trigger')), ('fastrtps', 'false', ''))
                 self.assertEqual(args_before, args_after)
                 self.assertEqual(after[0]['RMW_IMPLEMENTATION'], 'rmw_fastrtps_cpp')
         self.assertFalse(list((self.project / '.cache/ros2_link').glob('cyclonedds*')))

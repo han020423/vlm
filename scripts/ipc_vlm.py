@@ -811,8 +811,14 @@ class Link:
                         self.invalid += 1
                 # 막힘 이벤트(같은 <prefix>/event, 11/13 A안): amr 점구름 판정 /amr/vision/path_block
                 # (src/blocking.PathBlockEvents, BLOCKED event_s초면 blocked).
-                from src.blocking import PathBlockEvents, path_block_item
-                blocks = PathBlockEvents(self.config['ipc'].get('block_event_s', 5.), self.config['ipc'].get('block_repeat_s', 30.))
+                # 11/25: 시작 신호를 고른다(ipc.block_trigger). stop(기본) = 제어 정지 완료 신호(StopBlockEvents), path_block = 위 방식 그대로.
+                from src.blocking import PATH_STATES, PathBlockEvents, StopBlockEvents, path_block_item
+                stop_trigger = self.config['ipc'].get('block_trigger', 'stop') == 'stop'
+                if stop_trigger:
+                    blocks = StopBlockEvents(self.config['ipc'].get('block_repeat_s', 30.), self.config['ipc'].get('stop_clear_s', 1.),
+                                             self.config['ipc'].get('stop_stale_s', 1.))
+                else:
+                    blocks = PathBlockEvents(self.config['ipc'].get('block_event_s', 5.), self.config['ipc'].get('block_repeat_s', 30.))
                 block_folders = OrderedDict()  # event_id → 이벤트 폴더
                 def describe(ids):
                     """amr detections id → 화면·이벤트용 설명(Jetson 물체 결과의 이름·상자(전송 사진 좌표)·거리, 2B 분류)."""
@@ -875,6 +881,7 @@ class Link:
                     if folder is not None:
                         with (folder/'events.jsonl').open('a') as f:
                             f.write(json.dumps(ev, ensure_ascii=False)+'\n')
+                    ev.pop('stop_type', None)  # 감속/긴급 구분은 IPC 기록에만(11/25). ACS에는 같은 막힘으로 간다
                     event_pub.publish(String(data=json.dumps(ev, ensure_ascii=False)))
                     self.note_event(ev)
                     o = (ev.get('objects') or [{}])[0]
@@ -892,17 +899,77 @@ class Link:
                     if PathBlock is not None:
                         path_pub = node.create_publisher(PathBlock, prefix+'/path_block', QoSProfile(depth=10, reliability=ReliabilityPolicy.RELIABLE))
                         def on_path_block(msg):
-                            path_pub.publish(msg)
+                            if not stop_trigger:
+                                path_pub.publish(msg)
                             item = dict(path_block_item(msg), source_id=self.source)
                             if item['state'] != 'clear':
                                 item['objects'] = describe(item['object_ids'])
                                 block_log.write(json.dumps(item, ensure_ascii=False)+'\n')
-                            for ev in blocks.on_block(item):
-                                emit_block(ev)
+                            if stop_trigger:
+                                blocks.on_amr(item, time.monotonic())  # 거리·막은 물체만 쓴다(이벤트는 정지 신호로)
+                            else:
+                                for ev in blocks.on_block(item):
+                                    emit_block(ev)
                             with self.lock:
                                 self.block.update(at=time.monotonic(), item=item)
                         node.create_subscription(PathBlock, self.config['network'].get('path_block_topic', '/amr/vision/path_block'),
                                                  on_path_block, QoSProfile(depth=10, reliability=ReliabilityPolicy.RELIABLE))
+                if stop_trigger:
+                    # 제어 정지 완료 신호(11/25): Bool 10Hz 반복, RELIABLE·TRANSIENT_LOCAL. 헤더가 없어 시각은 IPC 수신 시각(카메라 stamp와 같은 시계).
+                    # Jetson에는 amr 메시지 대신 정지 상태로 만든 PathBlock을 5Hz로 보낸다(막힘이 시작되면 바로 한 번 더).
+                    from rclpy.qos import DurabilityPolicy
+                    from std_msgs.msg import Bool
+                    try:
+                        from amr_vision_msgs.msg import PathBlock as StopBlock
+                    except ImportError:
+                        StopBlock = None
+                        print('PathBlock 메시지가 없습니다(amr_vision_msgs). 정지 막힘 이벤트는 내지만 Jetson 4B에 막힘을 알리지 못합니다.', flush=True)
+                    stop_pub = None if StopBlock is None else node.create_publisher(
+                        StopBlock, prefix+'/path_block', QoSProfile(depth=10, reliability=ReliabilityPolicy.RELIABLE))
+                    stop_log = (self.output/'stop.jsonl').open('w', buffering=1)
+                    stop_states = {name: number for number, name in PATH_STATES.items()}
+                    stop_seen = [None]
+                    def stop_relay(now, stamp):
+                        if stop_pub is None:
+                            return
+                        item = blocks.relay(now, stamp)
+                        msg = StopBlock(state=stop_states[item['state']], block_id=item['block_id'], held_s=float(item['held_s']), nearest_m=float('nan'))
+                        msg.header.stamp.sec, msg.header.stamp.nanosec = divmod(stamp, 1_000_000_000)
+                        stop_pub.publish(msg)
+                    def stop_handle(events, now, stamp, relay):
+                        seen = blocks.status(now)
+                        if seen != stop_seen[0]:
+                            stop_log.write(json.dumps(dict(stamp_ns=stamp, time=datetime.now().astimezone().isoformat(timespec='milliseconds'),
+                                                           block_id=seen[0], ignored=blocks.ignored, **seen[1]), ensure_ascii=False)+'\n')
+                            if stop_seen[0] is not None and (None in seen[1].values()) != (None in stop_seen[0][1].values()):
+                                print('정지 신호 ' + ('끊김(모름): ' + str(seen[1]) if None in seen[1].values() else '받음'), flush=True)
+                            relay = relay or seen[0] != (stop_seen[0] or (None,))[0]
+                            stop_seen[0] = seen
+                        if relay:  # 사진을 만드는 이벤트보다 먼저 보내 Jetson이 멈춘 순간 사진을 잡게
+                            stop_relay(now, stamp)
+                        for ev in events:
+                            emit_block(ev)
+                    def stop_callback(kind):
+                        def on_stop(msg):
+                            now, stamp = time.monotonic(), time.time_ns()
+                            stop_handle(blocks.on_stop(kind, msg.data, now, stamp, self.source), now, stamp, False)
+                        return on_stop
+                    stop_qos = QoSProfile(depth=10, reliability=ReliabilityPolicy.RELIABLE, durability=DurabilityPolicy.TRANSIENT_LOCAL)
+                    for kind in StopBlockEvents.KINDS:
+                        node.create_subscription(Bool, self.config['network'].get(kind+'_stopped_topic', f'/amr/safety/{kind}_stopped'),
+                                                 stop_callback(kind), stop_qos)
+                    stop_warn = [time.monotonic()+10]
+                    def stop_tick():
+                        now, stamp = time.monotonic(), time.time_ns()
+                        if stop_warn[0] is not None and now >= stop_warn[0]:
+                            stop_warn[0] = None
+                            missing = [k for k, s in blocks.signals.items() if s['at'] is None]
+                            if missing:
+                                print(f'경고: 제어 정지 신호를 10초 동안 못 받았습니다({", ".join(missing)}). 막힘 이벤트가 나가지 않거나 풀림이 안 나갈 수 있습니다. '
+                                      '정지 신호가 없는 기체·재생 시험은 block_trigger:=path_block', flush=True)
+                        stop_handle(blocks.step(now, stamp, self.source), now, stamp, True)
+                    node.create_timer(.2, stop_tick)
+                    print('막힘 시작 신호: 제어 정지 완료(stop). 예전 방식은 block_trigger:=path_block', flush=True)
                 node.create_subscription(String, prefix+'/situation', on_situation, 10)
                 node.create_subscription(String, prefix+'/situation_status', on_situation_status, 1)
                 # 이벤트 전달 노드 상태(11/18, acs_url 켰을 때만 옴): 연결·쌓인 수·최근 보낸 이벤트.
@@ -1704,6 +1771,7 @@ def main():
     parser.add_argument('--amr-box-mode',choices=('paired','latest'),help='paired: 같은 시각 amr 박스를 기다림, latest: 최신 사진에 가장 최근 박스를 붙여 바로 보냄')
     parser.add_argument('--display-sync',choices=('amr','latest'),
                         help='화면: amr(amr 결과와 같은 촬영 시각 사진에 그 결과를 그림, 상자가 영상과 맞고 약 0.5초 늦음) / latest(최신 사진에 가장 최근 결과)')
+    parser.add_argument('--block-trigger',choices=('stop','path_block'),help='막힘 시작 신호: stop(제어 정지 완료, 기본) / path_block(amr 막힘 판정, 예전 방식)')
     parser.add_argument('--record',action='store_true',help='보낸 영상·깊이·amr 박스·바닥(ipc.record_hz, 기본 1Hz)과 Jetson 물체 결과 전부를 결과 폴더 record/에 저장')
     parser.add_argument('--registry',type=Path,
                         help='amr 등록 갤러리 폴더. 바뀌면 사진 묶음을 <prefix>/registry로 Jetson 물체 노드에 보냄')
@@ -1734,6 +1802,10 @@ def main():
         settings['ipc']['amr_box_mode'] = args.amr_box_mode
     if args.display_sync:
         settings['ipc']['display_sync'] = args.display_sync
+    if args.block_trigger:
+        settings['ipc']['block_trigger'] = args.block_trigger
+    if settings['ipc'].setdefault('block_trigger','stop') not in ('stop','path_block'):
+        parser.error('ipc.block_trigger는 stop 또는 path_block이어야 합니다.')
     if args.objects_source:
         settings['ipc']['objects_source'] = args.objects_source
     if args.depth:

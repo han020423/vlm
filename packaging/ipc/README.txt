@@ -123,6 +123,8 @@ Gemini 335L → Ubuntu IPC → Jetson VLM
     ros2 launch vlm_bridge ipc.launch.py
 
   (셋째 줄 기본값 = camera_source ros, 깊이·amr 박스 전송 켬. 11/13부터)
+  막힘 이벤트는 기본으로 제어의 정지 완료 신호로 시작한다(11/25). 정지 신호가 없는 곳(노트북·리프트형·재생 시험)은
+  셋째 줄에 block_trigger:=path_block을 붙인다(또는 export VLM_BLOCK_TRIGGER=path_block).
 
   첫 줄: 카메라 드라이버. 로그에 Initialize device cost가 나오면 준비 완료.
   둘째 줄: amr_detection. start_camera는 붙이지 않는다. 그 터미널에서

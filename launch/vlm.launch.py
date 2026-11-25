@@ -188,6 +188,10 @@ def start(context):
         if role!='ipc' or value('display_sync') not in ('amr','latest'):
             raise ValueError('display_sync는 IPC launch에서 amr 또는 latest로 지정합니다.')
         args.extend(['--display-sync',value('display_sync')])
+    if value('block_trigger') not in ('','stop','path_block'):
+        raise ValueError('block_trigger는 stop 또는 path_block이어야 합니다.')
+    if role=='ipc' and value('block_trigger'):
+        args.extend(['--block-trigger',value('block_trigger')])
     if value('objects_source') not in ('','depth','ipc'):
         raise ValueError('objects_source는 depth 또는 ipc여야 합니다.')
     if role=='ipc' and value('objects_source'):
@@ -330,6 +334,8 @@ def generate_launch_description():
                         '켜면 ACS에는 한국어(*_ko)가 붙은 <prefix>/event_ko를 보냄'),
         'display_sync':('','IPC 화면: amr(amr 결과와 같은 촬영 시각 사진에 그 결과를 그림, 상자가 영상과 맞고 약 0.5초 늦음, 설정 기본) / latest(최신 사진에 가장 최근 결과). 비우면 설정 파일 사용'),
         'amr_box_mode':('','IPC: latest(최신 사진에 가장 최근 amr 박스를 붙여 바로 전송, 설정 기본) / paired(같은 시각 amr 박스 대기, 예전). 비우면 설정 파일 사용'),
+        'block_trigger':(os.environ.get('VLM_BLOCK_TRIGGER') or '','IPC: 막힘 시작 신호 stop(제어 정지 완료 /amr/safety/*_stopped) / path_block(amr 막힘 판정 5초, 예전 방식: '
+                         '노트북·재생 시험·정지 신호가 없는 기체). 기본은 환경변수 VLM_BLOCK_TRIGGER, 없으면 설정 ipc.block_trigger, 없으면 stop'),
         'record_enable':('false','IPC: 보낸 영상·깊이·amr 박스·바닥(1Hz)과 Jetson 물체 결과 전부를 결과 폴더 record/에 저장'),
         'registry_path':('','IPC: amr 등록 갤러리 폴더(예: ~/rag_test/gallery_dinov2_cam_clean). 바뀌면 사진 묶음을 Jetson 물체 노드로 전송'),
         'detections_source':('detections','Jetson: VLM 박스 정보 detections(amr 박스) / objects(Jetson 물체 노드 결과·등록 이름, objects_enable 필요)'),
