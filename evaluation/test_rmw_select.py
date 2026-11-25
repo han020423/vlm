@@ -1,7 +1,9 @@
 """ROS 통신(DDS) 선택(11/25: launch rmw, 환경변수 VLM_RMW)의 네트워크 없는 검사.
 
 - 설정 XML(scripts/cyclonedds_config.py)의 내용
-- 기본값이 2f1b571과 같은지: launch 환경·노드 환경·Fast DDS 프로필, 터미널 환경(ROS Jazzy가 있는 Linux에서만)
+- 기본값이 2f1b571과 같은지: launch 환경·노드 환경, 터미널 환경(ROS Jazzy가 있는 Linux에서만)
+- Fast DDS 프로필: IPC·카메라·IPC 터미널은 2f1b571에서 주소 제한(interfaceWhiteList)만 뺀 것, 옵션(dds_whitelist·VLM_DDS_WHITELIST)을 켜거나
+  Jetson이면 2f1b571과 바이트까지 같음
 - cyclonedds를 고르면 환경이 맞게 바뀌는지, 패키지가 없으면 알기 쉽게 멈추는지(rmw_cyclonedds_cpp는 가짜 패키지 표시로 대신함)
 """
 import contextlib
@@ -94,6 +96,23 @@ class FileTests(unittest.TestCase):
             self.assertNotIn(b'\r', (ROOT / name).read_bytes(), name)
 
 
+FAST = '{http://www.eprosima.com/XMLSchemas/fastRTPS_Profiles}'
+
+
+def without_whitelist(data):
+    """Fast DDS 프로필에서 interfaceWhiteList만 뺀 XML(비교용, 들여쓰기 정리)."""
+    root = E.fromstring(data)
+    for item in root.iter(FAST + 'transport_descriptor'):
+        for white in item.findall(FAST + 'interfaceWhiteList'):
+            item.remove(white)
+    E.indent(root)
+    return E.tostring(root)
+
+
+def whitelist(data):
+    return [a.text for a in E.fromstring(data).iter(FAST + 'address')]
+
+
 def fake_prefix(tmp, *packages):
     """ament 패키지 표시만 있는 가짜 설치 경로."""
     prefix = Path(tmp) / 'prefix'
@@ -124,7 +143,7 @@ class LaunchTests(unittest.TestCase):
         path = Path(self.tmp.name) / f'launch_{len(os.listdir(self.tmp.name))}.py'
         path.write_bytes(source)
         prefix = fake_prefix(tempfile.mkdtemp(dir=self.tmp.name), *packages)
-        env = {k: v for k, v in os.environ.items() if k not in ('VLM_RMW', 'RMW_IMPLEMENTATION', 'CYCLONEDDS_URI')}
+        env = {k: v for k, v in os.environ.items() if k not in ('VLM_RMW', 'VLM_DDS_WHITELIST', 'RMW_IMPLEMENTATION', 'CYCLONEDDS_URI')}
         env.update(AMENT_PREFIX_PATH=f"{prefix}:{os.environ.get('AMENT_PREFIX_PATH', '/opt/ros/jazzy')}", VLM_PROJECT_ROOT=str(self.project))
         env.update(environ or {})
         out = []
@@ -163,11 +182,39 @@ class LaunchTests(unittest.TestCase):
                 after, args_after = self.run_launch(self.NEW, role, environ=environ)
                 self.assertTrue(before)
                 self.assertEqual(before, after)
-                self.assertEqual(text, profile.read_bytes())
-                self.assertEqual(args_after.pop('rmw'), 'fastrtps')
+                self.assertEqual(whitelist(text), [LOCAL, '127.0.0.1'])
+                if role == 'jetson':
+                    self.assertEqual(text, profile.read_bytes())
+                else:  # 주소 제한만 빠지고 나머지(공유 메모리 16MB, userTransports 등)는 같음
+                    self.assertEqual(whitelist(profile.read_bytes()), [])
+                    self.assertEqual(without_whitelist(text), without_whitelist(profile.read_bytes()))
+                self.assertEqual((args_after.pop('rmw'), args_after.pop('dds_whitelist')), ('fastrtps', 'false'))
                 self.assertEqual(args_before, args_after)
                 self.assertEqual(after[0]['RMW_IMPLEMENTATION'], 'rmw_fastrtps_cpp')
         self.assertFalse(list((self.project / '.cache/ros2_link').glob('cyclonedds*')))
+
+    def test_whitelist_option_same_as_before(self):
+        old = old_file('launch/vlm.launch.py')
+        if old is None:
+            self.skipTest(f'git 커밋 {BEFORE}을 꺼낼 수 없음')
+        for role in ('ipc', 'jetson', 'camera'):
+            profile = self.project / f'.cache/ros2_link/fastdds_launch_{role}.xml'
+            before, _ = self.run_launch(old, role)
+            text = profile.read_bytes()
+            for how in (dict(dds_whitelist='true'), dict(environ=dict(VLM_DDS_WHITELIST='true'))):  # 실행 인자, 환경변수
+                profile.unlink()
+                after, _ = self.run_launch(self.NEW, role, **how)
+                self.assertEqual(text, profile.read_bytes())
+                for env in after:
+                    env.pop('VLM_DDS_WHITELIST', None)
+                self.assertEqual(before, after)
+            for value in ('false', 'true'):  # Jetson은 옵션과 상관없이 제한
+                self.run_launch(self.NEW, 'jetson', dds_whitelist=value)
+                self.assertEqual(whitelist((self.project / '.cache/ros2_link/fastdds_launch_jetson.xml').read_bytes()), [LOCAL, '127.0.0.1'])
+        self.run_launch(self.NEW, 'ipc', environ=dict(VLM_DDS_WHITELIST='true'), dds_whitelist='false')  # 인자가 환경변수보다 먼저
+        self.assertEqual(whitelist((self.project / '.cache/ros2_link/fastdds_launch_ipc.xml').read_bytes()), [])
+        with self.assertRaisesRegex(ValueError, 'dds_whitelist는'):
+            self.run_launch(self.NEW, 'ipc', dds_whitelist='on')
 
     def test_cyclonedds(self):
         packages = ('vlm_bridge', 'orbbec_camera', 'rmw_cyclonedds_cpp')
@@ -233,6 +280,11 @@ class ShellTests(unittest.TestCase):
             text = profile.read_bytes()
             after = self.source(self.NEW, **environ)
             self.assertEqual(before, after)
+            self.assertEqual((whitelist(text), whitelist(profile.read_bytes())), ([LOCAL, '127.0.0.1'], []))
+            self.assertEqual(without_whitelist(text), without_whitelist(profile.read_bytes()))
+            limited = self.source(self.NEW, VLM_DDS_WHITELIST='true', **environ)
+            self.assertEqual(limited[0].pop('VLM_DDS_WHITELIST'), 'true')
+            self.assertEqual(before, limited)
             self.assertEqual(text, profile.read_bytes())
             self.assertEqual(after[0]['RMW_IMPLEMENTATION'], 'rmw_fastrtps_cpp')
         explicit = self.source(self.NEW, VLM_RMW='fastrtps', **environ)[0]
@@ -251,7 +303,37 @@ class ShellTests(unittest.TestCase):
         self.assertEqual([i.get('address') for i in E.parse(path).getroot().iter(tag('NetworkInterface'))], ['127.0.0.1', LOCAL])
         self.assertNotIn('FASTDDS_DEFAULT_PROFILES_FILE', env)
 
+    def test_jetson_keeps_whitelist(self):
+        """Jetson 표시 셋 중 하나만 있어도 제한을 건다(옵션 false여도). 표시 경로를 임시 폴더로 바꿔 흉내 낸다."""
+        old = old_file('scripts/ros2_link_env.sh')
+        profile = self.root / '.cache/ros2_link/fastdds_ethernet.xml'
+        fake = Path(self.tmp.name) / 'fake'
+        marks = {'/etc/nv_tegra_release': fake / 'a/nv_tegra_release', '/var/lib/dpkg/info/': fake / 'b/', '/proc/device-tree/model': fake / 'c/model'}
+        text = self.NEW.decode('utf-8')
+        for real, path in marks.items():
+            self.assertEqual(text.count(real), 1, real)
+            text = text.replace(real, str(path) + ('/' if real.endswith('/') else ''))
+        for folder in 'abc':
+            (fake / folder).mkdir(parents=True)
+        self.source(text.encode())
+        self.assertEqual(whitelist(profile.read_bytes()), [])
+        for name, body in (('a/nv_tegra_release', b''), ('b/nvidia-l4t-core.list', b''), ('b/nvidia-l4t-core:arm64.list', b''),
+                           ('c/model', b'NVIDIA Jetson Orin NX Engineering Reference Developer Kit\0')):
+            (fake / name).write_bytes(body)
+            for environ in ({}, dict(VLM_DDS_WHITELIST='false')):
+                self.source(text.encode(), **environ)
+                self.assertEqual(whitelist(profile.read_bytes()), [LOCAL, '127.0.0.1'], name)
+            if old is not None:
+                limited = profile.read_bytes()
+                self.source(old)
+                self.assertEqual(limited, profile.read_bytes())
+            (fake / name).unlink()
+
     def test_errors_change_nothing(self):
+        env, code, err = self.source(self.NEW, VLM_DDS_WHITELIST='on')
+        self.assertEqual(code, '1')
+        self.assertIn('VLM_DDS_WHITELIST', err)
+        self.assertNotIn('RMW_IMPLEMENTATION', env)
         env, code, err = self.source(self.NEW, VLM_RMW='other')
         self.assertEqual(code, '1')
         self.assertIn('VLM_RMW', err)

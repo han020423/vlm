@@ -51,6 +51,8 @@ Gemini 335L → Ubuntu IPC → Jetson VLM
   저장소 루트가 패키지 폴더가 되고 터미널 환경은 packaging/ipc/scripts/ipc_env.bash로 등록된다.
   ROS 통신(DDS)은 기본 Fast DDS다. CycloneDDS로 바꾸려면 터미널 환경을 읽기 전에 export VLM_RMW=cyclonedds
   (launch도 이 값을 따른다. 한 번만이면 rmw:=cyclonedds). 카메라·amr·VLM·Jetson이 모두 같아야 한다.
+  Fast DDS 주소 제한은 IPC에서 기본으로 걸지 않는다(11/25). 예전처럼 걸려면 터미널 환경을 읽기 전에
+  export VLM_DDS_WHITELIST=true (launch 한 번만이면 dds_whitelist:=true). Jetson은 늘 건다.
   모델·데이터 이미지는 저장소에 없지만 IPC 실행에는 필요 없다.
 
 3. 카메라와 IP 맞추기

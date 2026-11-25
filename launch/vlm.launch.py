@@ -82,10 +82,16 @@ def start(context):
     transport=child(descriptors,'transport_descriptor')
     child(transport,'transport_id','vlm_ethernet_udp')
     child(transport,'type','UDPv4')
-    white=child(transport,'interfaceWhiteList')
-    child(white,'address',address)
-    # 같은 장비의 카메라·인식 노드는 localhost 탐색과 공유 메모리로 영상을 받는다.
-    child(white,'address','127.0.0.1')
+    whitelist=value('dds_whitelist').lower()
+    if whitelist not in ('true','false'):
+        raise ValueError('dds_whitelist는 true 또는 false여야 합니다.')
+    # 주소 제한(11/25): IPC·카메라는 기본으로 걸지 않는다. 걸면 같은 PC의 CycloneDDS(제어)와 양방향으로 통하지 않았다(IPC 시험).
+    # Jetson은 늘 건다(예전과 같음).
+    if role=='jetson' or whitelist=='true':
+        white=child(transport,'interfaceWhiteList')
+        child(white,'address',address)
+        # 같은 장비의 카메라·인식 노드는 localhost 탐색과 공유 메모리로 영상을 받는다.
+        child(white,'address','127.0.0.1')
     shm=child(descriptors,'transport_descriptor')
     child(shm,'transport_id','vlm_local_shm')
     child(shm,'type','SHM')
@@ -299,6 +305,8 @@ def generate_launch_description():
         'domain_id':('','ROS domain. 비우면 설정 파일 사용'),
         'rmw':(os.environ.get('VLM_RMW') or 'fastrtps','ROS 통신(DDS): fastrtps / cyclonedds. 기본은 환경변수 VLM_RMW, 없으면 fastrtps. '
                '카메라·amr·VLM·Jetson이 모두 같아야 함'),
+        'dds_whitelist':(os.environ.get('VLM_DDS_WHITELIST') or 'false','IPC·카메라: Fast DDS UDP를 상대 장비로 나가는 주소와 127.0.0.1로만 제한 true / 제한 없음 false. '
+                         '기본은 환경변수 VLM_DDS_WHITELIST, 없으면 false. Jetson은 늘 제한'),
         'local_ip':('','Ethernet 로컬 IPv4. 비우면 상대 주소의 경로에서 선택'),
         'topic_prefix':('','토픽 접두사. 비우면 설정 파일 사용'),
         'device':('','IPC RGB 장치. 비우면 설정 파일 사용'),
