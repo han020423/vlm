@@ -1,4 +1,5 @@
 """장비별 설정을 읽어 ROS 노드를 직접 실행하고 종료까지 관리한다."""
+import importlib.util
 import ipaddress
 import json
 import os
@@ -6,7 +7,7 @@ from pathlib import Path
 import subprocess
 import xml.etree.ElementTree as E
 
-from ament_index_python.packages import get_package_share_directory
+from ament_index_python.packages import PackageNotFoundError, get_package_prefix, get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import (DeclareLaunchArgument, EmitEvent, GroupAction, IncludeLaunchDescription,
                             OpaqueFunction, SetEnvironmentVariable, UnsetEnvironmentVariable)
@@ -32,6 +33,21 @@ CAMERA_ARGS = {'depth_registration': 'true', 'align_mode': 'SW', 'align_target_s
                # 잔상: 사람이 지나간 기록(1초 1장)에서 1초 이상 남는 잔상 없음(0.1~0.3초 수준은 미확인).
                # 사용자 확인 후 유지 결정. 문제 있으면 이 줄을 빼면 원래대로.
                'enable_temporal_filter': 'true'}
+
+
+def cyclonedds_env(env, root, role, address):
+    """rmw:=cyclonedds(11/25): 같은 도메인·상대 주소로 CycloneDDS를 쓰는 환경. 설정 파일은 scripts/cyclonedds_config.py가 만든다."""
+    try:
+        get_package_prefix('rmw_cyclonedds_cpp')
+    except PackageNotFoundError:
+        raise RuntimeError('rmw:=cyclonedds에는 rmw_cyclonedds_cpp가 필요합니다: sudo apt install ros-jazzy-rmw-cyclonedds-cpp') from None
+    spec=importlib.util.spec_from_file_location('cyclonedds_config',root/'scripts/cyclonedds_config.py')
+    module=importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    out={k:v for k,v in env.items() if k not in ('FASTRTPS_DEFAULT_PROFILES_FILE','FASTDDS_DEFAULT_PROFILES_FILE')}
+    out.update(RMW_IMPLEMENTATION='rmw_cyclonedds_cpp',
+               CYCLONEDDS_URI=module.write(root/f'.cache/ros2_link/cyclonedds_launch_{role}.xml',address))
+    return out
 
 
 def start(context):
@@ -91,6 +107,12 @@ def start(context):
          'RMW_IMPLEMENTATION':'rmw_fastrtps_cpp','ROS_AUTOMATIC_DISCOVERY_RANGE':'LOCALHOST',
          'ROS_STATIC_PEERS':peer,
          'FASTRTPS_DEFAULT_PROFILES_FILE':str(profile),'FASTDDS_DEFAULT_PROFILES_FILE':str(profile)}
+    rmw=value('rmw')
+    if rmw not in ('fastrtps','cyclonedds'):
+        raise ValueError('rmw는 fastrtps 또는 cyclonedds여야 합니다.')
+    if rmw=='cyclonedds':
+        env=cyclonedds_env(env,root,role,address)
+        print(f"VLM launch: rmw=cyclonedds {env['CYCLONEDDS_URI']}",flush=True)
     output_mode=value('output_mode')
     if output_mode not in ('states','sentence','append_summary'):
         raise ValueError('output_mode는 states / sentence / append_summary 중 하나여야 합니다.')
@@ -275,6 +297,8 @@ def generate_launch_description():
         'config':('','설정 JSON 경로. 기본: project_root/config/ipc_vlm.json'),
         'peer':('','상대 장비 IPv4. 비우면 설정 파일 사용'),
         'domain_id':('','ROS domain. 비우면 설정 파일 사용'),
+        'rmw':(os.environ.get('VLM_RMW') or 'fastrtps','ROS 통신(DDS): fastrtps / cyclonedds. 기본은 환경변수 VLM_RMW, 없으면 fastrtps. '
+               '카메라·amr·VLM·Jetson이 모두 같아야 함'),
         'local_ip':('','Ethernet 로컬 IPv4. 비우면 상대 주소의 경로에서 선택'),
         'topic_prefix':('','토픽 접두사. 비우면 설정 파일 사용'),
         'device':('','IPC RGB 장치. 비우면 설정 파일 사용'),

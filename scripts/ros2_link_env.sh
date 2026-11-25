@@ -4,14 +4,32 @@ if [[ -z "${VLM_ROS_PEER:-}" ]]; then
     echo 'Set VLM_ROS_PEER to the other device IPv4 address before sourcing.' >&2
     return 1
 fi
+# VLM_RMW selects the DDS: fastrtps (default) or cyclonedds. Every node on the link must use the same one.
+case "${VLM_RMW:-fastrtps}" in
+    fastrtps|cyclonedds) ;;
+    *) echo "VLM_RMW must be fastrtps or cyclonedds: $VLM_RMW" >&2; return 1 ;;
+esac
 source /opt/ros/jazzy/setup.bash
+if [[ "${VLM_RMW:-fastrtps}" == cyclonedds ]]; then
+    if ! /usr/bin/python3 -c "from ament_index_python.packages import get_package_prefix as g; g('rmw_cyclonedds_cpp')" 2>/dev/null; then
+        echo 'VLM_RMW=cyclonedds needs: sudo apt install ros-jazzy-rmw-cyclonedds-cpp' >&2
+        return 1
+    fi
+fi
 export ROS_DOMAIN_ID="${VLM_ROS_DOMAIN_ID:-61}"
-export RMW_IMPLEMENTATION=rmw_fastrtps_cpp
+export RMW_IMPLEMENTATION="rmw_${VLM_RMW:-fastrtps}_cpp"
 export ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
 export ROS_STATIC_PEERS="$VLM_ROS_PEER"
 unset ROS_LOCALHOST_ONLY
 task_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 mkdir -p "$task_root/.cache/ros2_link"
+if [[ "$RMW_IMPLEMENTATION" == rmw_cyclonedds_cpp ]]; then
+    /usr/bin/python3 "$task_root/scripts/cyclonedds_config.py" "$VLM_ROS_PEER" "$task_root/.cache/ros2_link/cyclonedds_ethernet.xml" \
+        ${VLM_ROS_LOCAL_IP:+"$VLM_ROS_LOCAL_IP"} || { unset task_root; return 1; }
+    export CYCLONEDDS_URI="file://$task_root/.cache/ros2_link/cyclonedds_ethernet.xml"
+    unset task_root
+    return 0
+fi
 export FASTRTPS_DEFAULT_PROFILES_FILE="$task_root/.cache/ros2_link/fastdds_ethernet.xml"
 export FASTDDS_DEFAULT_PROFILES_FILE="$FASTRTPS_DEFAULT_PROFILES_FILE"
 /usr/bin/python3 - "$VLM_ROS_PEER" "$FASTRTPS_DEFAULT_PROFILES_FILE" "${VLM_ROS_LOCAL_IP:-}" <<'PY'

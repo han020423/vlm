@@ -68,7 +68,7 @@ PY
     sudo apt-get update
     sudo apt-get --no-remove install -y \
         ros-jazzy-ros-base ros-jazzy-launch-ros ros-jazzy-ament-cmake \
-        ros-jazzy-rmw-fastrtps-cpp ros-jazzy-sensor-msgs ros-jazzy-std-msgs \
+        ros-jazzy-rmw-fastrtps-cpp ros-jazzy-rmw-cyclonedds-cpp ros-jazzy-sensor-msgs ros-jazzy-std-msgs \
         ros-jazzy-orbbec-camera ros-jazzy-vision-msgs \
         python3-colcon-common-extensions cmake \
         python3-opencv python3-numpy python3-pil python3-pil.imagetk \

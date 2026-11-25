@@ -16,7 +16,7 @@ runtime_files = [
     'package.xml', 'CMakeLists.txt',
     'launch/ipc.launch.py', 'launch/jetson.launch.py', 'launch/vlm.launch.py', 'launch/camera.launch.py',
     # jetson_objects.py·jetson_situation.py는 IPC에서 실행하지 않지만 CMakeLists가 설치하므로 빌드에 필요하다.
-    'scripts/ipc_vlm.py', 'scripts/jetson_vlm.py', 'scripts/jetson_objects.py', 'scripts/jetson_situation.py', 'scripts/ros2_link_env.sh',
+    'scripts/ipc_vlm.py', 'scripts/jetson_vlm.py', 'scripts/jetson_objects.py', 'scripts/jetson_situation.py', 'scripts/ros2_link_env.sh', 'scripts/cyclonedds_config.py',
     'config/ipc_vlm.json',
     'src/corridor.py', 'src/ipc_view.py', 'src/situation.py',
 ]
