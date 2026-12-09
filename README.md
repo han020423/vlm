@@ -179,3 +179,19 @@ AWQ 양자화는 다시 하면 결과가 조금 달라질 수 있으므로, 가�
 - [예전 README 원문](reports/readme_archive_2026-10.md): 10월 실험 결과와 명령
 - [ROS 2 실행 기록](reports/ros2_launch_2026-10-20.md)
 - [IPC 설치 안내](packaging/ipc/README.txt)
+
+## 상태 안내 LLM 노드(12/09, llm_enable)
+- Jetson launch에 `llm_enable:=true`(기본 false)를 더하면 상태 안내 LLM 노드 `scripts/jetson_llm.py`가 뜬다.
+  - ROS 2 액션 `/amr/llm/generate_text`(`amr_llm_msgs/action/GenerateText`)로 받는다. 이 액션은 IPC 상태 안내 노드 amr_status_voice(`llm.backend: ros_action`)가 부른다.
+- 구조는 jetson_situation과 같다: 시스템 Python은 ROS, 자식 프로세스는 VLM 가상환경의 Edge-LLM이다(Qwen3-1.7B INT4, context cache).
+  - 모델·엔진은 기본으로 `~/amr_status_llm/models/Qwen3-1.7B_int4_awq`·`~/amr_status_llm/engines`를 쓴다(`llm_model:=`·`llm_engines:=`로 바꿈).
+- 동작
+  - VLM 준비(MODEL_READY, 4B를 켰으면 SITUATION_READY까지) 뒤에 시작한다(`llm_wait_ready:=false`면 바로).
+  - LLM 노드가 꺼져도 launch 전체는 끄지 않는다.
+  - 로그는 화면 대신 `~/.ros/log`와 결과 폴더 `results/ipc_vlm/llm_<시각>/`(requests.jsonl·model.log·session.json)에 남긴다.
+  - 두 번 켜짐은 `.cache/ipc_vlm/llm.lock`이 막는다.
+- 우선순위 줄(작은 priority 먼저)을 쓰고, 대기 중인 목표는 취소하면 바로 빠진다. 생성 중인 목표는 Edge-LLM이 중간에 못 끊어 끝난 뒤 버린다.
+  - 상태는 `/diagnostics` `jetson_llm`.
+- 끔이면 생성 노드 목록이 예전과 같다(개발 PC 확인: jetson_vlm·objects·situation·thermal).
+- 빌드: 액션 정의는 amr 저장소 `ros_ws/src/amr_llm_msgs`다. amr_vision_msgs와 같은 방식으로 같은 install에 빌드한다.
+  `colcon --log-base .cache/ros2_build_log build --base-paths <amr 저장소>/ros_ws/src/amr_llm_msgs --packages-select amr_llm_msgs --build-base .cache/ros2_build --install-base ros2_install`

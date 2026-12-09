@@ -10,7 +10,8 @@ import xml.etree.ElementTree as E
 from ament_index_python.packages import PackageNotFoundError, get_package_prefix, get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import (DeclareLaunchArgument, EmitEvent, GroupAction, IncludeLaunchDescription,
-                            OpaqueFunction, SetEnvironmentVariable, UnsetEnvironmentVariable)
+                            OpaqueFunction, RegisterEventHandler, SetEnvironmentVariable, UnsetEnvironmentVariable)
+from launch.event_handlers import OnProcessIO
 from launch.events import Shutdown
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
@@ -293,6 +294,40 @@ def start(context):
         nodes.append(Node(package='vlm_bridge',executable='jetson_thermal.py',name='jetson_thermal',
                           arguments=['--duration',value('duration')],
                           env=node_env,cwd=str(root),output='screen',sigterm_timeout='5',sigkill_timeout='5'))
+    llm=value('llm_enable').lower()
+    if llm not in ('true','false'):
+        raise ValueError('llm_enable는 true 또는 false여야 합니다.')
+    if llm=='true':
+        if role!='jetson':
+            raise ValueError('llm_enable는 Jetson launch에서 지정합니다.')
+        # 12/09: 상태 안내 LLM 노드(amr_llm_msgs GenerateText 액션). VLM과 같은 환경이지만
+        #  - 꺼져도 launch 전체를 끄지 않는다(on_exit 없음, jetson_vlm만 Shutdown 연결)
+        #  - VLM 준비(MODEL_READY, 4B를 켰으면 SITUATION_READY까지) 뒤에 시작한다(llm_wait_ready:=false면 바로)
+        #  - 화면 대신 로그 파일(~/.ros/log 와 결과 폴더 llm_<시각>/)
+        #  - 두 번 켜짐은 노드가 막는다(.cache/ipc_vlm/llm.lock)
+        llm_args=[]
+        for name,flag in (('llm_model','--model'),('llm_engines','--engines')):
+            if value(name):
+                llm_args += [flag,value(name)]
+        llm_node=Node(package='vlm_bridge',executable='jetson_llm.py',name='jetson_llm',arguments=llm_args,
+                      env=node_env,cwd=str(root),output='log',sigterm_timeout='10',sigkill_timeout='5')
+        wait=value('llm_wait_ready').lower()!='false'
+        if not wait:
+            nodes.append(llm_node)
+        else:
+            want={'MODEL_READY'}|({'SITUATION_READY'} if situation=='true' else set())
+            seen,started=set(),[]
+            def on_io(event):
+                text=event.text.decode(errors='ignore') if isinstance(event.text,bytes) else str(event.text)
+                seen.update(w for w in want if w in text)
+                if seen>=want and not started:
+                    started.append(True)
+                    print('[vlm.launch] VLM 준비됨 → 상태 안내 LLM 노드 시작',flush=True)
+                    return [llm_node]
+                return None
+            targets=[n for n in nodes if getattr(n,'node_executable','') in ('jetson_vlm.py','jetson_situation.py')]
+            for t in targets:
+                nodes.append(RegisterEventHandler(OnProcessIO(target_action=t,on_stdout=on_io,on_stderr=on_io)))
     return nodes
 
 
@@ -345,6 +380,10 @@ def generate_launch_description():
         'category_once':('','Jetson vlm_path: 이름 없는 물체 분류를 추적 번호(o<n>)마다 기억 on(두 번 같으면 끝, 다르면 3번째로 다수결) / 매 프레임 off. jetson.launch.py 기본 on. objects_source ipc일 때만 번호가 이어짐'),
         'situation_enable':('false','Jetson: 큰 VLM(4B) 상황 판단 노드 실행. 일정 간격으로 사진 3장의 정상/이상을 <prefix>/situation으로 냄(objects_enable 권장)'),
         'thermal_enable':('true','Jetson: 온도·팬·전력을 2초마다 결과 폴더 thermal_<시각>/thermal.jsonl과 /diagnostics(jetson_thermal)로 기록'),
+        'llm_enable':('false','Jetson: 상태 안내 LLM 노드(jetson_llm.py, amr_llm_msgs GenerateText 액션 /amr/llm/generate_text) 실행(12/09). 꺼져도 launch는 계속'),
+        'llm_model':('','Jetson: LLM 모델 폴더. 비우면 ~/amr_status_llm/models/Qwen3-1.7B_int4_awq'),
+        'llm_engines':('','Jetson: LLM 엔진 캐시. 비우면 ~/amr_status_llm/engines(0.26.0 서버가 만든 엔진)'),
+        'llm_wait_ready':('true','Jetson: VLM 준비(MODEL_READY·SITUATION_READY) 뒤에 LLM 시작. false면 바로'),
         'situation_schedule':('','Jetson: 4B 묻는 방식 tick(정해진 간격 차례, 바쁘면 건너뜀) / continuous(앞 질문이 끝나면 바로 다음). 비우면 설정 jetson.situation_schedule 또는 tick'),
         'situation_interval':('','Jetson: 상황 판단 간격(초). 비우면 설정 jetson.situation_interval_s 또는 3'),
         'object_context':('off','Jetson: off / text (박스 정보를 문장으로 질의 앞에 넣음)'),
