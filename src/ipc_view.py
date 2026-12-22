@@ -142,6 +142,88 @@ def amr_text(draw, x, y, text, color, font):
     draw.text((x + 3, y + 1), text, fill=color, font=font)
 
 
+# 이름만 보기(names_ko, 12/22 사용자: ACS 사진도 12/21에 바꾼 객체탐지 화면처럼). 규칙·표는 amr 화면과 같다
+# (amr_detection amr_vision/display.py의 VOICE_NAMES·WHAT_KO·SCREEN_KO·UNKNOWN_KO를 그대로 옮김. 고칠 때는 두 곳을 같이 고친다).
+STYLES = ('detail', 'names_ko')
+VOICE_NAMES = {'kiosk': 'kiosk', 'black_chair': 'black chair', 'our_amr': 'another AMR', 'AMR': 'another AMR',
+               'forklift': 'forklift', 'cart': 'cart', 'palletjack': 'pallet jack', 'person': 'person'}
+WHAT_KO = {'person': '사람', 'kiosk': '키오스크', 'black chair': '검은 의자', 'another AMR': '다른 AMR', 'forklift': '지게차',
+           'cart': '카트', 'pallet jack': '핸드 파렛트', 'chair': '의자', 'box': '상자', 'pallet': '파렛트', 'desk': '책상',
+           'table': '탁자', 'rack': '선반', 'door': '문', 'obstacle': '장애물'}
+UNKNOWN_KO = '물건'
+SCREEN_KO = {'AMR': 'AMR', 'our_amr': 'AMR'}  # 화면·사진에서만 "AMR"(음성은 "다른 AMR")
+BLOCK_KO, BLOCK_EN = '장애물', 'obstacle'    # 이름 없는 막은 물체
+
+
+def object_name(class_id, yolo_class=None):
+    """이름만 보기에 쓸 이름의 원래 값(영어). 등록 이름이 붙었으면 그 이름, 아니면 YOLO 종류. 이름 없는 장애물이면 None."""
+    if not class_id or class_id == 'obstacle':
+        return None
+    class_id = str(class_id)
+    if class_id.startswith('registered:'):
+        return class_id.split(':', 1)[1] or yolo_class or None
+    return class_id
+
+
+def korean_name(name):
+    """한글 이름: SCREEN_KO에 있으면 그것, 아니면 상태 안내와 같은 이름. 표에 없으면 '물건'."""
+    return SCREEN_KO.get(name) or WHAT_KO.get(VOICE_NAMES.get(name, name), UNKNOWN_KO)
+
+
+def entry_name(o):
+    """물체(detections_json 형식)의 영어 이름 또는 None(이름 없는 깊이 장애물)."""
+    return object_name(o.get('class_id'), (o.get('yolo') or [None])[0])
+
+
+def is_named(o):
+    """이름 있는 물체(YOLO 종류 또는 등록 이름)인지. 이름만 보기에서는 이것만 그린다."""
+    return entry_name(o) is not None
+
+
+def name_label(o, korean=True):
+    """이름만 보기 글씨: 한글 이름만(신뢰도·거리·번호 없음). 한글 글꼴이 없으면(korean 거짓) 영어 이름만. 이름 없으면 빈 글씨."""
+    name = entry_name(o)
+    if name is None:
+        return ''
+    return korean_name(name) if korean else name
+
+
+def name_text(image, draw, x, y, text, color, font):
+    """검은 바탕에 물체 색 글씨를 상자 왼쪽 위 (x, y) 바로 위에 쓴다(amr 화면 display.TextPainter.label과 같은 자리).
+    글꼴 크기와 무관하게 맞추고, 사진 밖으로 나가지 않게 당긴다."""
+    if not text:
+        return
+    left, top, right, bottom = draw.textbbox((0, 0), text, font=font)
+    pad = 3
+    bw, bh = right - left + 2 * pad, bottom - top + 2 * pad
+    bx, by = max(0, min(x, image.width - bw)), max(0, min(y - bh - 1, image.height - bh))
+    draw.rectangle([bx, by, bx + bw - 1, by + bh - 1], fill=(0, 0, 0))
+    draw.text((bx + pad - left, by + pad - top), text, fill=color, font=font)
+
+
+def overlay_names(image, objects, scale2d=1., boxes3d=None, k=None, scale3d=1., font=None, korean=True, skip_labels=()):
+    """이름만 보기(names_ko): 이름 있는 물체만 상자(3D 상자가 있으면 12모서리, 없으면 사각형) + 한글 이름만. 그린 수를 돌려준다.
+    색은 화면과 같다(YOLO 초록, 등록 이름 보라). 3 m 밖 물체도 같은 굵기로 그린다. skip_labels: 글씨를 안 쓸 번호(막힘 상자가 대신 씀)."""
+    draw = ImageDraw.Draw(image)
+    shown = [o for o in objects or [] if is_named(o)]
+    colors = amr_colors(shown)
+    for o in shown:
+        uv = box_corners(boxes3d[o['id']], k, scale3d) if boxes3d and k is not None and o.get('id') in boxes3d else None
+        if uv is None:
+            cx, cy, w, h = (v * scale2d for v in o['bbox'])
+            draw.rectangle([cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2], outline=colors[o.get('id')], width=2)
+        else:
+            for a, b in EDGES:
+                draw.line([tuple(uv[a]), tuple(uv[b])], fill=colors[o.get('id')], width=2)
+    # 글씨는 상자 선을 다 그린 뒤에(다른 물체 선에 가리지 않게), YOLO 글씨를 맨 위에. 3D 상자여도 글씨는 2D 상자 왼쪽 위(amr 화면과 같음).
+    for o in sorted(shown, key=lambda o: is_yolo(o.get('class_id'), o.get('id'))):
+        if o.get('id') in skip_labels:
+            continue
+        cx, cy, w, h = (v * scale2d for v in o['bbox'])
+        name_text(image, draw, cx - w / 2, cy - h / 2, name_label(o, korean), colors[o.get('id')], font)
+    return len(shown)
+
+
 def overlay(image, objects, scale, names=True, far=False, near_m=3.0, font=None, korean=True, colors=None, cats=None):
     """PIL RGB 영상에 물체 박스를 그린다(제자리). far가 거짓이면 near_m 밖 박스는 그리지 않는다. 그린 수를 돌려준다.
     색·글씨는 amr 창과 같다(colors: amr_colors 결과, 없으면 이 목록으로 만듦)."""
@@ -205,15 +287,16 @@ def overlay3d(image, objects, boxes, k, scale3d, scale2d, names=True, far=False,
     return count + overlay(image, flat, scale2d, names=names, far=far, near_m=near_m, font=font, korean=korean, colors=colors, cats=cats)
 
 
-def segment_blend(picture, grid, objects, far=False, near_m=3.0, alpha=.45):
+def segment_blend(picture, grid, objects, far=False, near_m=3.0, alpha=.45, show=None):
     """amr 칸 번호 영상(값 v = objects[v-1], detections 순서)으로 물체 영역을 종류 색으로 반투명 칠한다(BGR 영상, 11/18).
-    amr 창의 3D 분할 색칠과 같은 뜻(칸 4 px). far가 거짓이면 near_m 밖 물체는 칠하지 않는다."""
+    amr 창의 3D 분할 색칠과 같은 뜻(칸 4 px). far가 거짓이면 near_m 밖 물체는 칠하지 않는다.
+    show(물체 → 참/거짓)를 주면 참인 물체만 칠한다(이름만 보기: is_named). objects는 칸 번호 순서라 미리 걸러서 넘기면 안 된다."""
     lut = np.zeros((len(objects) + 1, 3), np.uint8)
     use = np.zeros(len(objects) + 1, bool)
     colors = amr_colors(objects)  # 상자와 같은 색(RGB → BGR)
     for i, o in enumerate(objects, 1):
         d = distance(o)
-        if far or d is None or d <= near_m:
+        if (far or d is None or d <= near_m) and (show is None or show(o)):
             lut[i], use[i] = colors[o.get('id')][::-1], True
     # 색·칠할 곳은 작은 칸 영상(160×120)에서 만들고 화면 크기로만 키운다(큰 영상에서 번호 찾기를 하지 않아 빠름).
     cells = np.where(grid <= len(objects), grid, 0)
@@ -359,26 +442,57 @@ def block_text(item):
     return text + (f' ({names})' if names else '')
 
 
-def block_box(image, item, scale, font=None):
-    """막힘 대상 상자. 주의 노랑, 막힘 빨강. 막은 물체(objects)마다."""
-    boxes = [o.get('bbox') for o in item.get('objects') or []]
+def block_ids(item):
+    """막은 물체 번호와 그 원래 물체 번호(나눈 물체 'o5-1'이면 'o5'도). 상자(bbox)가 있는 것만."""
+    ids = {o.get('id') for o in (item or {}).get('objects') or [] if o.get('bbox')}
+    return ids | {str(i).split('-')[0] for i in ids}
+
+
+def block_name(o, by_id=None, korean=True):
+    """이름만 보기에서 막힘 상자에 쓸 글씨: 막은 물체의 한글 이름, 이름이 없으면 '장애물'(한글 글꼴이 없으면 영어 이름 / obstacle).
+    막은 물체 설명에 이름이 없으면 같은 번호의 amr 결과(by_id: 번호 → 물체) 이름을 쓴다."""
+    same = (by_id or {}).get(o.get('id')) or (by_id or {}).get(str(o.get('id')).split('-')[0]) or {}
+    return name_label(o, korean) or name_label(same, korean) or (BLOCK_KO if korean else BLOCK_EN)
+
+
+def block_box(image, item, scale, font=None, name_only=False, korean=True, by_id=None):
+    """막힘 대상 상자. 주의 노랑, 막힘 빨강. 막은 물체(objects)마다.
+    name_only(이름만 보기, 12/22): 글씨를 "막힘 N초" 대신 막은 물체의 한글 이름만(이름 없으면 "장애물"), 검은 바탕에 상자 색으로 쓴다."""
     color = (255, 40, 40) if item.get('state') == 'blocked' else (255, 200, 0)
     label = {'caution': '주의 '}.get(item.get('state'), '막힘 ') + f"{item.get('held_s', 0):.0f}초"
     draw = ImageDraw.Draw(image)
-    for box in [b for b in boxes if b]:
-        x, y, w, h = (v * scale for v in box)
+    for o in [o for o in item.get('objects') or [] if o.get('bbox')]:
+        x, y, w, h = (v * scale for v in o['bbox'])
         draw.rectangle([x - w / 2, y - h / 2, x + w / 2, y + h / 2], outline=color, width=5)
-        draw.text((x - w / 2 + 6, max(0, y - h / 2 - 24)), label, fill=color, font=font)
+        if name_only:
+            name_text(image, draw, x - w / 2, y - h / 2, block_name(o, by_id, korean), color, font)
+        else:
+            draw.text((x - w / 2 + 6, max(0, y - h / 2 - 24)), label, fill=color, font=font)
 
 
 def render_scene(picture, objects=None, scale2d=1., font=None, korean=True, names=True, far=False, segment=True, box3d=True,
                  seg_objects=None, grid=None, boxes3d=None, k=None, scale3d=1., cats=None, depth_objects=None, trails=None,
-                 block_item=None, block_scale=None):
+                 block_item=None, block_scale=None, style='detail'):
     """IPC 화면 영상 위 그림(11/20): 분할 색칠 → 지나온 선 → 깊이 물체 상자 → amr 상자(3D 또는 사각형, 이름·2B 글씨) → 막힘 상자.
     화면(show_window)과 ACS 후처리 사진이 같이 쓴다. picture는 BGR(바닥·벽·깊이·통로는 부르는 쪽이 먼저 칠함, ACS 사진은 안 칠함).
     objects: 화면 좌표로 쓸 amr 상자(bbox는 scale2d를 곱하면 picture 화소), seg_objects: 칸 번호(grid)와 같은 순서의 amr 결과.
     boxes3d·k: amr 3D 상자와 원본 카메라 K(scale3d로 picture 화소). block_item: block_box 입력(scale은 block_scale, 기본 scale2d).
+    style(12/22): detail(기본, IPC 화면 그대로) / names_ko(ACS 사진, 12/21 객체탐지 화면 규칙: 이름 있는 물체만 색칠·상자 + 한글 이름만.
+    이름 없는 깊이 장애물, 점수·거리·번호·영어·2B 분류(cats)·지나온 선은 그리지 않고, 막힘 상자 글씨는 막은 물체 이름만).
     돌려줌: PIL RGB 영상."""
+    if style not in STYLES:
+        raise ValueError(f"style은 {'/'.join(STYLES)}만 지원합니다: {style}")
+    if style == 'names_ko':
+        if segment and grid is not None and seg_objects:
+            picture = segment_blend(picture, grid, seg_objects, far=True, show=is_named)
+        image = Image.fromarray(cv2.cvtColor(picture, cv2.COLOR_BGR2RGB))
+        skip = block_ids(block_item)  # 막은 물체 이름은 막힘 상자가 쓴다(같은 이름을 두 번 겹쳐 쓰지 않게)
+        overlay_names(image, depth_objects, scale2d, font=font, korean=korean, skip_labels=skip)
+        overlay_names(image, objects, scale2d, boxes3d if box3d else None, k, scale3d, font=font, korean=korean, skip_labels=skip)
+        if block_item:
+            block_box(image, block_item, scale2d if block_scale is None else block_scale, font=font, name_only=True, korean=korean,
+                      by_id={o.get('id'): o for o in list(depth_objects or []) + list(objects or [])})
+        return image
     if segment and grid is not None and seg_objects:
         picture = segment_blend(picture, grid, seg_objects, far=far)
     image = Image.fromarray(cv2.cvtColor(picture, cv2.COLOR_BGR2RGB))

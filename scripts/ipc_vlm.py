@@ -606,8 +606,11 @@ class Link:
             return near, self.amr_history[near][1]
 
     def event_picture(self, raw, stamp, block_item=None, marked=None):
-        """ACS 후처리 사진(11/20): 원본 PNG(전송 512 기준) 위에 IPC 화면과 같은 그림(ipc_view.render_scene: 분할 색칠·3D 상자·이름·2B·거리,
-        바닥·벽 칠하기만 뺌)을 사진과 같은 촬영 시각 amr 결과로 그리고, 막힘 빨간 상자(block_item)·4B 대상 번호 상자(marked)를 얹는다.
+        """ACS 후처리 사진(11/20): 원본 PNG(전송 512 기준) 위에 사진과 같은 촬영 시각 amr 결과를 그리고,
+        막힘 빨간 상자(block_item)·4B 대상 번호 상자(marked)를 얹는다.
+        12/22(사용자): 12/21에 바꾼 객체탐지 화면처럼 이름 있는 물체(YOLO 종류·등록 이름)만 색칠·상자(3D 또는 사각형) + 한글 이름만
+        (ipc_view.render_scene style names_ko). 이름 없는 깊이 장애물, 점수·거리·추적 번호·영어·2B 분류는 그리지 않는다.
+        빨간 막힘 상자 글씨는 막은 물체의 한글 이름만(이름 없으면 "장애물"), 4B 대상 상자는 번호만(예전과 같음). IPC 화면은 예전 그대로(detail).
         이벤트가 날 때만 부른다(화면 그리기에 비용을 더하지 않음). 돌려줌: (PNG 또는 None, 'amr' 같은 시각 결과로 그림 / 'none' 결과 없음)."""
         import cv2
         import numpy as np
@@ -618,21 +621,16 @@ class Link:
         width = picture.shape[1]
         near, items = self.amr_at(stamp)
         boxes3d, grid = self.view3d(near) if near is not None else (None, None)
-        with self.lock:
-            result = self.last_result
-        entry = (result or {}).get('amr_queries') or {}
-        cats = {n['id']: n['category'] for n in entry.get('named') or []}
-        cats.update({u['id']: f"{u.get('top')}?" for u in entry.get('uncertain') or []})
         src_w = float((getattr(self.camera, 'actual', None) or {}).get('width') or 640)
         k_info = getattr(self.camera, 'info', None)
         if getattr(self, 'event_font', None) is None:
-            self.event_font = ipc_view.load_font(12)
+            self.event_font = ipc_view.load_font(16)  # 12/22: 한글 이름만 쓰므로 12 → 16(amr 화면 20 px을 512 폭에 맞춘 크기)
         font, korean = self.event_font
-        # 화면 기본 보기와 같게: 상자·3D·분할·이름·3m 밖·2B 켬, 통로·깊이·지나온 선 끔(기본 꺼짐), 바닥·벽은 뺌.
+        # 이름만 보기(names_ko): 이름 있는 물체만 분할 색칠·3D 상자(없으면 사각형)·한글 이름. 2B 분류·거리·점수는 안 쓴다. 바닥·벽·통로·깊이는 뺌.
         image = ipc_view.render_scene(picture, objects=ipc_view.rescale(items, width/src_w) if items is not None else None, scale2d=1.,
-                                      font=font, korean=korean, names=True, far=True, segment=True, box3d=True, seg_objects=items,
+                                      font=font, korean=korean, segment=True, box3d=True, seg_objects=items,
                                       grid=grid, boxes3d=boxes3d, k=list(k_info.k) if k_info is not None else None, scale3d=width/src_w,
-                                      cats=cats, block_item=block_item, block_scale=width/512.)
+                                      block_item=block_item, block_scale=width/512., style='names_ko')
         out = cv2.cvtColor(np.asarray(image), cv2.COLOR_RGB2BGR)
         if marked:
             out = situation.draw_marks(out, [dict(o, bbox=[v*width/512. for v in o['bbox']]) for o in marked])
@@ -763,7 +761,7 @@ class Link:
                             folder = self.output/'events'/f"{datetime.now().strftime('%Y%m%d_%H%M%S')}_{stamp}"
                             folder.mkdir(parents=True)
                             # 사진 두 장(11/20, ACS 요청): 원본 = IPC가 Jetson에 보낸 같은 촬영 시각 사진(대상이 없으면 Jetson 사진이 곧 원본),
-                            # 후처리본 = 원본에 IPC 화면과 같은 그림(바닥·벽 빼고) + 4B 대상 번호 상자. 원본을 못 찾으면 Jetson 사진(번호 상자)을 두 장 다.
+                            # 후처리본 = 원본에 이름 있는 물체만(색칠·상자 + 한글 이름, 12/22) + 4B 대상 번호 상자. 원본을 못 찾으면 Jetson 사진(번호 상자)을 두 장 다.
                             # 11/20 종합 시험: Jetson에 보낸 사진은 붙인 amr 결과보다 늘 0.2~0.6초 새것이라(amr_box_mode latest) 같은 시각 결과가 없다.
                             # 그래서 4B가 본 사진 직전의 amr 결과 시각 사진을 두 장(원본·후처리)으로 쓴다. 대상 번호 상자는 그 결과 기준 좌표라 맞는다.
                             photo_stamp, original = self.amr_photo(stamp, before=True)
@@ -872,7 +870,7 @@ class Link:
                             block_item = dict(state='blocked', held_s=ev.get('blocked_s') or 0, objects=ev.get('objects') or [])
                             post, ev['image_overlay'] = self.event_picture(raw, pick[1], block_item=block_item)
                             if post:
-                                # 사진 두 장(11/20, ACS 요청): 후처리본 = IPC 화면과 같은 그림(바닥·벽 빼고) + 막은 물체 빨간 상자, 원본 = 그리기 전
+                                # 사진 두 장(11/20, ACS 요청): 후처리본 = 이름 있는 물체만(색칠·상자 + 한글 이름, 12/22) + 막은 물체 빨간 상자(글씨는 물체 이름), 원본 = 그리기 전
                                 (folder/'last_frame.png').write_bytes(post)
                                 ev['image'] = str(folder/'last_frame.png')
                                 (folder/'raw_frame.png').write_bytes(raw)
