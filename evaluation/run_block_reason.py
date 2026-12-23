@@ -20,7 +20,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from src import situation as S  # noqa: E402
 
-VARIANTS = ('scene', 'stop_fact')
+# scene = 지금 판, cause = 새 판(지금 코드). 1차 v3 답은 rows_v3.jsonl·rows_fresh.jsonl(variant stop_fact)에 남아 있고, 그 글은 커밋 5ea13ac에서 다시 만든다.
+VARIANTS = ('scene', 'cause')
 STATUS = 'amr_strict4'
 # 판정과 어긋난 말(11/26 c26_blockfact.CONTRA에서 할 일 'should clear path'·기다림 'until the path is clear'만 뺌): 이미 멈춘 막힘인데 '막지 않는다·길이 비었다'
 CONTRA = [r'\bnot (?:\w+ )?(?:block|obstruct)', r'\bno (?:\w+ )?(?:obstruction|obstacle|blockage|block)', r'\bunobstructed',
@@ -39,21 +40,29 @@ def frames_of(scene, folder):
     return [cv2.imread(str(folder / 'img' / f), cv2.IMREAD_COLOR) for f in scene['files']]
 
 
-def marked_of(scene):
+def marked_of(scene, variant='scene'):
+    """(번호 순 물체, 원인을 찾은 방법). cause 판은 pick_cause(로봇 장면은 그때 받은 번호 상자 물체 중에서)."""
+    objs = scene['marked'] if scene['group'] == 'robot' else scene['objects']  # 2B 분류는 장면을 만들 때 붙였다(c26 packet)
     if scene['group'] == 'robot':
-        return scene['marked']
-    marked = S.pick(scene['objects'])[1]  # 2B 분류는 장면을 만들 때 붙였다(c26 packet)
-    if scene.get('swap_target_to') and marked:  # 일부러 틀린 이름 장면(_wrong): 번호 상자 1의 이름만 바꾼다
-        marked[0] = dict(marked[0], class_id=scene['swap_target_to'], category=None)
-    return marked
+        marked = [dict(o) for o in objs]
+    else:
+        marked = S.pick(objs)[1]
+    how = None
+    if variant == 'cause':
+        cause, marked, how = S.pick_cause(objs, scene['fact'])
+    if scene.get('swap_target_to') and objs:  # 일부러 틀린 이름 장면(_wrong): pick의 상자 1 물체 이름만 바꾼다(cause 판에서 몇 번 상자든 같은 물체)
+        first = (scene['marked'] if scene['group'] == 'robot' else S.pick(objs)[1])[0]
+        marked = [dict(o, class_id=scene['swap_target_to'], category=None) if o.get('id') == first.get('id') else o for o in marked]
+    return marked, how
 
 
-def prompt_of(scene, variant, marked):
+def prompt_of(scene, variant, marked, how=None):
     k, scale, gap = scene.get('camera_k'), scene.get('scale', 1.), scene['gap_s']
     if variant == 'scene':
         text = S.build_prompt(gap, marked, k, scale, STATUS, True)
     else:
-        text = S.build_block_prompt(gap, marked, scene['fact'], scene['last_ns'], k, scale, STATUS, True)
+        assert variant == 'cause', '1차 v3(stop_fact) 글은 커밋 5ea13ac에서 만든다'
+        text = S.build_block_prompt(gap, marked, scene['fact'], scene['last_ns'], k, scale, STATUS, True, confirmed=how is not None)
     if len(scene['files']) == 1:
         old = f'Images: 3 frames, oldest first, {gap} seconds apart.'
         assert text.count(old) == 1
@@ -80,15 +89,16 @@ def run(a):
         for scene in scenes:
             if a.only and scene['id'] not in a.only.split(','):
                 continue
-            imgs = frames_of(scene, a.dir)
-            marked = marked_of(scene)
-            if marked:
-                imgs[-1] = S.draw_marks(imgs[-1], marked)
-            cv2.imwrite(str(a.dir / 'marked' / f"{scene['id']}.png"), imgs[-1])
+            raw = frames_of(scene, a.dir)
             for variant in a.variants.split(','):
                 if (scene['id'], variant) in done:
                     continue
-                prompt = prompt_of(scene, variant, marked)
+                marked, how = marked_of(scene, variant)
+                imgs = list(raw)
+                if marked:
+                    imgs[-1] = S.draw_marks(imgs[-1], marked)
+                cv2.imwrite(str(a.dir / 'marked' / f"{scene['id']}_{variant}.png"), imgs[-1])
+                prompt = prompt_of(scene, variant, marked, how)
                 content = [{'type': 'image', 'image': 'data:image/png;base64,' + base64.b64encode(cv2.imencode('.png', im)[1].tobytes()).decode()}
                            for im in imgs]
                 content.append({'type': 'text', 'text': prompt})
@@ -105,7 +115,7 @@ def run(a):
                 answer, state = S.parse(text)
                 row = dict(id=scene['id'], group=scene['group'], variant=variant, answer=answer, parse=state, raw=text, ms=round(ms),
                            gen=int(gen.shape[1]), prompt_tokens=int(enc['input_ids'].shape[1]),
-                           marked=[S.readable(o, True) for o in marked], prompt=prompt)
+                           marked=[S.readable(o, True) for o in marked], cause_how=how, prompt=prompt)
                 out.write(json.dumps(row, ensure_ascii=False) + '\n')
                 out.flush()
                 print(scene['id'], variant, state, round(ms), '|', ' | '.join(str((answer or {}).get(k)) for k in FIELDS + ('expected', 'status')), flush=True)

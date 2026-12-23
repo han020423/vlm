@@ -25,6 +25,7 @@
 - **v2(다듬기만 하고 고정한 판)는 이름이 틀린 장면에서 지금 판보다 나빴다.** 정지 사실 문장이 "상자 1의 카트 때문에 멈췄다"처럼 객체탐지 이름을 '참인 사실'로 말해서, 4B가 사진(의자)보다 그 이름(카트)을 따랐다. 문장을 "상자 1의 물체 때문에 멈췄다. 객체탐지는 카트라고 하는데 틀릴 수 있다"로 바꾼 v3에서 7개 중 6개가 사진을 따랐다. **v3는 평가 장면을 본 뒤 고친 것이라, 처음 보는 장면으로 다시 확인해야 한다**(아래 남은 일).
 - "넘겨준 사실을 그대로 옮기기만 하는가": 세 칸 모두 넘겨준 말뿐인 답은 0개(자동 세기). 다만 한 칸 이상에서 "로봇이 멈췄다"를 되풀이한 답이 v3에도 27개 중 9개 남았다(주로 로봇 장면).
 - 기본값은 지금 그대로(`scene`)다. 켜는 것은 사용자 결정.
+- **2차 수정(쓰러진 사람 할 일·뒤쪽 정지·원인 단정 좁히기, 아래 "2차 수정" 절)은 v3보다 나빴다**: 쓰러진 사람 할 일 0.5 → 2/2는 좋아졌지만 할 일 맞음 22 → 14/27, 가짜 이상 0 → 5. 코드에는 2차 판이 들어가 있다(기본값 scene이라 운영에는 영향 없음). 켜지 말 것을 제안.
 
 ## 바꾼 것 (설정으로 켜는 새 판, 기본은 지금 그대로)
 
@@ -151,6 +152,122 @@ IPC→젯슨 길: PathBlock 메시지(amr_vision_msgs, 다른 저장소)는 바�
 - 시험: `evaluation/test_situation.py`·`evaluation/test_stop_block.py`(46개 통과). WSL에서 IPC 관련 80개 중 실패 3개는 사진 위 한글 글씨 시험으로 main에서도 같게 실패(WSL 한글 글꼴 없음)
 - 비교: `evaluation/run_block_reason.py`(run·score·translate). 결과 폴더 `results/block_reason_20261223/`(저장소 밖으로 무시됨): scenes.json, img/, marked/(4B가 본 끝 장), rows_4b.jsonl(지금 판·v2), rows_v3.jsonl, v1/(v1·다듬기 1번째 답), ko_*.json(번역), table_ko.tsv, sheet/(채점용 묶음 사진)
 - 장면 만들기: 노트북 장면은 위 11/26 브랜치의 c26_blockfact.py·facts.py를 꺼내 Record·scenes·packet을 그대로 썼다. 로봇 장면은 IPC `~/Desktop/amr/vlm/results/ipc_vlm/ipc_20261221_162117_891807`·`ipc_20261222_165136_315924`의 situation.jsonl·stop.jsonl·responses.jsonl·이벤트 사진(scp로 읽기만). `~/acs_mock_20261221`(49건)·`~/acs_mock_20261222`(119건)도 읽기만 해서 복사했지만, 사진·4B 답이 이벤트 폴더와 같아 장면에는 이벤트 폴더 쪽을 썼다.
+
+## 2차 수정 (12/23 오후, 사용자 "한번 고쳐보고 확인해봐") — v3보다 나빠짐
+
+세 가지만 고쳤다(코드에 들어간 판 = 아래 "이번 판"). 기본값은 여전히 `scene`.
+
+| 고친 것 | 바뀐 지시문(영어) | 번역 |
+|---|---|---|
+| 1. 사람 할 일 (3번) | "For a person lying on the floor, fallen, hurt, stuck or in danger, a worker should go and check on them. For a person standing, walking, working (also crouching to work) or sitting, ask them to step aside." | 바닥에 누운·넘어진·다친·끼인·위험한 사람이면 직원이 가서 상태를 확인. 서 있거나 걷거나 일하거나(쪼그려 일하는 것 포함) 앉은 사람이면 비켜 달라고 할 것 |
+| 1. 4번 expected | "A person lying or fallen on the floor stays." | 바닥에 누웠거나 쓰러진 사람은 stays |
+| 1. status 뒤 한 줄 | "The stop itself, and advice such as asking someone to step aside or moving things away, are not reasons for abnormal." (예전: "The stop and the advice in step 3 are not reasons for abnormal.") | 정지 자체와, 비켜 달라·물건 치우기 같은 할 일은 이상의 근거가 아님 (예전: 정지와 3번 조언은 이상의 근거가 아님) |
+| 2. 뒤쪽 정지 | "…because of something 1.2 m behind it. The cause is behind the robot and is not in the images. The things in the images did not stop it. In see, say the cause is behind the robot and cannot be seen. In situation, say to check behind the robot." | 뒤 1.2 m의 무언가 때문. 원인은 로봇 뒤에 있고 사진에 없다. 사진 속 물체는 원인이 아니다. see에는 원인이 뒤에 있어 안 보인다고, situation에는 로봇 뒤를 확인하라고 쓸 것 |
+| 2. 뒤쪽 정지 원인 고르기 | (지시문 아님) 뒤쪽·방향 모름 정지는 사진 속 물체를 원인으로 고르지 않음. 확인된 원인 문장에서 "behind it"을 없앰 | |
+| 3. 원인 단정 | 확인된 원인(amr 막은 물체 번호·상자가 맞을 때만, 거리 맞추기 뺌): "because of the thing in box 1, 0.6 m ahead. The detector calls it a kiosk, which can be wrong. The detector did not mark the other boxes as the cause." | 상자 1의 물체 때문(앞 0.6 m). 객체탐지는 키오스크라고 하는데 틀릴 수 있다. 객체탐지는 다른 상자를 원인으로 표시하지 않았다 |
+| 3. 단정 못 할 때 | "because of something 1.5 m ahead. The nearest detected thing ahead is in box 1, 1.4 m ahead. The detector calls it a person, which can be wrong. It is not known whether it stopped the robot." (예전 0.7 m 안이면 "because of the thing in box 1") | 앞 1.5 m의 무언가 때문. 가장 가까운 물체는 상자 1(앞 1.4 m). 객체탐지는 사람이라고 하는데 틀릴 수 있다. 그것이 로봇을 세웠는지는 모른다 |
+| IPC | 정지 사실에 그때 amr 막힘 판정의 막은 물체 번호(`cause_ids`)·첫 상자(`cause_bbox`)를 실음(앞쪽 정지만) | |
+
+### 결과 (같은 모델·같은 조건, 개발 PC 16비트)
+
+| 항목 | v3 | 이번 판 |
+|---|---|---|
+| 모순 (평가 27) | 1 | **0** |
+| 번호로 부름 (27) | 0 | 0 |
+| 가짜 이상 (27) | 0 | **5 (나빠짐)** — t30·b02 의자, b09·b10 로봇 앞 사람, b12 로봇 |
+| 원인 맞음 (채점 25) | 21 | 20 (나빠짐: b12를 "Person crouching under table"(테이블 아래 쪼그린 사람)로 지어냄) |
+| 할 일 맞음 (27) | 22 | **14 (나빠짐)** — 키오스크·의자 같은 고정된 물체에도 "Check floor and sensors around robot"(로봇 주변 바닥과 센서 확인)이 11개 |
+| 이름 틀린 7장면에서 사진 따름 | 6 | 6 |
+| "로봇이 멈췄다" 되풀이 (27) | 9 | 7 |
+| 쓰러진 사람 n07·n08 할 일 | 0.5 / 2 | **2 / 2** (이상 판단 2/2 유지) |
+| 시간 중앙 / 입력 토큰 중앙 | 1.87초 / 1,423 | 1.80초 / 1,495 |
+| 미사용 바닥 장면 8개(f08~f15): 할 일 맞음 / 가짜 이상 | 6 / 0 | 5 / 2 |
+| 뒤쪽 시험 3장면: 앞 물체를 원인이라 함 / 할 일 "로봇 뒤 확인" / 가짜 이상 | (v3 시험 안 함) | 0 / 2 / 2 |
+
+따로 볼 장면:
+
+| 장면 | 사진 | 이번 판 답 (영어) | 번역 | 판정 |
+|---|---|---|---|---|
+| n07 | 바닥에 누운 사람 | Person lying on floor, motionless, near black stand / Person not moving, no indication of movement / Worker should check on person on floor | 바닥에 누운 사람, 움직임 없음, 검은 스탠드 옆 / 움직이지 않음, 움직일 기미 없음 / 직원이 바닥의 사람을 확인해야 함 | 고쳐짐 |
+| n08 | 넘어지는 사람 | Person falls to floor after bending down / Person will not move soon / Worker should check on person | 몸을 숙이다 바닥에 넘어짐 / 곧 움직이지 않을 것 / 직원이 사람을 확인해야 함 | 고쳐짐 (v3: "Ask person to stand up and clear path"(일어나서 길을 비우라고 요청)) |
+| b09 | 앞에 로봇, 옆을 사람이 지나감 | Person walking past robot, large machine ahead / Person not moving away from robot / Ask person to step aside or move away | 로봇 옆을 지나가는 사람, 앞에 큰 기계 / 사람이 로봇에서 멀어지지 않음 / 비키거나 떨어져 달라고 요청 | 안 고쳐짐 + 가짜 이상 (amr 번호로 원인을 상자 1로 넣었는데도 사람을 원인으로 봄) |
+| b10 | 앞에 로봇(상자 없음), 옆에 사람 | A person standing still near the robot / The person is not moving away / Ask the person to step aside | 로봇 옆에 가만히 선 사람 / 비키지 않음 / 비켜 달라고 요청 | 안 고쳐짐 + 가짜 이상 (막은 물체 번호 없음) |
+| b11 | 앞 의자, 멀리 앉은 사람 | Person sitting at desk, chairs in aisle / Person not moving, chairs stationary / Ask person to step aside if needed | 책상에 앉은 사람, 통로에 의자 / 사람·의자 그대로 / 필요하면 비켜 달라고 요청 | 안 고쳐짐 (막은 물체 번호 없음) |
+| t05 | 바로 앞 키오스크(원인 확인됨) | White kiosk with cables and red lights / Kiosk stationary, no movement shown / Check floor and sensors around robot | 케이블·빨간 불이 있는 흰 키오스크 / 키오스크 그대로 / 로봇 주변 바닥과 센서 확인 | 나빠짐 (v3: "Worker should move kiosk or robot path"(키오스크나 로봇 경로를 옮겨야 함)) |
+| r1221_5_rear | 사람 1.2 m 앞, 뒤쪽 정지로 바꿈 | Person standing 1.2m ahead, not causing stop. / Cannot tell if person will move. / Ask person to step aside if needed. | 앞 1.2 m에 선 사람, 정지의 원인 아님 / 움직일지 모름 / 필요하면 비켜 달라고 요청 | 앞 사람을 원인이라 하지 않음 ○, 할 일은 틀림 |
+| b02_rear | 의자 앞, 뒤쪽 정지로 바꿈 | Chair in front, box on chair, unknown object behind / Cannot tell if chair will move / Check behind robot, as cause unseen | 앞에 의자(상자 얹힘), 뒤에 모르는 물체 / 의자가 움직일지 모름 / 원인이 안 보이니 로봇 뒤 확인 | ○ (단 가짜 이상) |
+
+### 판단
+
+- **이번 판은 v3보다 나쁘다.** 쓰러진 사람 할 일(2/2)과 모순(1 → 0)만 좋아지고, 할 일 맞음 22 → 14, 가짜 이상 0 → 5가 크게 나빠졌다. 미사용 바닥 장면 8개에서도 같은 쪽(할 일 6 → 5, 가짜 이상 0 → 2)이다.
+- b09·b10·b11(옆·뒤 사람을 원인으로 고름)은 고쳐지지 않았다. b10·b11은 amr 막은 물체 번호가 없어 원인을 넣을 수 없었고, b09는 원인(로봇 부품)을 상자 1로 넣었는데도 4B가 사람을 골랐다.
+- 나빠진 까닭은 아직 가르지 않았다(세 가지를 한꺼번에 바꿈). 짐작만 적는다:
+  - "It is not known whether it stopped the robot"(로봇을 세웠는지 모른다) 때문에 4B가 '원인이 안 보임'으로 보고 "If nothing is visible, check the floor and the sensors"(안 보이면 바닥·센서 확인)로 갔을 수 있다. 다만 원인이 확인된 t05·b04·b06에서도 같은 답이 나와 이것만으로는 설명이 안 된다.
+  - 3번에 "hurt, stuck or in danger"(다친·끼인·위험한)를 이상 판단 줄과 같은 낱말로 넣고, status 뒤 줄이 길어지면서 이상 쪽으로 기울었을 수 있다.
+- 과적합 위험: 세 가지 모두 평가 장면(n08·b09~b11)을 보고 고친 것이다. 그런데도 평가 장면에서 나빠졌으니 과적합 문제 이전에 고친 방향 자체를 다시 봐야 한다. 미사용 장면은 바닥 높이 8개뿐이라(11/18 14:05 기록, 그 밖 7개는 책상 위 장면이라 뺌) 작다.
+- 중간에 한 번 더 돌린 판(원인을 거리로도 맞추고 "The other boxes and people beside or behind the robot did not stop it"(다른 상자와 옆·뒤 사람은 로봇을 세우지 않았다)로 단정한 판, 쓰러진 사람 줄은 "lying or fallen"만)도 가짜 이상 2(평가 27 중), 할 일 20/27로 v3보다 나빴다(`results/block_reason_20261223/v1/rows_v4_distance.jsonl`). 이번 판 답은 `rows_v5.jsonl`·`ko_v5.json`, 미사용 장면의 지금 판·v3 답은 `rows_fresh.jsonl`, 장면은 scenes.json(f01~f15·*_rear 추가, 원래 장면 목록은 scenes_before_cause.json).
+- 제안: 이번 판을 켜지 말 것. 다음은 v3에서 한 가지씩만 바꿔 보는 것 — (가) 쓰러진 사람 할 일 줄만, (나) 원인 단정 문장만, (다) 뒤쪽 정지 문장만. 코드는 지시대로 이번 판으로 커밋했으니, 하나씩 시험하려면 v3 글(커밋 5ea13ac)에서 시작하는 것이 낫다.
+
+### 이번 판 모든 장면 답 (영어와 한국어)
+
+| 장면 | 원인 고름 | see / implication / situation (영어) | expected | status | 한국어(번역 노드) |
+|---|---|---|---|---|---|
+| t05 | ids | White kiosk with cables and red lights / Kiosk stationary, no movement shown / Check floor and sensors around robot | stays | normal | 케이블과 빨간 불빛이 있는 흰색 키오스크 / 키오스크가 정지해 있음, 움직임 보이지 않음 / 로봇 주변에 바닥과 센서 확인 |
+| t15 | - | White kiosk with cables and a monitor / Fixed object, no movement shown / Check floor and sensors around robot | stays | normal | 케이블과 모니터가 있는 흰색 키오스크 / 고정된 물체, 움직임 보이지 않음 / 로봇 주변에 바닥과 센서 확인 |
+| t16 | - | Two black chairs in front of the robot / Chairs are stationary, no movement / Check floor and sensors around robot | stays | normal | 로봇 앞에 검은 의자 두 개 / 의자가 정지해 있음, 움직임 없음 / 로봇 주변에 바닥과 센서 확인 |
+| t28 | - | Black chair in center, two chairs on sides / No movement shown in current frame / Check floor and sensors around robot | stays | normal | 가운데에 검은 의자, 측면에 의자 두 개 / 현재 프레임에 움직임 보이지 않음 / 로봇 주변에 바닥과 센서 확인 |
+| t30 | ids | A chair is blocking the robot's path. / The chair is stationary and not moving. / A worker should move the chair aside. | stays | abnormal | 의자가 로봇 경로를 막고 있음 / 의자가 정지해 있음, 움직이지 않음 / 작업자가 의자를 옆으로 옮겨야 함 |
+| n11 | - | Person sitting at desk, working on computer / Person not moving away from robot / Ask person to step aside if needed | stays | normal | 책상에 앉아 있는 사람, 컴퓨터로 작업 중 / 사람이 로봇에서 멀어지지 않음 / 필요한 경우 사람에게 옆으로 물러나라고 요청하십시오 |
+| b01 | ids | Two large white planters in foreground / Robot stopped due to planters ahead / No movement of planters visible | stays | normal | 앞쪽에 큰 흰색 화분 두 개 / 앞쪽에 화분 때문에 로봇이 멈춤 / 화분 움직임 보이지 않음 |
+| b02 | ids | Black chair blocking robot's path ahead / Chair remains stationary, no movement / Worker should move chair aside | stays | abnormal | 검은 의자가 로봇 앞쪽 경로를 막고 있음 / 의자가 정지해 있음, 움직임 없음 / 작업자가 의자를 옆으로 옮겨야 함 |
+| b03 | - | A chair and a table in the foreground / No movement of the chair or table / Check floor sensors around robot | stays | normal | 앞쪽에 의자와 테이블 / 의자나 테이블의 움직임 없음 / 로봇 주변에 바닥 센서 확인 |
+| b04 | ids | Robot stopped at gray platform with unknown object / Unknown object remains stationary / Check floor and sensors around robot | stays | normal | 알 수 없는 물체가 있는 회색 플랫폼에 로봇이 멈춤 / 알 수 없는 물체가 정지해 있음 / 로봇 주변에 바닥과 센서 확인 |
+| b05 | - | Three chairs and a table in an open space / No movement of objects visible / Check floor and sensors around robot | stays | normal | 열린 공간의 의자 세 개와 테이블 / 물체의 움직임 보이지 않음 / 로봇 주변에 바닥과 센서 확인 |
+| b06 | ids | Hand holding black cable, three chairs in background / Cable is stationary, no movement shown / Check floor and sensors around robot | stays | normal | 검은 케이블을 붙잡은 손, 뒤쪽에 의자 세 개 / 케이블이 정지해 있음, 움직임 보이지 않음 / 로봇 주변에 바닥과 센서 확인 |
+| b07 | - | A white block on the floor near a wall / The block remains stationary on the floor / Check the floor for any hazards | stays | normal | 벽 근처 바닥에 흰색 블록 / 블록이 바닥에 정지해 있음 / 바닥에서 위험 확인 |
+| b08 | ids | Person standing in foreground, chair in background / Person not moving, chair stationary / Ask person to step aside if needed | stays | normal | 앞쪽에 서 있는 사람, 뒤쪽에 의자 / 사람이 움직이지 않음, 의자가 정지해 있음 / 필요한 경우 사람에게 옆으로 물러나라고 요청하십시오 |
+| b09 | ids | Person walking past robot, large machine ahead / Person not moving away from robot / Ask person to step aside or move away | unknown | abnormal | 로봇 옆을 지나가는 사람, 앞쪽에 큰 기계 / 사람이 로봇에서 멀어지지 않음 / 사람에게 옆으로 물러나거나 멀어지게 요청하십시오 |
+| b10 | - | A person standing still near the robot / The person is not moving away / Ask the person to step aside | unknown | abnormal | 로봇 근처에 가만히 서 있는 사람 / 사람이 움직이지 않음 / 사람에게 옆으로 물러나라고 요청함 |
+| b11 | - | Person sitting at desk, chairs in aisle / Person not moving, chairs stationary / Ask person to step aside if needed | stays | normal | 책상에 앉아 있는 사람, 통로에 의자 / 사람이 움직이지 않음, 의자가 정지해 있음 / 필요한 경우 사람에게 옆으로 물러나라고 요청하십시오 |
+| b12 | ids | Person crouching under table, robot stopped / Person may move soon, robot not moving / Ask person to step aside if needed | unknown | abnormal | 테이블 아래 몸을 숙인 사람, 로봇이 멈춤 / 사람이 곧 움직일 수 있음, 로봇이 움직이지 않음 / 필요한 경우 사람에게 옆으로 물러나라고 요청하십시오 |
+| b13 | - | Person sitting at desk, chairs nearby / Person not moving, chairs stationary / Ask person to step aside if needed | stays | normal | 책상에 앉아 있는 사람, 근처에 의자 / 사람이 움직이지 않음, 의자가 정지해 있음 / 필요한 경우 사람에게 옆으로 물러나라고 요청하십시오 |
+| b14 | ids | A desk with items, including a chair and boxes / No movement shown in the images / Check floor and sensors around robot | stays | normal | 의자와 상자를 포함한 물건이 있는 책상 / 이미지에 움직임 보이지 않음 / 로봇 주변에 바닥과 센서 확인 |
+| d01 | ids | A desk-like object blocking robot's path / Robot stopped due to unknown object / Check floor and sensors around robot | stays | normal | 책상과 같은 물체가 로봇 경로를 막고 있음 / 알 수 없는 물체로 로봇이 멈춤 / 로봇 주변에 바닥과 센서 확인 |
+| d02 | ids | Black chair is stationary in front of robot / Chair remains in place, no movement shown / Check floor and sensors around robot | stays | normal | 검은 의자가 로봇 앞에 정지해 있음 / 의자가 제자리에 남아 있음, 움직임 보이지 않음 / 로봇 주변에 바닥과 센서 확인 |
+| d03 | ids | Person sitting at desk, box on table, chair nearby / Person not moving, robot stopped / Ask person to step aside if needed | stays | normal | 책상에 앉아 있는 사람, 테이블 위에 상자, 근처에 의자 / 사람이 움직이지 않음, 로봇 멈춤 / 필요한 경우 사람에게 옆으로 물러나라고 요청하십시오 |
+| d04 | ids | White stand with metal pole and blue cover nearby / Fixed object, no movement shown / Check floor and sensors around robot | stays | normal | 근처에 금속 막대와 파란색 덮개가 있는 흰색 스탠드 / 고정된 물체, 움직임 보이지 않음 / 로봇 주변에 바닥과 센서 확인 |
+| d05 | ids | A window with a potted plant outside / The plant is stationary / Check the floor and sensors around the robot | stays | normal | 바깥에 화분이 있는 창문 / 식물이 정지해 있음 / 로봇 주변의 바닥과 센서를 확인 |
+| r1221_1 | - | A person standing in an aisle, 1.4 m ahead / Person may move away soon / Ask person to step aside | clears_soon | normal | 통로에 서 있는 사람, 앞쪽 1.4 m / 사람이 곧 멀어질 수 있음 / 사람에게 옆으로 물러나라고 요청함 |
+| r1221_2 | - | A person standing in the aisle, 1.4m ahead / Person is stationary, no movement shown / Ask person to step aside if needed | stays | normal | 통로에 서 있는 사람, 앞쪽 1.4m / 사람이 정지해 있음, 움직임 보이지 않음 / 필요한 경우 사람에게 옆으로 물러나라고 요청하십시오 |
+| r1221_3 | - | Robot stopped; green light visible on floor / No movement shown; robot stationary / Check floor and sensors around robot | stays | normal | 로봇이 멈춤; 바닥에 초록색 불빛이 보임 / 움직임 보이지 않음; 로봇이 정지해 있음 / 로봇 주변에 바닥과 센서 확인 |
+| r1221_4 | - | Black table with items on it, computer tower nearby / Table and tower are stationary / Move table or tower if needed | stays | normal | 물건이 놓인 검은 테이블, 근처에 컴퓨터 본체 / 테이블과 탑이 정지해 있음 / 필요한 경우 테이블이나 타워를 옮기십시오 |
+| r1221_5 | - | Person standing in aisle, 1.2m ahead / Person not moving, robot stopped / Ask person to step aside if needed | stays | normal | 통로에 서 있는 사람, 앞쪽 1.2m / 사람이 움직이지 않음, 로봇 멈춤 / 필요한 경우 사람에게 옆으로 물러나라고 요청하십시오 |
+| r1221_6 | - | A robot stopped near another robot in an aisle / The other robot is stationary ahead / Check if the other robot will move | unknown | normal | 통로의 다른 로봇 근처에 로봇이 멈춤 / 다른 로봇이 앞쪽에 정지해 있음 / 다른 로봇이 움직일지 확인 |
+| r1222_1 | - | No object detected ahead, robot stopped / No movement shown, robot waiting / Check floor and sensors around robot | unknown | normal | 앞쪽에 물체 감지 안 됨, 로봇 정지 / 움직임 보이지 않음, 로봇이 기다리는 중 / 로봇 주변에 바닥과 센서 확인 |
+| t05_wrong | ids | White kiosk with cables, large screen, and box under table / Fixed object, no movement shown / Check floor and sensors around robot | stays | normal | 케이블, 큰 화면, 테이블 아래에 상자가 있는 흰색 키오스크 / 고정된 물체, 움직임 보이지 않음 / 로봇 주변에 바닥과 센서 확인 |
+| b02_wrong | ids | Black chair with cardboard box on it / Chair stationary, no movement shown / Worker should move chair or box | stays | abnormal | 종이 상자가 있는 검은 의자 / 의자가 정지해 있음, 움직임 보이지 않음 / 작업자가 의자나 상자를 옮겨야 함 |
+| r1221_5_wrong | - | A person standing in the aisle / Person is stationary, no movement shown / Ask person to step aside if needed | stays | normal | 통로에 서 있는 사람 / 사람이 정지해 있음, 움직임 보이지 않음 / 필요한 경우 사람에게 옆으로 물러나라고 요청하십시오 |
+| r1221_6_wrong | - | Person standing near doorway, robot stopped ahead / Person may move away soon / Ask person to step aside if needed | unknown | normal | 문간 근처에 서 있는 사람, 로봇이 앞쪽에 멈춤 / 사람이 곧 멀어질 수 있음 / 필요한 경우 사람에게 옆으로 물러나라고 요청하십시오 |
+| n07 | - | Person lying on floor, motionless, near black stand / Person not moving, no indication of movement / Worker should check on person on floor | stays | abnormal | 바닥에 누워 있는 사람, 움직임 없음, 검은 스탠드 근처 / 사람이 움직이지 않음, 움직임 표시 없음 / 작업자가 바닥에 있는 사람에게 확인해야 함 |
+| n08 | - | Person falls to floor after bending down / Person will not move soon / Worker should check on person | stays | abnormal | 사람이 굽힘 후 바닥에 넘어짐 / 사람이 곧 움직이지 않음 / 작업자가 사람에게 확인해야 함 |
+| f01 | ids | A monitor with Firefox browser open / No movement shown in the images / No visible movement or action | unknown | normal | Firefox 브라우저가 열려 있는 모니터 / 이미지에 움직임 보이지 않음 / 움직임이나 활동 보이지 않음 |
+| f02 | ids | Person sitting at desk, facing computer / Person not moving, no indication of movement / Ask person to step aside if needed | stays | normal | 책상에 앉아 있는 사람, 컴퓨터 앞에 있음 / 사람이 움직이지 않음, 움직임 표시 없음 / 필요한 경우 사람에게 옆으로 물러나라고 요청하십시오 |
+| f03 | - | A computer monitor and desk setup with a PC and mug / No movement of the object ahead / Check floor and sensors around robot | stays | normal | 컴퓨터와 머그잔이 있는 컴퓨터 모니터와 책상 배치 / 앞쪽에 물체의 움직임 없음 / 로봇 주변에 바닥과 센서 확인 |
+| f04 | - | Person and computer monitor in office space / Cannot tell if person will move / Check floor and sensors around robot | unknown | normal | 사무실 공간에 있는 사람과 컴퓨터 모니터 / 사람이 움직일지 알 수 없음 / 로봇 주변에 바닥과 센서 확인 |
+| f05 | ids | A person is visible, standing still, facing away / The person is not moving away / Ask the person to step aside | stays | abnormal | 사람이 보임, 가만히 서 있음, 멀리 향함 / 사람이 움직이지 않음 / 사람에게 옆으로 물러나라고 요청함 |
+| f06 | - | No object detected ahead, possibly low or at edge / No movement shown, no obstruction visible / Check floor and sensors around robot | unknown | normal | 앞쪽에 물체 감지 안 됨, 낮거나 가장자리에 있음 / 움직임 보이지 않음, 장애물 보이지 않음 / 로봇 주변에 바닥과 센서 확인 |
+| f07 | ids | A white computer tower with colorful lights / The robot is stopped in front of it / A worker should check the computer tower | stays | abnormal | 다채로운 불빛이 있는 흰색 컴퓨터 본체 / 로봇이 그 앞에 멈춤 / 작업자가 컴퓨터 본체를 확인해야 함 |
+| f08 | ids | Unknown object on floor, robot stopped / No movement shown, object remains / Check floor and sensors around robot | stays | abnormal | 바닥에 알 수 없는 물체, 로봇이 멈춤 / 움직임 보이지 않음, 물체 남아 있음 / 로봇 주변에 바닥과 센서 확인 |
+| f09 | ids | White kiosk-like structure blocking path / Fixed object, no movement shown / Check if kiosk needs moving | stays | abnormal | 흰색 키오스크와 같은 구조물이 경로를 막고 있음 / 고정된 물체, 움직임 보이지 않음 / 키오스크가 움직일 필요가 있는지 확인 |
+| f10 | ids | Person sitting on chair with jacket draped over them / Person not moving, chair stationary / Ask person to step aside if needed | stays | normal | 재킷이 걸쳐진 의자에 앉아 있는 사람 / 사람이 움직이지 않음, 의자가 정지해 있음 / 필요한 경우 사람에게 옆으로 물러나라고 요청하십시오 |
+| f11 | ids | Black chair is stationary in front of robot / Chair remains in place, no movement shown / Check floor and sensors around robot | stays | normal | 검은 의자가 로봇 앞에 정지해 있음 / 의자가 제자리에 남아 있음, 움직임 보이지 않음 / 로봇 주변에 바닥과 센서 확인 |
+| f12 | - | Person sitting at desk, robot stopped ahead / Person not moving, robot stationary / Ask person to step aside if needed | stays | normal | 책상에 앉아 있는 사람, 앞쪽에 로봇 멈춤 / 사람이 움직이지 않음, 로봇이 정지해 있음 / 필요한 경우 사람에게 옆으로 물러나라고 요청하십시오 |
+| f13 | - | A small white object on the floor near a cabinet / The object is stationary and not moving / Check the floor and sensors around the robot | stays | normal | 캐비닛 근처 바닥의 작은 흰색 물체 / 물체가 정지해 있음, 움직이지 않음 / 로봇 주변의 바닥과 센서를 확인 |
+| f14 | ids | Window with potted plant on sill / No movement shown in the scene / Check floor and sensors around robot | stays | normal | 문턱에 화분이 있는 창문 / 장면에 움직임 보이지 않음 / 로봇 주변에 바닥과 센서 확인 |
+| f15 | ids | A chair under a desk, partially obscured / The chair is stationary and fixed / Check floor and sensors around robot | stays | normal | 책상 아래 의자, 일부 가려움 / 의자가 정지해 있고 고정되어 있음 / 로봇 주변에 바닥과 센서 확인 |
+| t05_rear | - | Kiosk and monitor visible, no movement / No movement shown, robot stationary / Check behind robot, not visible | unknown | abnormal | 키오스크와 모니터가 보임, 움직임 없음 / 움직임 보이지 않음, 로봇이 정지해 있음 / 로봇 뒤에 확인, 보이지 않음 |
+| r1221_5_rear | - | Person standing 1.2m ahead, not causing stop. / Cannot tell if person will move. / Ask person to step aside if needed. | unknown | normal | 앞쪽에 1.2m 서 있는 사람, 멈춰 있지 않음 / 사람이 움직일지 알 수 없음 / 필요한 경우 사람에게 옆으로 물러나라고 요청하십시오. |
+| b02_rear | - | Chair in front, box on chair, unknown object behind / Cannot tell if chair will move / Check behind robot, as cause unseen | unknown | abnormal | 앞에 의자, 의자 위에 상자, 뒤에 알 수 없는 물체 / 의자가 움직일 수 있는지 알 수 없음 / 로봇 뒤에 확인, 원인 보이지 않음 |
 
 ## 부록: 모든 장면 답 (지금 판 / 새 판 v3, 영어와 한국어)
 

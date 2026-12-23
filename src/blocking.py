@@ -245,9 +245,11 @@ class StopBlockEvents(PathBlockEvents):
             return {}
         return self.amr[1]
 
-    def nearest_m(self, t):
-        """amr 막힘 판정의 가장 가까운 거리(카메라 앞쪽, 오래됐거나 CLEAR면 None). 막힘 정지 사실(block_context)용."""
-        return self._amr(t).get('nearest_m')
+    def amr_cause(self, t):
+        """막힘 정지 사실(block_context)용 amr 막힘 판정 값: (가장 가까운 거리, 막은 물체 번호, 첫 막은 물체 상자). 오래됐거나 CLEAR면 (None, [], None)."""
+        amr = self._amr(t)
+        box = next((o.get('bbox') for o in amr.get('objects') or [] if o.get('bbox')), None)
+        return amr.get('nearest_m'), list(amr.get('object_ids') or []), box
 
     def step(self, t, stamp_ns, source_id=None):
         """시간이 지난 것을 반영한다(신호가 올 때와 타이머에서). 반환: 보낼 이벤트 목록."""
@@ -306,11 +308,15 @@ def stop_direction(stop, front_m=None, rear_m=None, camera_m=None):
     return side, round(d, 1)
 
 
-def block_context(block_id, stop, stop_ns, front_m=None, rear_m=None, camera_m=None):
-    """Jetson에 보내는 막힘 정지 사실(JSON 한 줄). stop_ns: 멈춘 시각(IPC 수신, 카메라 stamp와 같은 시계)."""
+def block_context(block_id, stop, stop_ns, front_m=None, rear_m=None, camera_m=None, cause_ids=None, cause_bbox=None):
+    """Jetson에 보내는 막힘 정지 사실(JSON 한 줄). stop_ns: 멈춘 시각(IPC 수신, 카메라 stamp와 같은 시계).
+    cause_ids·cause_bbox(12/23 2차): 그때 amr 막힘 판정이 막았다고 한 물체 번호와 첫 물체 상자(전송 사진 좌표). 앞쪽 정지일 때만 싣는다
+    (카메라는 앞만 봄). Jetson이 이것으로 로봇을 세운 물체를 상자 1로 고른다(situation.pick_cause)."""
     side, d = stop_direction(stop, front_m, rear_m, camera_m)
+    front = side == 'front'
     return dict(schema_version=1, block_id=block_id, stop=stop, stop_ns=stop_ns, direction=side, distance_m=d,
-                lidar_front_m=front_m, lidar_rear_m=rear_m, camera_m=camera_m)
+                lidar_front_m=front_m, lidar_rear_m=rear_m, camera_m=camera_m,
+                cause_ids=list(cause_ids or []) if front else [], cause_bbox=cause_bbox if front else None)
 
 
 PATH_STATES = {0: 'clear', 1: 'caution', 2: 'blocked'}

@@ -963,8 +963,9 @@ class Link:
                             relay = relay or seen[0] != (stop_seen[0] or (None,))[0]
                             stop_seen[0] = seen
                         if blocks.cur is not None and (context[0] is None or context[0]['block_id'] != blocks.cur['block_id']):
+                            camera_m, cause_ids, cause_bbox = blocks.amr_cause(now)  # amr 막힘 판정: 가까운 거리·막은 물체(12/23 2차)
                             context[0] = block_context(blocks.cur['block_id'], blocks.stop_type, blocks.cur['segment']['start'],
-                                                       lidar_m('front', now), lidar_m('rear', now), blocks.nearest_m(now))
+                                                       lidar_m('front', now), lidar_m('rear', now), camera_m, cause_ids, cause_bbox)
                             stop_log.write(json.dumps(dict(kind='context', **context[0]), ensure_ascii=False)+'\n')
                             relay = True
                         if relay:  # 사진을 만드는 이벤트보다 먼저 보내 Jetson이 멈춘 순간 사진을 잡게
