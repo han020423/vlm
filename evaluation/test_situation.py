@@ -46,6 +46,47 @@ class PromptTests(unittest.TestCase):
         self.assertEqual(S.kind(ahead), 'unknown obstacle')
 
 
+class BlockPromptTests(unittest.TestCase):
+    """막힘 질문 새 판(12/23 stop_fact): 정지 사실이 맨 앞, 막힘 여부는 묻지 않음, 번호 대신 이름, 답 키·status 줄은 평소와 같음."""
+    K = [369.07, 0, 320, 0, 368.93, 240, 0, 0, 1]
+
+    def marked(self):
+        return S.pick([obj('person', .1, 1.4, (250, 200, 100, 300)), obj('registered:black_chair', 1., 2.1), obj('obstacle', -1., 3.)])[1]
+
+    def test_stop_fact_first_and_names(self):
+        fact = dict(stop='deceleration', direction='front', distance_m=1.5, stop_ns=10_000_000_000)
+        p = S.build_block_prompt(1.0, self.marked(), fact, 10_200_000_000, self.K, 640 / 512)
+        self.assertTrue(p.startswith(S.HEAD + "Fact from the robot's sensors. It is true:\n"
+                                     'The robot has already slowed down and stopped because of the person in box 1, 1.4 m ahead. '
+                                     'The last frame was taken when it stopped.\n'))
+        self.assertIn('- box 2: black chair, 2.1 m\n', p)
+        self.assertIn('Never write box numbers', p)
+        self.assertNotIn('Target 1', p)
+        self.assertNotIn('object 2', p)
+        self.assertIn('Do not judge whether the way is blocked.', p)
+        self.assertIn(S.STATUS_LINES['amr_strict4'], p)
+        self.assertIn('{"see":"<max 15 words>","implication":"<max 15 words>","situation":"<max 15 words>","expected":"<one value>","status":"normal or abnormal"}', p)
+
+    def test_far_stop_names_nearest_separately(self):
+        fact = dict(stop='emergency', direction='front', distance_m=.4, stop_ns=10_000_000_000)
+        p = S.build_block_prompt(1.0, self.marked(), fact, 13_000_000_000)
+        self.assertIn('made a sudden stop because of something 0.4 m ahead. The nearest detected object ahead is the person in box 1, 1.4 m ahead.'
+                      ' It had been stopped for 3 s', p)
+
+    def test_rear_and_unknown(self):
+        p = S.build_block_prompt(1.0, self.marked(), dict(stop='deceleration', direction='rear', distance_m=1.2))
+        self.assertIn('because of something 1.2 m behind it. The camera looks ahead and cannot see behind the robot.', p)
+        self.assertNotIn('in box 1, 1.4 m ahead.', p.split('\n\n')[1])
+        p = S.build_block_prompt(1.0, [], None)
+        self.assertIn('The robot has already stopped because something is in the way ahead.', p)
+        self.assertIn('No object was detected in the way ahead.', p)
+
+    def test_readable(self):
+        self.assertEqual(S.readable(obj('registered:our_amr', 0, 1)), 'mobile robot')
+        self.assertEqual(S.readable(dict(obj('obstacle', 0, 1), category='item'), True), 'unknown object (possibly an item)')
+        self.assertEqual(S.readable(obj('palletjack', 0, 1)), 'pallet jack')
+
+
 class FrameTests(unittest.TestCase):
     def test_choose_frames(self):
         from scripts.jetson_situation import choose_frames

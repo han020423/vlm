@@ -158,6 +158,93 @@ def build_prompt(gap_s, marked, camera_k=None, scale=1., status='amr_cable', cat
     return HEAD + images + f"{HINTS}\n{line}.\n- Other nearby objects: {others}.\n" + tail
 
 
+# 막힘 질문 새 판(12/23, 설정 jetson.situation_block_prompt = stop_fact). 기본 scene = 지금 그대로(막힘 질문도 평소 질문 build_prompt).
+# 12/21 AMR-02 로봇 테스트: 사람 앞 1.5 m 감속 정지인데 4B가 "not blocking path"(로봇이 이미 멈춘 걸 모르고 사진만 보고 막힘 여부를 다시 판단),
+# 다른 막힘은 "Target 1 ahead; objects 2, 3, 4 nearby"(번호로만 부름). 그래서
+# 1) 맨 앞에 정지 사실(정지 종류·앞/뒤·거리·멈춘 뒤 시간, IPC <prefix>/block_context), 2) 막힘 여부는 묻지 않고 대상이 무엇을 하나·곧 비킬까(사진에 근거가 있을 때만)·
+# 직원이 할 일, 3) 번호 대신 이름, 넘겨준 이름이 사진과 다르면 사진을 따르고 다르다고 말하게. 답 키·5번 status 줄(이상 판단)은 평소 질문과 같다.
+BLOCK_PROMPTS = ('scene', 'stop_fact')
+STOP_HOW = {'deceleration': 'slowed down and stopped', 'emergency': 'made a sudden stop'}
+READABLE = {'our_amr': 'mobile robot', 'AMR': 'mobile robot', 'obstacle': 'unknown object', 'palletjack': 'pallet jack'}
+CAUSE_MATCH_M = .7  # 정지 거리와 번호 상자 1 거리가 이만큼 안이면 상자 1을 멈춘 원인으로 적는다
+BLOCK_TAIL_TEMPLATE = """
+Call each object by what it is, such as "the person" or "the chair". Never write box numbers, "target" or "object 1".
+If an object looks different from its detector name, use what you see and say the detector name looks wrong.
+Do not repeat the facts above. Add what the images show.
+
+Ignore these:
+- objects far behind the thing that stopped the robot
+- signs, posters and frames on walls
+- floor paint and lane markings
+
+Work in this order:
+1. see: what stopped the robot and what it is doing now.
+2. implication: whether it will move out of the way soon, and the visible reason. If the images show no reason, say you cannot tell.
+3. situation: what a worker should do now, such as wait, ask the person to step aside, or move the object away.
+4. expected: clears_soon, stays or unknown. Use clears_soon only if the images show it moving away or about to move.
+{STATUS}
+
+Answer with this JSON only, with exactly these keys:
+{"see":"<max 15 words>","implication":"<max 15 words>","situation":"<max 15 words>","expected":"<one value>","status":"normal or abnormal"}
+
+Say only what is visible or measured. If you cannot tell, say so."""
+
+
+def readable(obj, category_hint=False):
+    """새 막힘 질문에서 부르는 이름(번호 대신). 등록 이름은 밑줄을 띄어 쓰고 our_amr·AMR은 mobile robot. 2B 분류 후보는 kind와 같게 붙인다."""
+    c = obj.get('class_id', 'obstacle')
+    base = c.replace('registered:', '', 1)
+    name = READABLE.get(base, base.replace('_', ' '))
+    hint = CATEGORY_HINTS.get(obj.get('category')) if category_hint and c == 'obstacle' else None
+    return f'{name} ({hint})' if hint else name
+
+
+def stop_sentence(fact, target, last_ns=None):
+    """정지 사실 문장. fact: IPC block_context(stop 'deceleration'|'emergency'|None, direction 'front'|'rear'|None, distance_m, stop_ns) 또는 None.
+    target: 번호 상자 1(앞길 안 가장 가까운 물체) 또는 None. last_ns: 끝 장 촬영 시각(멈춘 뒤 몇 초인지)."""
+    fact = fact or {}
+    how = STOP_HOW.get(fact.get('stop'), 'stopped')
+    d, side = fact.get('distance_m'), fact.get('direction')
+    near = round(_xz(target)[1], 1) if target is not None else None
+    if side == 'rear':
+        cause = (f'because of something {d} m behind it' if d is not None else 'because of something behind it') + \
+            '. The camera looks ahead and cannot see behind the robot. If nothing ahead explains the stop, say the cause is behind the robot'
+    elif target is not None and (d is None or abs(d - near) <= CAUSE_MATCH_M):
+        cause = f'because of the {readable(target)} in box 1, {near} m ahead'
+    elif d is not None:
+        cause = f'because of something {d} m ahead'
+        if target is not None:
+            cause += f'. The nearest detected object ahead is the {readable(target)} in box 1, {near} m ahead'
+    else:
+        cause = 'because something is in the way ahead'
+    text = f'The robot has already {how} {cause}.'
+    stop_ns = fact.get('stop_ns')
+    if stop_ns and last_ns:
+        held = max(0., (last_ns - stop_ns) / 1e9)
+        text += ' The last frame was taken when it stopped.' if held < .5 else f' It had been stopped for {held:.0f} s when the last frame was taken.'
+    return text
+
+
+def build_block_prompt(gap_s, marked, fact=None, last_ns=None, camera_k=None, scale=1., status='amr_strict4', category_hint=False):
+    """막힘 질문 새 판(stop_fact). marked: pick()의 번호 순 목록, fact: stop_sentence의 정지 사실(없으면 '멈췄다'만). 그 밖은 build_prompt와 같다."""
+    text = HEAD + "Fact from the robot's sensors. It is true:\n" + stop_sentence(fact, marked[0] if marked else None, last_ns) + \
+        '\nThe robot will not move until the way is free. Do not judge whether the way is blocked.\n\n'
+    text += f'Images: 3 frames, oldest first, {gap_s} seconds apart. The first frames can be from before the robot stopped.\n'
+    if marked:
+        lines = []
+        for n, o in enumerate(marked, 1):
+            line = f'- box {n}: {readable(o, category_hint)}, {round(_xz(o)[1], 1)} m' + (' ahead' if n == 1 else '')
+            if n == 1 and camera_k:
+                w, h = size_m(o, camera_k, scale)
+                line += f', about {w} m wide and {h} m tall'
+            lines.append(line)
+        text += ('In the last frame, numbered boxes show where objects are. The numbers only show where they are.\n'
+                 "Object names from the robot's detector. They can be wrong:\n" + '\n'.join(lines) + '\n')
+    else:
+        text += 'No object was detected in the way ahead. It may be low, thin, glass or at the image edge.\n'
+    return text + BLOCK_TAIL_TEMPLATE.replace('{STATUS}', STATUS_LINES[status])
+
+
 def draw_marks(frame, marked):
     """끝 장(BGR, 전송 사진 픽셀)에 번호 상자를 그린 사본."""
     import cv2

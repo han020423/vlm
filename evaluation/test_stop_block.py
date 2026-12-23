@@ -22,6 +22,22 @@ T0 = 1_000_000 * S  # 카메라 시계(ns)
 BEFORE = 'c817a93'
 
 
+class StopContextTests(unittest.TestCase):
+    """막힘 정지 사실(12/23 block_context): 정지 거리 안의 가장 가까운 앞·뒤 값."""
+    def test_direction(self):
+        self.assertEqual(B.stop_direction('deceleration', 1.46, 3.0), ('front', 1.5))
+        self.assertEqual(B.stop_direction('deceleration', 4.0, 1.2), ('rear', 1.2))
+        self.assertEqual(B.stop_direction('emergency', 1.4, None, .43), ('front', .4))
+        self.assertEqual(B.stop_direction('emergency', 1.6, 2.0), (None, None))   # 즉시 정지 1.0 + 0.3 밖: 카메라 막힘 등
+        self.assertEqual(B.stop_direction('deceleration', float('nan'), float('inf')), (None, None))
+        self.assertEqual(B.stop_direction(None, 1.7, None), ('front', 1.7))
+
+    def test_context(self):
+        c = B.block_context(3, 'deceleration', 123, 1.4, 5.0, None)
+        self.assertEqual((c['block_id'], c['stop'], c['stop_ns'], c['direction'], c['distance_m']), (3, 'deceleration', 123, 'front', 1.4))
+        json.dumps(c)
+
+
 class StopTests(unittest.TestCase):
     def setUp(self):
         self.ev = B.StopBlockEvents(run_id='r')

@@ -927,10 +927,29 @@ class Link:
                     stop_log = (self.output/'stop.jsonl').open('w', buffering=1)
                     stop_states = {name: number for number, name in PATH_STATES.items()}
                     stop_seen = [None]
+                    # 막힘 정지 사실(12/23): 앞·뒤 라이다 거리(제어 Float64)와 정지 종류로 막힘 시작 때 한 번 만들어(src/blocking.block_context)
+                    # 막힘인 동안 <prefix>/block_context(JSON)로 path_block보다 먼저 보낸다. Jetson 4B 새 막힘 질문(situation_block_prompt stop_fact)이 쓴다.
+                    from std_msgs.msg import Float64
+                    from src.blocking import block_context
+                    lidar = {}  # 'front'/'rear' → (단조 시각, 거리 m)
+                    def lidar_callback(side):
+                        def on_lidar(msg):
+                            lidar[side] = (time.monotonic(), float(msg.data))
+                        return on_lidar
+                    for side in ('front', 'rear'):
+                        node.create_subscription(Float64, self.config['network'].get(f'lidar_{side}_topic', f'/amr/lidar_{side}_distance'),
+                                                 lidar_callback(side), QoSProfile(depth=1, reliability=ReliabilityPolicy.BEST_EFFORT))
+                    def lidar_m(side, now):
+                        v = lidar.get(side)
+                        return round(v[1], 2) if v and now - v[0] <= blocks.stale_s and v[1] == v[1] and abs(v[1]) != float('inf') else None
+                    context_pub = node.create_publisher(String, prefix+'/block_context', QoSProfile(depth=10, reliability=ReliabilityPolicy.RELIABLE))
+                    context = [None]
                     def stop_relay(now, stamp):
                         if stop_pub is None:
                             return
                         item = blocks.relay(now, stamp)
+                        if item['state'] == 'blocked' and context[0] is not None and context[0]['block_id'] == item['block_id']:
+                            context_pub.publish(String(data=json.dumps(context[0], ensure_ascii=False)))
                         msg = StopBlock(state=stop_states[item['state']], block_id=item['block_id'], held_s=float(item['held_s']), nearest_m=float('nan'))
                         msg.header.stamp.sec, msg.header.stamp.nanosec = divmod(stamp, 1_000_000_000)
                         stop_pub.publish(msg)
@@ -943,6 +962,11 @@ class Link:
                                 print('정지 신호 ' + ('끊김(모름): ' + str(seen[1]) if None in seen[1].values() else '받음'), flush=True)
                             relay = relay or seen[0] != (stop_seen[0] or (None,))[0]
                             stop_seen[0] = seen
+                        if blocks.cur is not None and (context[0] is None or context[0]['block_id'] != blocks.cur['block_id']):
+                            context[0] = block_context(blocks.cur['block_id'], blocks.stop_type, blocks.cur['segment']['start'],
+                                                       lidar_m('front', now), lidar_m('rear', now), blocks.nearest_m(now))
+                            stop_log.write(json.dumps(dict(kind='context', **context[0]), ensure_ascii=False)+'\n')
+                            relay = True
                         if relay:  # 사진을 만드는 이벤트보다 먼저 보내 Jetson이 멈춘 순간 사진을 잡게
                             stop_relay(now, stamp)
                         for ev in events:

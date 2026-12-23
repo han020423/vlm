@@ -259,6 +259,10 @@ def start(context):
             if value('situation_schedule') not in ('tick','continuous'):
                 raise ValueError('situation_schedule는 tick 또는 continuous여야 합니다.')
             situation_args += ['--schedule',value('situation_schedule')]
+        if value('block_prompt'):
+            if value('block_prompt') not in ('scene','stop_fact'):
+                raise ValueError('block_prompt는 scene 또는 stop_fact여야 합니다.')
+            situation_args += ['--block-prompt',value('block_prompt')]
         nodes.append(Node(package='vlm_bridge',executable='jetson_situation.py',name='jetson_situation',arguments=situation_args,
                           env=node_env,cwd=str(root),output='screen',sigterm_timeout='15',sigkill_timeout='5'))
     # 11/20: 화면 4B 칸도 한국어로 보이도록 IPC에서는 기본으로 켠다(모델이 없으면 영어 그대로 넘김).
@@ -386,6 +390,9 @@ def generate_launch_description():
         'llm_wait_ready':('true','Jetson: VLM 준비(MODEL_READY·SITUATION_READY) 뒤에 LLM 시작. false면 바로'),
         'situation_schedule':('','Jetson: 4B 묻는 방식 tick(정해진 간격 차례, 바쁘면 건너뜀) / continuous(앞 질문이 끝나면 바로 다음). 비우면 설정 jetson.situation_schedule 또는 tick'),
         'situation_interval':('','Jetson: 상황 판단 간격(초). 비우면 설정 jetson.situation_interval_s 또는 3'),
+        'block_prompt':(os.environ.get('VLM_BLOCK_PROMPT') or '','Jetson: 4B 막힘 질문 글 scene(평소 질문과 같음, 지금 기본) / stop_fact(12/23 새 판: 맨 앞에 정지 사실'
+                        '(IPC <prefix>/block_context, 정지 종류·앞/뒤·거리), 막힘 여부 대신 무엇을 하나·곧 비킬까·할 일, 번호 대신 이름). '
+                        '비우면 환경변수 VLM_BLOCK_PROMPT, 없으면 설정 jetson.situation_block_prompt, 없으면 scene'),
         'object_context':('off','Jetson: off / text (박스 정보를 문장으로 질의 앞에 넣음)'),
         'object_context_queries':('equipment','Jetson: text일 때 문장을 넣을 질의. people,equipment,path 중 쉼표 구분'),
         'query_set':('path512_v2','Jetson: path512_v2(기존 세 상태) / vlm_amr_v1(경로·바닥 위험·가까운 사람 위치) / '

@@ -18,6 +18,7 @@
     "inference_timeout": 120,
     "situation_status": "amr_strict4",
     "situation_schedule": "continuous",
-    "situation_category_hint": true
+    "situation_category_hint": true,
+    "situation_block_prompt": "scene"
   }
 }
