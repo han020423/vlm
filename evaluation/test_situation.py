@@ -57,8 +57,8 @@ class BlockPromptTests(unittest.TestCase):
         fact = dict(stop='deceleration', direction='front', distance_m=1.5, stop_ns=10_000_000_000)
         p = S.build_block_prompt(1.0, self.marked(), fact, 10_200_000_000, self.K, 640 / 512)
         self.assertTrue(p.startswith(S.HEAD + "Fact from the robot's sensors. It is true:\n"
-                                     'The robot has already slowed down and stopped because of the person in box 1, 1.4 m ahead. '
-                                     'The last frame was taken when it stopped.\n'))
+                                     'The robot has already slowed down and stopped because of the thing in box 1, 1.4 m ahead. '
+                                     'The detector calls it a person, which can be wrong. The last frame was taken when it stopped.\n'))
         self.assertIn('- box 2: black chair, 2.1 m\n', p)
         self.assertIn('Never write box numbers', p)
         self.assertNotIn('Target 1', p)
@@ -70,13 +70,15 @@ class BlockPromptTests(unittest.TestCase):
     def test_far_stop_names_nearest_separately(self):
         fact = dict(stop='emergency', direction='front', distance_m=.4, stop_ns=10_000_000_000)
         p = S.build_block_prompt(1.0, self.marked(), fact, 13_000_000_000)
-        self.assertIn('made a sudden stop because of something 0.4 m ahead. The nearest detected object ahead is the person in box 1, 1.4 m ahead.'
-                      ' It had been stopped for 3 s', p)
+        self.assertIn('made a sudden stop because of something 0.4 m ahead. The nearest detected thing ahead is in box 1, 1.4 m ahead.'
+                      ' The detector calls it a person, which can be wrong. It had been stopped for 3 s', p)
 
     def test_rear_and_unknown(self):
         p = S.build_block_prompt(1.0, self.marked(), dict(stop='deceleration', direction='rear', distance_m=1.2))
         self.assertIn('because of something 1.2 m behind it. The camera looks ahead and cannot see behind the robot.', p)
-        self.assertNotIn('in box 1, 1.4 m ahead.', p.split('\n\n')[1])
+        self.assertNotIn('in box 1', p.split('\n\n')[1])
+        p = S.build_block_prompt(1.0, [], dict(stop='emergency', direction=None, distance_m=None))
+        self.assertIn('made a sudden stop because something came close to it. The sensors did not say where.', p)
         p = S.build_block_prompt(1.0, [], None)
         self.assertIn('The robot has already stopped because something is in the way ahead.', p)
         self.assertIn('No object was detected in the way ahead.', p)

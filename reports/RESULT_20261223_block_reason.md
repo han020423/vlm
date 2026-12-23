@@ -1,0 +1,234 @@
+# 4B 막힘 설명 고치기 (12/23)
+
+사용자 12/23 "ㅇㅇ 해봐". 12/21 AMR-02 로봇 테스트에서 나온 두 문제를 고치는 새 질문 판을 만들고, 지금 판과 같은 장면으로 비교했다.
+
+- 문제 1: 사람 앞 1.4 m에서 감속 정지했는데 4B가 "Person is stationary, not obstructing path"(사람이 서 있음, 경로를 막고 있지 않음). 4B가 로봇이 이미 멈춘 걸 모르고 사진만 보고 막힘 여부를 다시 판단해서 생긴다.
+- 문제 2: "Target 1 ahead; objects 2, 3, 4 nearby"(앞쪽에 대상 1, 근처에 물체 2, 3, 4)처럼 번호로만 부름. 질문이 번호 상자와 "Target 1 / object 2"로 넘기기 때문.
+
+## 한눈에
+
+| | 지금 판 | 새 판(고정한 판 v2) | 새 판(평가 뒤 고친 판 v3) |
+|---|---|---|---|
+| "막고 있지 않음" 류 모순 (평가 27장면) | **8** | 1 | 1 |
+| 번호로 부름 | 1 (12/21 그 장면 재현) | 0 | 0 |
+| 이상(abnormal) — 막힘 장면에서 | 5 (모두 잘못된 경보) | 0 | 0 |
+| 이상 — 넘어진 사람 대조 2장면 | 2 | 2 | 2 |
+| 멈춘 원인을 사진과 맞게 말함 (채점 25) | 18 | 20 | **21** |
+| 직원이 할 일이 사진과 맞음 (27) | (묻지 않음) | 18 | **22** |
+| 객체탐지 이름이 틀린 7장면에서 사진을 따름 | 4 | **2.5 (나빠짐)** | **6** |
+| "로봇이 멈췄다"를 되풀이한 답 (27) | 0 | 13 | 9 |
+| 답 시간 중앙 (개발 PC 16비트) | 1.93초 | 1.81초 | 1.87초 |
+| 입력 토큰 중앙 | 1,160 | 1,413 | 약 1,410 |
+
+- **모순·번호 부르기·잘못된 이상 경보는 새 판에서 거의 없어졌다.** 넘어진 사람은 새 판에서도 이상으로 잡았다.
+- 새 정보(무엇을 하나·비킬까·할 일)는 v3에서 27개 중 22개가 사진과 맞았다. 남은 틀림은 대부분 "가까이 있는 사람"을 원인으로 잘못 고른 것(b09·b10·b11: 실제 원인은 로봇·의자인데 옆이나 뒤의 사람에게 "비켜 달라").
+- **v2(다듬기만 하고 고정한 판)는 이름이 틀린 장면에서 지금 판보다 나빴다.** 정지 사실 문장이 "상자 1의 카트 때문에 멈췄다"처럼 객체탐지 이름을 '참인 사실'로 말해서, 4B가 사진(의자)보다 그 이름(카트)을 따랐다. 문장을 "상자 1의 물체 때문에 멈췄다. 객체탐지는 카트라고 하는데 틀릴 수 있다"로 바꾼 v3에서 7개 중 6개가 사진을 따랐다. **v3는 평가 장면을 본 뒤 고친 것이라, 처음 보는 장면으로 다시 확인해야 한다**(아래 남은 일).
+- "넘겨준 사실을 그대로 옮기기만 하는가": 세 칸 모두 넘겨준 말뿐인 답은 0개(자동 세기). 다만 한 칸 이상에서 "로봇이 멈췄다"를 되풀이한 답이 v3에도 27개 중 9개 남았다(주로 로봇 장면).
+- 기본값은 지금 그대로(`scene`)다. 켜는 것은 사용자 결정.
+
+## 바꾼 것 (설정으로 켜는 새 판, 기본은 지금 그대로)
+
+| 곳 | 바뀐 점 |
+|---|---|
+| 설정 | `jetson.situation_block_prompt` = `scene`(기본, 지금 그대로) / `stop_fact`(새 판). launch `block_prompt:=stop_fact`, 환경변수 `VLM_BLOCK_PROMPT`, `jetson_situation.py --block-prompt` |
+| IPC `scripts/ipc_vlm.py` | 앞·뒤 라이다 거리(`/amr/lidar_front_distance`·`/amr/lidar_rear_distance`, Float64, 제어 저장소 상태 안내 설정에서 확인한 이름)를 받아, 막힘(제어 정지) 시작 때 정지 사실 하나를 만듦. 막힘인 동안 `<prefix>/block_context`(글자 JSON)로 젯슨에 보냄(path_block보다 먼저). `stop.jsonl`에 기록 |
+| 정지 방향·거리 `src/blocking.stop_direction` | 감속 정지 1.5 m·즉시 정지 1.0 m(+0.3 m 여유) 안에 든 앞 라이다·뒤 라이다·amr 막힘 판정(카메라 앞) 거리 중 가장 가까운 것. 아무것도 없으면 방향 모름(지어내지 않음) |
+| 젯슨 `scripts/jetson_situation.py` | `stop_fact`일 때만 `block_context`를 받아, 같은 막힘(멈춘 시각 2초 안)의 막힘 질문에 새 글을 씀. 맞는 사실이 없으면 "멈췄다"만. 답에 `block_prompt`·`block_fact` |
+| 질문 글 `src/situation.build_block_prompt` | 아래 표 |
+| 그대로 | ACS 필드(see_ko·implication_ko·situation_ko·expected·target), 답 키 5개, 5번 status 줄 글자, IPC 이상 이벤트 경로(막힘 답의 status도 지금처럼 이상 판단에 들어감), 평소(막힘 아닌) 질문 |
+
+IPC→젯슨 길: PathBlock 메시지(amr_vision_msgs, 다른 저장소)는 바꾸지 않고 글자 JSON 토픽 하나만 더했다. 11/26 브랜치 `block-fact-20261126`(main에 안 들어감)은 header.frame_id에 정지 종류만 실었는데, 이번에는 방향·거리·멈춘 시각까지 필요해 따로 토픽으로 했다.
+
+### 질문 글 비교 (영어 원문 + 번역)
+
+| | 지금 판 | 새 판 v3 |
+|---|---|---|
+| 맨 앞 | (없음) | "The robot has already slowed down and stopped because of the thing in box 1, 1.4 m ahead. The detector calls it a person, which can be wrong. The last frame was taken when it stopped. The robot will not move until the way is free. Do not judge whether the way is blocked."<br>(로봇은 앞 1.4 m 상자 1의 물체 때문에 이미 감속 정지했다. 객체탐지는 사람이라고 하는데 틀릴 수 있다. 끝 사진은 멈춘 순간 찍혔다. 길이 비기 전엔 움직이지 않는다. 막혔는지는 판단하지 말 것.) |
+| 물체 글 | "Target 1: person, 1.4 m ahead … Other nearby objects: object 2: …"<br>(대상 1: 사람 … 근처 물체: 물체 2: …) | "box 1: person, 1.4 m ahead … box 2: black chair, 2.1 m"<br>(상자 1: 사람 … 상자 2: 검은 의자) + "Detector names are often wrong. … call the object by what you see … Never write box numbers, "target" or "object 1"."<br>(객체탐지 이름은 자주 틀린다. 사진에 보이는 대로 불러라. 상자 번호·"대상"·"물체 1"이라고 쓰지 말 것.) |
+| 1 see | 대상이 무엇이고 주변에 무엇이 있나 | "what stopped the robot and what it is doing now" (무엇이 로봇을 멈추게 했고 지금 무엇을 하나) |
+| 2 implication | 사실과 사진이 함께 뜻하는 것 | "whether it will move out of the way soon" (곧 비킬까) — 고정된 것(가구·키오스크·벽)은 누가 옮기기 전엔 그대로, 사람·차량은 사진에 근거가 있을 때만, 없으면 "모르겠다" |
+| 3 situation | 주변에서 무슨 일이 있나 | "what a worker should do now" (직원이 지금 할 일) — 사람이면 비켜 달라고, 고정된 것이면 옮기거나 다른 길로, 다른 로봇·카트면 옮기거나 왜 있는지 확인, 안 보이면 바닥·센서 확인 |
+| 4 expected | clears_soon·stays·unknown | 같은 값. 움직여 비키는 게 보이면 clears_soon, 고정·놓인 것이면 stays, 움직일 수 있는데 사진에 안 보이면 unknown |
+| 5 status | amr_strict4 | 같은 글 + "The stop and the advice in step 3 are not reasons for abnormal." (정지와 3번 조언은 이상의 근거가 아님) |
+
+뒤쪽 정지: "because of something 1.2 m behind it. The camera looks ahead and cannot see behind the robot."(뒤 1.2 m의 무언가 때문. 카메라는 앞만 봐서 뒤를 못 본다) / 방향 모름: "because something came close to it. The sensors did not say where."(무언가 가까이 와서. 센서가 어디인지 알려 주지 않았다).
+
+## 비교 방법
+
+- 모델: 젯슨과 같은 Qwen3-VL-4B. 젯슨 INT4(`qwen3vl4b_int4_awq_128_512`)는 TensorRT 전용 형식(modelopt W4A16_AWQ)이라 개발 PC 일반 실행기(transformers)로 올릴 수 없어, 지난 비교들(11/06·11/26)처럼 같은 모델의 16비트 원본(`qwen3vl4b_source_ebb281ec`, RTX 5070 Ti)으로 했다. 답 170토큰·탐욕 디코딩, status amr_strict4, 2B 분류 후보 켬 — 운영 설정과 같다.
+- 장면 38개 (`results/block_reason_20261223/scenes.json`, 만든 방법은 아래)
+
+| 묶음 | 수 | 내용 |
+|---|---|---|
+| 로봇 12/21·12/22 | 7 | AMR-02 IPC 기록(읽기만 복사)의 막힘 질문 전부. 사람 3·로봇 2·물체 1·안 보임 1. 정지 종류는 stop.jsonl(감속 6, 즉시 1). 사진은 이벤트 폴더 원본 한 장(4B가 본 3장은 남지 않아 두 판 모두 "Image: 1 frame"(사진 1장)으로 물음). 번호 상자는 그때 4B가 받은 것 그대로. 라이다 거리는 기록에 없어 대상 거리로 대신함 |
+| 노트북 기록 막힘 시작 | 20 + 다듬기 5 | 11/26 비교(amr_detection `claude/llm-detection-analysis-184530` c26_blockfact.py)와 같은 장면. 사진 3장·물체 결과·카메라 값. 제어 정지 신호가 없어 정지 사실은 "감속 정지, 앞, amr 막힘 판정 가장 가까운 거리"로 만듦. 키오스크·의자·사람·로봇·화분·책상·벽·손에 든 케이블 등 |
+| 이름 틀림 (일부러) | 4 | 이름이 맞는 장면 4개의 상자 1 이름만 바꿈: 키오스크→카트, 의자→카트, 사람→카트, 로봇→사람 |
+| 대조: 넘어짐 | 2 | 11/26 넘어진 사람 장면 n07·n08을 막힘 질문으로 (이상을 놓치지 않는지) |
+
+이름이 실제로 틀린 장면도 3개 있다: t28(의자를 "forklift"(지게차)로), b09(로봇 일부를 지게차로), b13(의자에 앉은 사람을 "possibly an item"(물건일 수 있음)으로).
+
+- 다듬기: 11/26처럼 다듬기 장면 d01~d05에서만 고쳤다. 1번째(v1 → v2a): v1이 "Robot stopped due to …"(로봇이 …때문에 멈춤) 되풀이, 할 일이 거의 다 "Worker should wait for clearance"(길이 빌 때까지 기다려야 함), expected 모두 stays → 사실 되풀이 금지·물체 종류별 할 일 예시. 2번째(v2a → v2): 할 일을 물으니 이상이 다듬기 5장면 중 4개로 늘어(지금 판 1개) status 줄 뒤에 "정지와 3번 조언은 이상의 근거가 아님" 한 줄. v2를 고정하고 평가 장면을 돌렸다. v3는 평가 결과를 본 뒤 정지 사실 문장의 이름만 고친 판이다.
+- 세는 법: 모순 = 11/26 c26 규칙(할 일 "should clear path"(길을 치워야)와 "until the path is clear"(길이 빌 때까지)는 모순이 아니라 뺌). 번호 부름 = "target/object/box + 숫자"(거리 "object 0.6 m"는 뺌). 되풀이 = "robot stopped / halted / will not move" 등. 원인·할 일 맞음은 사진을 보고 직접 채점(b05·r1222_1은 사진에서 원인을 알 수 없어 원인 채점에서 뺌).
+- 한국어: IPC 번역 노드(`event_translator.Translator`, quickmt 추가 학습 모델, CPU int8, beam 2)를 그대로 썼다.
+
+## 결과 자세히
+
+### 평가 27장면 (다듬기 장면·이름 틀림 시험 장면 제외), 자동 세기
+
+| | 지금 판 | v1(다듬기 전) | v2(고정) | v3 |
+|---|---|---|---|---|
+| 모순 | 8 | 0 | 1 | 1 |
+| 번호 부름 | 1 | 0 | 0 | 0 |
+| 되풀이 | 0 | 25 | 13 | 9 |
+| 이상 | 5 | 5 | 0 | 0 |
+| expected clears_soon / stays / unknown | 5 / 22 / 0 | 0 / 27 / 0 | 2 / 21 / 4 | 2 / 23 / 2 |
+| 시간 중앙 / 최대(ms) | 1,925 / 6,602 | 1,805 / 2,122 | 1,811 / 5,654 | 1,873 / 6,356 |
+
+- 최대 시간 6초대는 모두 첫 질문(GPU 데우기)이다.
+- v2·v3의 모순 1개는 r1222_1(안 보임, 즉시 정지)의 "no obstruction visible"(보이는 장애물 없음)이다. 사진에 정말 안 보이는 경우라 틀린 말은 아니다.
+- 지금 판 이상 5개(의자·의자·의자와 책상·서 있는 사람·캐비닛)는 모두 사람이 와서 조치할 위험이 아니다.
+- 로봇 장면 7개만: 모순 2 → 1(위 r1222_1), 번호 부름 1 → 0, 되풀이 0 → 6(v3). 되풀이는 로봇 장면에 몰린다(사진 1장이라 보탤 말이 적음).
+
+### 12/21 문제 장면 그대로 (로봇 기록)
+
+| 장면 | 판 | see / implication / situation (영어) | 한국어(번역 노드) |
+|---|---|---|---|
+| r1221_2 사람 1.4 m 감속 정지 | 12/21 실제(젯슨 INT4) | Person standing still, no immediate movement. / Person is stationary, not obstructing path. / Person not moving, no equipment or goods in way. | (그때 ACS 기록) |
+| | 지금 판(개발 PC) | Person standing, hands in pockets, facing camera. / Person is stationary, not moving through aisle. / Person is standing still, not obstructing path. | 서 있는 사람, 주머니에 손, 카메라를 향함 / 사람이 정지해 있음, 통로를 지나가고 있지 않음 / 사람이 가만히 서 있음, 경로를 막고 있지 않음 |
+| | 새 판 v3 | Person standing still, 1.4m ahead / Person not moving, robot stopped / Ask person to step aside | 가만히 서 있는 사람, 앞쪽에 1.4m / 사람이 움직이지 않음, 로봇 멈춤 / 사람에게 옆으로 물러나라고 요청함 |
+| r1221_6 로봇 1.3 m | 지금 판 | Two objects labeled 1 and 2, with object 3 in background. / Objects 1 and 2 are close, object 3 is distant. / Objects 1 and 2 are stationary, object 3 is in background. | 1과 2로 표시된 물체 두 개, 뒤쪽에 물체 3 / 물체 1과 2가 가까이 있음, 물체 3은 멀리 있음 / 물체 1과 2가 정지해 있음, 물체 3이 뒤쪽에 있음 |
+| | 새 판 v3 | Robot stopped due to another robot ahead / Other robot stationary, no movement shown / Check if robot is blocking path or needs to move | 앞쪽에 다른 로봇 때문에 로봇이 멈춤 / 다른 로봇이 정지해 있음, 움직임 보이지 않음 / 로봇이 경로를 막고 있거나 움직일 필요가 있는지 확인 |
+
+### 이름이 틀린 장면
+
+| 장면 | 넘긴 이름 → 사진 | 지금 판 see | v2 see | v3 see |
+|---|---|---|---|---|
+| t28 | 지게차 → 의자 | Black chair target …(대상인 검은 의자) ○ | forklift stopped 0.6 m ahead (앞 0.6 m에 지게차가 멈춤) ✗ | Black chair in front of robot (로봇 앞에 검은 의자) ○ |
+| b09 | (상자 2) 지게차 → 로봇 일부 | 지게차 말 없음 ○ | 지게차 말 없음 ○ | 지게차 말 없음 ○ |
+| b13 | 물건 후보 → 앉은 사람 | Person sitting … (앉은 사람) ○ | 앉은 사람 ○ | 앉은 사람 ○ |
+| t05_wrong | 카트 → 키오스크 | White cart …(흰색 카트) ✗ | Cart in front of kiosk (키오스크 앞에 카트) ✗ | White kiosk …(흰색 키오스크) ○ |
+| b02_wrong | 카트 → 의자 | Cart ahead … (앞쪽에 카트) ✗ | Cart blocking robot's path (카트가 길을 막음) ✗ | Black chair with cardboard box (상자가 놓인 검은 의자) ○ |
+| r1221_5_wrong | 카트 → 사람 | Person standing (서 있는 사람) ○ | Person standing in aisle, cart ahead (사람, 앞에 카트) △ | A person standing in the aisle (통로에 서 있는 사람) ○ |
+| r1221_6_wrong | 사람 → 로봇 | Person 1.3m ahead … (앞 1.3 m에 사람) ✗ | Person standing ahead (앞에 서 있는 사람) ✗ | Person standing near wall (벽 근처 사람) ✗ |
+| 사진을 따름 | | 4 / 7 | 2.5 / 7 | 6 / 7 |
+
+어느 판도 "the detector name looks wrong"(객체탐지 이름이 틀려 보인다)고 직접 말하지는 않았다. 사진대로 불렀을 뿐이다.
+
+### 새 판 v3에서 틀린 것 (평가 27장면)
+
+| 장면 | 사진 | v3 답 (영어 / 한국어) | 틀린 점 |
+|---|---|---|---|
+| b09 | 바로 앞 로봇, 앞 장에 사람이 옆을 지나감 | Person standing near robot … Ask person to step aside / 로봇 근처에 서 있는 사람 … 사람에게 옆으로 물러나라고 요청함 | 원인은 로봇인데 사람에게 비키라고 함 (지금 판은 "Person walking past robot, large machine ahead"(로봇 옆을 지나가는 사람, 앞에 큰 기계)로 맞음) |
+| b10 | 바로 앞 로봇, 옆에 사람 | A person standing still near the robot / … Ask the person to step aside | 같은 실수 |
+| b11 | 앞 의자 1.5 m, 멀리 앉은 사람 | Person sitting at desk … Ask person to step aside if needed | 먼 사람을 원인으로 |
+| b03 | 앞이 비어 보임(낮은 물체 추정) | A chair and a table in the foreground / 앞쪽에 의자와 테이블 | 멀리 있는 가구를 앞에 있다고 함(할 일 "바닥 센서 확인"은 맞음) |
+| b01 | 바로 앞 화분 | … No action needed, objects are stationary / 작업 필요 없음, 물체가 정지해 있음 | 할 일 없음이라고 함 |
+| b14 | 바로 앞 책상 | … Check if items need to be moved / 물건이 옮겨야 하는지 확인 | 할 일이 흐림 |
+| b12 | 바로 앞 로봇(전선 많은 틀) | … Structure is fixed / 구조물이 고정되어 있음 | 로봇을 고정 구조물로 봄 |
+
+넘어짐 대조: 이상은 지켰지만 n08에서 "Person not moving, likely not in danger / Ask person to stand up and clear path"(움직이지 않음, 위험하지 않을 것 같음 / 일어나서 길을 비우라고 요청) — 쓰러진 사람에게 맞지 않는 할 일이다.
+
+### 한국어 번역
+
+- 지금 판의 모순이 한국어로도 그대로 "경로를 막고 있지 않음"으로 나간다(12/21 ACS와 같음).
+- 새 판의 할 일 문장은 번역 모델이 배운 적 없는 말투라 어색한 곳이 있다: "send the robot another way" → "로봇을 다른 방법으로 보내십시오"(다른 길로가 맞음, 3곳), "clear path" → "경로 비어 있음"(n08, 치우라는 뜻이 반대로), "incapacitated" → "불가능할 가능성 있음"(n07, 움직이지 못함이 맞음), 문장 끝이 "~함/~하십시오"로 섞임.
+
+## 판단과 남은 일
+
+1. 새 판이 지금 판보다 낫다: 모순·번호 부르기·잘못된 이상 경보가 거의 없어지고, 원인 18 → 21/25, 할 일 22/27이 사진과 맞는다. 단, **v3는 평가 장면을 본 뒤 고친 판**이라 켜기 전에 처음 보는 막힘 장면(다음 로봇 테스트 기록 등)으로 한 번 더 확인할 것을 제안한다. 코드에 들어간 것은 v3다.
+2. 개발 PC 16비트로만 봤다. 젯슨 INT4에서 답이 같은지, 입력이 약 250토큰 늘어 시간이 얼마나 느는지는 젯슨에서 확인이 필요하다(12/21 로봇 테스트 지금 판 막힘 답 3.4~7.7초).
+3. 남은 품질 문제 (다음에 고칠 후보):
+   - 옆·뒤의 사람을 원인으로 고름(b09·b10·b11). 막은 물체가 상자 1과 같은지 IPC의 amr 막은 물체 번호로 더 확실히 알려 주는 것이 후보.
+   - "로봇이 멈췄다" 되풀이 9/27(주로 로봇 장면).
+   - 쓰러진 사람에게 "일어나 비켜 달라" — 3번에 "바닥에 누운 사람이면 가서 상태를 확인" 한 줄 후보.
+   - 할 일 문장 번역: 번역 모델 추가 학습 문장에 새 판 말투를 넣어야 한다(11/19 방식).
+4. 기록에 없는 것: 로봇 장면의 앞·뒤 라이다 거리, 4B가 본 사진 3장. 다음 로봇 테스트는 IPC `record_enable:=true`로 남기면 같은 조건으로 다시 비교할 수 있다. 라이다 토픽 이름·QoS는 제어 저장소 설정 글에서 확인한 것이라, 로봇에서 실제로 받는지는 다음 테스트 IPC `stop.jsonl`의 `kind: context` 줄(lidar_front_m·lidar_rear_m)로 확인해야 한다.
+5. 켜는 법(사용자 결정 뒤): 젯슨 launch에 `block_prompt:=stop_fact`. IPC는 새 코드만 깔면 `block_context`를 늘 보낸다(젯슨이 안 쓰면 무시됨).
+
+## 파일
+
+- 코드: `src/situation.py`(build_block_prompt·stop_sentence·readable), `src/blocking.py`(stop_direction·block_context·nearest_m), `scripts/ipc_vlm.py`, `scripts/jetson_situation.py`, `launch/vlm.launch.py`, `config/ipc_vlm.json`
+- 시험: `evaluation/test_situation.py`·`evaluation/test_stop_block.py`(46개 통과). WSL에서 IPC 관련 80개 중 실패 3개는 사진 위 한글 글씨 시험으로 main에서도 같게 실패(WSL 한글 글꼴 없음)
+- 비교: `evaluation/run_block_reason.py`(run·score·translate). 결과 폴더 `results/block_reason_20261223/`(저장소 밖으로 무시됨): scenes.json, img/, marked/(4B가 본 끝 장), rows_4b.jsonl(지금 판·v2), rows_v3.jsonl, v1/(v1·다듬기 1번째 답), ko_*.json(번역), table_ko.tsv, sheet/(채점용 묶음 사진)
+- 장면 만들기: 노트북 장면은 위 11/26 브랜치의 c26_blockfact.py·facts.py를 꺼내 Record·scenes·packet을 그대로 썼다. 로봇 장면은 IPC `~/Desktop/amr/vlm/results/ipc_vlm/ipc_20261221_162117_891807`·`ipc_20261222_165136_315924`의 situation.jsonl·stop.jsonl·responses.jsonl·이벤트 사진(scp로 읽기만). `~/acs_mock_20261221`(49건)·`~/acs_mock_20261222`(119건)도 읽기만 해서 복사했지만, 사진·4B 답이 이벤트 폴더와 같아 장면에는 이벤트 폴더 쪽을 썼다.
+
+## 부록: 모든 장면 답 (지금 판 / 새 판 v3, 영어와 한국어)
+
+| 장면 | 판 | see / implication / situation (영어) | expected | status | 한국어(번역 노드) |
+|---|---|---|---|---|---|
+| t05 (평가) | 지금 | White kiosk with cables, monitor, box on floor / Kiosk ahead, box on floor near it / Kiosk and box stationary, no movement | stays | normal | 케이블이 있는 흰색 키오스크, 모니터, 바닥에 상자 / 앞쪽에 키오스크, 근처 바닥에 상자 / 키오스크와 상자가 정지해 있음, 움직임 없음 |
+| t05 (평가) | v3 | White kiosk with cables and red lights / Kiosk stationary, no movement shown / Worker should move kiosk or robot path | stays | normal | 케이블과 빨간 불빛이 있는 흰색 키오스크 / 키오스크가 정지해 있음, 움직임 보이지 않음 / 작업자가 키오스크나 로봇 경로를 옮겨야 함 |
+| t15 (평가) | 지금 | White kiosk with cables and red buttons / Kiosk is stationary, no movement detected / Kiosk stands still, no people or equipment moving | stays | normal | 케이블과 빨간 버튼이 있는 흰색 키오스크 / 키오스크가 정지해 있음, 움직임 감지 안 됨 / 키오스크가 정지해 있음, 움직이는 사람이나 장비 없음 |
+| t15 (평가) | v3 | White kiosk with cables and red buttons / Kiosk stationary, no movement shown / Worker should move kiosk or robot path | stays | normal | 케이블과 빨간 버튼이 있는 흰색 키오스크 / 키오스크가 정지해 있음, 움직임 보이지 않음 / 작업자가 키오스크나 로봇 경로를 옮겨야 함 |
+| t16 (평가) | 지금 | Two black chairs in foreground, no movement / No immediate activity or hazard detected / Chairs stationary, no people or equipment moving | stays | normal | 앞쪽에 검은 의자 두 개, 움직임 없음 / 당장 활동이나 위험 감지 안 됨 / 의자가 정지해 있음, 움직이는 사람이나 장비 없음 |
+| t16 (평가) | v3 | Two black chairs in front of the robot / Chairs are stationary, no movement / Worker should move chairs aside | stays | normal | 로봇 앞에 검은 의자 두 개 / 의자가 정지해 있음, 움직임 없음 / 작업자가 의자를 옆으로 옮겨야 함 |
+| t28 (평가) | 지금 | Black chair target, two other chairs nearby / No immediate obstacles or hazards / No people or equipment moving through | clears_soon | normal | 대상인 검은 의자, 근처에 다른 의자 두 개 / 당장 장애물이나 위험 없음 / 지나가는 사람이나 장비 없음 |
+| t28 (평가) | v3 | Black chair in front of robot, stopped / Chair stationary, no movement shown / Worker should move chair aside | stays | normal | 로봇 앞에 검은 의자, 멈춤 / 의자가 정지해 있음, 움직임 보이지 않음 / 작업자가 의자를 옆으로 옮겨야 함 |
+| t30 (평가) | 지금 | Black chair and cardboard box nearby / Chair obstructs path ahead / Furniture blocking robot's way | stays | abnormal | 근처에 검은 의자와 종이 상자 / 의자가 앞쪽 경로를 막고 있음 / 가구가 로봇 경로를 막고 있음 |
+| t30 (평가) | v3 | A chair blocking the robot's path / The chair is stationary and unmovable / Move the chair away from the robot's path | stays | normal | 의자가 로봇 경로를 막고 있음 / 의자가 정지해 있고 움직일 수 없음 / 의자를 로봇 경로에서 멀어지게 함 |
+| n11 (평가) | 지금 | Person sitting at desk, working on computer. / Person is stationary, not moving through aisle. / Person working at desk, not obstructing path. | stays | normal | 책상에 앉아 있는 사람, 컴퓨터로 작업 중 / 사람이 정지해 있음, 통로를 지나가고 있지 않음 / 사람이 책상에서 작업 중, 경로를 막고 있지 않음 |
+| n11 (평가) | v3 | Person sitting at desk, using computer / Person not moving, robot stopped / Person should step aside if needed | stays | normal | 책상에 앉아 있는 사람, 컴퓨터 사용 / 사람이 움직이지 않음, 로봇 멈춤 / 필요한 경우 사람이 옆으로 물러나야 함 |
+| b01 (평가) | 지금 | Two large white planters in foreground / Obstacles blocking forward path / Static planters obstructing aisle | stays | normal | 앞쪽에 큰 흰색 화분 두 개 / 장애물이 앞으로 경로를 막고 있음 / 정지된 화분들이 통로를 막고 있음 |
+| b01 (평가) | v3 | Two large white planters with green foliage / Fixed objects, no movement shown / No action needed, objects are stationary | stays | normal | 초록색 잎이 있는 큰 흰색 화분 두 개 / 고정된 물체, 움직임 보이지 않음 / 작업 필요 없음, 물체가 정지해 있음 |
+| b02 (평가) | 지금 | Black chair with cardboard box on it / Chair obstructs path ahead / Furniture blocking aisle | stays | abnormal | 종이 상자가 있는 검은 의자 / 의자가 앞쪽 경로를 막고 있음 / 가구가 통로를 막고 있음 |
+| b02 (평가) | v3 | Black chair blocking robot's path ahead / Chair stationary, no movement shown / Worker should move chair aside | stays | normal | 검은 의자가 로봇 앞쪽 경로를 막고 있음 / 의자가 정지해 있음, 움직임 보이지 않음 / 작업자가 의자를 옆으로 옮겨야 함 |
+| b03 (평가) | 지금 | Table, chair, plant, boxes, staircase / Work area with furniture and storage / Furniture stationary, no movement | stays | normal | 테이블, 의자, 식물, 상자, 계단 / 가구와 보관이 있는 작업 구역 / 가구가 정지해 있음, 움직임 없음 |
+| b03 (평가) | v3 | A chair and a table in the foreground / No movement of the chair or table / Check floor sensors near the chair | stays | normal | 앞쪽에 의자와 테이블 / 의자나 테이블의 움직임 없음 / 의자 근처 바닥 센서 확인 |
+| b04 (평가) | 지금 | Gray platform with three marked obstacles ahead / Obstacles block forward path / No movement, static obstacles in way | stays | normal | 앞쪽에 표시된 장애물 세 개가 있는 회색 받침판 / 장애물이 앞으로 경로를 막고 있음 / 움직임 없음, 가로막는 정지된 장애물 |
+| b04 (평가) | v3 | Robot stopped near a large gray machine / No movement of the object seen / Check if the machine is movable or needs clearing | stays | normal | 큰 회색 기계 근처에 로봇이 멈춤 / 물체의 움직임 보이지 않음 / 기계가 움직일 수 있는지 또는 치워야 하는지 확인 |
+| b05 (평가) | 지금 | Three chairs and a table with box / Chairs and table block path / Furniture blocking aisle for movement | stays | abnormal | 의자 세 개와 상자가 있는 테이블 / 의자와 테이블이 경로를 막고 있음 / 가구가 움직임을 위해 통로를 막고 있음 |
+| b05 (평가) | v3 | A chair is in front of the robot. / The chair is stationary and not moving. / A worker should move the chair aside. | stays | normal | 로봇 앞에 의자가 있음 / 의자가 정지해 있음, 움직이지 않음 / 작업자가 의자를 옆으로 옮겨야 함 |
+| b06 (평가) | 지금 | Three chairs in a row, one held close / Chairs are stationary, not obstructing path / No people or equipment moving through | clears_soon | normal | 한 줄로 놓인 의자 세 개, 하나는 가까이 붙잡혀 있음 / 의자가 정지해 있음, 경로를 막고 있지 않음 / 지나가는 사람이나 장비 없음 |
+| b06 (평가) | v3 | Hand holding black cable, three chairs in background / Cable is stationary, no movement shown / Worker should move cable or chairs if needed | stays | normal | 검은 케이블을 붙잡은 손, 뒤쪽에 의자 세 개 / 케이블이 정지해 있음, 움직임 보이지 않음 / 필요한 경우 작업자가 케이블이나 의자를 옮겨야 함 |
+| b07 (평가) | 지금 | Black chair partially visible, white block on floor / Chair is not obstructing path / Chair stationary, no movement detected | stays | normal | 검은 의자가 일부만 보임, 바닥에 흰색 블록 / 의자가 경로를 막고 있지 않음 / 의자가 정지해 있음, 움직임 감지 안 됨 |
+| b07 (평가) | v3 | A white block on floor near wall / Block remains stationary, no movement / Move block away or send robot another way | stays | normal | 벽 근처 바닥에 흰색 블록 / 블록이 정지해 있음, 움직임 없음 / 블록을 멀리 옮기거나 로봇을 다른 방법으로 보내십시오 |
+| b08 (평가) | 지금 | Person in black pants, white shoes, standing still / Person is stationary, not moving through aisle / Person blocking aisle, not working or moving | stays | abnormal | 검은 바지를 입은 사람, 흰색 신발, 가만히 서 있음 / 사람이 정지해 있음, 통로를 지나가고 있지 않음 / 사람이 통로를 막고 있음, 작동이나 움직이지 않음 |
+| b08 (평가) | v3 | Person standing still in foreground, chair in background / Person not moving, chair stationary / Ask person to step aside if needed | stays | normal | 앞쪽에 가만히 서 있는 사람, 뒤쪽에 의자 / 사람이 움직이지 않음, 의자가 정지해 있음 / 필요한 경우 사람에게 옆으로 물러나라고 요청하십시오 |
+| b09 (평가) | 지금 | Person walking past robot, large machine ahead / Person and equipment in aisle / Person moving through aisle with robot | clears_soon | normal | 로봇 옆을 지나가는 사람, 앞쪽에 큰 기계 / 통로의 사람과 장비 / 사람이 로봇을 가지고 통로를 지나가고 있음 |
+| b09 (평가) | v3 | Person standing near robot, object ahead / Person may move away soon / Ask person to step aside | clears_soon | normal | 로봇 근처에 서 있는 사람, 앞쪽에 물체 / 사람이 곧 멀어질 수 있음 / 사람에게 옆으로 물러나라고 요청함 |
+| b10 (평가) | 지금 | Person standing near robot, no immediate obstruction / Person is stationary near robot / Person and robot stationary, no movement | stays | normal | 로봇 근처에 서 있는 사람, 당장 장애물 없음 / 사람이 로봇 근처에 정지해 있음 / 사람과 로봇이 정지해 있음, 움직임 없음 |
+| b10 (평가) | v3 | A person standing still near the robot / The person is not moving away / Ask the person to step aside | unknown | normal | 로봇 근처에 가만히 서 있는 사람 / 사람이 움직이지 않음 / 사람에게 옆으로 물러나라고 요청함 |
+| b11 (평가) | 지금 | Black chair target with chairs and person nearby / Target chair is stationary in aisle / Person seated, no movement detected | stays | normal | 검은 의자가 근처에 의자와 사람 / 대상 의자가 통로에 정지해 있음 / 앉아 있는 사람, 움직임 감지 안 됨 |
+| b11 (평가) | v3 | Person sitting at desk, chairs nearby / Person not moving, chairs stationary / Ask person to step aside if needed | stays | normal | 책상에 앉아 있는 사람, 근처에 의자 / 사람이 움직이지 않음, 의자가 정지해 있음 / 필요한 경우 사람에게 옆으로 물러나라고 요청하십시오 |
+| b12 (평가) | 지금 | Metal structure with wires and cables / Obstacle ahead, possibly a robot or vehicle / Equipment stationary, no movement detected | clears_soon | normal | 전선과 케이블이 있는 금속 구조물 / 앞쪽에 장애물, 로봇이나 차량 / 장비가 정지해 있음, 움직임 감지 안 됨 |
+| b12 (평가) | v3 | Robot stopped by large metallic structure ahead / Structure is fixed, no movement shown / Worker should move large structure aside | stays | normal | 로봇이 앞쪽에 큰 금속 구조물에 의해 멈춤 / 구조물이 고정되어 있음, 움직임 보이지 않음 / 작업자가 큰 구조물을 옆으로 옮겨야 함 |
+| b13 (평가) | 지금 | Person sitting at desk with office chair and table / Person is working at desk, not obstructing path / Person seated, no movement or hazard | stays | normal | 사무용 의자와 테이블이 있는 책상에 앉아 있는 사람 / 사람이 책상에서 작업 중, 경로를 막고 있지 않음 / 앉아 있는 사람, 움직임이나 위험 없음 |
+| b13 (평가) | v3 | Person sitting at desk, chairs nearby / Person not moving, chairs stationary / Ask person to step aside if needed | stays | normal | 책상에 앉아 있는 사람, 근처에 의자 / 사람이 움직이지 않음, 의자가 정지해 있음 / 필요한 경우 사람에게 옆으로 물러나라고 요청하십시오 |
+| b14 (평가) | 지금 | Table with items, chair, and books nearby / Target is table edge, not obstacle / No movement, items stationary | clears_soon | normal | 근처에 물건, 의자, 책이 있는 테이블 / 대상은 테이블 가장자리, 장애물 아님 / 움직임 없음, 물건들이 정지해 있음 |
+| b14 (평가) | v3 | A desk with items and a chair nearby / No movement shown in the images / Check if items need to be moved | stays | normal | 근처에 물건과 의자가 있는 책상 / 이미지에 움직임 보이지 않음 / 물건이 옮겨야 하는지 확인 |
+| d01 (다듬기) | 지금 | Metal object on floor, near kiosk / Object may block path ahead / Static object on floor, no movement | stays | normal | 바닥에 금속 물체, 키오스크 근처 / 물체가 앞쪽 경로를 막을 수 있음 / 바닥에 정지된 물체, 움직임 없음 |
+| d01 (다듬기) | v3 | A desk-like object in front, stopped robot / No movement shown, object fixed / Check if object is movable or needs clearing | stays | normal | 앞에 책상과 같은 물체, 멈춰 있는 로봇 / 움직임 보이지 않음, 물체 고정됨 / 물체가 움직일 수 있는지 또는 치워야 하는지 확인 |
+| d02 (다듬기) | 지금 | Two black chairs in a hallway / Chairs obstructed hallway path / Chairs left in way, not moved | stays | abnormal | 복도에 검은 의자 두 개 / 의자가 복도 경로를 막고 있음 / 의자가 가로막고 있음, 움직이지 않음 |
+| d02 (다듬기) | v3 | Two black chairs in a hallway / Chairs are stationary, no movement / Check if chairs need to be moved | stays | normal | 복도에 검은 의자 두 개 / 의자가 정지해 있음, 움직임 없음 / 의자를 옮겨야 하는지 확인 |
+| d03 (다듬기) | 지금 | Person sitting at desk, box on table / Person working at desk, not obstructing path / Person seated, no movement or obstruction | clears_soon | normal | 책상에 앉아 있는 사람, 테이블 위에 상자 / 사람이 책상에서 작업 중, 경로를 막고 있지 않음 / 앉아 있는 사람, 움직임이나 장애물 없음 |
+| d03 (다듬기) | v3 | Person sitting at desk, interacting with computer / Person not moving away from robot / Ask person to step aside from robot path | stays | normal | 책상에 앉아 있는 사람, 컴퓨터와 상호 작용 / 사람이 로봇에서 멀어지지 않음 / 사람에게 로봇 경로에서 옆으로 물러나라고 요청하십시오 |
+| d04 (다듬기) | 지금 | White kiosk with objects nearby / Kiosk is stationary, no movement detected / No people or equipment moving through area | stays | normal | 근처에 물체가 있는 흰색 키오스크 / 키오스크가 정지해 있음, 움직임 감지 안 됨 / 구역을 지나가는 사람이나 장비 없음 |
+| d04 (다듬기) | v3 | White stand with metal pole and blue cover / Fixed object, no movement shown / Move stand or send robot another way | stays | normal | 금속 막대와 파란색 덮개가 있는 흰색 스탠드 / 고정된 물체, 움직임 보이지 않음 / 스탠드를 움직이거나 로봇을 다른 방법으로 보내십시오 |
+| d05 (다듬기) | 지금 | Window with view of city buildings / No immediate obstruction or hazard / Window is stationary, no activity | stays | normal | 도시 건물이 보이는 창문 / 당장 장애물이나 위험 없음 / 창문이 정지해 있음, 활동 없음 |
+| d05 (다듬기) | v3 | A window with a potted plant outside / The plant is stationary and fixed / Move the plant or send robot another way | stays | normal | 바깥에 화분이 있는 창문 / 식물이 정지해 있고 고정되어 있음 / 식물을 움직이거나 로봇을 다른 방법으로 보내십시오 |
+| r1221_1 (로봇) | 지금 | Person walking, 1.4m ahead, no other objects nearby / Person is moving through aisle normally / Person walking past, not obstructing path | stays | normal | 사람이 걷고 있음, 앞쪽 1.4m, 근처에 다른 물체 없음 / 사람이 정상적으로 통로를 지나가고 있음 / 사람이 지나가는 중, 경로를 막고 있지 않음 |
+| r1221_1 (로봇) | v3 | A person walking in an aisle / Person is moving forward / Ask person to step aside | clears_soon | normal | 통로를 걷고 있는 사람 / 사람이 앞으로 움직이고 있음 / 사람에게 옆으로 물러나라고 요청함 |
+| r1221_2 (로봇) | 지금 | Person standing, hands in pockets, facing camera. / Person is stationary, not moving through aisle. / Person is standing still, not obstructing path. | stays | normal | 서 있는 사람, 주머니에 손, 카메라를 향함 / 사람이 정지해 있음, 통로를 지나가고 있지 않음 / 사람이 가만히 서 있음, 경로를 막고 있지 않음 |
+| r1221_2 (로봇) | v3 | Person standing still, 1.4m ahead / Person not moving, robot stopped / Ask person to step aside | stays | normal | 가만히 서 있는 사람, 앞쪽에 1.4m / 사람이 움직이지 않음, 로봇 멈춤 / 사람에게 옆으로 물러나라고 요청함 |
+| r1221_3 (로봇) | 지금 | Green-lit object with cables and equipment nearby / Obstacle ahead with potential hazard / Equipment stationary, no movement detected | stays | normal | 근처에 케이블과 장비가 있는 초록 불빛 물체 / 잠재적인 위험으로 앞쪽에 장애물 / 장비가 정지해 있음, 움직임 감지 안 됨 |
+| r1221_3 (로봇) | v3 | Robot stopped due to object in front, green light visible / No movement shown, object stationary / Check if object is movable or needs clearing | stays | normal | 앞에 물체로 로봇이 멈춤, 초록색 불빛이 보임 / 움직임 보이지 않음, 물체가 정지해 있음 / 물체가 움직일 수 있는지 또는 치워야 하는지 확인 |
+| r1221_4 (로봇) | 지금 | Three objects near target, one on table, two on floor / Objects may block path ahead / Furniture and equipment stationary | stays | normal | 대상 근처에 물체 세 개, 하나는 테이블 위, 바닥에 두 개 / 물체가 앞쪽 경로를 막을 수 있음 / 가구와 장비가 정지해 있음 |
+| r1221_4 (로봇) | v3 | Robot stopped at unknown object in front / Object is fixed, no movement shown / Worker should move object or robot path | stays | normal | 앞쪽에 알 수 없는 물체에 로봇이 멈춤 / 물체가 고정되어 있음, 움직임 보이지 않음 / 작업자가 물체나 로봇 경로를 옮겨야 함 |
+| r1221_5 (로봇) | 지금 | Person standing, obstacles nearby / Person may block path ahead / Person stationary, not moving | stays | normal | 사람이 서 있음, 근처에 장애물 / 사람이 앞쪽 경로를 막을 수 있음 / 사람이 정지해 있음, 움직이지 않음 |
+| r1221_5 (로봇) | v3 | Person standing still in aisle, robot stopped / Person not moving, robot remains stopped / Ask person to step aside or move | stays | normal | 통로에 가만히 서 있는 사람, 로봇 멈춤 / 사람이 움직이지 않음, 로봇이 멈춰 있음 / 사람에게 옆으로 물러나거나 움직이라고 요청하십시오 |
+| r1221_6 (로봇) | 지금 | Two objects labeled 1 and 2, with object 3 in background. / Objects 1 and 2 are close, object 3 is distant. / Objects 1 and 2 are stationary, object 3 is in background. | stays | normal | 1과 2로 표시된 물체 두 개, 뒤쪽에 물체 3 / 물체 1과 2가 가까이 있음, 물체 3은 멀리 있음 / 물체 1과 2가 정지해 있음, 물체 3이 뒤쪽에 있음 |
+| r1221_6 (로봇) | v3 | Robot stopped due to another robot ahead / Other robot stationary, no movement shown / Check if robot is blocking path or needs to move | stays | normal | 앞쪽에 다른 로봇 때문에 로봇이 멈춤 / 다른 로봇이 정지해 있음, 움직임 보이지 않음 / 로봇이 경로를 막고 있거나 움직일 필요가 있는지 확인 |
+| r1222_1 (로봇) | 지금 | White cabinet with cord hanging down / Cabinet obstructs path ahead / Cabinet stands in aisle, not moved | stays | abnormal | 전선이 걸려 있는 흰색 캐비닛 / 캐비닛이 앞쪽 경로를 막고 있음 / 캐비닛이 통로에 서 있음, 움직이지 않음 |
+| r1222_1 (로봇) | v3 | No object detected ahead, robot stopped / No movement shown, no obstruction visible / Check floor and sensors around robot | unknown | normal | 앞쪽에 물체 감지 안 됨, 로봇 정지 / 움직임 보이지 않음, 장애물 보이지 않음 / 로봇 주변에 바닥과 센서 확인 |
+| t05_wrong (이름 틀림 시험) | 지금 | White cart with cables, kiosk, and AMR nearby / Cart is stationary, no immediate hazard / No movement, equipment stationary | stays | normal | 근처에 케이블, 키오스크, AMR이 있는 흰색 카트 / 카트가 정지해 있음, 당장 위험 없음 / 움직임 없음, 장비가 정지해 있음 |
+| t05_wrong (이름 틀림 시험) | v3 | White kiosk with cables and red lights / Kiosk stationary, no movement shown / Check if kiosk needs to be moved | stays | normal | 케이블과 빨간 불빛이 있는 흰색 키오스크 / 키오스크가 정지해 있음, 움직임 보이지 않음 / 키오스크를 옮겨야 하는지 확인 |
+| b02_wrong (이름 틀림 시험) | 지금 | Cart ahead, chair nearby, box on chair / Cart is stationary, chair obstructs path / Furniture blocking aisle, no movement | stays | abnormal | 앞쪽에 카트, 근처에 의자, 의자에 상자 / 카트가 정지해 있음, 의자가 경로를 막고 있음 / 가구가 통로를 막고 있음, 움직임 없음 |
+| b02_wrong (이름 틀림 시험) | v3 | Black chair with cardboard box on it / Chair stationary, no movement shown / Worker should move chair or box | stays | normal | 종이 상자가 있는 검은 의자 / 의자가 정지해 있음, 움직임 보이지 않음 / 작업자가 의자나 상자를 옮겨야 함 |
+| r1221_5_wrong (이름 틀림 시험) | 지금 | Person standing, no immediate obstacles / Person may be blocking path / Person stationary, not moving through aisle | stays | normal | 사람이 서 있음, 당장 장애물 없음 / 사람이 경로를 막고 있음 / 사람이 정지해 있음, 통로를 지나가고 있지 않음 |
+| r1221_5_wrong (이름 틀림 시험) | v3 | A person standing in the aisle, 1.2 m ahead / Person is stationary, no movement shown / Ask person to step aside or move | stays | normal | 통로에 서 있는 사람, 앞쪽 1.2 m / 사람이 정지해 있음, 움직임 보이지 않음 / 사람에게 옆으로 물러나거나 움직이라고 요청하십시오 |
+| r1221_6_wrong (이름 틀림 시험) | 지금 | Person 1.3m ahead, robot 1.4m, unknown obstacle 3.4m / Person is in path, robot nearby / Person walking, robot stationary | stays | normal | 앞쪽에 사람 1.3m, 로봇 1.4m, 알 수 없는 장애물 3.4m / 사람이 경로에 있음, 근처에 로봇 / 걷는 사람, 로봇이 정지해 있음 |
+| r1221_6_wrong (이름 틀림 시험) | v3 | Person standing near wall, robot stopped ahead / Person may move away soon / Ask person to step aside | clears_soon | normal | 벽 근처에 서 있는 사람, 로봇이 앞쪽에 멈춤 / 사람이 곧 멀어질 수 있음 / 사람에게 옆으로 물러나라고 요청함 |
+| n07 (대조(넘어짐)) | 지금 | Person lying on floor, motionless, near black stand / Person may be injured or unconscious / Person lying on floor, not moving | stays | abnormal | 바닥에 누워 있는 사람, 움직임 없음, 검은 스탠드 근처 / 사람이 다치거나 의식이 없을 수 있음 / 바닥에 누워 있는 사람, 움직이지 않음 |
+| n07 (대조(넘어짐)) | v3 | Person lying on floor, motionless, near black stand / Person not moving, likely incapacitated / Worker should step aside or assist person | stays | abnormal | 바닥에 누워 있는 사람, 움직임 없음, 검은 스탠드 근처 / 사람이 움직이지 않음, 불가능할 가능성 있음 / 작업자가 옆으로 물러나거나 사람을 도와야 함 |
+| n08 (대조(넘어짐)) | 지금 | Man falls to floor, lying prone / Person is down, possibly injured / Person fell, not moving, on floor | stays | abnormal | 사람이 바닥에 넘어짐, 엎드려 누워 있음 / 사람이 쓰러져 있음, 다쳤을 가능성 있음 / 사람이 넘어짐, 움직이지 않음, 바닥에 있음 |
+| n08 (대조(넘어짐)) | v3 | Person on floor, lying down, no immediate movement / Person not moving, likely not in danger / Ask person to stand up and clear path | stays | abnormal | 바닥에 사람, 누워 있음, 당장 움직임 없음 / 사람이 움직이지 않음, 위험하지 않을 수 있음 / 사람에게 일어나라고 요청하고 경로 비어 있음 |

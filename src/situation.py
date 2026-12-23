@@ -167,10 +167,15 @@ BLOCK_PROMPTS = ('scene', 'stop_fact')
 STOP_HOW = {'deceleration': 'slowed down and stopped', 'emergency': 'made a sudden stop'}
 READABLE = {'our_amr': 'mobile robot', 'AMR': 'mobile robot', 'obstacle': 'unknown object', 'palletjack': 'pallet jack'}
 CAUSE_MATCH_M = .7  # 정지 거리와 번호 상자 1 거리가 이만큼 안이면 상자 1을 멈춘 원인으로 적는다
+# 12/23 다듬기(다듬기 장면 d01~d05에서 한 번, 그 뒤 고정): 1차 글은 "Robot stopped due to …"처럼 사실만 되풀이하고, 할 일이 거의 다
+# "Worker should wait for clearance", expected 33/33 stays, 이름이 틀린 장면(의자를 forklift로)에서 틀린 이름을 따라갔다.
+# 2번째(같은 다듬기 장면): 1번째 글에서 abnormal이 5개 중 4개(지금 판 1개) — 할 일을 물으니 status 줄의 '사람이 와서 조치'와 겹침 →
+# status 줄 뒤에 '정지와 3번 조언은 이상의 근거가 아님' 한 줄, 로봇 언급은 see·implication에서만 막음(situation은 할 일이라 로봇이 나와도 됨).
+# 그래서 멈춘 사실을 다시 쓰지 말 것, 이름은 자주 틀리니 사진으로 부를 것, 할 일은 무엇이냐(사람·고정된 것·다른 로봇·안 보임)에 따라 예시를 줌.
 BLOCK_TAIL_TEMPLATE = """
-Call each object by what it is, such as "the person" or "the chair". Never write box numbers, "target" or "object 1".
-If an object looks different from its detector name, use what you see and say the detector name looks wrong.
-Do not repeat the facts above. Add what the images show.
+Detector names are often wrong. Look at each box in the image and call the object by what you see, such as "the person" or "the chair".
+If what you see differs from the detector name, say so, for example "a chair, not a forklift". Never write box numbers, "target" or "object 1".
+The stop is already known. Do not write about the robot in see and implication. Add only what the images show.
 
 Ignore these:
 - objects far behind the thing that stopped the robot
@@ -179,10 +184,10 @@ Ignore these:
 
 Work in this order:
 1. see: what stopped the robot and what it is doing now.
-2. implication: whether it will move out of the way soon, and the visible reason. If the images show no reason, say you cannot tell.
-3. situation: what a worker should do now, such as wait, ask the person to step aside, or move the object away.
-4. expected: clears_soon, stays or unknown. Use clears_soon only if the images show it moving away or about to move.
-{STATUS}
+2. implication: whether it will move out of the way soon. A fixed thing such as furniture, a kiosk, a wall or a stand stays until someone moves it. A person or a vehicle can move; say what in the images shows whether it will. If the images show no reason, say you cannot tell.
+3. situation: what a worker should do now. For a person, ask them to step aside. For a fixed thing, move it away or send the robot another way. For another robot or cart, move it or check why it is there. If nothing is visible, check the floor and the sensors around the robot.
+4. expected: clears_soon if the images show it moving away or about to move, stays if it is a fixed thing or left in place, unknown if it can move but the images do not show it.
+{STATUS} The stop and the advice in step 3 are not reasons for abnormal.
 
 Answer with this JSON only, with exactly these keys:
 {"see":"<max 15 words>","implication":"<max 15 words>","situation":"<max 15 words>","expected":"<one value>","status":"normal or abnormal"}
@@ -202,19 +207,25 @@ def readable(obj, category_hint=False):
 def stop_sentence(fact, target, last_ns=None):
     """정지 사실 문장. fact: IPC block_context(stop 'deceleration'|'emergency'|None, direction 'front'|'rear'|None, distance_m, stop_ns) 또는 None.
     target: 번호 상자 1(앞길 안 가장 가까운 물체) 또는 None. last_ns: 끝 장 촬영 시각(멈춘 뒤 몇 초인지)."""
+    known = fact is not None  # 정지 사실 없음(예전 IPC·path_block) = 앞길 막힘으로 멈춤
     fact = fact or {}
     how = STOP_HOW.get(fact.get('stop'), 'stopped')
-    d, side = fact.get('distance_m'), fact.get('direction')
+    d, side = fact.get('distance_m'), fact.get('direction') if known else 'front'
     near = round(_xz(target)[1], 1) if target is not None else None
-    if side == 'rear':
+    if side is None:  # 정지 신호는 왔는데 정지 거리 안의 라이다·카메라 값이 없음: 방향을 지어내지 않는다
+        cause = 'because something came close to it. The sensors did not say where'
+        if target is not None:
+            cause += f'. The nearest detected thing ahead is in box 1, {near} m ahead. The detector calls it a {readable(target)}, which can be wrong'
+    elif side == 'rear':
         cause = (f'because of something {d} m behind it' if d is not None else 'because of something behind it') + \
             '. The camera looks ahead and cannot see behind the robot. If nothing ahead explains the stop, say the cause is behind the robot'
     elif target is not None and (d is None or abs(d - near) <= CAUSE_MATCH_M):
-        cause = f'because of the {readable(target)} in box 1, {near} m ahead'
+        # 12/23 평가 뒤 고침: 'the cart in box 1'처럼 이름을 참인 사실로 쓰면 이름이 틀린 장면에서 4B가 틀린 이름을 따라감(사진 따름 지금 판 4/7 → 2.5/7)
+        cause = f'because of the thing in box 1, {near} m ahead. The detector calls it a {readable(target)}, which can be wrong'
     elif d is not None:
         cause = f'because of something {d} m ahead'
         if target is not None:
-            cause += f'. The nearest detected object ahead is the {readable(target)} in box 1, {near} m ahead'
+            cause += f'. The nearest detected thing ahead is in box 1, {near} m ahead. The detector calls it a {readable(target)}, which can be wrong'
     else:
         cause = 'because something is in the way ahead'
     text = f'The robot has already {how} {cause}.'
