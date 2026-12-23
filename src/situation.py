@@ -166,10 +166,7 @@ def build_prompt(gap_s, marked, camera_k=None, scale=1., status='amr_cable', cat
 BLOCK_PROMPTS = ('scene', 'stop_fact')
 STOP_HOW = {'deceleration': 'slowed down and stopped', 'emergency': 'made a sudden stop'}
 READABLE = {'our_amr': 'mobile robot', 'AMR': 'mobile robot', 'obstacle': 'unknown object', 'palletjack': 'pallet jack'}
-# 원인 물체 콕 집기(12/23 2차, pick_cause): 원인이라고 단정하는 것은 amr 막힘 판정이 콕 집은 물체뿐 — IPC 정지 사실의 막은 물체 번호(cause_ids),
-# 없으면 막은 물체 상자(cause_bbox, IoU ≥ CAUSE_IOU). 거리로 맞추기는 뺐다(사용자 12/23: 단정은 객체탐지가 콕 집은 경우만).
-# 못 찾으면 예전처럼 앞길 안 가장 가까운 물체(pick)를 상자 1로 두되 '원인인지는 모름'이라고 쓴다.
-CAUSE_IOU = .3
+CAUSE_MATCH_M = .7  # 정지 거리와 번호 상자 1 거리가 이만큼 안이면 상자 1을 멈춘 원인으로 적는다
 # 12/23 다듬기(다듬기 장면 d01~d05에서 한 번, 그 뒤 고정): 1차 글은 "Robot stopped due to …"처럼 사실만 되풀이하고, 할 일이 거의 다
 # "Worker should wait for clearance", expected 33/33 stays, 이름이 틀린 장면(의자를 forklift로)에서 틀린 이름을 따라갔다.
 # 2번째(같은 다듬기 장면): 1번째 글에서 abnormal이 5개 중 4개(지금 판 1개) — 할 일을 물으니 status 줄의 '사람이 와서 조치'와 겹침 →
@@ -188,9 +185,9 @@ Ignore these:
 Work in this order:
 1. see: what stopped the robot and what it is doing now.
 2. implication: whether it will move out of the way soon. A fixed thing such as furniture, a kiosk, a wall or a stand stays until someone moves it. A person or a vehicle can move; say what in the images shows whether it will. If the images show no reason, say you cannot tell.
-3. situation: what a worker should do now. For a person lying on the floor, fallen, hurt, stuck or in danger, a worker should go and check on them. For a person standing, walking, working (also crouching to work) or sitting, ask them to step aside. For a fixed thing, move it away or send the robot another way. For another robot or cart, move it or check why it is there. If nothing is visible, check the floor and the sensors around the robot.
-4. expected: clears_soon if the images show it moving away or about to move, stays if it is a fixed thing or left in place, unknown if it can move but the images do not show it. A person lying or fallen on the floor stays.
-{STATUS} The stop itself, and advice such as asking someone to step aside or moving things away, are not reasons for abnormal.
+3. situation: what a worker should do now. For a person, ask them to step aside. For a fixed thing, move it away or send the robot another way. For another robot or cart, move it or check why it is there. If nothing is visible, check the floor and the sensors around the robot.
+4. expected: clears_soon if the images show it moving away or about to move, stays if it is a fixed thing or left in place, unknown if it can move but the images do not show it.
+{STATUS} The stop and the advice in step 3 are not reasons for abnormal.
 
 Answer with this JSON only, with exactly these keys:
 {"see":"<max 15 words>","implication":"<max 15 words>","situation":"<max 15 words>","expected":"<one value>","status":"normal or abnormal"}
@@ -207,53 +204,33 @@ def readable(obj, category_hint=False):
     return f'{name} ({hint})' if hint else name
 
 
-def pick_cause(objects, fact):
-    """(원인 물체 또는 None, 번호 순 물체 목록, 찾은 방법 'ids'|'box'|None). 원인을 찾으면 그것이 상자 1이고 나머지는 4 m 안 가까운 순.
-    fact: IPC 정지 사실(cause_ids·cause_bbox·direction). 앞쪽 정지만 찾는다. 못 찾으면 pick()과 같다(앞길 안 가장 가까운 물체)."""
-    placed = [o for o in objects or [] if _xz(o)]
-    fact = fact or {}
-    found, how = None, None
-    if fact.get('direction') == 'front':  # 카메라는 앞만 본다: 뒤쪽·방향 모름 정지는 사진 속 물체를 원인으로 고르지 않는다
-        ids = {str(i).split('-')[0] for i in fact.get('cause_ids') or []}  # amr 번호 'o12' 또는 나뉜 'o12-2'
-        hit = [o for o in placed if str(o.get('id')).split('-')[0] in ids]
-        if hit:
-            found, how = min(hit, key=lambda o: _xz(o)[1]), 'ids'
-        box = fact.get('cause_bbox')
-        if found is None and isinstance(box, (list, tuple)) and len(box) == 4 and placed:
-            best = max(placed, key=lambda o: _iou(o['bbox'], box))
-            if _iou(best['bbox'], box) >= CAUSE_IOU:
-                found, how = best, 'box'
-    if found is None:
-        return None, pick(objects)[1], None
-    others = sorted((o for o in placed if o is not found and _xz(o)[1] <= NEAR_Z), key=lambda o: _xz(o)[1])
-    return found, [found] + others[:MARKS - 1], how
-
-
-def stop_sentence(fact, target, last_ns=None, confirmed=False):
+def stop_sentence(fact, target, last_ns=None):
     """정지 사실 문장. fact: IPC block_context(stop 'deceleration'|'emergency'|None, direction 'front'|'rear'|None, distance_m, stop_ns) 또는 None.
-    target: 번호 상자 1(앞길 안 가장 가까운 물체) 또는 None. last_ns: 끝 장 촬영 시각(멈춘 뒤 몇 초인지).
-    confirmed: 상자 1이 pick_cause로 찾은 원인(amr이 콕 집은 물체, 앞쪽 정지만)이면 그렇다고 한다. 아니면 상자 1은 '가장 가까운 물체, 원인인지는 모름'.
-    이름은 늘 '틀릴 수 있음'(12/23 평가 뒤: 이름을 참인 사실로 쓰면 이름이 틀린 장면에서 4B가 틀린 이름을 따라감)."""
+    target: 번호 상자 1(앞길 안 가장 가까운 물체) 또는 None. last_ns: 끝 장 촬영 시각(멈춘 뒤 몇 초인지)."""
     known = fact is not None  # 정지 사실 없음(예전 IPC·path_block) = 앞길 막힘으로 멈춤
     fact = fact or {}
     how = STOP_HOW.get(fact.get('stop'), 'stopped')
     d, side = fact.get('distance_m'), fact.get('direction') if known else 'front'
     near = round(_xz(target)[1], 1) if target is not None else None
-    name = f'The detector calls it a {readable(target)}, which can be wrong' if target is not None else ''
-    nearest = f'. The nearest detected thing ahead is in box 1, {near} m ahead. {name}. It is not known whether it stopped the robot'
-    if side == 'rear':  # 뒤쪽 정지: 사진 속 앞 물체는 원인이 아니다(확인된 원인 문장도 쓰지 않음)
+    if side is None:  # 정지 신호는 왔는데 정지 거리 안의 라이다·카메라 값이 없음: 방향을 지어내지 않는다
+        cause = 'because something came close to it. The sensors did not say where'
+        if target is not None:
+            cause += f'. The nearest detected thing ahead is in box 1, {near} m ahead. The detector calls it a {readable(target)}, which can be wrong'
+    elif side == 'rear':
+        # 12/23 3차(사용자 "뒤쪽 정지 문장만"): 예전 'If nothing ahead explains the stop…'은 앞 물체를 원인으로 볼 여지를 남겼다 →
+        # 원인은 뒤에 있고 사진에 없다, 사진 속 물체는 원인 아님, see는 안 보인다·situation은 로봇 뒤 확인. 앞쪽 정지 글은 v3 그대로
         cause = (f'because of something {d} m behind it' if d is not None else 'because of something behind it') + \
             ('. The cause is behind the robot and is not in the images. The things in the images did not stop it.'
              ' In see, say the cause is behind the robot and cannot be seen. In situation, say to check behind the robot')
-    elif side == 'front' and confirmed and target is not None:
-        cause = f'because of the thing in box 1, {near} m ahead. {name}. The detector did not mark the other boxes as the cause'
-    elif side is None:  # 정지 신호는 왔는데 정지 거리 안의 라이다·카메라 값이 없음: 방향을 지어내지 않는다
-        cause = 'because something came close to it. The sensors did not say where' + (nearest if target is not None else '')
+    elif target is not None and (d is None or abs(d - near) <= CAUSE_MATCH_M):
+        # 12/23 평가 뒤 고침: 'the cart in box 1'처럼 이름을 참인 사실로 쓰면 이름이 틀린 장면에서 4B가 틀린 이름을 따라감(사진 따름 지금 판 4/7 → 2.5/7)
+        cause = f'because of the thing in box 1, {near} m ahead. The detector calls it a {readable(target)}, which can be wrong'
     elif d is not None:
-        cause = f'because of something {d} m ahead' + (nearest if target is not None else '')
+        cause = f'because of something {d} m ahead'
+        if target is not None:
+            cause += f'. The nearest detected thing ahead is in box 1, {near} m ahead. The detector calls it a {readable(target)}, which can be wrong'
     else:
-        cause = 'because of something ahead' + (nearest if target is not None else '') if known else \
-            'because something is in the way ahead' + (nearest if target is not None else '')
+        cause = 'because something is in the way ahead'
     text = f'The robot has already {how} {cause}.'
     stop_ns = fact.get('stop_ns')
     if stop_ns and last_ns:
@@ -262,10 +239,9 @@ def stop_sentence(fact, target, last_ns=None, confirmed=False):
     return text
 
 
-def build_block_prompt(gap_s, marked, fact=None, last_ns=None, camera_k=None, scale=1., status='amr_strict4', category_hint=False, confirmed=False):
-    """막힘 질문 새 판(stop_fact). marked: pick()·pick_cause()의 번호 순 목록, fact: stop_sentence의 정지 사실(없으면 '멈췄다'만),
-    confirmed: 상자 1이 pick_cause로 찾은 원인. 그 밖은 build_prompt와 같다."""
-    text = HEAD + "Fact from the robot's sensors. It is true:\n" + stop_sentence(fact, marked[0] if marked else None, last_ns, confirmed) + \
+def build_block_prompt(gap_s, marked, fact=None, last_ns=None, camera_k=None, scale=1., status='amr_strict4', category_hint=False):
+    """막힘 질문 새 판(stop_fact). marked: pick()의 번호 순 목록, fact: stop_sentence의 정지 사실(없으면 '멈췄다'만). 그 밖은 build_prompt와 같다."""
+    text = HEAD + "Fact from the robot's sensors. It is true:\n" + stop_sentence(fact, marked[0] if marked else None, last_ns) + \
         '\nThe robot will not move until the way is free. Do not judge whether the way is blocked.\n\n'
     text += f'Images: 3 frames, oldest first, {gap_s} seconds apart. The first frames can be from before the robot stopped.\n'
     if marked:

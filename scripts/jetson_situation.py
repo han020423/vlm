@@ -180,14 +180,7 @@ def model_worker(args, config):
                     if last is None or last.shape != (height, width, 3):
                         raise ValueError('PNG 디코딩 실패')
                     hint = bool(config.get('situation_category_hint', False))
-                    stop_fact = packet.get('block_prompt') == 'stop_fact'
-                    cause_how = None
-                    if stop_fact:  # 막힘 질문 새 판: IPC가 알려 준 막은 물체·정지 거리로 로봇을 세운 물체를 상자 1로(12/23 2차). 못 찾으면 pick과 같음
-                        target, marked, cause_how = situation.pick_cause(packet.get('objects') or [], packet.get('block_fact'))
-                        if target is None:
-                            target = marked[0] if marked else None
-                    else:
-                        target, marked = situation.pick(packet.get('objects') or [])
+                    target, marked = situation.pick(packet.get('objects') or [])
                     if marked:
                         ok, encoded = cv2.imencode('.png', situation.draw_marks(last, marked), [cv2.IMWRITE_PNG_COMPRESSION, 1])
                         if not ok:
@@ -195,9 +188,9 @@ def model_worker(args, config):
                         raws[-1] = encoded.tobytes()
                     camera_k = packet.get('camera_k')
                     status_key = config.get('situation_status', 'amr_strict4')
-                    if stop_fact:  # 막힘 질문 새 판(12/23): 정지 사실 + 무엇을 하나·비킬까·할 일, 이름으로
+                    if packet.get('block_prompt') == 'stop_fact':  # 막힘 질문 새 판(12/23): 정지 사실 + 무엇을 하나·비킬까·할 일, 이름으로
                         prompt = situation.build_block_prompt(packet['gap_s'], marked, packet.get('block_fact'), packet['stamps_ns'][-1],
-                                                              camera_k, packet.get('k_scale', 1.), status_key, hint, confirmed=cause_how is not None)
+                                                              camera_k, packet.get('k_scale', 1.), status_key, hint)
                     else:
                         prompt = situation.build_prompt(packet['gap_s'], marked, camera_k, packet.get('k_scale', 1.), status_key, hint)
                     content = [{'type': 'image_url', 'image_url': {'url': 'data:image/png;base64,' + base64.b64encode(r).decode()}}
@@ -210,7 +203,7 @@ def model_worker(args, config):
                     result.update(success=state == 'ok', parse_status=state, answer=answer, raw=reply.text,
                                   status=(answer or {}).get('status') if state == 'ok' else None,
                                   prompt_variant='hints' if marked else 'photo', size_hint=bool(marked and camera_k),
-                                  block_prompt=packet.get('block_prompt'), cause_how=cause_how,
+                                  block_prompt=packet.get('block_prompt'),
                                   target=None if target is None else {'class_id': target.get('class_id'), 'kind': situation.kind(target, hint),
                                                                      'category': target.get('category'),
                                                                      'distance_m': round(target['position'][2], 2), 'bbox': target['bbox']},

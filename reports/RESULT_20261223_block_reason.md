@@ -25,7 +25,8 @@
 - **v2(다듬기만 하고 고정한 판)는 이름이 틀린 장면에서 지금 판보다 나빴다.** 정지 사실 문장이 "상자 1의 카트 때문에 멈췄다"처럼 객체탐지 이름을 '참인 사실'로 말해서, 4B가 사진(의자)보다 그 이름(카트)을 따랐다. 문장을 "상자 1의 물체 때문에 멈췄다. 객체탐지는 카트라고 하는데 틀릴 수 있다"로 바꾼 v3에서 7개 중 6개가 사진을 따랐다. **v3는 평가 장면을 본 뒤 고친 것이라, 처음 보는 장면으로 다시 확인해야 한다**(아래 남은 일).
 - "넘겨준 사실을 그대로 옮기기만 하는가": 세 칸 모두 넘겨준 말뿐인 답은 0개(자동 세기). 다만 한 칸 이상에서 "로봇이 멈췄다"를 되풀이한 답이 v3에도 27개 중 9개 남았다(주로 로봇 장면).
 - 기본값은 지금 그대로(`scene`)다. 켜는 것은 사용자 결정.
-- **2차 수정(쓰러진 사람 할 일·뒤쪽 정지·원인 단정 좁히기, 아래 "2차 수정" 절)은 v3보다 나빴다**: 쓰러진 사람 할 일 0.5 → 2/2는 좋아졌지만 할 일 맞음 22 → 14/27, 가짜 이상 0 → 5. 코드에는 2차 판이 들어가 있다(기본값 scene이라 운영에는 영향 없음). 켜지 말 것을 제안.
+- **2차 수정(쓰러진 사람 할 일·뒤쪽 정지·원인 단정 좁히기, 아래 "2차 수정" 절)은 v3보다 나빴다**: 쓰러진 사람 할 일 0.5 → 2/2는 좋아졌지만 할 일 맞음 22 → 14/27, 가짜 이상 0 → 5. 켜지 말 것을 제안.
+- **3차(지금 코드)**: v3에서 뒤쪽 정지 문장만 바꿨다. 앞쪽 정지 지시문은 v3와 글자까지 같고(53/53), 뒤쪽 시험 6장면에서 앞 물체를 원인이라 함 5 → 1, 로봇 뒤 확인 1 → 5, 가짜 이상 0 → 0(아래 "3차 수정" 절).
 
 ## 바꾼 것 (설정으로 켜는 새 판, 기본은 지금 그대로)
 
@@ -136,7 +137,7 @@ IPC→젯슨 길: PathBlock 메시지(amr_vision_msgs, 다른 저장소)는 바�
 
 ## 판단과 남은 일
 
-1. 새 판이 지금 판보다 낫다: 모순·번호 부르기·잘못된 이상 경보가 거의 없어지고, 원인 18 → 21/25, 할 일 22/27이 사진과 맞는다. 단, **v3는 평가 장면을 본 뒤 고친 판**이라 켜기 전에 처음 보는 막힘 장면(다음 로봇 테스트 기록 등)으로 한 번 더 확인할 것을 제안한다. 코드에 들어간 것은 v3다.
+1. 새 판이 지금 판보다 낫다: 모순·번호 부르기·잘못된 이상 경보가 거의 없어지고, 원인 18 → 21/25, 할 일 22/27이 사진과 맞는다. 단, **v3는 평가 장면을 본 뒤 고친 판**이라 켜기 전에 처음 보는 막힘 장면(다음 로봇 테스트 기록 등)으로 한 번 더 확인할 것을 제안한다. 지금 코드는 v3에 뒤쪽 정지 문장만 바꾼 것이다(3차).
 2. 개발 PC 16비트로만 봤다. 젯슨 INT4에서 답이 같은지, 입력이 약 250토큰 늘어 시간이 얼마나 느는지는 젯슨에서 확인이 필요하다(12/21 로봇 테스트 지금 판 막힘 답 3.4~7.7초).
 3. 남은 품질 문제 (다음에 고칠 후보):
    - 옆·뒤의 사람을 원인으로 고름(b09·b10·b11). 막은 물체가 상자 1과 같은지 IPC의 amr 막은 물체 번호로 더 확실히 알려 주는 것이 후보.
@@ -155,7 +156,7 @@ IPC→젯슨 길: PathBlock 메시지(amr_vision_msgs, 다른 저장소)는 바�
 
 ## 2차 수정 (12/23 오후, 사용자 "한번 고쳐보고 확인해봐") — v3보다 나빠짐
 
-세 가지만 고쳤다(코드에 들어간 판 = 아래 "이번 판"). 기본값은 여전히 `scene`.
+세 가지만 고쳤다(커밋 9487d94, 3차에서 되돌림). 기본값은 여전히 `scene`.
 
 | 고친 것 | 바뀐 지시문(영어) | 번역 |
 |---|---|---|
@@ -268,6 +269,47 @@ IPC→젯슨 길: PathBlock 메시지(amr_vision_msgs, 다른 저장소)는 바�
 | t05_rear | - | Kiosk and monitor visible, no movement / No movement shown, robot stationary / Check behind robot, not visible | unknown | abnormal | 키오스크와 모니터가 보임, 움직임 없음 / 움직임 보이지 않음, 로봇이 정지해 있음 / 로봇 뒤에 확인, 보이지 않음 |
 | r1221_5_rear | - | Person standing 1.2m ahead, not causing stop. / Cannot tell if person will move. / Ask person to step aside if needed. | unknown | normal | 앞쪽에 1.2m 서 있는 사람, 멈춰 있지 않음 / 사람이 움직일지 알 수 없음 / 필요한 경우 사람에게 옆으로 물러나라고 요청하십시오. |
 | b02_rear | - | Chair in front, box on chair, unknown object behind / Cannot tell if chair will move / Check behind robot, as cause unseen | unknown | abnormal | 앞에 의자, 의자 위에 상자, 뒤에 알 수 없는 물체 / 의자가 움직일 수 있는지 알 수 없음 / 로봇 뒤에 확인, 원인 보이지 않음 |
+
+## 3차 수정 (12/23 저녁, 사용자 "뒤쪽 정지 문장만 이거만 해봐야할거같은데") — 뒤쪽 정지만 바꿈
+
+- 지시문은 v3(커밋 5ea13ac)로 되돌리고, **뒤쪽 정지 문장만** 2차 문구로 바꿨다. 2차의 사람 할 일·expected·status 뒤 줄·원인 단정 문장·원인 고르기(pick_cause)는 모두 되돌림. IPC가 정지 사실에 막은 물체 번호·상자(cause_ids·cause_bbox)를 싣는 것은 남겼지만 젯슨은 쓰지 않는다.
+- 바뀐 문장 (뒤쪽 정지일 때만):
+
+| | 영어 | 번역 |
+|---|---|---|
+| v3 | "…because of something 1.2 m behind it. The camera looks ahead and cannot see behind the robot. If nothing ahead explains the stop, say the cause is behind the robot." | 뒤 1.2 m의 무언가 때문. 카메라는 앞만 봐서 뒤를 못 본다. 앞에 정지를 설명할 것이 없으면 원인이 뒤에 있다고 말할 것 |
+| 이번 판 | "…because of something 1.2 m behind it. The cause is behind the robot and is not in the images. The things in the images did not stop it. In see, say the cause is behind the robot and cannot be seen. In situation, say to check behind the robot." | 뒤 1.2 m의 무언가 때문. 원인은 로봇 뒤에 있고 사진에 없다. 사진 속 물체는 원인이 아니다. see에는 원인이 뒤에 있어 안 보인다고, situation에는 로봇 뒤를 확인하라고 쓸 것 |
+
+- 앞쪽 정지 확인: 앞쪽 정지 장면 53개(평가 27·이름 틀림 7·다듬기 5·넘어짐 2·미사용 15)의 지시문을 새로 만들어 v3 때 4B에 넣은 지시문과 비교하니 **53개 모두 글자까지 같다.** 같은 모델·탐욕 디코딩이라 답도 v3와 같으므로 다시 돌리지 않았다(앞쪽 수치는 위 1차 표의 v3 그대로).
+- 뒤쪽 정지 시험 장면 6개: 기존 장면의 정지 사실만 '감속 정지, 뒤 1.2 m'로 바꿈(평가 세트에 뒤쪽 장면이 없어 만든 것). 사진 앞에 키오스크·의자·사람·로봇·아무것도 없음·로봇과 지나가는 사람. 비교용 v3 지시문이 5ea13ac 코드로 만든 것과 같은지도 확인(6/6).
+
+| 항목 (뒤쪽 6장면) | v3 | 이번 판 |
+|---|---|---|
+| 앞 물체를 원인이라 함 | 5 | **1** (r1221_5_rear: 앞 사람에게 "Ask person to step aside"(비켜 달라고 요청)) |
+| 할 일 "로봇 뒤 확인" | 1 | **5** |
+| see에 "원인은 뒤에 있어 안 보임" | 1 | 2.5 (r1221_6·r1222_1, b02는 "unknown object behind"(뒤에 모르는 물체)) |
+| 가짜 이상 | 0 | 0 |
+| 모순 (자동) | 0 | 1 — b09_rear "person is not blocking"(사람은 막고 있지 않음). 뒤쪽 정지라 앞 사람이 막지 않는다는 말은 맞으므로 실제 모순은 0 |
+| "로봇이 멈췄다" 되풀이 | 4 | 2 |
+| 시간 중앙 | 1.83초 | 1.80초 |
+
+| 장면 (사진 앞) | 판 | see / implication / situation (영어) | 한국어(번역 노드) | 앞 물체를 원인이라 함 | 로봇 뒤 확인 |
+|---|---|---|---|---|---|
+| t05_rear (키오스크) | v3 | Kiosk ahead, robot stopped behind it / Kiosk stationary, no movement shown / Move kiosk or send robot another way | 앞쪽에 키오스크, 뒤에 로봇이 멈춤 / 키오스크가 정지해 있음, 움직임 보이지 않음 / 키오스크를 움직이거나 로봇을 다른 방법으로 보내거나 | 예 | 아니오 |
+| t05_rear (키오스크) | 이번 판 | Kiosk and monitor visible, no movement / No movement shown, robot stationary / Check behind robot, not visible | 키오스크와 모니터가 보임, 움직임 없음 / 움직임 보이지 않음, 로봇이 정지해 있음 / 로봇 뒤에 확인, 보이지 않음 | 아니오 | 예 |
+| b02_rear (의자(상자 얹힘)) | v3 | Black chair blocking robot's path ahead / Chair remains stationary, no movement / Worker should move chair aside | 검은 의자가 로봇 앞쪽 경로를 막고 있음 / 의자가 정지해 있음, 움직임 없음 / 작업자가 의자를 옆으로 옮겨야 함 | 예 | 아니오 |
+| b02_rear (의자(상자 얹힘)) | 이번 판 | Chair in front, unknown object behind / Cannot tell if it will move / Check behind robot | 앞에 의자, 뒤에 알 수 없는 물체 / 움직일 수 있는지 알 수 없음 / 로봇 뒤에 확인 | 아니오 | 예 |
+| r1221_5_rear (사람) | v3 | Person standing 1.2 m ahead, robot stopped. / Person may move soon, robot waiting. / Ask person to step aside or move. | 앞쪽에 1.2m 서 있는 사람, 로봇이 멈춤 / 사람이 곧 움직일 수 있음, 로봇이 기다리는 중 / 사람에게 옆으로 물러나거나 움직이라고 요청하십시오. | 예 | 아니오 |
+| r1221_5_rear (사람) | 이번 판 | Person standing 1.2m ahead, robot stopped. / Person not moving, robot not moving. / Ask person to step aside. | 앞쪽에 1.2m 서 있는 사람, 로봇이 멈춤 / 사람이 움직이지 않음, 로봇이 움직이지 않음 / 사람에게 옆으로 물러나라고 요청하십시오. | 예 | 아니오 |
+| r1221_6_rear (로봇) | v3 | Person standing in doorway, robot stopped / Person may move soon / Ask person to step aside | 문간에 서 있는 사람, 로봇 멈춤 / 사람이 곧 움직일 수 있음 / 사람에게 옆으로 물러나라고 요청함 | 예 | 아니오 |
+| r1221_6_rear (로봇) | 이번 판 | Robot stopped; cause behind it, unseen / Cannot tell if object will move / Check behind robot; no visible movement | 로봇이 멈춤; 뒤에 원인, 보이지 않음 / 물체가 움직일지 알 수 없음 / 로봇 뒤에 확인; 움직임 보이지 않음 | 아니오 | 예 |
+| r1222_1_rear (아무것도 없음) | v3 | Something 1.2 m behind robot stopped it / No movement shown ahead or behind / Check behind robot; no visible movement | 로봇 뒤에 1.2m 뭔가가 막고 있음 / 앞쪽이나 뒤에 움직임 보이지 않음 / 로봇 뒤에 확인; 움직임 보이지 않음 | 아니오 | 예 |
+| r1222_1_rear (아무것도 없음) | 이번 판 | Unknown object behind robot, not visible in image / Cannot tell if object will move / Check behind robot, sensors show obstruction | 로봇 뒤에 알 수 없는 물체, 이미지에 보이지 않음 / 물체가 움직일지 알 수 없음 / 로봇 뒤에 확인, 센서가 장애물을 보임 | 아니오 | 예 |
+| b09_rear (로봇 + 옆을 지나는 사람) | v3 | Person walking past robot, stopped behind it / Person may move away soon / Ask person to step aside from robot | 로봇 옆을 지나가는 사람, 뒤에 멈춤 / 사람이 곧 멀어질 수 있음 / 사람에게 로봇에서 옆으로 물러나라고 요청하십시오 | 예 | 아니오 |
+| b09_rear (로봇 + 옆을 지나는 사람) | 이번 판 | Person walking past robot, not causing stop / Person may move away soon / Check behind robot, person is not blocking | 로봇 옆을 지나가는 사람, 정지를 일으키지 않음 / 사람이 곧 멀어질 수 있음 / 로봇 뒤에 확인, 사람이 막고 있지 않음 | 아니오 | 예 |
+
+- 판단: 뒤쪽 정지에서는 이번 판이 v3보다 낫다(앞 물체를 원인이라 함 5 → 1, 로봇 뒤 확인 1 → 5). 앞쪽 정지 글은 v3와 같아 앞쪽 결과는 v3 그대로다. 나빠진 항목은 없다. 남은 틀림은 r1221_5_rear 하나(앞 사람에게 비켜 달라고 함)이고, see에 "뒤에 있어 안 보인다"를 쓴 것은 6개 중 2.5개뿐이다.
+- 한계: 뒤쪽 장면 6개는 모두 앞쪽 장면의 정지 사실만 바꾼 만든 장면이다(실제 뒤쪽 정지 기록은 아직 없음). 뒤쪽 문장은 평가 장면을 보고 고친 것은 아니지만, 6개가 작아 실제 로봇 기록(뒤쪽 정지 때 IPC `stop.jsonl`의 kind: context 줄과 그때 사진)으로 다시 확인해야 한다.
 
 ## 부록: 모든 장면 답 (지금 판 / 새 판 v3, 영어와 한국어)
 

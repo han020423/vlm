@@ -57,9 +57,8 @@ class BlockPromptTests(unittest.TestCase):
         fact = dict(stop='deceleration', direction='front', distance_m=1.5, stop_ns=10_000_000_000)
         p = S.build_block_prompt(1.0, self.marked(), fact, 10_200_000_000, self.K, 640 / 512)
         self.assertTrue(p.startswith(S.HEAD + "Fact from the robot's sensors. It is true:\n"
-                                     'The robot has already slowed down and stopped because of something 1.5 m ahead. '
-                                     'The nearest detected thing ahead is in box 1, 1.4 m ahead. The detector calls it a person, which can be wrong. '
-                                     'It is not known whether it stopped the robot. The last frame was taken when it stopped.\n'))
+                                     'The robot has already slowed down and stopped because of the thing in box 1, 1.4 m ahead. '
+                                     'The detector calls it a person, which can be wrong. The last frame was taken when it stopped.\n'))
         self.assertIn('- box 2: black chair, 2.1 m\n', p)
         self.assertIn('Never write box numbers', p)
         self.assertNotIn('Target 1', p)
@@ -72,48 +71,18 @@ class BlockPromptTests(unittest.TestCase):
         fact = dict(stop='emergency', direction='front', distance_m=.4, stop_ns=10_000_000_000)
         p = S.build_block_prompt(1.0, self.marked(), fact, 13_000_000_000)
         self.assertIn('made a sudden stop because of something 0.4 m ahead. The nearest detected thing ahead is in box 1, 1.4 m ahead.'
-                      ' The detector calls it a person, which can be wrong. It is not known whether it stopped the robot. It had been stopped for 3 s', p)
+                      ' The detector calls it a person, which can be wrong. It had been stopped for 3 s', p)
 
     def test_rear_and_unknown(self):
         p = S.build_block_prompt(1.0, self.marked(), dict(stop='deceleration', direction='rear', distance_m=1.2))
         self.assertIn('because of something 1.2 m behind it. The cause is behind the robot and is not in the images. The things in the images did not stop it.'
                       ' In see, say the cause is behind the robot and cannot be seen. In situation, say to check behind the robot.', p)
         self.assertNotIn('in box 1', p.split('\n\n')[1])
-        # 뒤쪽 정지는 확인된 원인이 있어도 앞 상자를 원인이라고 하지 않는다(앞 카메라 상자를 '뒤'라고 부르지 않음)
-        p = S.build_block_prompt(1.0, self.marked(), dict(stop='deceleration', direction='rear', distance_m=1.2), confirmed=True)
-        self.assertNotIn('in box 1', p.split('\n\n')[1])
         p = S.build_block_prompt(1.0, [], dict(stop='emergency', direction=None, distance_m=None))
         self.assertIn('made a sudden stop because something came close to it. The sensors did not say where.', p)
         p = S.build_block_prompt(1.0, [], None)
         self.assertIn('The robot has already stopped because something is in the way ahead.', p)
         self.assertIn('No object was detected in the way ahead.', p)
-
-    def test_pick_cause(self):
-        robot, person, chair = obj('o12', 0., .8), obj('t3', .3, .7), obj('registered:black_chair', 1.5, 2.)
-        robot['class_id'], person['class_id'] = 'obstacle', 'person'
-        objs = [person, robot, chair]
-        self.assertIs(S.pick(objs)[0], person)                                                   # 예전: 앞길 가장 가까운 것
-        c, marked, how = S.pick_cause(objs, dict(direction='front', distance_m=.8, cause_ids=['o12-2']))
-        self.assertEqual((c, how), (robot, 'ids'))
-        self.assertEqual(marked, [robot, person, chair])
-        c, _, how = S.pick_cause(objs, dict(direction='front', distance_m=.8, cause_bbox=list(robot['bbox'])))
-        self.assertEqual(how, 'box')                                                              # 상자가 같은 물체가 여럿이면 첫 것
-        box = obj('obstacle', .2, 2.)
-        self.assertEqual(S.pick_cause([robot, chair, box], dict(direction='front', distance_m=2.1))[2], None)  # 거리로는 맞추지 않음
-        c, marked, how = S.pick_cause(objs, dict(direction='rear', distance_m=.8, cause_ids=['o12']))        # 뒤쪽 정지: 앞 물체는 원인 아님
-        self.assertEqual((c, how, marked[0]), (None, None, person))
-        self.assertEqual(S.pick_cause(objs, None)[2], None)
-
-    def test_confirmed_cause_and_people(self):
-        p = S.build_block_prompt(1.0, self.marked(), dict(stop='deceleration', direction='front', distance_m=1.4), confirmed=True)
-        self.assertIn('because of the thing in box 1, 1.4 m ahead. The detector calls it a person, which can be wrong. '
-                      'The detector did not mark the other boxes as the cause.', p)
-        self.assertIn('For a person lying on the floor, fallen, hurt, stuck or in danger, a worker should go and check on them.', p)
-        self.assertIn('For a person standing, walking, working (also crouching to work) or sitting, ask them to step aside.', p)
-        self.assertIn('A person lying or fallen on the floor stays.', p)
-        self.assertIn('The stop itself, and advice such as asking someone to step aside or moving things away, are not reasons for abnormal.', p)
-        self.assertIn('lying on the floor, fallen, hurt, stuck or in danger', S.STATUS_LINES['amr_strict4'])  # 이상 판단 줄과 같은 낱말
-        self.assertNotIn('did not mark', S.build_block_prompt(1.0, self.marked(), dict(stop='deceleration', direction='front', distance_m=1.4)))
 
     def test_readable(self):
         self.assertEqual(S.readable(obj('registered:our_amr', 0, 1)), 'mobile robot')

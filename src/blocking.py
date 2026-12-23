@@ -311,7 +311,7 @@ def stop_direction(stop, front_m=None, rear_m=None, camera_m=None):
 def block_context(block_id, stop, stop_ns, front_m=None, rear_m=None, camera_m=None, cause_ids=None, cause_bbox=None):
     """Jetson에 보내는 막힘 정지 사실(JSON 한 줄). stop_ns: 멈춘 시각(IPC 수신, 카메라 stamp와 같은 시계).
     cause_ids·cause_bbox(12/23 2차): 그때 amr 막힘 판정이 막았다고 한 물체 번호와 첫 물체 상자(전송 사진 좌표). 앞쪽 정지일 때만 싣는다
-    (카메라는 앞만 봄). Jetson이 이것으로 로봇을 세운 물체를 상자 1로 고른다(situation.pick_cause)."""
+    (카메라는 앞만 봄). 지금 Jetson은 쓰지 않는다(12/23 3차: 2차의 원인 고르기가 v3보다 나빠 되돌림, 기록·다음 시험용으로 싣기만)."""
     side, d = stop_direction(stop, front_m, rear_m, camera_m)
     front = side == 'front'
     return dict(schema_version=1, block_id=block_id, stop=stop, stop_ns=stop_ns, direction=side, distance_m=d,

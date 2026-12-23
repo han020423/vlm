@@ -20,8 +20,12 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from src import situation as S  # noqa: E402
 
-# scene = 지금 판, cause = 새 판(지금 코드). 1차 v3 답은 rows_v3.jsonl·rows_fresh.jsonl(variant stop_fact)에 남아 있고, 그 글은 커밋 5ea13ac에서 다시 만든다.
-VARIANTS = ('scene', 'cause')
+# scene = 지금 판, stop_fact = 새 판(지금 코드: v3 + 12/23 3차 뒤쪽 정지 문장), v3 = 지금 코드에서 뒤쪽 문장만 v3 문구로 되돌린 것(커밋 5ea13ac 글과 같음).
+# 2차 판(9487d94, 원인 고르기 pick_cause 등)은 되돌렸다. 그 답은 rows_v5.jsonl(variant cause).
+VARIANTS = ('scene', 'stop_fact', 'v3')
+REAR_NOW = ('. The cause is behind the robot and is not in the images. The things in the images did not stop it.'
+            ' In see, say the cause is behind the robot and cannot be seen. In situation, say to check behind the robot.')
+REAR_V3 = '. The camera looks ahead and cannot see behind the robot. If nothing ahead explains the stop, say the cause is behind the robot.'
 STATUS = 'amr_strict4'
 # 판정과 어긋난 말(11/26 c26_blockfact.CONTRA에서 할 일 'should clear path'·기다림 'until the path is clear'만 뺌): 이미 멈춘 막힘인데 '막지 않는다·길이 비었다'
 CONTRA = [r'\bnot (?:\w+ )?(?:block|obstruct)', r'\bno (?:\w+ )?(?:obstruction|obstacle|blockage|block)', r'\bunobstructed',
@@ -41,19 +45,14 @@ def frames_of(scene, folder):
 
 
 def marked_of(scene, variant='scene'):
-    """(번호 순 물체, 원인을 찾은 방법). cause 판은 pick_cause(로봇 장면은 그때 받은 번호 상자 물체 중에서)."""
-    objs = scene['marked'] if scene['group'] == 'robot' else scene['objects']  # 2B 분류는 장면을 만들 때 붙였다(c26 packet)
+    """(번호 순 물체, None). 노트북 장면은 운영처럼 pick, 로봇 장면은 그때 4B가 받은 번호 상자 그대로."""
     if scene['group'] == 'robot':
-        marked = [dict(o) for o in objs]
+        marked = [dict(o) for o in scene['marked']]
     else:
-        marked = S.pick(objs)[1]
-    how = None
-    if variant == 'cause':
-        cause, marked, how = S.pick_cause(objs, scene['fact'])
-    if scene.get('swap_target_to') and objs:  # 일부러 틀린 이름 장면(_wrong): pick의 상자 1 물체 이름만 바꾼다(cause 판에서 몇 번 상자든 같은 물체)
-        first = (scene['marked'] if scene['group'] == 'robot' else S.pick(objs)[1])[0]
-        marked = [dict(o, class_id=scene['swap_target_to'], category=None) if o.get('id') == first.get('id') else o for o in marked]
-    return marked, how
+        marked = S.pick(scene['objects'])[1]  # 2B 분류는 장면을 만들 때 붙였다(c26 packet)
+    if scene.get('swap_target_to') and marked:  # 일부러 틀린 이름 장면(_wrong): 번호 상자 1의 이름만 바꾼다
+        marked[0] = dict(marked[0], class_id=scene['swap_target_to'], category=None)
+    return marked, None
 
 
 def prompt_of(scene, variant, marked, how=None):
@@ -61,8 +60,9 @@ def prompt_of(scene, variant, marked, how=None):
     if variant == 'scene':
         text = S.build_prompt(gap, marked, k, scale, STATUS, True)
     else:
-        assert variant == 'cause', '1차 v3(stop_fact) 글은 커밋 5ea13ac에서 만든다'
-        text = S.build_block_prompt(gap, marked, scene['fact'], scene['last_ns'], k, scale, STATUS, True, confirmed=how is not None)
+        text = S.build_block_prompt(gap, marked, scene['fact'], scene['last_ns'], k, scale, STATUS, True)
+        if variant == 'v3' and REAR_NOW in text:
+            text = text.replace(REAR_NOW, REAR_V3)
     if len(scene['files']) == 1:
         old = f'Images: 3 frames, oldest first, {gap} seconds apart.'
         assert text.count(old) == 1
