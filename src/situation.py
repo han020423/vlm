@@ -195,6 +195,26 @@ Answer with this JSON only, with exactly these keys:
 Say only what is visible or measured. If you cannot tell, say so."""
 
 
+# stop_fact2(12/28, 사용자 "ㄱㄱ"): 12/28 17시 로봇 테스트(젯슨 INT4, stop_fact) 답 8개가 모두 "Robot stopped at large box … / Check if box is movable
+# or needs clearing"처럼 메모 꼴·로봇 정지 되풀이·상자 번호. 그래서 1) 로봇이 멈췄다·정지해 있다를 어느 칸에도 쓰지 말 것, see는 원인 물체와 모습만,
+# 2) situation은 직원에게 하는 짧은 명령문 하나, 3) 칸마다 완전한 짧은 문장 하나·세미콜론 금지. 나머지(5번 status 줄 포함)는 stop_fact와 같다.
+BLOCK_TAIL2_TEMPLATE = BLOCK_TAIL_TEMPLATE
+for _old, _new in (
+        ('The stop is already known. Do not write about the robot in see and implication. Add only what the images show.',
+         'The stop is already known. Never write that the robot stopped, halted, is stationary or is waiting, in any field. '
+         'In see, describe only the thing that stopped the robot and how it looks. Add only what the images show.\n'
+         'Write see, implication and situation each as one short complete sentence. Do not use semicolons.'),
+        ('3. situation: what a worker should do now. For a person, ask them to step aside. For a fixed thing, move it away or send the robot another way.'
+         ' For another robot or cart, move it or check why it is there. If nothing is visible, check the floor and the sensors around the robot.',
+         '3. situation: one short instruction to a worker, such as "Please move the box aside.", "Ask the people to clear the way." or'
+         ' "Check behind the robot." For a person, ask them to step aside. For a fixed thing, ask to move it aside or to send the robot another way.'
+         ' For another robot or cart, ask to move it. If nothing is visible, ask to check the floor and the sensors around the robot.'
+         ' Do not write "check if it is movable" or "needs clearing".')):
+    assert BLOCK_TAIL2_TEMPLATE.count(_old) == 1, _old
+    BLOCK_TAIL2_TEMPLATE = BLOCK_TAIL2_TEMPLATE.replace(_old, _new)
+BLOCK_PROMPTS = BLOCK_PROMPTS + ('stop_fact2',)
+
+
 def readable(obj, category_hint=False):
     """새 막힘 질문에서 부르는 이름(번호 대신). 등록 이름은 밑줄을 띄어 쓰고 our_amr·AMR은 mobile robot. 2B 분류 후보는 kind와 같게 붙인다."""
     c = obj.get('class_id', 'obstacle')
@@ -204,15 +224,36 @@ def readable(obj, category_hint=False):
     return f'{name} ({hint})' if hint else name
 
 
-def stop_sentence(fact, target, last_ns=None):
+def _named(target, near):
+    """stop_fact2: 상자 번호 대신 객체탐지 이름 중심('a black chair 1.4 m ahead (the detector's name, …)')."""
+    name = readable(target)
+    return f"{'an' if name[:1] in 'aeiou' else 'a'} {name} {near} m ahead (the detector's name, which can be wrong; box 1 in the last frame)"
+
+
+def stop_sentence(fact, target, last_ns=None, version='stop_fact'):
     """정지 사실 문장. fact: IPC block_context(stop 'deceleration'|'emergency'|None, direction 'front'|'rear'|None, distance_m, stop_ns) 또는 None.
-    target: 번호 상자 1(앞길 안 가장 가까운 물체) 또는 None. last_ns: 끝 장 촬영 시각(멈춘 뒤 몇 초인지)."""
+    target: 번호 상자 1(앞길 안 가장 가까운 물체) 또는 None. last_ns: 끝 장 촬영 시각(멈춘 뒤 몇 초인지).
+    version stop_fact2(12/28): 'the thing in box 1'을 객체탐지 이름 중심 문장으로(_named). 판단 갈래는 stop_fact와 같다."""
     known = fact is not None  # 정지 사실 없음(예전 IPC·path_block) = 앞길 막힘으로 멈춤
     fact = fact or {}
     how = STOP_HOW.get(fact.get('stop'), 'stopped')
     d, side = fact.get('distance_m'), fact.get('direction') if known else 'front'
     near = round(_xz(target)[1], 1) if target is not None else None
-    if side is None:  # 정지 신호는 왔는데 정지 거리 안의 라이다·카메라 값이 없음: 방향을 지어내지 않는다
+    if version == 'stop_fact2':
+        if side == 'rear':
+            cause = (f'because of something {d} m behind it' if d is not None else 'because of something behind it') + \
+                ('. The cause is behind the robot and is not in the images. The things in the images did not stop it.'
+                 ' In see, say the cause is behind the robot and cannot be seen. In situation, ask to check behind the robot')
+        elif side is None:
+            cause = 'because something came close to it. The sensors did not say where' + \
+                (f'. The nearest detected thing is {_named(target, near)}' if target is not None else '')
+        elif target is not None and (d is None or abs(d - near) <= CAUSE_MATCH_M):
+            cause = f'because of {_named(target, near)}'
+        elif d is not None:
+            cause = f'because of something {d} m ahead' + (f'. The nearest detected thing is {_named(target, near)}' if target is not None else '')
+        else:
+            cause = 'because something is in the way ahead'
+    elif side is None:  # 정지 신호는 왔는데 정지 거리 안의 라이다·카메라 값이 없음: 방향을 지어내지 않는다
         cause = 'because something came close to it. The sensors did not say where'
         if target is not None:
             cause += f'. The nearest detected thing ahead is in box 1, {near} m ahead. The detector calls it a {readable(target)}, which can be wrong'
@@ -239,9 +280,10 @@ def stop_sentence(fact, target, last_ns=None):
     return text
 
 
-def build_block_prompt(gap_s, marked, fact=None, last_ns=None, camera_k=None, scale=1., status='amr_strict4', category_hint=False):
-    """막힘 질문 새 판(stop_fact). marked: pick()의 번호 순 목록, fact: stop_sentence의 정지 사실(없으면 '멈췄다'만). 그 밖은 build_prompt와 같다."""
-    text = HEAD + "Fact from the robot's sensors. It is true:\n" + stop_sentence(fact, marked[0] if marked else None, last_ns) + \
+def build_block_prompt(gap_s, marked, fact=None, last_ns=None, camera_k=None, scale=1., status='amr_strict4', category_hint=False, version='stop_fact'):
+    """막힘 질문 새 판(stop_fact·stop_fact2). marked: pick()의 번호 순 목록, fact: stop_sentence의 정지 사실(없으면 '멈췄다'만). 그 밖은 build_prompt와 같다."""
+    tail = BLOCK_TAIL2_TEMPLATE if version == 'stop_fact2' else BLOCK_TAIL_TEMPLATE
+    text = HEAD + "Fact from the robot's sensors. It is true:\n" + stop_sentence(fact, marked[0] if marked else None, last_ns, version) + \
         '\nThe robot will not move until the way is free. Do not judge whether the way is blocked.\n\n'
     text += f'Images: 3 frames, oldest first, {gap_s} seconds apart. The first frames can be from before the robot stopped.\n'
     if marked:
@@ -256,7 +298,7 @@ def build_block_prompt(gap_s, marked, fact=None, last_ns=None, camera_k=None, sc
                  "Object names from the robot's detector. They can be wrong:\n" + '\n'.join(lines) + '\n')
     else:
         text += 'No object was detected in the way ahead. It may be low, thin, glass or at the image edge.\n'
-    return text + BLOCK_TAIL_TEMPLATE.replace('{STATUS}', STATUS_LINES[status])
+    return text + tail.replace('{STATUS}', STATUS_LINES[status])
 
 
 def draw_marks(frame, marked):

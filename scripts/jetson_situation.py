@@ -188,9 +188,9 @@ def model_worker(args, config):
                         raws[-1] = encoded.tobytes()
                     camera_k = packet.get('camera_k')
                     status_key = config.get('situation_status', 'amr_strict4')
-                    if packet.get('block_prompt') == 'stop_fact':  # 막힘 질문 새 판(12/23): 정지 사실 + 무엇을 하나·비킬까·할 일, 이름으로
+                    if packet.get('block_prompt') in ('stop_fact', 'stop_fact2'):  # 막힘 질문 새 판(12/23): 정지 사실 + 무엇을 하나·비킬까·할 일, 이름으로
                         prompt = situation.build_block_prompt(packet['gap_s'], marked, packet.get('block_fact'), packet['stamps_ns'][-1],
-                                                              camera_k, packet.get('k_scale', 1.), status_key, hint)
+                                                              camera_k, packet.get('k_scale', 1.), status_key, hint, version=packet['block_prompt'])
                     else:
                         prompt = situation.build_prompt(packet['gap_s'], marked, camera_k, packet.get('k_scale', 1.), status_key, hint)
                     content = [{'type': 'image_url', 'image_url': {'url': 'data:image/png;base64,' + base64.b64encode(r).decode()}}
@@ -349,7 +349,7 @@ def serve(args, settings):
             return
         while len(contexts) > 20:
             contexts.popitem(last=False)
-    if block_prompt == 'stop_fact':
+    if block_prompt != 'scene':
         node.create_subscription(String, prefix+'/block_context', on_block_context, QoSProfile(depth=10, reliability=ReliabilityPolicy.RELIABLE))
     node.create_subscription(CompressedImage, prefix+'/image/compressed', on_image,
                              QoSProfile(depth=2, reliability=ReliabilityPolicy.BEST_EFFORT))
@@ -462,11 +462,11 @@ def serve(args, settings):
                                           photo_moment='block' if moment else 'now')
                             if cap is not None:
                                 active.update(block_id=cap['block_id'], block_stamp_ns=cap['tag_ns'])
-                                if block_prompt == 'stop_fact':
+                                if block_prompt != 'scene':
                                     # 같은 막힘의 정지 사실만(IPC를 다시 켜면 번호가 1부터라 멈춘 시각이 2초 안인 것). 없으면 '멈췄다'만 넣는다.
                                     fact = contexts.get(cap['block_id'])
                                     ok = fact is not None and isinstance(fact.get('stop_ns'), int) and abs(fact['stop_ns'] - cap['since_ns']) <= 2e9
-                                    active.update(block_prompt='stop_fact', block_fact=fact if ok else None)
+                                    active.update(block_prompt=block_prompt, block_fact=fact if ok else None)
                                 counts['block_pulls'] += 1
                                 counts['block_moment'] += moment
                             blocks.asked_question(cap)
@@ -516,7 +516,7 @@ def main():
     parser.add_argument('--topic-prefix', help='ROS 토픽 접두사 덮어쓰기')
     parser.add_argument('--interval', type=float, help='질문 간격(초). 기본: 설정 jetson.situation_interval_s 또는 3')
     parser.add_argument('--schedule', choices=('tick', 'continuous'), help='묻는 방식. 기본: 설정 jetson.situation_schedule 또는 tick')
-    parser.add_argument('--block-prompt', choices=situation_block_prompts(), help='막힘 질문 글: scene(평소 질문과 같음) / stop_fact(정지 사실·이름). 기본: 설정 jetson.situation_block_prompt 또는 scene')
+    parser.add_argument('--block-prompt', choices=situation_block_prompts(), help='막힘 질문 글: scene(평소 질문과 같음) / stop_fact(정지 사실·이름) / stop_fact2(12/28 문장 다듬은 판). 기본: 설정 jetson.situation_block_prompt 또는 scene')
     parser.add_argument('--duration', type=float, default=0)
     parser.add_argument('--output-dir', type=Path)
     parser.add_argument('--worker', action='store_true', help=argparse.SUPPRESS)

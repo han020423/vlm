@@ -31,6 +31,12 @@ class StopContextTests(unittest.TestCase):
         self.assertEqual(B.stop_direction('emergency', 1.6, 2.0), (None, None))   # 즉시 정지 1.0 + 0.3 밖: 카메라 막힘 등
         self.assertEqual(B.stop_direction('deceleration', float('nan'), float('inf')), (None, None))
         self.assertEqual(B.stop_direction(None, 1.7, None), ('front', 1.7))
+        # 12/28: 전진 키로 앞 1.49 m 감속 정지, 뒤 1.03 m가 더 가까움 → 누른 쪽(앞). 키가 없거나 회전이면 예전처럼 가까운 쪽
+        self.assertEqual(B.stop_direction('deceleration', 1.49, 1.03, drive='forward_left'), ('front', 1.5))
+        self.assertEqual(B.stop_direction('deceleration', 1.49, 1.03), ('rear', 1.0))
+        self.assertEqual(B.stop_direction('deceleration', 1.49, 1.03, drive='left'), ('rear', 1.0))
+        self.assertEqual(B.stop_direction('emergency', 2.5, .99, drive='forward'), ('rear', 1.0))   # 앞은 정지 거리 밖: 뒤 그대로
+        self.assertEqual(B.block_context(1, 'deceleration', 5, 1.49, 1.03, drive='reverse')['direction'], 'rear')
 
     def test_context(self):
         c = B.block_context(3, 'deceleration', 123, 1.4, 5.0, None, ['o12'], [1, 2, 3, 4])

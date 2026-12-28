@@ -942,6 +942,15 @@ class Link:
                     def lidar_m(side, now):
                         v = lidar.get(side)
                         return round(v[1], 2) if v and now - v[0] <= blocks.stale_s and v[1] == v[1] and abs(v[1]) != float('inf') else None
+                    # 조작 키(12/28): 정지 방향을 누르고 있던 쪽으로(src/blocking.stop_direction drive). 마지막으로 누른 키(idle 아님)를 3초까지 쓴다
+                    drive_key = [None, 0.]
+                    def on_drive(msg):
+                        if msg.data and msg.data != 'idle':
+                            drive_key[:] = [msg.data, time.monotonic()]
+                    node.create_subscription(String, self.config['network'].get('drive_command_topic', '/amr/acs_drive_command'), on_drive,
+                                             QoSProfile(depth=10, reliability=ReliabilityPolicy.BEST_EFFORT))
+                    def drive_now(now):
+                        return drive_key[0] if drive_key[0] and now - drive_key[1] <= 3. else None
                     context_pub = node.create_publisher(String, prefix+'/block_context', QoSProfile(depth=10, reliability=ReliabilityPolicy.RELIABLE))
                     context = [None]
                     def stop_relay(now, stamp):
@@ -965,7 +974,7 @@ class Link:
                         if blocks.cur is not None and (context[0] is None or context[0]['block_id'] != blocks.cur['block_id']):
                             camera_m, cause_ids, cause_bbox = blocks.amr_cause(now)  # amr 막힘 판정: 가까운 거리·막은 물체(12/23 2차)
                             context[0] = block_context(blocks.cur['block_id'], blocks.stop_type, blocks.cur['segment']['start'],
-                                                       lidar_m('front', now), lidar_m('rear', now), camera_m, cause_ids, cause_bbox)
+                                                       lidar_m('front', now), lidar_m('rear', now), camera_m, cause_ids, cause_bbox, drive_now(now))
                             stop_log.write(json.dumps(dict(kind='context', **context[0]), ensure_ascii=False)+'\n')
                             relay = True
                         if relay:  # 사진을 만드는 이벤트보다 먼저 보내 Jetson이 멈춘 순간 사진을 잡게
