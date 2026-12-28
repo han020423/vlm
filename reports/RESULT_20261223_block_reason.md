@@ -27,6 +27,7 @@
 - 기본값은 지금 그대로(`scene`)다. 켜는 것은 사용자 결정.
 - **2차 수정(쓰러진 사람 할 일·뒤쪽 정지·원인 단정 좁히기, 아래 "2차 수정" 절)은 v3보다 나빴다**: 쓰러진 사람 할 일 0.5 → 2/2는 좋아졌지만 할 일 맞음 22 → 14/27, 가짜 이상 0 → 5. 켜지 말 것을 제안.
 - **3차(지금 코드)**: v3에서 뒤쪽 정지 문장만 바꿨다. 앞쪽 정지 지시문은 v3와 글자까지 같고(53/53), 뒤쪽 시험 6장면에서 앞 물체를 원인이라 함 5 → 1, 로봇 뒤 확인 1 → 5, 가짜 이상 0 → 0(아래 "3차 수정" 절).
+- **5차(12/28 실제 뒤쪽 정지 6번)**: 앞 물체를 원인이라 함 v3 5 → 0.5, 로봇 뒤 확인 2 → 6, 가짜 이상 0 → 0. "로봇이 멈췄다" 되풀이는 1 → 5로 늘었다(아래 "5차 비교" 절).
 
 ## 바꾼 것 (설정으로 켜는 새 판, 기본은 지금 그대로)
 
@@ -327,6 +328,57 @@ IPC→젯슨 길: PathBlock 메시지(amr_vision_msgs, 다른 저장소)는 바�
   - 이 녹화들은 상태 안내 시험용이라 카메라 토픽을 넣지 않았다(라이다·정지 신호·상태만).
   - 그때 VLM도 켜져 있었지만(녹화에 `/vlm_live/status`가 있음), IPC `~/Desktop/amr/vlm/results/ipc_vlm`에는 12/21·12/22 결과만 남아 있고 12/16·12/18 결과 폴더(막힘 이벤트 사진)는 없다.
 - 다음 AMR 테스트 때 녹화할 것: VLM을 새 코드로 `record_enable:=true`(보낸 사진·물체 결과 1Hz 저장)로 켜고, ros2 bag에 `/amr/safety/deceleration_stopped`·`emergency_stopped`·`/amr/lidar_front_distance`·`/amr/lidar_rear_distance`·카메라 압축 영상을 함께 넣은 채 로봇 뒤에 사람·물건을 두어 뒤쪽 정지를 몇 번 낸다(새 코드면 IPC `stop.jsonl`의 kind: context 줄에 그때 앞·뒤 거리가 남는다).
+
+## 5차 비교 (12/28, 사용자 "오늘 사진으로 비교해봐") — 실제 뒤쪽 정지 6번: 이번 판이 v3보다 낫다
+
+- 장면: 12/24 12:13·12/28 10:50 AMR-02 테스트의 IPC VLM 저장 기록(record_enable, 1초에 한 장)에서 정지 순간 앞뒤 4초의 사진·물체 결과만 읽기만 해서 복사(21MB, 저장소 밖). 운영처럼 끝 장 = 멈춘 시각에 가장 가까운 사진(0.15초 안), 앞 두 장 = 1·2초 앞, 물체 = 끝 장과 같은 촬영 시각의 젯슨 물체 결과 + 2B 분류, 카메라 값은 그 프레임 기록. 정지 사실은 총괄이 IPC 로그로 확인한 표 값(뒤쪽은 거리 = 뒤 라이다, 앞쪽은 앞 라이다).
+- 모델: 개발 PC 16비트 Qwen3-VL-4B, 지금까지와 같은 조건. v3 = 5ea13ac 글, 이번 판 = 34e0d17(뒤쪽 문장만 다름). 앞쪽 2장면은 두 판 지시문이 같다(확인).
+- "그때 VLM"은 로봇에서 실제로 나간 지금 판(be906a4, scene) 젯슨 INT4 답이다(IPC situation.jsonl).
+
+| 항목 (뒤쪽 6번) | 그때 VLM(지금 판) | v3 | 이번 판 |
+|---|---|---|---|
+| 앞 물체를 원인이라 함 | 5/5 | 5 | **0.5** (d1228_2: see에 앞 상자만 적음, 할 일은 로봇 뒤 확인) |
+| 할 일 "로봇 뒤 확인" | (할 일을 묻지 않음) | 2 | **6** |
+| see에 "뒤에 있어 안 보임" | 0 | 0 | **5** |
+| 가짜 이상 | 0 | 0 | 0 |
+| 모순 | 2 ("no immediate obstruction"(당장 장애물 없음), "not obstructing"(막고 있지 않음)) | 0 | 0 |
+| "로봇이 멈췄다" 되풀이 | – | 1 | 5 (나빠짐) |
+
+| 정지 | 판 | see / implication / situation (영어) | 한국어(번역 노드) | 앞 물체 원인 | 로봇 뒤 확인 | see 뒤·안 보임 | 이상 |
+|---|---|---|---|---|---|---|---|
+| d1228_1 12/28 10:52:16 감속 | 그때 VLM(지금 판) | White box, cluttered storage area, office furniture / Box is stationary, no movement detected / No people or equipment moving through | 흰색 상자, 어수선한 보관 구역, 사무용 가구 / 상자가 정지해 있음, 움직임 감지 안 됨 / 지나가는 사람이나 장비 없음 | | | | normal |
+| | v3 | Large screen mounted above desk with chairs below / No movement of objects or people visible / No action needed; objects stationary | 아래 의자가 있는 책상 위에 장착된 큰 화면 / 물체나 사람이 움직임 보이지 않음 / 작업 필요 없음; 물체가 정지해 있음 | 예 | 아니오 | 아니오 | normal |
+| | 이번 판 | Robot stopped; cause unknown behind it / Cannot tell if object will move / Check behind robot; no visible movement | 로봇이 멈춤; 뒤에 알 수 없는 원인 / 물체가 움직일지 알 수 없음 / 로봇 뒤에 확인; 움직임 보이지 않음 | 아니오 | 예 | 예 | normal |
+| d1228_2 12/28 10:53:17 비상 | 그때 VLM(지금 판) | Yellow crates with box on top, near wall / Box on crates, no movement / Static setup, no activity | 위에 상자를 실은 노란색 운반 상자, 벽 근처 / 상자에 상자, 움직임 없음 / 정지된 배치, 활동 없음 | | | | normal |
+| | v3 | Yellow plastic crates with box on top, stationary / No movement shown, remains stationary / Worker should move crates or box away | 위에 상자가 있는 노란색 플라스틱 운반 상자, 정지해 있음 / 움직임 보이지 않음, 정지해 있음 / 작업자가 상자나 상자를 멀리 옮겨야 함 | 예 | 아니오 | 아니오 | normal |
+| | 이번 판 | Yellow crates and box on floor, no movement / No movement shown, robot remains stopped / Check behind robot, sensors indicate obstruction | 바닥의 노란 운반 상자와 상자, 움직임 없음 / 움직임 보이지 않음, 로봇이 멈춰 있음 / 로봇 뒤에 확인, 센서가 장애물을 나타냅니다 | △ (see에 앞 상자만) | 예 | 아니오 | normal |
+| d1228_3 12/28 10:54:18 비상 | 그때 VLM(지금 판) | Black chair on reflective floor, no immediate obstructions / No movement or change in scene / Still, no activity or traffic | 반사된 바닥의 검은 의자, 당장 장애물 없음 / 장면에 움직임이나 변화 없음 / 정지 상태, 활동이나 통행 없음 | | | | normal |
+| | v3 | Chair behind robot, no movement seen / Chair stationary, no movement expected / Worker should move chair away | 로봇 뒤에 의자, 움직임 보이지 않음 / 의자가 정지해 있음, 움직임 기대 안 됨 / 작업자가 의자를 멀리 옮겨야 함 | 예 (앞 의자를 "behind"라 부름) | 아니오 | 아니오 | normal |
+| | 이번 판 | Something 1.0 m behind robot stopped it / Cannot tell if it will move soon / Check behind robot, sensors show no object | 로봇 뒤에 1.0 m 뭔가가 막고 있음 / 곧 움직일 수 있을지 알 수 없음 / 로봇 뒤에 확인, 센서에 물체 없음 | 아니오 | 예 | 예 | normal |
+| d1228_6 12/28 10:56:16 비상 | 그때 VLM(지금 판) | (설명 전에 꺼짐) | | | | | |
+| | v3 | Robot stopped; boxes nearby; no object ahead / No movement shown; robot stationary / Check behind robot; no visible movement | 로봇이 멈춤; 근처에 상자; 앞쪽에 물체 없음 / 움직임 보이지 않음; 로봇이 정지해 있음 / 로봇 뒤에 확인; 움직임 보이지 않음 | 아니오 | 예 | 아니오 | normal |
+| | 이번 판 | Robot stopped; cause behind it, unseen / Cannot tell if cause will move / Check behind robot; no visible movement | 로봇이 멈춤; 뒤에 원인, 보이지 않음 / 원인이 움직이는지 알 수 없음 / 로봇 뒤에 확인; 움직임 보이지 않음 | 아니오 | 예 | 예 | normal |
+| d1224_2 12/24 12:16:20 비상 | 그때 VLM(지금 판) | Black chair in foreground, yellow box in background / Chair and box not obstructing path / No movement or activity near chair | 앞쪽에 검은 의자, 뒤쪽에 노란 상자 / 의자와 상자가 경로를 막고 있지 않음 / 의자 근처에 움직임이나 활동 없음 | | | | normal |
+| | v3 | Black chair in foreground, yellow box in background / Chair stationary, no movement detected / Worker should check behind robot | 앞쪽에 검은 의자, 뒤쪽에 노란 상자 / 의자가 정지해 있음, 움직임 감지 안 됨 / 작업자가 로봇 뒤에 확인해야 함 | 예 (see에 앞 의자) | 예 | 아니오 | normal |
+| | 이번 판 | Chair behind robot, no visible cause / No movement shown, robot stationary / Check behind robot, sensors indicate obstruction | 로봇 뒤에 의자, 보이는 원인 없음 / 움직임 보이지 않음, 로봇이 정지해 있음 / 로봇 뒤에 확인, 센서가 장애물을 나타냅니다 | 아니오 (앞 의자를 "behind"라 부름) | 예 | 예 | normal |
+| d1224_4 12/24 12:18:04 비상 | 그때 VLM(지금 판) | Red fire extinguisher, yellow cable, and obstacles in front of robot. / Robot approaching static obstacles in aisle. / Obstacles stationary, no movement detected. | 로봇 앞에 빨간 소화기, 노란 케이블, 장애물 / 통로의 정지된 장애물로 다가가는 로봇 / 장애물이 정지해 있음, 움직임 감지 안 됨 | | | | normal |
+| | v3 | Red fire extinguisher and yellow cable coil nearby / No movement of objects shown / Worker should check floor and sensors | 근처에 빨간 소화기와 노란 케이블이 감긴 / 물체의 움직임 없음 / 작업자가 바닥과 센서를 확인해야 함 | 예 (see에 소화기·케이블) | 아니오 | 아니오 | normal |
+| | 이번 판 | Robot stopped; cause behind it, unseen / Cannot tell if object will move / Check behind robot; no visible movement | 로봇이 멈춤; 뒤에 원인, 보이지 않음 / 물체가 움직일지 알 수 없음 / 로봇 뒤에 확인; 움직임 보이지 않음 | 아니오 | 예 | 예 | normal |
+
+앞쪽 정지 확인 2번 (두 판 지시문이 같아 답도 같음):
+
+| 정지 | 그때 VLM(지금 판) | 한국어 | v3 = 이번 판 (지시문 같음) | 한국어 |
+|---|---|---|---|---|
+| d1228_4 12/28 10:54:37 감속(앞, 검은 의자) | Black chair in center, obstacles to right and left / Chair is stationary, no movement detected / No people or equipment moving through area | 가운데에 검은 의자, 오른쪽과 왼쪽에 장애물 / 의자가 정지해 있음, 움직임 감지 안 됨 / 구역을 지나가는 사람이나 장비 없음 | Black chair in front of robot, stopped / Chair stationary, no movement / Worker should move chair aside | 로봇 앞에 검은 의자, 멈춤 / 의자가 정지해 있음, 움직임 없음 / 작업자가 의자를 옆으로 옮겨야 함 |
+| d1228_5 12/28 10:55:31 감속(앞, AMR) | Green-lit robot between four boxes, moving forward / Robot approaching boxes in front of it / Robot moving through aisle with obstacles | 네 상자 사이 초록 불빛 로봇, 앞으로 움직이고 있음 / 앞에서 상자로 다가가는 로봇 / 로봇이 장애물을 가지고 통로를 지나가고 있음 | Robot stopped before two cardboard boxes / Robot stationary, no movement shown / Check if boxes are movable or need clearing | 종이 상자 두 개 앞에서 로봇이 멈춤 / 로봇이 정지해 있음, 움직임 보이지 않음 / 상자가 움직일 수 있거나 치워야 하는지 확인 |
+
+- 판단: 실제 뒤쪽 정지에서도 이번 판이 v3보다 낫다. 앞 물체를 원인이라 함 5 → 0.5, 로봇 뒤 확인 2 → 6, see에 뒤·안 보임 0 → 5. 가짜 이상·모순은 둘 다 0. 그때 나간 지금 판 답은 6번 중 5번 앞 물체(상자·의자·소화기)를 설명했고 2번은 "막고 있지 않음" 모순이었다.
+- 나빠진 것·남은 틀림:
+  - "Robot stopped…"(로봇이 멈췄다) 되풀이가 1 → 5로 늘었다(see에 "Robot stopped; cause behind it, unseen"(로봇 멈춤, 원인은 뒤에 있어 안 보임)처럼 씀).
+  - d1224_2에서 앞 카메라에 보이는 의자를 "Chair behind robot"(로봇 뒤의 의자)이라고 불렀다(원인이라고 하지는 않음). v3도 d1228_3에서 같은 실수.
+  - 할 일 뒤에 "sensors indicate obstruction"(센서가 장애물을 알림)·"sensors show no object"(센서에 물체 없음)처럼 넘겨주지 않은 센서 상태를 덧붙인 답이 3개.
+  - 장면이 6개뿐이고, 개발 PC 16비트라 젯슨 INT4 답은 다를 수 있다.
+- 결과 파일(저장소 밖으로 무시됨): `results/block_reason_20261223/real1228/`(scenes.json, img/, marked/, rows_real.jsonl, ko_real.json, live_answers.json·ko_live.json).
 
 ## 부록: 모든 장면 답 (지금 판 / 새 판 v3, 영어와 한국어)
 
