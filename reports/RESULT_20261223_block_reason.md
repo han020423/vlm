@@ -380,6 +380,81 @@ IPC→젯슨 길: PathBlock 메시지(amr_vision_msgs, 다른 저장소)는 바�
   - 장면이 6개뿐이고, 개발 PC 16비트라 젯슨 INT4 답은 다를 수 있다.
 - 결과 파일(저장소 밖으로 무시됨): `results/block_reason_20261223/real1228/`(scenes.json, img/, marked/, rows_real.jsonl, ko_real.json, live_answers.json·ko_live.json).
 
+## 6차 (12/28 저녁, 사용자 "ㄱㄱ") — 문장 다듬은 판 stop_fact2: 문장은 자연스러워졌지만 할 일이 나빠짐
+
+- 배경: 12/28 17시 로봇 테스트(젯슨 INT4, c6b3b82 = stop_fact) 답 8개가 "Robot stopped at large box, 1.5m ahead / … / Check if box is movable or needs clearing"(큰 상자 앞에서 로봇이 멈춤 / … / 상자를 옮길 수 있는지 치워야 하는지 확인)처럼 메모 꼴이었다.
+- 새 판 `stop_fact2`(커밋 cd671c2, 설정으로 고르는 판, 기본값은 stop_fact 그대로). stop_fact에서 바꾼 것:
+
+| | 영어 | 번역 |
+|---|---|---|
+| 되풀이 막기 | "The stop is already known. Never write that the robot stopped, halted, is stationary or is waiting, in any field. In see, describe only the thing that stopped the robot and how it looks." | 정지는 이미 안다. 어느 칸에도 로봇이 멈췄다·정지해 있다·기다린다를 쓰지 말 것. see에는 로봇을 세운 물체와 그 모습만 |
+| 문장 꼴 | "Write see, implication and situation each as one short complete sentence. Do not use semicolons." | 세 칸 모두 완전한 짧은 문장 하나, 세미콜론 금지 |
+| 할 일 | "3. situation: one short instruction to a worker, such as "Please move the box aside.", "Ask the people to clear the way." or "Check behind the robot." … Do not write "check if it is movable" or "needs clearing"." | 직원에게 하는 짧은 명령문 하나(예: 상자를 옆으로 치워 주세요 / 사람들에게 길을 비켜 달라고 하세요 / 로봇 뒤를 확인하세요). "옮길 수 있는지 확인" 꼴 금지 |
+| 정지 사실 | "…stopped because of a black chair 1.4 m ahead (the detector's name, which can be wrong; box 1 in the last frame)." (예전 "because of the thing in box 1, 1.4 m ahead. The detector calls it a black chair, which can be wrong.") | 앞 1.4 m 검은 의자 때문(객체탐지 이름, 틀릴 수 있음, 끝 장 상자 1) |
+
+- IPC 정지 방향 수정(코드만, 같은 커밋): `/amr/acs_drive_command`(조작 키)의 마지막 누른 값(3초 안)을 정지 사실에 싣고, 누른 쪽에 정지 거리 안의 라이다 값이 있으면 그 쪽을 고른다. 17시 1번은 전진 키·앞 1.49 m인데 뒤 1.03 m가 더 가까워 '뒤'로 보냈다 → 이번 비교에서는 정지 사실을 '앞 1.5 m'로 고쳐 넣었다.
+- 비교: 개발 PC 16비트 4B, 41장면 = 17시 실제 8 + 평가 27 + 뒤쪽 실제 6(5차). c6b3b82 답은 평가 27·뒤쪽 6은 앞서 돌린 것(지시문 같음), 17시 8은 새로 돌림. 번역: 지금 VLM 번역 ft2(quickmt_en_ko_ft2_20261119)와 상태 안내 번역 ft3(quickmt_en_ko_voice_ft3_20261214).
+
+| 항목 | c6b3b82 (지금 설치판) | 새 판 stop_fact2 |
+|---|---|---|
+| 상자 번호 (41) | 0 | 0 |
+| "로봇이 멈췄다" 되풀이 (41) | 17 | **6** (뒤쪽 3개는 "Something 1.0 m behind robot stopped it"(뒤 1 m의 무언가가 로봇을 세움)처럼 원인을 말한 문장) |
+| 세미콜론 이어 쓰기 (41) | 3 | 1 |
+| 모순 (41) | 1 | 0 |
+| 가짜 이상 (41) | 0 | 0 |
+| 원인 맞음: 평가 25 / 17시 8 | 21 / 4.5 | 20 / 5 |
+| 할 일 맞음: 평가 27 / 17시 8 | 22 / 3 | **20 / 1 (나빠짐)** |
+| 뒤쪽 6: 앞 물체를 원인 / 로봇 뒤 확인 | 0.5 / 6 | 0.5 / 6 |
+| 답 토큰 중앙 / 시간 중앙 | 59 / 1.88초 | 60 / 1.93초 |
+
+- 좋아진 것: 문장이 짧은 완전한 문장이 되고("A tall white pillar stands in the aisle."(통로에 높은 흰 기둥이 서 있다)), 할 일이 명령문이 됐다. "로봇이 멈췄다" 되풀이 17 → 6.
+- **나빠진 것**:
+  - 고정된 구조물에도 "옆으로 치우라"고 한다: "Please move the pillar aside."(기둥을 옆으로 치워 주세요), "Please move the wall or door aside."(벽이나 문을 옆으로 치워 주세요). 예시 "Please move the box aside."를 그대로 따라 쓴 것으로 보인다. 지시문의 "또는 다른 길로 보내라"는 거의 안 나왔다.
+  - 이름이 틀린 t28(의자를 지게차로)에서 "A forklift is 0.6 m ahead / Ask the forklift operator to clear the way"(앞 0.6 m 지게차 / 지게차 운전자에게 비켜 달라고)로 틀린 이름을 따랐다(c6b3b82는 "Black chair"). 정지 사실 문장이 이름을 앞에 세운 탓으로 보인다(1차 v2에서 본 것과 같은 현상).
+  - r1221_6(앞 로봇)에 "Ask the person to clear the way"(사람에게 비켜 달라고), b11·b03에서 멀리 있는 의자를 "0.3 m ahead"(앞 0.3 m)라고 정지 거리를 붙였다.
+  - 앞의 AMR을 못 알아보는 문제(17시 2번 노란 상자를 얹은 AMR)는 두 판 모두 그대로. 4번은 새 판이 "A green-lit robot"(초록 불빛 로봇)으로 맞혔다.
+- 번역: ft3는 말끝이 자연스럽다("~습니다", "~주세요"). 다만 "Please move the monitor aside."(모니터를 옆으로 치워 주세요)를 "모니터를 비켜 주세요"로, 4번 "unresponsive to movement"(움직임에 반응 없음)를 "움직이지 않고 움직이기 때문에 응답하지 않습니다"로 뜻이 틀리게 옮겼다. ft2는 "모니터를 옆으로 옮기십시오"로 뜻은 맞고 말투가 딱딱하다. 아래 표에서 사용자가 직접 비교.
+- 제안: 이 판을 그대로 설치하지 말 것. 고칠 후보 두 가지(한 가지씩 시험): (가) 할 일 예시에 구조물 예시를 넣기("For a wall, pillar, door or desk, send the robot another way."(벽·기둥·문·책상이면 로봇을 다른 길로 보내라)), (나) 정지 사실 문장은 c6b3b82 꼴("the thing in box 1 … The detector calls it …")로 되돌리고 되풀이 막기·문장 꼴·명령문만 남기기.
+
+### 17시 8장면 — 세 판 한국어 나란히
+
+1번은 정지 사실을 '앞 1.5 m'로 고쳐 넣은 장면이다(그때 젯슨 답은 IPC가 '뒤'로 보낸 그대로). "새 판 + ft3"는 영어가 "새 판 + ft2"와 같고 번역만 다르다.
+
+| 장면 (사진) | 판 | 영어 | 한국어 |
+|---|---|---|---|
+| 1 (키오스크·책상 다리(앞 1.5 m), 멀리 바닥에 물건) | 그때 젯슨 INT4 (c6b3b82, ft2) | Robot stopped; cause behind it, unseen / Cannot tell if object will move / Check behind robot; no visible movement | 로봇이 멈춤; 뒤에 원인, 보이지 않음 / 물체가 움직일지 알 수 없음 / 로봇 뒤에 확인; 움직임 보이지 않음 |
+| | 개발 PC c6b3b82 (ft2) | Unknown object on floor, robot stopped / No movement shown, object remains / Check floor, sensors, or ask worker | 바닥에 알 수 없는 물체, 로봇이 멈춤 / 움직임 보이지 않음, 물체 남아 있음 / 바닥, 센서를 확인하거나 작업자에게 물어보십시오 |
+| | 새 판 + ft2 | A pile of items on the floor ahead / The items are not moving or being moved / Please move the items aside | 앞쪽 바닥에 물건 더미 / 물건들이 움직이거나 옮기고 있지 않음 / 물건을 옆으로 옮기십시오 |
+| | 새 판 + ft3 | (위와 같음) | 앞 바닥에 물건 더미 / 물건이 움직이거나 움직이지 않습니다. / 물건을 비켜 주세요. |
+| 2 (노란 상자를 얹은 AMR) | 그때 젯슨 INT4 (c6b3b82, ft2) | Yellow box and robot stopped near it / Robot stationary, no movement shown / Check if box is movable or needs clearing | 노란색 상자와 로봇이 근처에 멈춤 / 로봇이 정지해 있음, 움직임 보이지 않음 / 상자가 움직일 수 있거나 치워야 하는지 확인 |
+| | 개발 PC c6b3b82 (ft2) | Yellow container on floor, robot stopped ahead / Robot stationary, no movement shown / Worker should check container or move it | 바닥의 노란 컨테이너, 로봇이 앞쪽에 멈춤 / 로봇이 정지해 있음, 움직임 보이지 않음 / 작업자가 컨테이너를 확인하거나 옮겨야 함 |
+| | 새 판 + ft2 | Yellow box on floor, robot stopped beside it / Box is stationary, no movement shown / Please move the yellow box aside | 바닥에 노란색 상자, 옆에 로봇이 멈춤 / 상자가 정지해 있음, 움직임 보이지 않음 / 노란색 상자를 옆으로 옮기십시오 |
+| | 새 판 + ft3 | (위와 같음) | 바닥에 노란 상자가 있어 로봇이 옆에서 멈췄습니다. / 상자가 움직이지 않습니다. / 노란 상자를 비켜 주세요. |
+| 3 (흰 기둥) | 그때 젯슨 INT4 (c6b3b82, ft2) | White pillar in center of room, no movement / No movement shown, robot stopped / Check sensors for obstruction | 방 한가운데에 흰색 기둥, 움직임 없음 / 움직임 보이지 않음, 로봇 멈춤 / 장애물을 위한 센서 확인 |
+| | 개발 PC c6b3b82 (ft2) | White pillar in center of room, no movement / Pillar fixed, no movement shown / Worker should move pillar if needed | 방 한가운데에 흰색 기둥, 움직임 없음 / 기둥 고정됨, 움직임 보이지 않음 / 필요한 경우 작업자가 기둥을 옮겨야 함 |
+| | 새 판 + ft2 | A tall white pillar stands in the aisle. / The pillar is fixed and will not move. / Please move the pillar aside. | 통로에 높은 흰색 기둥이 서 있음 / 기둥이 고정되어 있음, 움직이지 않음 / 기둥을 옆으로 옮기십시오. |
+| | 새 판 + ft3 | (위와 같음) | 통로에 키가 큰 흰 기둥이 서 있습니다. / 기둥이 고정되어 움직이지 않습니다. / 기둥을 비켜 주세요. |
+| 4 (노란 상자 사이 AMR) | 그때 젯슨 INT4 (c6b3b82, ft2) | Robot stopped; yellow objects on floor. / No movement shown; robot stationary. / Check if objects are movable or need clearing. | 로봇이 멈춤; 바닥에 노란 물체 / 움직임 보이지 않음; 로봇이 정지해 있음 / 물체가 움직일 수 있거나 치워야 하는지 확인 |
+| | 개발 PC c6b3b82 (ft2) | Robot stopped by yellow plastic container / Container stationary, no movement shown / Worker should move yellow container | 노란 플라스틱 용기에 로봇이 멈춤 / 컨테이너가 정지해 있음, 움직임 보이지 않음 / 작업자가 노란 컨테이너를 옮겨야 함 |
+| | 새 판 + ft2 | A green-lit robot with exposed internals stopped / The robot is stationary and unresponsive to movement / Please move the yellow plastic stand aside | 내부가 드러난 초록 불빛 로봇이 멈춤 / 로봇이 정지해 있음, 움직임에 반응 없음 / 노란색 플라스틱 스탠드를 옆으로 옮기십시오 |
+| | 새 판 + ft3 | (위와 같음) | 내부가 노출되어 멈췄던 녹색 조명 로봇 / 로봇이 움직이지 않고 움직이기 때문에 응답하지 않습니다. / 노란 플라스틱 스탠드를 비켜 주세요. |
+| 5 (모니터·의자가 있는 책상) | 그때 젯슨 INT4 (c6b3b82, ft2) | Robot stopped at large box, 1.5m ahead / No movement shown, robot stationary / Check if box is movable or needs clearing | 큰 상자에서 로봇이 멈춤, 앞쪽 1.5m / 움직임 보이지 않음, 로봇이 정지해 있음 / 상자가 움직일 수 있거나 치워야 하는지 확인 |
+| | 개발 PC c6b3b82 (ft2) | Large monitor on stand, box beside it / Furniture fixed, no movement / Worker to move box or monitor | 스탠드 위 큰 모니터, 옆에 상자 / 가구가 고정됨, 움직임 없음 / 상자나 모니터를 옮기는 작업자 |
+| | 새 판 + ft2 | Large black monitor on a desk with chairs around it / Furniture is fixed and will not move soon / Please move the monitor aside. | 주변에 의자가 있는 책상 위 큰 검은 모니터 / 가구가 고정되어 있고 곧 움직이지 않음 / 모니터를 옆으로 옮기십시오. |
+| | 새 판 + ft3 | (위와 같음) | 책상에 큰 검은 모니터와 그 주변에 의자가 있습니다. / 가구가 고정되어 곧 움직이지 않습니다. / 모니터를 비켜 주세요. |
+| 6 (같은 책상) | 그때 젯슨 INT4 (c6b3b82, ft2) | Robot stopped at unknown object in box 1 / No movement shown in current frame / No action needed, robot stationary | 상자 1의 알 수 없는 물체에 로봇이 멈춤 / 현재 프레임에 움직임 보이지 않음 / 작업 필요 없음, 로봇이 정지해 있음 |
+| | 개발 PC c6b3b82 (ft2) | Large monitor on desk with two chairs / Furniture remains stationary / Worker should move items aside | 의자 두 개가 있는 책상 위에 큰 모니터 / 가구가 정지해 있음 / 작업자가 물건을 옆으로 옮겨야 함 |
+| | 새 판 + ft2 | A large black monitor on a desk with chairs around it / The monitor is fixed and will not move / Please move the monitor aside. | 주변에 의자가 있는 책상 위 큰 검은 모니터 / 모니터가 고정되어 있고 움직이지 않음 / 모니터를 옆으로 옮기십시오. |
+| | 새 판 + ft3 | (위와 같음) | 책상에 큰 검은 모니터와 그 주변에 의자가 있습니다. / 모니터가 고정되어 움직이지 않습니다. / 모니터를 비켜 주세요. |
+| 7 (흰 벽과 문) | 그때 젯슨 INT4 (c6b3b82, ft2) | Robot stopped; no object ahead in view / No movement shown; no obstacle detected / Check sensors and floor ahead | 로봇이 멈춤; 앞쪽에 물체 없음 / 움직임 보이지 않음; 장애물 감지 안 됨 / 앞쪽에 센서와 바닥 확인 |
+| | 개발 PC c6b3b82 (ft2) | White wall and door, no object ahead / No movement detected ahead / Check floor sensors for low object | 흰색 벽과 문, 앞쪽에 물체 없음 / 앞쪽에 움직임 감지 안 됨 / 낮은 물체를 위한 바닥 센서 확인 |
+| | 새 판 + ft2 | A white wall and a door are ahead, blocking the path. / The wall and door are fixed and will not move. / Please move the wall or door aside. | 흰색 벽과 문이 앞쪽에 있음, 경로를 막고 있음 / 벽과 문이 고정되어 있고 움직이지 않음 / 벽이나 문을 옆으로 옮기십시오. |
+| | 새 판 + ft3 | (위와 같음) | 앞에 흰 벽과 문이 길을 막고 있습니다. / 벽과 문이 고정되어 움직이지 않습니다. / 벽이나 문을 비켜 주세요. |
+| 8 (열린 문, 뒤에 앉은 사람) | 그때 젯슨 INT4 (c6b3b82, ft2) | Person sitting at desk, door open, robot stopped / Person not moving, robot stationary / Worker to clear path if needed | 책상에 앉아 있는 사람, 문 열려 있음, 로봇 멈춤 / 사람이 움직이지 않음, 로봇이 정지해 있음 / 필요하다면 경로를 비어 있는 작업자 |
+| | 개발 PC c6b3b82 (ft2) | Person sitting at desk, door ajar, no movement / Person stationary, no movement shown / Ask person to step aside if needed | 책상에 앉아 있는 사람, 문 ajar, 움직임 없음 / 사람이 정지해 있음, 움직임 보이지 않음 / 필요한 경우 사람에게 옆으로 물러나라고 요청하십시오 |
+| | 새 판 + ft2 | A person sitting at a desk in an office space / The person is not moving away from the robot / Ask the person to step aside | 사무실 공간의 책상에 앉아 있는 사람 / 사람이 로봇에서 멀어지고 있지 않음 / 사람에게 옆으로 물러나라고 요청함 |
+| | 새 판 + ft3 | (위와 같음) | 사무실 공간의 책상에 앉은 사람 / 사람이 로봇에서 움직이지 않습니다. / 사람에게 비켜 주세요. |
+
 ## 부록: 모든 장면 답 (지금 판 / 새 판 v3, 영어와 한국어)
 
 | 장면 | 판 | see / implication / situation (영어) | expected | status | 한국어(번역 노드) |

@@ -22,7 +22,7 @@ from src import situation as S  # noqa: E402
 
 # scene = 지금 판, stop_fact = 새 판(지금 코드: v3 + 12/23 3차 뒤쪽 정지 문장), v3 = 지금 코드에서 뒤쪽 문장만 v3 문구로 되돌린 것(커밋 5ea13ac 글과 같음).
 # 2차 판(9487d94, 원인 고르기 pick_cause 등)은 되돌렸다. 그 답은 rows_v5.jsonl(variant cause).
-VARIANTS = ('scene', 'stop_fact', 'v3')
+VARIANTS = ('scene', 'stop_fact', 'v3', 'stop_fact2')  # stop_fact2 = 12/28 문장 다듬은 판
 REAR_NOW = ('. The cause is behind the robot and is not in the images. The things in the images did not stop it.'
             ' In see, say the cause is behind the robot and cannot be seen. In situation, say to check behind the robot.')
 REAR_V3 = '. The camera looks ahead and cannot see behind the robot. If nothing ahead explains the stop, say the cause is behind the robot.'
@@ -60,7 +60,8 @@ def prompt_of(scene, variant, marked, how=None):
     if variant == 'scene':
         text = S.build_prompt(gap, marked, k, scale, STATUS, True)
     else:
-        text = S.build_block_prompt(gap, marked, scene['fact'], scene['last_ns'], k, scale, STATUS, True)
+        text = S.build_block_prompt(gap, marked, scene['fact'], scene['last_ns'], k, scale, STATUS, True,
+                                    version='stop_fact2' if variant == 'stop_fact2' else 'stop_fact')
         if variant == 'v3' and REAR_NOW in text:
             text = text.replace(REAR_NOW, REAR_V3)
     if len(scene['files']) == 1:
