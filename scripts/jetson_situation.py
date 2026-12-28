@@ -6,7 +6,7 @@ Jetson 물체 노드 결과(<prefix>/objects), 바닥 평면(<prefix>/floor_plan
 결과를 <prefix>/situation(JSON)으로 낸다. 이전 질문이 안 끝났으면 그 차례는 건너뛴다.
 amr 앞길 막힘(IPC가 중계한 <prefix>/path_block)이 새로 BLOCKED가 되면 그 순간의 사진 3장을 잡아 두고(BlockQuestions) 다음 질문을 바로 당겨
 그 사진으로 묻는다(11/23). 그 답에 block_id를 붙인다(설명용). 4B가 바빠 몇 초 뒤에 물어도 막힌 때의 장면을 설명한다.
-막힘 질문 글(12/23): 설정 jetson.situation_block_prompt(launch block_prompt) scene(기본) = 평소 질문과 같은 글 / stop_fact = 맨 앞에 정지 사실(IPC <prefix>/block_context:
+막힘 질문 글(12/23): 설정 jetson.situation_block_prompt(launch block_prompt, 12/28부터 저장소 설정 기본 stop_fact) scene = 평소 질문과 같은 글 / stop_fact = 맨 앞에 정지 사실(IPC <prefix>/block_context:
 정지 종류·앞/뒤·거리)을 넣고 막힘 여부 대신 대상이 무엇을 하나·곧 비킬까·직원이 할 일을, 번호 대신 이름으로 묻는다(src/situation.build_block_prompt). 답 키·status 줄은 같다.
 프롬프트·대상 고르기는 src/situation.py. 5번 status 줄은 설정 jetson.situation_status(11/17 기본 amr_strict4 = 사람이 지금 조치할 위험만 이상 / amr_cable = 11/16판). 시스템 Python은 ROS만, 자식 프로세스는 VLM 가상환경만 쓴다.
 """
