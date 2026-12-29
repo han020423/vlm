@@ -5,7 +5,7 @@
     "domain_id": 61,
     "topic_prefix": "/vlm_live"
   },
-  "camera": {"source": "v4l2", "topic": "/camera/color/image_raw",
+  "camera": {"source": "v4l2", "prefix": "/camera",
              "device": "auto", "width": 1280, "height": 800, "fps": 30},
   "ipc": {"send_fps": 5, "display_width": 720, "stale_seconds": 3, "amr_box_mode": "latest", "objects_source": "ipc", "display_sync": "amr",
           "registry_path": "~/rag_test/gallery_dinov2_cam_clean",

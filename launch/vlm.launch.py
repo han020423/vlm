@@ -67,7 +67,8 @@ def start(context):
     settings = json.loads(config.read_text(encoding='utf-8'))
     # 카메라 드라이버는 IPC에서 실행되므로 IPC와 같은 상대 주소·인터페이스를 쓴다.
     peer = str(ipaddress.IPv4Address(value('peer') or settings['network'][('ipc' if role=='camera' else role)+'_peer']))
-    domain = int(value('domain_id') or settings['network']['domain_id'])
+    # 도메인(12/29): launch domain_id > 환경변수 VLM_ROS_DOMAIN_ID > 설정 network.domain_id(61). AMR-01 31, AMR-02 61
+    domain = int(value('domain_id') or os.environ.get('VLM_ROS_DOMAIN_ID') or settings['network']['domain_id'])
     if not 0 <= domain <= 232:
         raise ValueError('ROS domain_id는 0~232 범위여야 합니다.')
     route = subprocess.check_output(['ip','-4','route','get',peer],text=True).split()
@@ -208,6 +209,8 @@ def start(context):
     if role=='ipc':
         if value('device'):
             args += ['--device',value('device')]
+        if value('camera_prefix'):
+            args += ['--camera-prefix',value('camera_prefix')]
         if value('camera_source'):
             if value('camera_source') not in ('v4l2','ros'):
                 raise ValueError('camera_source는 v4l2 또는 ros여야 합니다.')
@@ -219,7 +222,8 @@ def start(context):
             if flag=='true':
                 args.append('--'+name)
     print(f'VLM launch: role={role} domain={domain} interface={address} peer={peer}'
-          +(f' output_mode={output_mode} query_set={query_set}' if role=='jetson' else ''),flush=True)
+          +(f' output_mode={output_mode} query_set={query_set}' if role=='jetson' else '')
+          +(f" camera_prefix={value('camera_prefix') or settings['camera'].get('prefix') or '/camera'}" if role=='ipc' else ''),flush=True)
     node_env=dict(os.environ)
     node_env.pop('ROS_LOCALHOST_ONLY',None)
     node_env.update(env)
@@ -345,7 +349,9 @@ def generate_launch_description():
         'project_root':(root,'기존 설정·로그·모델·가상환경이 있는 프로젝트 경로'),
         'config':('','설정 JSON 경로. 기본: project_root/config/ipc_vlm.json'),
         'peer':('','상대 장비 IPv4. 비우면 설정 파일 사용'),
-        'domain_id':('','ROS domain. 비우면 설정 파일 사용'),
+        'domain_id':('','ROS domain. 비우면 환경변수 VLM_ROS_DOMAIN_ID, 없으면 설정 network.domain_id(61). AMR-01 31 / AMR-02 61'),
+        'camera_prefix':(os.environ.get('VLM_CAMERA_PREFIX') or '','IPC camera_source ros: 카메라 토픽 앞머리. <앞머리>/color/image_raw·/depth/image_raw·/color/camera_info를 받음. '
+                         '비우면 환경변수 VLM_CAMERA_PREFIX, 없으면 설정 camera.prefix(/camera). 주행 카메라 다리 노드는 /ai/camera'),
         'rmw':(os.environ.get('VLM_RMW') or 'fastrtps','ROS 통신(DDS): fastrtps / cyclonedds. 기본은 환경변수 VLM_RMW, 없으면 fastrtps. '
                '카메라·amr·VLM·Jetson이 모두 같아야 함'),
         'dds_whitelist':(os.environ.get('VLM_DDS_WHITELIST') or 'false','IPC·카메라: Fast DDS UDP를 상대 장비로 나가는 주소와 127.0.0.1로만 제한 true / 제한 없음 false. '

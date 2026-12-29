@@ -182,6 +182,11 @@ def detections_json(msg):
     return out
 
 
+def camera_topics(prefix):
+    """카메라 토픽 앞머리(/camera, 주행 카메라 다리 노드는 /ai/camera) → 받는 토픽. 깊이는 컬러 시점에 맞춘 16UC1 mm, camera_info는 컬러 것."""
+    return dict(topic=prefix + '/color/image_raw', depth_topic=prefix + '/depth/image_raw', info_topic=prefix + '/color/camera_info')
+
+
 def scale_camera_info(info, ratio, frame_id):
     """컬러 camera_info를 전송 영상 크기 기준으로 바꾼 사본(K·P의 초점·중심, 크기)."""
     from sensor_msgs.msg import CameraInfo
@@ -1793,6 +1798,7 @@ def main():
     parser.add_argument('--peer',help='실행 쉘에서 사용하는 상대 IP')
     parser.add_argument('--topic-prefix',help='ROS 토픽 접두사 덮어쓰기')
     parser.add_argument('--device',help='auto 또는 /dev/v4l/by-id/... RGB 장치')
+    parser.add_argument('--camera-prefix',help='camera_source ros 카메라 토픽 앞머리(기본 설정 camera.prefix = /camera, 주행 카메라 다리 노드 /ai/camera)')
     parser.add_argument('--camera-source',choices=('v4l2','ros'),
                         help='v4l2: 카메라 직접 열기, ros: 카메라 드라이버 토픽 구독')
     parser.add_argument('--detections',action='store_true',
@@ -1819,6 +1825,13 @@ def main():
     if args.camera_source:
         settings['camera']['source'] = args.camera_source
     settings['camera'].setdefault('source','v4l2')
+    # 카메라 토픽(12/29): 앞머리 하나(launch camera_prefix > 설정 camera.prefix)로 컬러·깊이·camera_info를 정한다(camera_topics).
+    # 앞머리가 없는 예전 설정은 camera.topic·depth_topic·info_topic 그대로(없으면 /camera/...).
+    prefix = args.camera_prefix or settings['camera'].get('prefix')
+    if prefix:
+        if not prefix.startswith('/') or prefix.endswith('/') or ' ' in prefix:
+            parser.error('camera_prefix는 /로 시작하고 /로 끝나지 않아야 합니다(예: /camera, /ai/camera).')
+        settings['camera'].update(prefix=prefix, **camera_topics(prefix))
     settings['camera'].setdefault('topic','/camera/color/image_raw')
     if settings['camera']['source'] not in ('v4l2','ros'):
         parser.error('camera.source는 v4l2 또는 ros여야 합니다.')
