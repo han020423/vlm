@@ -1,13 +1,16 @@
 #!/usr/bin/env bash
 # WSL 터미널에서도 실행 프로그램과 같은 ROS domain/DDS 설정을 사용한다.
 vlm_terminal_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
-read -r VLM_ROS_PEER VLM_ROS_DOMAIN_ID < <(
+# 도메인(12/29): 이미 VLM_ROS_DOMAIN_ID가 있으면 그것(AI 묶음 실행이 AMR-01 31 등으로 넘김), 없으면 설정 network.domain_id(61)
+read -r VLM_ROS_PEER vlm_config_domain < <(
     /usr/bin/python3 - "$vlm_terminal_root/config/ipc_vlm.json" <<'PY'
 import json, sys
 network = json.load(open(sys.argv[1]))['network']
 print(network['ipc_peer'], network['domain_id'])
 PY
 )
+VLM_ROS_DOMAIN_ID="${VLM_ROS_DOMAIN_ID:-$vlm_config_domain}"
+unset vlm_config_domain
 export VLM_ROS_PEER VLM_ROS_DOMAIN_ID
 source "$vlm_terminal_root/scripts/ros2_link_env.sh" >/dev/null || return
 if [[ -f "$vlm_terminal_root/ros2_install/setup.bash" ]]; then

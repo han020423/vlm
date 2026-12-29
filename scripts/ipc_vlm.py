@@ -182,6 +182,11 @@ def detections_json(msg):
     return out
 
 
+def camera_topics(prefix):
+    """카메라 토픽 앞머리(/camera, 주행 카메라 다리 노드는 /ai/camera) → 받는 토픽. 깊이는 컬러 시점에 맞춘 16UC1 mm, camera_info는 컬러 것."""
+    return dict(topic=prefix + '/color/image_raw', depth_topic=prefix + '/depth/image_raw', info_topic=prefix + '/color/camera_info')
+
+
 def scale_camera_info(info, ratio, frame_id):
     """컬러 camera_info를 전송 영상 크기 기준으로 바꾼 사본(K·P의 초점·중심, 크기)."""
     from sensor_msgs.msg import CameraInfo
@@ -927,10 +932,38 @@ class Link:
                     stop_log = (self.output/'stop.jsonl').open('w', buffering=1)
                     stop_states = {name: number for number, name in PATH_STATES.items()}
                     stop_seen = [None]
+                    # 막힘 정지 사실(12/23): 앞·뒤 라이다 거리(제어 Float64)와 정지 종류로 막힘 시작 때 한 번 만들어(src/blocking.block_context)
+                    # 막힘인 동안 <prefix>/block_context(JSON)로 path_block보다 먼저 보낸다. Jetson 4B 새 막힘 질문(situation_block_prompt stop_fact)이 쓴다.
+                    from std_msgs.msg import Float64
+                    from src.blocking import block_context
+                    lidar = {}  # 'front'/'rear' → (단조 시각, 거리 m)
+                    def lidar_callback(side):
+                        def on_lidar(msg):
+                            lidar[side] = (time.monotonic(), float(msg.data))
+                        return on_lidar
+                    for side in ('front', 'rear'):
+                        node.create_subscription(Float64, self.config['network'].get(f'lidar_{side}_topic', f'/amr/lidar_{side}_distance'),
+                                                 lidar_callback(side), QoSProfile(depth=1, reliability=ReliabilityPolicy.BEST_EFFORT))
+                    def lidar_m(side, now):
+                        v = lidar.get(side)
+                        return round(v[1], 2) if v and now - v[0] <= blocks.stale_s and v[1] == v[1] and abs(v[1]) != float('inf') else None
+                    # 조작 키(12/28): 정지 방향을 누르고 있던 쪽으로(src/blocking.stop_direction drive). 마지막으로 누른 키(idle 아님)를 3초까지 쓴다
+                    drive_key = [None, 0.]
+                    def on_drive(msg):
+                        if msg.data and msg.data != 'idle':
+                            drive_key[:] = [msg.data, time.monotonic()]
+                    node.create_subscription(String, self.config['network'].get('drive_command_topic', '/amr/acs_drive_command'), on_drive,
+                                             QoSProfile(depth=10, reliability=ReliabilityPolicy.BEST_EFFORT))
+                    def drive_now(now):
+                        return drive_key[0] if drive_key[0] and now - drive_key[1] <= 3. else None
+                    context_pub = node.create_publisher(String, prefix+'/block_context', QoSProfile(depth=10, reliability=ReliabilityPolicy.RELIABLE))
+                    context = [None]
                     def stop_relay(now, stamp):
                         if stop_pub is None:
                             return
                         item = blocks.relay(now, stamp)
+                        if item['state'] == 'blocked' and context[0] is not None and context[0]['block_id'] == item['block_id']:
+                            context_pub.publish(String(data=json.dumps(context[0], ensure_ascii=False)))
                         msg = StopBlock(state=stop_states[item['state']], block_id=item['block_id'], held_s=float(item['held_s']), nearest_m=float('nan'))
                         msg.header.stamp.sec, msg.header.stamp.nanosec = divmod(stamp, 1_000_000_000)
                         stop_pub.publish(msg)
@@ -943,6 +976,12 @@ class Link:
                                 print('정지 신호 ' + ('끊김(모름): ' + str(seen[1]) if None in seen[1].values() else '받음'), flush=True)
                             relay = relay or seen[0] != (stop_seen[0] or (None,))[0]
                             stop_seen[0] = seen
+                        if blocks.cur is not None and (context[0] is None or context[0]['block_id'] != blocks.cur['block_id']):
+                            camera_m, cause_ids, cause_bbox = blocks.amr_cause(now)  # amr 막힘 판정: 가까운 거리·막은 물체(12/23 2차)
+                            context[0] = block_context(blocks.cur['block_id'], blocks.stop_type, blocks.cur['segment']['start'],
+                                                       lidar_m('front', now), lidar_m('rear', now), camera_m, cause_ids, cause_bbox, drive_now(now))
+                            stop_log.write(json.dumps(dict(kind='context', **context[0]), ensure_ascii=False)+'\n')
+                            relay = True
                         if relay:  # 사진을 만드는 이벤트보다 먼저 보내 Jetson이 멈춘 순간 사진을 잡게
                             stop_relay(now, stamp)
                         for ev in events:
@@ -1759,6 +1798,7 @@ def main():
     parser.add_argument('--peer',help='실행 쉘에서 사용하는 상대 IP')
     parser.add_argument('--topic-prefix',help='ROS 토픽 접두사 덮어쓰기')
     parser.add_argument('--device',help='auto 또는 /dev/v4l/by-id/... RGB 장치')
+    parser.add_argument('--camera-prefix',help='camera_source ros 카메라 토픽 앞머리(기본 설정 camera.prefix = /camera, 주행 카메라 다리 노드 /ai/camera)')
     parser.add_argument('--camera-source',choices=('v4l2','ros'),
                         help='v4l2: 카메라 직접 열기, ros: 카메라 드라이버 토픽 구독')
     parser.add_argument('--detections',action='store_true',
@@ -1785,6 +1825,13 @@ def main():
     if args.camera_source:
         settings['camera']['source'] = args.camera_source
     settings['camera'].setdefault('source','v4l2')
+    # 카메라 토픽(12/29): 앞머리 하나(launch camera_prefix > 설정 camera.prefix)로 컬러·깊이·camera_info를 정한다(camera_topics).
+    # 앞머리가 없는 예전 설정은 camera.topic·depth_topic·info_topic 그대로(없으면 /camera/...).
+    prefix = args.camera_prefix or settings['camera'].get('prefix')
+    if prefix:
+        if not prefix.startswith('/') or prefix.endswith('/') or ' ' in prefix:
+            parser.error('camera_prefix는 /로 시작하고 /로 끝나지 않아야 합니다(예: /camera, /ai/camera).')
+        settings['camera'].update(prefix=prefix, **camera_topics(prefix))
     settings['camera'].setdefault('topic','/camera/color/image_raw')
     if settings['camera']['source'] not in ('v4l2','ros'):
         parser.error('camera.source는 v4l2 또는 ros여야 합니다.')

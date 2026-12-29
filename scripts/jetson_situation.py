@@ -6,6 +6,8 @@ Jetson 물체 노드 결과(<prefix>/objects), 바닥 평면(<prefix>/floor_plan
 결과를 <prefix>/situation(JSON)으로 낸다. 이전 질문이 안 끝났으면 그 차례는 건너뛴다.
 amr 앞길 막힘(IPC가 중계한 <prefix>/path_block)이 새로 BLOCKED가 되면 그 순간의 사진 3장을 잡아 두고(BlockQuestions) 다음 질문을 바로 당겨
 그 사진으로 묻는다(11/23). 그 답에 block_id를 붙인다(설명용). 4B가 바빠 몇 초 뒤에 물어도 막힌 때의 장면을 설명한다.
+막힘 질문 글(12/23): 설정 jetson.situation_block_prompt(launch block_prompt, 12/28부터 저장소 설정 기본 stop_fact) scene = 평소 질문과 같은 글 / stop_fact = 맨 앞에 정지 사실(IPC <prefix>/block_context:
+정지 종류·앞/뒤·거리)을 넣고 막힘 여부 대신 대상이 무엇을 하나·곧 비킬까·직원이 할 일을, 번호 대신 이름으로 묻는다(src/situation.build_block_prompt). 답 키·status 줄은 같다.
 프롬프트·대상 고르기는 src/situation.py. 5번 status 줄은 설정 jetson.situation_status(11/17 기본 amr_strict4 = 사람이 지금 조치할 위험만 이상 / amr_cable = 11/16판). 시스템 Python은 ROS만, 자식 프로세스는 VLM 가상환경만 쓴다.
 """
 import argparse
@@ -185,7 +187,12 @@ def model_worker(args, config):
                             raise RuntimeError('번호 상자 PNG 인코딩 실패')
                         raws[-1] = encoded.tobytes()
                     camera_k = packet.get('camera_k')
-                    prompt = situation.build_prompt(packet['gap_s'], marked, camera_k, packet.get('k_scale', 1.), config.get('situation_status', 'amr_strict4'), hint)
+                    status_key = config.get('situation_status', 'amr_strict4')
+                    if packet.get('block_prompt') in ('stop_fact', 'stop_fact2'):  # 막힘 질문 새 판(12/23): 정지 사실 + 무엇을 하나·비킬까·할 일, 이름으로
+                        prompt = situation.build_block_prompt(packet['gap_s'], marked, packet.get('block_fact'), packet['stamps_ns'][-1],
+                                                              camera_k, packet.get('k_scale', 1.), status_key, hint, version=packet['block_prompt'])
+                    else:
+                        prompt = situation.build_prompt(packet['gap_s'], marked, camera_k, packet.get('k_scale', 1.), status_key, hint)
                     content = [{'type': 'image_url', 'image_url': {'url': 'data:image/png;base64,' + base64.b64encode(r).decode()}}
                                for r in raws]
                     content.append({'type': 'text', 'text': prompt})
@@ -196,6 +203,7 @@ def model_worker(args, config):
                     result.update(success=state == 'ok', parse_status=state, answer=answer, raw=reply.text,
                                   status=(answer or {}).get('status') if state == 'ok' else None,
                                   prompt_variant='hints' if marked else 'photo', size_hint=bool(marked and camera_k),
+                                  block_prompt=packet.get('block_prompt'),
                                   target=None if target is None else {'class_id': target.get('class_id'), 'kind': situation.kind(target, hint),
                                                                      'category': target.get('category'),
                                                                      'distance_m': round(target['position'][2], 2), 'bbox': target['bbox']},
@@ -250,6 +258,8 @@ def serve(args, settings):
     objects = OrderedDict()     # request_id -> 물체 목록
     named = deque()             # (stamp_ns, 2B가 분류한 물체 목록), <prefix>/result
     blocks = BlockQuestions()   # amr 막힘: 막힌 순간 사진을 잡아 둔 질문
+    block_prompt = args.block_prompt or config.get('situation_block_prompt', 'scene')
+    contexts = OrderedDict()    # 막힘 번호 → IPC 정지 사실(<prefix>/block_context, stop_fact일 때만 받음)
     retry_at = 0.               # 당긴 질문의 사진이 모자라 다시 시도할 시각
     floor = {'info': None, 'at': 0.}
     counts = dict(received=0, asked=0, answered=0, failures=0, skipped_busy=0, skipped_frames=0, abnormal=0, invalid=0, block_pulls=0, block_moment=0,
@@ -264,7 +274,7 @@ def serve(args, settings):
     error = None
     exit_code = 0
     started = time.monotonic()
-    session = {'role': 'jetson_situation', 'worker_id': worker_id, 'interval_s': interval, 'schedule': schedule, 'settings': settings,
+    session = {'role': 'jetson_situation', 'worker_id': worker_id, 'interval_s': interval, 'schedule': schedule, 'block_prompt': block_prompt, 'settings': settings,
                'started': datetime.now().isoformat(), 'policy': 'one question in flight; skip a tick when busy'}
     def save_session():
         (args.output_dir/'session.json').write_text(json.dumps(session, ensure_ascii=False, indent=2))
@@ -330,6 +340,17 @@ def serve(args, settings):
         node.create_subscription(PathBlock, prefix+'/path_block', on_path_block, QoSProfile(depth=10, reliability=ReliabilityPolicy.RELIABLE))
     except ImportError:
         print('PathBlock 메시지가 없습니다(amr_vision_msgs 새 버전 필요). amr 막힘에서 질문 당기기 없이 동작합니다.', flush=True)
+    def on_block_context(msg):
+        try:
+            item = json.loads(msg.data)
+            contexts[int(item['block_id'])] = item
+        except (ValueError, KeyError, TypeError):
+            counts['invalid'] += 1
+            return
+        while len(contexts) > 20:
+            contexts.popitem(last=False)
+    if block_prompt != 'scene':
+        node.create_subscription(String, prefix+'/block_context', on_block_context, QoSProfile(depth=10, reliability=ReliabilityPolicy.RELIABLE))
     node.create_subscription(CompressedImage, prefix+'/image/compressed', on_image,
                              QoSProfile(depth=2, reliability=ReliabilityPolicy.BEST_EFFORT))
     node.create_subscription(Detection2DArray, prefix+'/objects', on_objects, QoSProfile(depth=10, reliability=ReliabilityPolicy.RELIABLE))
@@ -384,7 +405,7 @@ def serve(args, settings):
                         done = time.monotonic()
                         item.update(schema_version=1, worker_id=worker_id, source_id=active['source_id'], block_id=active.get('block_id'),
                                     stamps_ns=active['stamps_ns'], gap_s=active['gap_s'], objects_status=active['objects_status'],
-                                    photo_moment=active['photo_moment'], block_stamp_ns=active.get('block_stamp_ns'),
+                                    photo_moment=active['photo_moment'], block_stamp_ns=active.get('block_stamp_ns'), block_fact=active.get('block_fact'),
                                     queue_ms=(active_at-active['received_at'])*1000, jetson_total_ms=(done-active['received_at'])*1000)
                         item.pop('kind')
                         result_pub.publish(String(data=json.dumps(item, ensure_ascii=False)))
@@ -441,6 +462,11 @@ def serve(args, settings):
                                           photo_moment='block' if moment else 'now')
                             if cap is not None:
                                 active.update(block_id=cap['block_id'], block_stamp_ns=cap['tag_ns'])
+                                if block_prompt != 'scene':
+                                    # 같은 막힘의 정지 사실만(IPC를 다시 켜면 번호가 1부터라 멈춘 시각이 2초 안인 것). 없으면 '멈췄다'만 넣는다.
+                                    fact = contexts.get(cap['block_id'])
+                                    ok = fact is not None and isinstance(fact.get('stop_ns'), int) and abs(fact['stop_ns'] - cap['since_ns']) <= 2e9
+                                    active.update(block_prompt=block_prompt, block_fact=fact if ok else None)
                                 counts['block_pulls'] += 1
                                 counts['block_moment'] += moment
                             blocks.asked_question(cap)
@@ -479,12 +505,18 @@ def serve(args, settings):
     return exit_code
 
 
+def situation_block_prompts():
+    from src.situation import BLOCK_PROMPTS
+    return BLOCK_PROMPTS
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--config', type=Path, default=ROOT/'config/ipc_vlm.json')
     parser.add_argument('--topic-prefix', help='ROS 토픽 접두사 덮어쓰기')
     parser.add_argument('--interval', type=float, help='질문 간격(초). 기본: 설정 jetson.situation_interval_s 또는 3')
     parser.add_argument('--schedule', choices=('tick', 'continuous'), help='묻는 방식. 기본: 설정 jetson.situation_schedule 또는 tick')
+    parser.add_argument('--block-prompt', choices=situation_block_prompts(), help='막힘 질문 글: scene(평소 질문과 같음) / stop_fact(정지 사실·이름) / stop_fact2(12/28 문장 다듬은 판). 기본: 설정 jetson.situation_block_prompt 또는 scene')
     parser.add_argument('--duration', type=float, default=0)
     parser.add_argument('--output-dir', type=Path)
     parser.add_argument('--worker', action='store_true', help=argparse.SUPPRESS)
@@ -508,6 +540,8 @@ def main():
     args.output_dir = (args.output_dir or ROOT/'results/ipc_vlm'/('situation_'+datetime.now().strftime('%Y%m%d_%H%M%S_%f'))).resolve()
     args.output_dir.mkdir(parents=True, exist_ok=args.worker)
     settings = json.loads(args.config.read_text())
+    if settings['jetson'].get('situation_block_prompt', 'scene') not in situation_block_prompts():
+        parser.error('jetson.situation_block_prompt는 ' + ' 또는 '.join(situation_block_prompts()) + '이어야 합니다.')
     if args.topic_prefix:
         settings['network']['topic_prefix'] = args.topic_prefix
     return model_worker(args, settings['jetson']) if args.worker else serve(args, settings)

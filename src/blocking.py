@@ -245,6 +245,12 @@ class StopBlockEvents(PathBlockEvents):
             return {}
         return self.amr[1]
 
+    def amr_cause(self, t):
+        """막힘 정지 사실(block_context)용 amr 막힘 판정 값: (가장 가까운 거리, 막은 물체 번호, 첫 막은 물체 상자). 오래됐거나 CLEAR면 (None, [], None)."""
+        amr = self._amr(t)
+        box = next((o.get('bbox') for o in amr.get('objects') or [] if o.get('bbox')), None)
+        return amr.get('nearest_m'), list(amr.get('object_ids') or []), box
+
     def step(self, t, stamp_ns, source_id=None):
         """시간이 지난 것을 반영한다(신호가 올 때와 타이머에서). 반환: 보낼 이벤트 목록."""
         values = {k: self.known(k, t) for k in self.KINDS}
@@ -282,6 +288,42 @@ class StopBlockEvents(PathBlockEvents):
     def active_block(self):
         """지금 정지 막힘이면 그 event_id(4B 이상 이벤트에 붙임), 아니면 None."""
         return self.event_id(self.cur['block_id']) if self.cur else None
+
+
+# 막힘 질문 정지 사실(12/23, IPC <prefix>/block_context → Jetson 4B 새 막힘 질문 stop_fact). 제어 정지 규칙(AMR-02 12/16):
+# 감속 정지 = 앞·뒤 라이다 1.5 m, 즉시 정지 = 앞·뒤 라이다 0.5 m·전진 중 카메라 막힘·제자리 회전 1.0 m. 그 거리 + STOP_SLACK_M 안의 가장 가까운 값을 원인으로 본다.
+STOP_LIMIT_M = {'deceleration': 1.5, 'emergency': 1.0}
+STOP_SLACK_M = .3
+
+
+# 조작 키(/amr/acs_drive_command, String) → 움직이던 쪽(12/28). 제자리 회전(left·right)·idle은 방향 없음
+DRIVE_SIDE = {'forward': 'front', 'forward_left': 'front', 'forward_right': 'front', 'reverse': 'rear', 'reverse_left': 'rear', 'reverse_right': 'rear'}
+
+
+def stop_direction(stop, front_m=None, rear_m=None, camera_m=None, drive=None):
+    """(방향 'front'|'rear'|None, 거리 m 또는 None). front_m·rear_m: 앞·뒤 라이다 거리, camera_m: amr 막힘 판정 가장 가까운 거리(카메라는 앞만 봄).
+    drive: 정지 때 누르고 있던 조작 키(DRIVE_SIDE). 그 쪽에 정지 거리 안의 값이 있으면 그 쪽을 고른다(12/28: 전진 키로 앞 1.49 m에 감속 정지했는데
+    뒤 1.03 m가 더 가까워 '뒤'로 보냄). 없으면 예전처럼 정지 거리 안의 가장 가까운 값.
+    정지 거리 안의 값이 없으면 (None, None): 사진 쪽 원인을 지어내지 않게 4B에는 '멈췄다'만 간다."""
+    limit = STOP_LIMIT_M.get(stop, max(STOP_LIMIT_M.values())) + STOP_SLACK_M
+    found = [(d, side) for d, side in ((front_m, 'front'), (rear_m, 'rear'), (camera_m, 'front'))
+             if isinstance(d, (int, float)) and math.isfinite(d) and 0 < d <= limit]
+    if not found:
+        return None, None
+    moving = [f for f in found if f[1] == DRIVE_SIDE.get(drive)]
+    d, side = min(moving or found)
+    return side, round(d, 1)
+
+
+def block_context(block_id, stop, stop_ns, front_m=None, rear_m=None, camera_m=None, cause_ids=None, cause_bbox=None, drive=None):
+    """Jetson에 보내는 막힘 정지 사실(JSON 한 줄). stop_ns: 멈춘 시각(IPC 수신, 카메라 stamp와 같은 시계).
+    cause_ids·cause_bbox(12/23 2차): 그때 amr 막힘 판정이 막았다고 한 물체 번호와 첫 물체 상자(전송 사진 좌표). 앞쪽 정지일 때만 싣는다
+    (카메라는 앞만 봄). 지금 Jetson은 쓰지 않는다(12/23 3차: 2차의 원인 고르기가 v3보다 나빠 되돌림, 기록·다음 시험용으로 싣기만)."""
+    side, d = stop_direction(stop, front_m, rear_m, camera_m, drive)
+    front = side == 'front'
+    return dict(schema_version=1, block_id=block_id, stop=stop, stop_ns=stop_ns, direction=side, distance_m=d,
+                lidar_front_m=front_m, lidar_rear_m=rear_m, camera_m=camera_m, drive=drive,
+                cause_ids=list(cause_ids or []) if front else [], cause_bbox=cause_bbox if front else None)
 
 
 PATH_STATES = {0: 'clear', 1: 'caution', 2: 'blocked'}

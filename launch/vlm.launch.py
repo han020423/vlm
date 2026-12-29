@@ -67,7 +67,8 @@ def start(context):
     settings = json.loads(config.read_text(encoding='utf-8'))
     # 카메라 드라이버는 IPC에서 실행되므로 IPC와 같은 상대 주소·인터페이스를 쓴다.
     peer = str(ipaddress.IPv4Address(value('peer') or settings['network'][('ipc' if role=='camera' else role)+'_peer']))
-    domain = int(value('domain_id') or settings['network']['domain_id'])
+    # 도메인(12/29): launch domain_id > 환경변수 VLM_ROS_DOMAIN_ID > 설정 network.domain_id(61). AMR-01 31, AMR-02 61
+    domain = int(value('domain_id') or os.environ.get('VLM_ROS_DOMAIN_ID') or settings['network']['domain_id'])
     if not 0 <= domain <= 232:
         raise ValueError('ROS domain_id는 0~232 범위여야 합니다.')
     route = subprocess.check_output(['ip','-4','route','get',peer],text=True).split()
@@ -208,6 +209,8 @@ def start(context):
     if role=='ipc':
         if value('device'):
             args += ['--device',value('device')]
+        if value('camera_prefix'):
+            args += ['--camera-prefix',value('camera_prefix')]
         if value('camera_source'):
             if value('camera_source') not in ('v4l2','ros'):
                 raise ValueError('camera_source는 v4l2 또는 ros여야 합니다.')
@@ -219,7 +222,8 @@ def start(context):
             if flag=='true':
                 args.append('--'+name)
     print(f'VLM launch: role={role} domain={domain} interface={address} peer={peer}'
-          +(f' output_mode={output_mode} query_set={query_set}' if role=='jetson' else ''),flush=True)
+          +(f' output_mode={output_mode} query_set={query_set}' if role=='jetson' else '')
+          +(f" camera_prefix={value('camera_prefix') or settings['camera'].get('prefix') or '/camera'}" if role=='ipc' else ''),flush=True)
     node_env=dict(os.environ)
     node_env.pop('ROS_LOCALHOST_ONLY',None)
     node_env.update(env)
@@ -259,6 +263,10 @@ def start(context):
             if value('situation_schedule') not in ('tick','continuous'):
                 raise ValueError('situation_schedule는 tick 또는 continuous여야 합니다.')
             situation_args += ['--schedule',value('situation_schedule')]
+        if value('block_prompt'):
+            if value('block_prompt') not in ('scene','stop_fact','stop_fact2'):
+                raise ValueError('block_prompt는 scene, stop_fact 또는 stop_fact2여야 합니다.')
+            situation_args += ['--block-prompt',value('block_prompt')]
         nodes.append(Node(package='vlm_bridge',executable='jetson_situation.py',name='jetson_situation',arguments=situation_args,
                           env=node_env,cwd=str(root),output='screen',sigterm_timeout='15',sigkill_timeout='5'))
     # 11/20: 화면 4B 칸도 한국어로 보이도록 IPC에서는 기본으로 켠다(모델이 없으면 영어 그대로 넘김).
@@ -341,7 +349,9 @@ def generate_launch_description():
         'project_root':(root,'기존 설정·로그·모델·가상환경이 있는 프로젝트 경로'),
         'config':('','설정 JSON 경로. 기본: project_root/config/ipc_vlm.json'),
         'peer':('','상대 장비 IPv4. 비우면 설정 파일 사용'),
-        'domain_id':('','ROS domain. 비우면 설정 파일 사용'),
+        'domain_id':('','ROS domain. 비우면 환경변수 VLM_ROS_DOMAIN_ID, 없으면 설정 network.domain_id(61). AMR-01 31 / AMR-02 61'),
+        'camera_prefix':(os.environ.get('VLM_CAMERA_PREFIX') or '','IPC camera_source ros: 카메라 토픽 앞머리. <앞머리>/color/image_raw·/depth/image_raw·/color/camera_info를 받음. '
+                         '비우면 환경변수 VLM_CAMERA_PREFIX, 없으면 설정 camera.prefix(/camera). 주행 카메라 다리 노드는 /ai/camera'),
         'rmw':(os.environ.get('VLM_RMW') or 'fastrtps','ROS 통신(DDS): fastrtps / cyclonedds. 기본은 환경변수 VLM_RMW, 없으면 fastrtps. '
                '카메라·amr·VLM·Jetson이 모두 같아야 함'),
         'dds_whitelist':(os.environ.get('VLM_DDS_WHITELIST') or 'false','IPC·카메라: Fast DDS UDP를 상대 장비로 나가는 주소와 127.0.0.1로만 제한 true / 제한 없음 false. '
@@ -386,6 +396,9 @@ def generate_launch_description():
         'llm_wait_ready':('true','Jetson: VLM 준비(MODEL_READY·SITUATION_READY) 뒤에 LLM 시작. false면 바로'),
         'situation_schedule':('','Jetson: 4B 묻는 방식 tick(정해진 간격 차례, 바쁘면 건너뜀) / continuous(앞 질문이 끝나면 바로 다음). 비우면 설정 jetson.situation_schedule 또는 tick'),
         'situation_interval':('','Jetson: 상황 판단 간격(초). 비우면 설정 jetson.situation_interval_s 또는 3'),
+        'block_prompt':(os.environ.get('VLM_BLOCK_PROMPT') or '','Jetson: 4B 막힘 질문 글 scene(평소 질문과 같음, 지금 기본) / stop_fact(12/23 새 판: 맨 앞에 정지 사실'
+                        '(IPC <prefix>/block_context, 정지 종류·앞/뒤·거리), 막힘 여부 대신 무엇을 하나·곧 비킬까·할 일, 번호 대신 이름) / stop_fact2(12/28 문장 다듬은 판: 로봇 정지 되풀이 금지·할 일 한 문장·물체 이름으로). '
+                        '비우면 환경변수 VLM_BLOCK_PROMPT, 없으면 설정 jetson.situation_block_prompt, 없으면 scene'),
         'object_context':('off','Jetson: off / text (박스 정보를 문장으로 질의 앞에 넣음)'),
         'object_context_queries':('equipment','Jetson: text일 때 문장을 넣을 질의. people,equipment,path 중 쉼표 구분'),
         'query_set':('path512_v2','Jetson: path512_v2(기존 세 상태) / vlm_amr_v1(경로·바닥 위험·가까운 사람 위치) / '

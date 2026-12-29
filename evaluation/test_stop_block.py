@@ -22,6 +22,38 @@ T0 = 1_000_000 * S  # 카메라 시계(ns)
 BEFORE = 'c817a93'
 
 
+class StopContextTests(unittest.TestCase):
+    """막힘 정지 사실(12/23 block_context): 정지 거리 안의 가장 가까운 앞·뒤 값."""
+    def test_direction(self):
+        self.assertEqual(B.stop_direction('deceleration', 1.46, 3.0), ('front', 1.5))
+        self.assertEqual(B.stop_direction('deceleration', 4.0, 1.2), ('rear', 1.2))
+        self.assertEqual(B.stop_direction('emergency', 1.4, None, .43), ('front', .4))
+        self.assertEqual(B.stop_direction('emergency', 1.6, 2.0), (None, None))   # 즉시 정지 1.0 + 0.3 밖: 카메라 막힘 등
+        self.assertEqual(B.stop_direction('deceleration', float('nan'), float('inf')), (None, None))
+        self.assertEqual(B.stop_direction(None, 1.7, None), ('front', 1.7))
+        # 12/28: 전진 키로 앞 1.49 m 감속 정지, 뒤 1.03 m가 더 가까움 → 누른 쪽(앞). 키가 없거나 회전이면 예전처럼 가까운 쪽
+        self.assertEqual(B.stop_direction('deceleration', 1.49, 1.03, drive='forward_left'), ('front', 1.5))
+        self.assertEqual(B.stop_direction('deceleration', 1.49, 1.03), ('rear', 1.0))
+        self.assertEqual(B.stop_direction('deceleration', 1.49, 1.03, drive='left'), ('rear', 1.0))
+        self.assertEqual(B.stop_direction('emergency', 2.5, .99, drive='forward'), ('rear', 1.0))   # 앞은 정지 거리 밖: 뒤 그대로
+        self.assertEqual(B.block_context(1, 'deceleration', 5, 1.49, 1.03, drive='reverse')['direction'], 'rear')
+
+    def test_context(self):
+        c = B.block_context(3, 'deceleration', 123, 1.4, 5.0, None, ['o12'], [1, 2, 3, 4])
+        self.assertEqual((c['block_id'], c['stop'], c['stop_ns'], c['direction'], c['distance_m']), (3, 'deceleration', 123, 'front', 1.4))
+        self.assertEqual((c['cause_ids'], c['cause_bbox']), (['o12'], [1, 2, 3, 4]))
+        json.dumps(c)
+        c = B.block_context(3, 'deceleration', 123, 4.0, 1.2, None, ['o12'], [1, 2, 3, 4])  # 뒤쪽 정지: 앞 카메라 물체는 원인이 아님
+        self.assertEqual((c['direction'], c['cause_ids'], c['cause_bbox']), ('rear', [], None))
+
+    def test_amr_cause(self):
+        ev = B.StopBlockEvents()
+        self.assertEqual(ev.amr_cause(0.), (None, [], None))
+        ev.on_amr(dict(state='blocked', nearest_m=.6, object_ids=['o5'], objects=[dict(id='o5'), dict(id='o5', bbox=[1, 2, 3, 4])]), 10.)
+        self.assertEqual(ev.amr_cause(10.5), (.6, ['o5'], [1, 2, 3, 4]))
+        self.assertEqual(ev.amr_cause(12.), (None, [], None))   # 오래됨
+
+
 class StopTests(unittest.TestCase):
     def setUp(self):
         self.ev = B.StopBlockEvents(run_id='r')
