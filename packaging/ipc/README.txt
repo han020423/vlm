@@ -190,7 +190,7 @@ Gemini 335L → Ubuntu IPC → Jetson VLM
   현재 기능은 RGB 분석까지이며 깊이 영상과 AMR 주행 제어는 포함하지 않는다.
 
 안 될 때
-  ros2를 못 찾음: 새 터미널을 열거나 source ~/.bashrc 실행.
+  ros2를 못 찾음: 그 터미널에서 source scripts/ipc_env.bash (~/.bashrc에는 넣지 않음, 아래 '파일과 환경').
   카메라 없음: lsusb와 ls /dev/video* 확인. USB 3.x 포트와 케이블 확인.
   카메라 권한: 설치 시 그룹을 추가했다면 로그아웃/로그인. 다른 앱의 카메라 점유 확인.
   결과 없음: 양쪽 실행, MODEL_READY, 상대 IP, domain 61, 방화벽 확인.
@@ -212,7 +212,8 @@ Gemini 335L → Ubuntu IPC → Jetson VLM
   scripts/ipc_vlm.py: 카메라·통신·화면을 합친 IPC 프로그램
   scripts/event_translator.py: 4B 영어 문장에 한국어(*_ko)를 붙이는 번역 노드(IPC launch에서 기본으로 뜸, 화면 4B 칸·이벤트·ACS 한국어, translate_ko:=false로 끔)
   models/quickmt_en_ko_ft2_20261119: 번역 모델. git에는 해시 기록만 있고 파일은 GitHub Release 첨부.
-    setup_ipc.sh가 gh 로그인된 PC에서는 받아 오고, 아니면 .cache/ipc_setup에 복사해 둔 압축 파일을 확인해 설치한다.
+    setup_ipc.sh가 공개 저장소 han020423/hana-amr-ai Release models-20261230에서 받아 오고(curl),
+    받지 못하면 .cache/ipc_setup에 복사해 둔 압축 파일을 확인해 설치한다.
   .pylib/translate: 번역용 파이썬 패키지(ctranslate2·sentencepiece). 시스템 파이썬과 따로 setup_ipc.sh가 설치
   scripts/jetson_vlm.py: ROS 패키지 빌드에 포함되는 기존 Jetson 진입점
   launch/: ros2 launch 실행 설정 (camera.launch.py: 공유용 카메라 드라이버)
@@ -223,8 +224,9 @@ Gemini 335L → Ubuntu IPC → Jetson VLM
 
   모델·가상환경·과거 로그·WSL 빌드 결과·개인 인증 정보는 포함하지 않는다.
   WSL 전용 CLI 데몬 보정도 실제 IPC에는 적용하지 않는다.
-  설치 시 ~/.bashrc를 백업하고 현재 프로젝트 환경을 읽는 부분만 추가한다.
-  백업은 ~/vlm/.cache/ipc_setup에 있다.
+  12/30부터 설치는 ~/.bashrc를 바꾸지 않는다. ipc_env.bash가 ROS 도메인·RMW·Fast DDS 설정을 터미널 전체에 걸어
+  주행이 bash -ic로 켜지는 PC에서 주행 설정이 바뀌기 때문. AI 실행은 묶음 실행 또는 그 터미널에서만 source.
+  예전처럼 넣으려면 setup_ipc.sh ... --write-bashrc(백업은 .cache/ipc_setup).
   소스를 수정하면 setup_ipc.sh로 재빌드하거나 안내된 colcon 방식으로 다시 빌드한다.
   실행 중인 프로그램을 끝내고 재빌드한 다음 다시 실행한다.
 

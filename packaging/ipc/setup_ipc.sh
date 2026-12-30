@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
-# Ubuntu IPC의 의존성 설치, IP 설정, ROS 빌드와 터미널 환경을 준비한다.
-# 프로그램 실행은 설치 후 ros2 launch로 한다.
+# Ubuntu IPC의 의존성 설치, IP 설정, ROS 빌드를 한다. 프로그램 실행은 설치 후 ros2 launch로 한다.
+# ~/.bashrc는 기본으로 건드리지 않는다(12/30). VLM 환경(ipc_env.bash)은 ROS_DOMAIN_ID·RMW·LOCALHOST·STATIC_PEERS·
+# Fast DDS 프로필을 터미널 전체에 걸어서, 주행이 bash -ic로 켜지는 IPC에서는 주행 설정이 바뀐다.
+# AI는 묶음 실행(amr_ai_bringup, ai_env.bash가 따로 부름) 또는 그 터미널에서만 source ipc_env.bash로 켠다.
+# 예전처럼 ~/.bashrc에 넣으려면 --write-bashrc.
 set -eo pipefail
 ipc_setup_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 ipc_env_script="$ipc_setup_root/scripts/ipc_env.bash"
@@ -11,16 +14,18 @@ fi
 ipc_peer="${1:-}"
 if [[ -z "$ipc_peer" || "$ipc_peer" == --help ]]; then
     echo "사용법: bash setup_ipc.sh JETSON_IP"
-    echo "검증용 옵션: --skip-packages --no-shell-setup"
+    echo "옵션: --skip-packages  apt·udev·그룹 건너뜀(패키지가 이미 깔린 PC는 처음에도 됨)"
+    echo "      --write-bashrc   ~/.bashrc에 VLM 환경 줄 넣기(기본은 안 넣음)"
     exit 0
 fi
 shift
 ipc_install_packages=true
-ipc_register_shell=true
+ipc_register_shell=false
 for ipc_option in "$@"; do
     case "$ipc_option" in
         --skip-packages) ipc_install_packages=false ;;
-        --no-shell-setup) ipc_register_shell=false ;;
+        --write-bashrc) ipc_register_shell=true ;;
+        --no-shell-setup) ipc_register_shell=false ;;  # 예전 옵션. 지금은 기본이 안 넣기
         *) echo "알 수 없는 옵션: $ipc_option" >&2; exit 2 ;;
     esac
 done
@@ -139,14 +144,15 @@ if updated != text:
     rc.write_text(updated)
 PY
 fi
-# 한국어 번역 모델(11/20): git에는 파일 목록·해시(source_record.json)만 있고, 파일은 GitHub Release 첨부(비공개 저장소)다.
-# .cache/ipc_setup에 압축 파일이 있으면 그것을, 없으면 gh 로그인이 된 경우 Release에서 받는다.
+# 한국어 번역 모델(11/20): git에는 파일 목록·해시(source_record.json)만 있고, 파일은 GitHub Release 첨부다.
+# 12/30부터 공개 저장소 han020423/hana-amr-ai Release models-20261230에서 curl로 받는다(gh 로그인 필요 없음).
+# .cache/ipc_setup에 압축 파일이 있으면 그것을 쓴다. models/get_models.sh ipc로 이미 풀었으면 폴더 확인만 하고 넘어간다.
 # 압축 파일 해시와 풀린 파일마다 source_record.json 해시를 확인한 뒤에만 모델 폴더에 넣는다. 실패해도 설치는 계속한다.
 ipc_translate_name=quickmt_en_ko_ft2_20261119
-ipc_translate_repo=han020423/vlm
-ipc_translate_tag=translate-model-$ipc_translate_name
+ipc_translate_repo=han020423/hana-amr-ai
+ipc_translate_tag=models-20261230
 ipc_translate_tar=.cache/ipc_setup/$ipc_translate_name.tar.gz
-ipc_translate_sha=ab7d7c224a127fdd5a20984dfa329559a1e9a39c3c4f1896570fcee2c49854bb
+ipc_translate_sha=a4be28fee624c676214b1ad6d0826b908017d834562619f89af74c5556d4bfa3
 ipc_translate_check() {
     /usr/bin/python3 - "$@" <<'PY'
 import hashlib, json, shutil, sys, tarfile, tempfile
@@ -175,21 +181,28 @@ with tempfile.TemporaryDirectory(dir='.cache/ipc_setup') as tmp, tarfile.open(ta
 PY
 }
 if ! ipc_translate_check "$ipc_translate_name" 2>/dev/null; then
-    if [[ ! -f "$ipc_translate_tar" ]] && command -v gh >/dev/null && gh auth status >/dev/null 2>&1; then
-        gh release download "$ipc_translate_tag" --repo "$ipc_translate_repo" --pattern "$ipc_translate_name.tar.gz" \
-            --dir .cache/ipc_setup --clobber || echo "경고: 번역 모델을 GitHub Release에서 받지 못했습니다."
+    if [[ ! -f "$ipc_translate_tar" ]]; then
+        if curl -fL --retry 2 --progress-bar -o "$ipc_translate_tar.tmp" \
+            "https://github.com/$ipc_translate_repo/releases/download/$ipc_translate_tag/$ipc_translate_name.tar.gz"; then
+            mv "$ipc_translate_tar.tmp" "$ipc_translate_tar"
+        else
+            rm -f "$ipc_translate_tar.tmp"
+            echo "경고: 번역 모델을 GitHub Release에서 받지 못했습니다."
+        fi
     fi
     if [[ -f "$ipc_translate_tar" ]] && ipc_translate_check "$ipc_translate_name" "$ipc_translate_tar" "$ipc_translate_sha"; then
         echo "한국어 번역 모델 설치: $ipc_setup_root/models/$ipc_translate_name"
     else
         echo "한국어 번역 모델이 없습니다. 없으면 이벤트는 한국어(*_ko) 없이 ACS로 갑니다."
-        echo "  받는 방법: gh auth login 후 설치를 다시 실행하거나, GitHub $ipc_translate_repo Release '$ipc_translate_tag'의"
+        echo "  받는 방법: 인터넷 연결 뒤 다시 실행하거나, GitHub $ipc_translate_repo Release '$ipc_translate_tag'의"
         echo "  $ipc_translate_name.tar.gz를 다른 PC에서 받아 $ipc_setup_root/$ipc_translate_tar 에 복사한 뒤 다시 실행하세요."
     fi
 fi
 echo
 echo "IPC 준비 완료: $ipc_setup_root"
-echo "Jetson의 config/ipc_vlm.json에서 network.jetson_peer를 이 IPC의 IP로 변경하세요."
-echo "amr_detection과 함께(기본): camera.launch.py → amr_vision → ros2 launch vlm_bridge ipc.launch.py (IPC_이식_가이드.txt 참고)"
-echo "화면 없이 실행:              ros2 launch vlm_bridge ipc.launch.py headless:=true"
-echo "VLM만(카메라 직접 열기):     ros2 launch vlm_bridge ipc.launch.py camera_source:=v4l2 depth_enable:=false detections_enable:=false"
+echo "젯슨은 jetson.launch.py peer:=<이 IPC 주소>로 켭니다(또는 젯슨 config/ipc_vlm.json의 network.jetson_peer)."
+if "$ipc_register_shell"; then
+    echo "~/.bashrc에 VLM 환경 줄을 넣었습니다(--write-bashrc). 주행·제어가 bash -ic로 켜지는 PC면 지우세요."
+else
+    echo "~/.bashrc는 바꾸지 않았습니다. AI 실행은 묶음 실행 또는 source $ipc_env_script 로 그 터미널에서만."
+fi
