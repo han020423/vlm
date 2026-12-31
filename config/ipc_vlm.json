@@ -19,6 +19,6 @@
     "situation_status": "amr_strict4",
     "situation_schedule": "continuous",
     "situation_category_hint": true,
-    "situation_block_prompt": "stop_fact"
+    "situation_block_prompt": "scene"
   }
 }
